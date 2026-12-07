@@ -1,0 +1,200 @@
+
+const steps=[
+["Idle","Application generates a write","The database generates a 4 KiB block write."],
+["WRITE received","Engine receives the request","The engine receives the block address and its new contents."],
+["Replicating","Engine distributes the write","The same 4 KiB write is sent to all three healthy replicas in parallel."],
+["ACKs received","Replicas acknowledge completion","Each replica completes its write and acknowledges the operation."],
+["Write completed","Engine returns success","The engine completes the block I/O request after the active replicas acknowledge it."]
+];
+const blue="#2563eb", purple="#8955f5", green="#16a34a", gray="#94a3b8", ink="#20252c";
+function rect(x,y,w,h,fill,stroke,sw=2.5,r=12){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>'}
+function txt(x,y,t,size=24,color=ink,bold=false){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="'+(bold?700:400)+'">'+t+'</text>'}
+function path(d,c,w,marker="",dash=false){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" '+(dash?'stroke-dasharray="9 7" ':'')+(marker?'marker-end="url(#'+marker+')"':'')+'/>'}
+function marker(id,color){return '<marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="'+color+'"/></marker>'}
+function dot(d){return '<circle class="flow-dot" r="5"><animateMotion dur="1.6s" repeatCount="indefinite" path="'+d+'"/></circle>'}
+function diagram(s){
+ const k=s+1,done=s>=3, a=done?green:gray;
+ let q='<svg class="diagram" viewBox="0 0 1200 510" role="img" aria-label="Longhorn write operation step '+k+'"><defs>'+marker('g'+k,gray)+marker('b'+k,blue)+marker('r'+k,green)+'</defs>';
+ q+=rect(400,18,400,96,"#dbe7fb",blue,2.7,16)+txt(600,52,"Database Pod",30,"#1d3fae",true)+rect(460,63,280,35,"#fff","none",0,7)+txt(600,89,"Order #1042",25,"#1d3fae");
+ q+=path("M600 114 V175",s?blue:gray,s===1?6:3.5,(s?'b':'g')+k,!s);
+ q+=rect(425,181,350,88,"#ede8fc",purple,s===1?5:2.7,14)+txt(600,217,"Longhorn Engine",28,"#7025d9",true)+txt(600,248,steps[s][0],24,"#7025d9");
+ const xs=[220,600,980], col=s>=2?green:gray, width=s===2?5:3.2;
+ if(!done){
+ q+=path("M600 269 V300 H220 V337",col,width,(s>=2?'r':'g')+k,s<2);
+ q+=path("M600 300 H980 V337",col,width,(s>=2?'r':'g')+k,s<2);
+ q+=path("M600 300 V337",col,width,(s>=2?'r':'g')+k,s<2);
+ if(s===2){q+=dot("M600 269 V300 H220 V337")+dot("M600 269 V337")+dot("M600 269 V300 H980 V337")}
+ }else{
+ // Separate return arrows indicate acknowledgement direction, from replicas toward the engine.
+ q+=path("M220 339 V300 H600",green,3.2)+path("M980 339 V300 H600",green,3.2)+path("M600 339 V272",green,3.2,'r'+k);
+ }
+ xs.forEach((x,i)=>{
+ q+=rect(x-164,340,328,160,"#f5f6f8",a,2.5,15)+txt(x,370,"Worker "+(i+1),24)+txt(x,398,"Replica "+(i+1),26,ink,true);
+ [99,100,101].forEach((n,j)=>{const hit=done&&j===1,bx=x-145+j*98;q+=rect(bx,414,92,47,hit?"#22c55e":"#e2e6ec",hit?green:gray,2.4,7)+txt(bx+46,445,String(n),24,hit?"#fff":ink)});
+ q+=txt(x,486,done?"4 KiB written":"Disk blocks",24,a);
+ if(done){q+=rect(x+12,304,94,30,"#d7fae4","none",0,8)+txt(x+59,326,"ACK ↑",20,"#166534")}
+ });
+ if(s===4){q+=path("M775 226 H875 V66 H804",green,5,'r'+k)+txt(916,154,"OK",28,green,true)}
+ return q+"</svg>";
+}
+
+let current=0,deck=null;
+const page=document.body.dataset.topic;
+function scale(){document.documentElement.style.setProperty("--scale",Math.min(innerWidth/1280,innerHeight/720)*.98)}
+function full(){if(document.fullscreenElement){document.exitFullscreen?.()}else{document.documentElement.requestFullscreen?.()}}
+function go(n){current=Math.max(0,Math.min(steps.length-1,n));renderWrite()}
+function renderWrite(){
+ const i=current,st=steps[i],el=document.getElementById("write-slide");
+ if(!el.querySelector(".stage")){
+ el.innerHTML='<div class="stage"><div class="top"><strong>Write operation</strong>'+topicSelect(0)+'<span class="counter"></span></div><div class="labdiagram"></div><div class="note" aria-live="polite"></div><div class="nav"><button data-write="prev">‹ Previous</button><button data-write="restart">↻ Restart</button><div class="progress"></div><button data-write="full" title="Full screen">⛶</button><button class="next" data-write="next">Next step ›</button></div></div>';
+ el.addEventListener("click",e=>{let b=e.target.closest("[data-write]");if(!b)return;switch(b.dataset.write){case "prev":go(current-1);break;case "next":go(current+1);break;case "restart":go(0);break;case "full":full();break;}});
+ }
+ el.querySelector(".counter").textContent="Step "+(i+1)+" of "+steps.length;
+ el.querySelector(".labdiagram").innerHTML=diagram(i);
+ el.querySelector(".note").innerHTML="<strong>"+(i+1)+". "+st[1]+"</strong>"+st[2];
+ el.querySelector(".progress").innerHTML=steps.map((_,j)=>'<span class="'+(j<=i?'done':'')+'"></span>').join("");
+ el.querySelector('[data-write="prev"]').disabled=i===0;
+ const next=el.querySelector('[data-write="next"]');next.disabled=i===steps.length-1;next.textContent=next.disabled?"Completed ✓":"Next step ›";
+}
+/* Longhorn V1 learning slides: independent local step state, shared deck navigation. */
+const topics=[
+ {id:"thin",title:"Thin provisioning",steps:["Volume provisioned","First 1 GB written","More data written","Logical capacity reached"]},
+ {id:"engine",title:"Engine architecture",steps:["One logical block device","One active engine","Three complete replicas","Physical disks store the data"]},
+ {id:"read",title:"Read operation",steps:["Application requests a block","Engine receives the read","One replica serves the request","Data returns to the engine","Application receives the block"]},
+ {id:"latency",title:"Synchronous write latency",steps:["Parallel write dispatched","First acknowledgement","Second acknowledgement","All active replicas acknowledged"]},
+ {id:"failure",title:"Replica failure",steps:["Three healthy replicas","One replica failed","Two replicas failed","All replicas unavailable"]}
+];
+const state={thin:{step:0,used:0},engine:{step:0},read:{step:0,rep:0},latency:{step:0,ms:[1,2,5]},failure:{step:0,off:[false,false,false]}};
+const xx=[220,600,980], paleBlue="#dbe7fb",palePurple="#ede8fc",paleGreen="#d7fae4",red="#dc2626",orange="#ea580c";
+function svgOpen(id,label){return '<svg class="diagram" viewBox="0 0 1200 510" role="img" aria-label="'+label+'"><defs>'+marker(id+'g',gray)+marker(id+'b',blue)+marker(id+'r',green)+marker(id+'x',red)+'</defs>'}
+function conn(id,d,active,c=blue,animated=false){let m=c===green?'r':c===red?'x':'b';return path(d,active?c:gray,active?5:3,id+(active?m:'g'),!active)+(active&&animated?dot(d):'')}
+function pod(label="Database Pod",sub="Order #1042",active=true){return rect(400,18,400,96,paleBlue,blue,active?4:2.5,16)+txt(600,52,label,30,"#1d3fae",true)+rect(460,63,280,35,"#fff","none",0,7)+txt(600,89,sub,25,"#1d3fae")}
+function engine(sub,active=true){return rect(425,181,350,88,palePurple,purple,active?5:2.5,14)+txt(600,217,"Longhorn Engine",28,"#7025d9",true)+txt(600,248,sub,23,"#7025d9")}
+function blocks(x,hit,off=false){return [99,100,101].map((n,j)=>{let b=x-145+j*98,h=hit&&j===1;return rect(b,414,92,47,h?"#22c55e":"#e2e6ec",h?green:gray,2.4,7)+txt(b+46,445,String(n),24,h?"#fff":off?"#9ca3af":ink)}).join("")}
+function replica(x,i,active,status,off=false){let c=off?red:active?green:gray;return rect(x-164,340,328,160,off?"#fef2f2":active?"#f0fdf4":"#f5f6f8",c,active||off?3.5:2.5,15)+txt(x,370,"Worker "+(i+1),24)+txt(x,398,"Replica "+(i+1),26,ink,true)+blocks(x,active&&!off,off)+txt(x,486,status,22,c,true)}
+function thinDraw(a){
+ let q=svgOpen("thin","Thin provisioning: "+a.used+" GB per replica");
+ q+=rect(350,20,500,91,paleBlue,blue,3,16)+txt(600,57,"One logical volume",30,"#1d3fae",true)+txt(600,89,"10 GB capacity",26,"#1d3fae");
+ q+=txt(600,146,"Application data written: "+a.used+" GB",27,ink,true);
+ xx.forEach((x,i)=>{
+  q+=rect(x-164,177,328,252,"#f5f6f8",gray,2.5,15)+txt(x,212,"Worker "+(i+1),24)+txt(x,244,"Replica "+(i+1),27,ink,true);
+  q+=rect(x-135,270,270,53,"#e2e6ec",gray,2,7);
+  for(let j=0;j<10;j++){let hit=j<a.used;q+=rect(x-130+j*26,275,23,43,hit?green:"#f9fafb",hit?green:"#cbd5e1",1,3)}
+  q+=txt(x,355,a.used+" / 10 GB",30,green,true)+txt(x,397,"Used data / logical limit",21);
+ });
+ q+=txt(600,478,"Total replica data: "+(a.used*3)+" GB",30,green,true);
+ return q+"</svg>";
+}
+function engineDraw(a){
+ const s=a.step;let q=svgOpen("eng","One volume, one active engine, three replicas");
+ [60,440,820].forEach((x,i)=>{q+=rect(x,8,320,494,"#f7f8fa",gray,2,14)+txt(x+160,38,"Worker "+(i+1),24,ink,true)});
+ q+=rect(90,59,260,55,paleBlue,blue,3,10)+txt(220,93,"Database Pod",25,"#1d3fae",true);
+ q+=conn("eng","M220 114 V133",true);
+ q+=rect(90,137,260,54,"#eaf2ff",blue,s===0?5:2,10)+txt(220,160,"Logical block device",22,"#1d3fae",true)+txt(220,182,"10 GB volume",19,"#1d3fae");
+ q+=conn("eng","M220 191 V214",s>=1);
+ q+=rect(90,219,260,72,palePurple,purple,s===1?5:2,10)+txt(220,248,"Longhorn Engine",24,"#7025d9",true)+txt(220,275,"Volume A",21,"#7025d9");
+ xx.forEach((x,i)=>{
+  let d=i===0?"M220 291 V348":"M220 291 V315 H"+x+" V348";
+  q+=conn("eng",d,s>=2,green,s===2);
+  q+=rect(x-128,352,256,63,paleGreen,s>=2?green:gray,s===2?5:2,10)+txt(x,378,"Replica "+(i+1),24,"#166534",true)+txt(x,403,"Full copy",20,"#166534");
+  q+=conn("eng","M"+x+" 415 V438",s>=3,green,s===3);
+  q+=rect(x-92,442,184,43,"#e2e6ec",s>=3?green:gray,s===3?4:2,8)+txt(x,470,"Physical disk",23,ink,true);
+ });
+ q+=txt(600,302,"Network replication",21,s>=2?green:gray,true);
+ return q+"</svg>";
+}
+function readDraw(a){
+ let s=a.step,x=xx[a.rep],q=svgOpen("read","Single replica read, step "+(s+1));
+ q+=pod("Database Pod",s===4?"Order #1042 received":"READ block 100",s===0||s===4);
+ q+=conn("read",s===4?"M600 181 V116":"M600 114 V175",s===1||s===4,blue,s===1||s===4);
+ q+=engine(["Idle","READ received","Reading replica "+(a.rep+1),"Data received","Read completed"][s],s===1||s===3);
+ xx.forEach((rx,i)=>{
+  let selected=i===a.rep, active=selected&&(s===2||s===3);
+  let d=s===3&&selected?"M"+rx+" 339 V300 H600 V272": "M600 269 V300 H"+rx+" V337";
+  if(rx===600)d=s===3&&selected?"M600 339 V272":"M600 269 V337";
+  q+=conn("read",d,active,blue,active);
+  q+=replica(rx,i,selected&&s>=2,selected&&s>=2?(s===2?"Reading block 100":"4 KiB block returned"):"Healthy copy");
+ });
+ return q+"</svg>";
+}
+function latencyDraw(a){
+ const s=a.step,times=[...a.ms].sort((a,b)=>a-b),t=s===0?0:times[s-1],max=times[2];let q=svgOpen("lat","Parallel synchronous replica acknowledgements");
+ q+=rect(425,15,350,72,palePurple,purple,3,14)+txt(600,46,"Longhorn Engine",28,"#7025d9",true)+txt(600,72,s===3?"WRITE completed":"Waiting for active replicas",22,"#7025d9");
+ q+=txt(600,124,"Elapsed: "+t+" ms",29,ink,true);
+ const left=250,w=780;
+ [0,5,10,15,20].forEach(v=>{let x=left+w*v/20;q+=path("M"+x+" 158 V404","#e2e6ec",1)+txt(x,147,v+" ms",19,"#64748b")});
+ a.ms.forEach((v,i)=>{const y=178+i*78,ack=s>0&&v<=t,slow=v===max,c=slow?orange:green;
+ q+=txt(130,y+30,"Replica "+(i+1),25,ink,true)+rect(left,y,w,42,"#f4f4f5","#e2e6ec",1,7)+rect(left,y,w*v/20,42,ack?c:"#dbe7fb",ack?c:blue,2,7)+txt(Math.min(left+w*v/20+42,1062),y+29,v+" ms",20,c,true);
+ q+=txt(1150,y+29,ack?"ACK ✓":"Pending",19,ack?green:"#64748b",true);
+ });
+ const tx=left+w*t/20;q+=path("M"+tx+" 160 V408",blue,3,"",true);
+ q+=rect(280,421,640,73,s===3?paleGreen:"#f4f4f5",s===3?green:"#e2e6ec",2,13)+txt(600,451,"Completion time ≈ max(T1, T2, T3)",27,ink,true)+txt(600,480,max+" ms · illustrative, excludes overhead",23,s===3?green:orange,true);
+ return q+"</svg>";
+}
+function failureDraw(a){
+ const n=a.off.filter(x=>!x).length;let q=svgOpen("fail","Replica failure: "+n+" healthy replicas");
+ q+=rect(400,18,400,96,paleBlue,blue,3,16)+txt(600,52,"Database Pod",30,"#1d3fae",true)+txt(600,87,n?"Read / write available":"I/O unavailable",25,n?green:red,true);
+ q+=conn("fail","M600 114 V175",n>0,blue);
+ q+=engine(n===3?"Healthy":n?"Degraded":"Faulted",true);
+ xx.forEach((x,i)=>{
+  const off=a.off[i],d="M600 269 V300 H"+x+" V337";
+  q+=off?path(d,red,4,"failx",true):conn("fail",d,true,green,n>0);
+  q+=replica(x,i,!off,off?"ERR · Unavailable":"RW · Healthy",off);
+ });
+ return q+"</svg>";
+}
+const drawers={thin:thinDraw,engine:engineDraw,read:readDraw,latency:latencyDraw,failure:failureDraw};
+function describe(id,a){
+ const s=a.step;
+ if(id==="thin")return ["Thin provisioning allocates logical capacity, not all physical data immediately. Each copy currently contains "+a.used+" GB of application data.","Three replicas hold "+(a.used*3)+" GB in total. Filesystem, snapshots and metadata overhead excluded."][s===0?0:1];
+ if(id==="engine")return ["The application uses a single logical device, not three separate disks.","The active V1 engine runs on the node consuming the ordinary RWO volume.","The engine sends writes to participating replicas; each stores a full logical copy.","Replica processes store volume data on their underlying disks."][s];
+ if(id==="read")return ["Assume one 4 KiB block read for order #1042.","The engine receives the request for logical block 100.","Replica "+(a.rep+1)+" serves this read; the other copies are not needed.","The selected replica returns the 4 KiB block to the engine.","The engine completes the read. A later request may use a different replica."][s];
+ if(id==="latency")return ["All three writes begin concurrently. Adjust the replica response times below.","The first acknowledgement arrives; other active replicas may still be pending.","The second acknowledgement arrives; ties may complete together.","The slowest participating replica determines the illustrative completion time."][s];
+ const n=a.off.filter(x=>!x).length;return n===3?"All replicas are healthy. Toggle failures or advance through the scenario.":n===0?"No healthy replica remains; I/O cannot continue.":n+" consistent replica"+(n===1?" remains":"s remain")+". I/O can continue with an operational engine; redundancy is reduced.";
+}
+function topicControls(id,a){
+ if(id==="thin")return '<label class="labctl">Data written <input aria-label="Data written in GB" type="range" min="0" max="10" value="'+a.used+'" data-input="thin"> <output>'+a.used+' GB</output></label>';
+ if(id==="read")return '<div class="labctl">Serving replica: '+[0,1,2].map(i=>'<button data-rep="'+i+'" aria-pressed="'+(a.rep===i)+'" class="'+(a.rep===i?"picked":"")+'">R'+(i+1)+'</button>').join("")+' <button data-cycle="read">Next read ↻</button></div>';
+ if(id==="latency")return '<div class="labctl">'+a.ms.map((v,i)=>'<label>R'+(i+1)+' <input aria-label="Replica '+(i+1)+' response time" type="range" min="1" max="20" value="'+v+'" data-lat="'+i+'"> <output>'+v+' ms</output></label>').join("")+'</div>';
+ if(id==="failure")return '<div class="labctl">'+a.off.map((v,i)=>'<label><input type="checkbox" data-fail="'+i+'" '+(v?"checked":"")+'> Fail R'+(i+1)+'</label>').join("")+'<span class="labhint">Scenario toggles, not a recovery procedure.</span></div>';
+ return '<div class="labctl labhint">Traditional V1 replicated RWO volume · illustrative placement</div>';
+}
+
+const pages=[{label:"Write operation",url:"index.html"},...topics.map(t=>({label:t.title,url:({thin:"thin-provisioning.html",engine:"engine-architecture.html",read:"read-operation.html",latency:"write-latency.html",failure:"replica-failure.html"})[t.id]}))];
+function topicSelect(selected){return '<label class="topic-select"><span>Topic</span> <select aria-label="Choose presentation topic" data-topic-select>'+pages.map((p,i)=>'<option value="'+p.url+'" '+(i===selected?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>'}
+function resetTopic(id){if(id==="thin")state.thin={step:0,used:0};if(id==="engine")state.engine={step:0};if(id==="read")state.read={step:0,rep:0};if(id==="latency")state.latency={step:0,ms:[1,2,5]};if(id==="failure")state.failure={step:0,off:[false,false,false]};renderTopic(id)}
+function setTopicStep(id,n){let a=state[id],t=topics.find(x=>x.id===id);a.step=Math.max(0,Math.min(t.steps.length-1,n));if(id==="thin")a.used=[0,1,5,10][a.step];if(id==="failure")a.off=[0,1,2].map(i=>i<a.step);renderTopic(id)}
+function renderTopic(id,keepControls=false){
+ const t=topics.find(x=>x.id===id),a=state[id],el=document.getElementById("topic-"+id),i=topics.indexOf(t)+1,s=a.step;
+ const heading=id==="thin"?"Logical capacity vs physical data":id==="failure"?["Healthy","Degraded — two copies","Degraded — one copy","Faulted"][s]:t.steps[s];
+ if(!el.querySelector(".stage")){
+ el.innerHTML='<div class="stage"><div class="top"><strong>'+t.title+'</strong>'+topicSelect(i)+'<span class="counter"></span></div><div class="labdiagram"></div><div class="labcontrols"></div><div class="note" aria-live="polite"></div><div class="nav"><button data-act="prev">‹ Previous</button><button data-act="restart">↻ Restart</button><div class="progress"></div><button data-act="full" title="Full screen">⛶</button><button class="next" data-act="next">Next step ›</button></div></div>';
+ el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const k=b.dataset.act;if(k==="prev")setTopicStep(id,state[id].step-1);if(k==="next")setTopicStep(id,state[id].step+1);if(k==="restart")resetTopic(id);if(k==="full")full();if(b.hasAttribute("data-rep")){state.read.rep=Number(b.dataset.rep);state.read.step=0;renderTopic(id)}if(b.hasAttribute("data-cycle")){state.read.rep=(state.read.rep+1)%3;state.read.step=0;renderTopic(id)}});
+ el.addEventListener("input",e=>{const x=e.target,a=state[id];if(x.dataset.input==="thin"){a.used=Number(x.value);a.step=a.used===0?0:a.used<5?1:a.used<10?2:3;x.parentElement.querySelector("output").value=a.used+" GB";renderTopic(id,true)}if(x.hasAttribute("data-lat")){a.ms[Number(x.dataset.lat)]=Number(x.value);x.parentElement.querySelector("output").value=x.value+" ms";renderTopic(id,true)}if(x.hasAttribute("data-fail")){a.off[Number(x.dataset.fail)]=x.checked;a.step=a.off.filter(Boolean).length;renderTopic(id,true)}});
+ }
+ el.querySelector(".counter").textContent="Step "+(s+1)+" of "+t.steps.length;
+ el.querySelector(".labdiagram").innerHTML=drawers[id](a);
+ if(!keepControls)el.querySelector(".labcontrols").innerHTML=topicControls(id,a);
+ el.querySelector(".note").innerHTML="<strong>"+(s+1)+". "+heading+"</strong>"+describe(id,a);
+ el.querySelector(".progress").innerHTML=t.steps.map((_,j)=>'<span class="'+(j<=s?'done':'')+'"></span>').join("");
+ el.querySelector('[data-act="prev"]').disabled=s===0;
+ el.querySelector('[data-act="next"]').disabled=s===t.steps.length-1;
+
+}
+
+const root=document.getElementById("slides"),section=document.createElement("section");
+section.className="active";
+if(page==="write"){section.id="write-slide";root.append(section);renderWrite()}
+else {const t=topics.find(x=>x.id===page);if(!t)throw Error("Unknown topic: "+page);section.id="topic-"+page;root.append(section);renderTopic(page)}
+root.addEventListener("change",e=>{if(e.target.hasAttribute("data-topic-select"))location.assign(e.target.value)});
+addEventListener("resize",scale);scale();
+addEventListener("keydown",e=>{
+ if(e.target.closest("input,select,button,textarea,[contenteditable]")||e.altKey||e.ctrlKey||e.metaKey)return;
+ const step=page==="write"?current:state[page].step;
+ if(["ArrowRight","ArrowDown"," "].includes(e.key)){e.preventDefault();page==="write"?go(step+1):setTopicStep(page,step+1)}
+ else if(["ArrowLeft","ArrowUp"].includes(e.key)){e.preventDefault();page==="write"?go(step-1):setTopicStep(page,step-1)}
+ else if(e.key==="Home"){e.preventDefault();page==="write"?go(0):resetTopic(page)}
+ else if(e.key.toLowerCase()==="f")full();
+});
+async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{width:1280,height:720,margin:.02,controls:false,progress:false,hash:false,transition:"none",center:false,keyboard:false,touch:false});await d.initialize();deck=d;document.body.classList.remove("fallback")}catch(e){document.body.classList.add("fallback");deck=null}}
+if(typeof Reveal!=="undefined")startReveal();
