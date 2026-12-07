@@ -48,7 +48,7 @@ function go(n){current=Math.max(0,Math.min(steps.length-1,n));renderWrite()}
 function renderWrite(){
  const i=current,st=steps[i],el=document.getElementById("write-slide");
  if(!el.querySelector(".stage")){
- el.innerHTML='<div class="stage"><div class="top"><strong>Write operation</strong>'+topicSelect(0)+'<span class="counter"></span></div><div class="labdiagram"></div><div class="note" aria-live="polite"></div><div class="nav"><button data-write="prev">‹ Previous</button><button data-write="restart">↻ Restart</button><div class="progress"></div><button data-write="full" title="Full screen">⛶</button><button class="next" data-write="next">Next step ›</button></div></div>';
+ el.innerHTML='<div class="stage"><div class="top"><strong>Write operation</strong>'+topicSelect(pages.findIndex(p=>p.id===page))+'<span class="counter"></span></div><div class="labdiagram"></div><div class="note" aria-live="polite"></div><div class="nav"><button data-write="prev">‹ Previous</button><button data-write="restart">↻ Restart</button><div class="progress"></div><button data-write="full" title="Full screen">⛶</button><button class="next" data-write="next">Next step ›</button></div></div>';
  el.addEventListener("click",e=>{let b=e.target.closest("[data-write]");if(!b)return;switch(b.dataset.write){case "prev":go(current-1);break;case "next":go(current+1);break;case "restart":go(0);break;case "full":full();break;}});
  }
  el.querySelector(".counter").textContent="Step "+(i+1)+" of "+steps.length;
@@ -168,7 +168,7 @@ const pages=chapters.flatMap(ch=>ch.slides.map(s=>({...s,chapter:ch})));
 function pageURL(p){return base+p.path+(embedded?"?embed=1":"")}
 function presenterURL(id){return base+"present.html?topic="+encodeURIComponent(id)}
 function topicSelect(selected){return '<label class="topic-select"><span class="sr-only">Choose topic</span><select aria-label="Choose presentation topic" data-topic-select>'+pages.map((p,i)=>'<option value="'+pageURL(p)+'" '+(i===selected?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>'}
-function infra(name,x,y,size,color){return icon(name,'x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" style="color:'+color+'"')}
+function infra(name,x,y,size,color){return icon(name,'x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" style="color:'+color+';width:'+size+'px;height:'+size+'px"')}
 function decorate(svg,id){
  let additions="";
  if(["write","read","failure"].includes(id)){
@@ -190,7 +190,7 @@ function renderTopic(id,keepControls=false){
  const t=topics.find(x=>x.id===id),a=state[id],el=document.getElementById("topic-"+id),i=topics.indexOf(t)+1,s=a.step;
  const heading=id==="thin"?"Logical capacity vs physical data":id==="failure"?["Healthy","Degraded — two copies","Degraded — one copy","Faulted"][s]:t.steps[s];
  if(!el.querySelector(".stage")){
- el.innerHTML='<div class="stage"><div class="top"><strong>'+t.title+'</strong>'+topicSelect(i)+'<span class="counter"></span></div><div class="labdiagram"></div><div class="labcontrols"></div><div class="note" aria-live="polite"></div><div class="nav"><button data-act="prev">‹ Previous</button><button data-act="restart">↻ Restart</button><div class="progress"></div><button data-act="full" title="Full screen">⛶</button><button class="next" data-act="next">Next step ›</button></div></div>';
+ el.innerHTML='<div class="stage"><div class="top"><strong>'+t.title+'</strong>'+topicSelect(pages.findIndex(p=>p.id===id))+'<span class="counter"></span></div><div class="labdiagram"></div><div class="labcontrols"></div><div class="note" aria-live="polite"></div><div class="nav"><button data-act="prev">‹ Previous</button><button data-act="restart">↻ Restart</button><div class="progress"></div><button data-act="full" title="Full screen">⛶</button><button class="next" data-act="next">Next step ›</button></div></div>';
  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const k=b.dataset.act;if(k==="prev")setTopicStep(id,state[id].step-1);if(k==="next")setTopicStep(id,state[id].step+1);if(k==="restart")resetTopic(id);if(k==="full")full();if(b.hasAttribute("data-rep")){state.read.rep=Number(b.dataset.rep);state.read.step=0;renderTopic(id)}if(b.hasAttribute("data-cycle")){state.read.rep=(state.read.rep+1)%3;state.read.step=0;renderTopic(id)}});
  el.addEventListener("input",e=>{const x=e.target,a=state[id];if(x.dataset.input==="thin"){a.used=Number(x.value);a.step=a.used===0?0:a.used<5?1:a.used<10?2:3;x.parentElement.querySelector("output").value=a.used+" GB";renderTopic(id,true)}if(x.hasAttribute("data-lat")){a.ms[Number(x.dataset.lat)]=Number(x.value);x.parentElement.querySelector("output").value=x.value+" ms";renderTopic(id,true)}if(x.hasAttribute("data-fail")){a.off[Number(x.dataset.fail)]=x.checked;a.step=a.off.filter(Boolean).length;renderTopic(id,true)}});
  }
@@ -223,7 +223,7 @@ function toggleTheme(){theme=theme==="dark"?"light":"dark";try{localStorage.setI
 themeButton.addEventListener("click",toggleTheme);applyTheme();addEventListener("storage",e=>{if(e.key===themeKey){theme=readTheme();applyTheme()}});
 sidebar.innerHTML='<div class="sidebar-title">CHAPTERS <span>'+pages.length+' topics</span></div>'+chapters.map(ch=>'<details '+(ch.id===activePage.chapter.id?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+pageURL(p)+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
 const sidebarButton=header.querySelector(".sidebar-toggle");
-let collapsed=false;try{collapsed=localStorage.getItem("storage-sidebar")==="closed"}catch(e){}
+let collapsed=matchMedia("(max-width: 850px)").matches;try{const saved=localStorage.getItem("storage-sidebar");if(saved!==null)collapsed=saved==="closed"}catch(e){}
 function setSidebar(){workspace.classList.toggle("sidebar-closed",collapsed);sidebarButton.setAttribute("aria-expanded",String(!collapsed));sidebar.setAttribute("aria-hidden",String(collapsed));requestAnimationFrame(scale)}
 sidebarButton.addEventListener("click",()=>{collapsed=!collapsed;try{localStorage.setItem("storage-sidebar",collapsed?"closed":"open")}catch(e){}setSidebar()});setSidebar();
 document.querySelector(".breadcrumb").innerHTML='<span>Storage</span>'+icon("chevron-right")+'<span>'+activePage.chapter.label+'</span>'+icon("chevron-right")+'<strong>'+activePage.label+'</strong>';
