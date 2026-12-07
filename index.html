@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Longhorn | Write operation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;font-family:Arial,Helvetica,sans-serif;color:#20252c}.reveal{font-family:Arial,Helvetica,sans-serif;color:#20252c}.reveal .slides{text-align:left}.reveal .slides section{padding:0;height:720px}.stage{width:1280px;height:720px;padding:24px 34px 20px;background:white;border:1px solid #e4e6e9;border-radius:20px;display:flex;flex-direction:column;text-align:left}.top{display:flex;align-items:center;justify-content:space-between;font-size:26px;padding:0 12px}.counter{font-size:21px;color:#71757b;font-weight:400}.diagram{flex:1;min-height:0;width:100%;display:block}.note{background:#f4f4f5;padding:13px 20px;border-radius:13px;margin:6px 12px;font-size:22px;line-height:1.35}.note strong{display:block;font-weight:600;font-size:23px;margin-bottom:3px}.nav{display:flex;gap:12px;align-items:center;margin:8px 12px 0}.nav button{cursor:pointer;background:white;border:1px solid #e0e3e7;color:#20252c;border-radius:50px;padding:10px 24px;font:18px Arial,Helvetica,sans-serif}.nav button:disabled{opacity:.35;cursor:default}.nav button.next{background:#20252c;color:#fff;flex:1;border-color:#20252c}.nav button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.progress{display:flex;gap:5px}.progress span{width:20px;height:5px;background:#dce1e8;border-radius:9px}.progress .done{background:#2563eb}.flow-dot{fill:#fff;stroke:#16a34a;stroke-width:2}.fallback .reveal{height:100vh;overflow:hidden}.fallback .slides{position:absolute!important;width:1280px!important;height:720px!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%) scale(var(--scale,1))!important;transform-origin:center!important}.fallback .slides>section{display:none!important;position:absolute!important;inset:0!important;transform:none!important}.fallback .slides>section.active{display:block!important}@media(prefers-reduced-motion:reduce){.flow-dot{display:none}}
+</style></head><body class="fallback"><div class="reveal"><div class="slides" id="slides"></div></div>
+<script>
+const steps=[
+["Idle","Application generates a write","The database generates a 4 KiB block write."],
+["WRITE received","Engine receives the request","The engine receives the block address and its new contents."],
+["Replicating","Engine distributes the write","The same 4 KiB write is sent to all three healthy replicas in parallel."],
+["ACKs received","Replicas acknowledge completion","Each replica completes its write and acknowledges the operation."],
+["Write completed","Engine returns success","The engine completes the block I/O request after the active replicas acknowledge it."]
+];
+const blue="#2563eb", purple="#8955f5", green="#16a34a", gray="#94a3b8", ink="#20252c";
+function rect(x,y,w,h,fill,stroke,sw=2.5,r=12){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>'}
+function txt(x,y,t,size=24,color=ink,bold=false){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="'+(bold?700:400)+'">'+t+'</text>'}
+function path(d,c,w,marker="",dash=false){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" '+(dash?'stroke-dasharray="9 7" ':'')+(marker?'marker-end="url(#'+marker+')"':'')+'/>'}
+function marker(id,color){return '<marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="'+color+'"/></marker>'}
+function dot(d){return '<circle class="flow-dot" r="5"><animateMotion dur="1.6s" repeatCount="indefinite" path="'+d+'"/></circle>'}
+function diagram(s){
+ const k=s+1,done=s>=3, a=done?green:gray;
+ let q='<svg class="diagram" viewBox="0 0 1200 510" role="img" aria-label="Longhorn write operation step '+k+'"><defs>'+marker('g'+k,gray)+marker('b'+k,blue)+marker('r'+k,green)+'</defs>';
+ q+=rect(400,18,400,96,"#dbe7fb",blue,2.7,16)+txt(600,52,"Database Pod",30,"#1d3fae",true)+rect(460,63,280,35,"#fff","none",0,7)+txt(600,89,"Order #1042",25,"#1d3fae");
+ q+=path("M600 114 V175",s?blue:gray,s===1?6:3.5,(s?'b':'g')+k,!s);
+ q+=rect(425,181,350,88,"#ede8fc",purple,s===1?5:2.7,14)+txt(600,217,"Longhorn Engine",28,"#7025d9",true)+txt(600,248,steps[s][0],24,"#7025d9");
+ const xs=[220,600,980], col=s>=2?green:gray, width=s===2?5:3.2;
+ if(!done){
+ q+=path("M600 269 V300 H220 V337",col,width,(s>=2?'r':'g')+k,s<2);
+ q+=path("M600 300 H980 V337",col,width,(s>=2?'r':'g')+k,s<2);
+ q+=path("M600 300 V337",col,width,(s>=2?'r':'g')+k,s<2);
+ if(s===2){q+=dot("M600 269 V300 H220 V337")+dot("M600 269 V337")+dot("M600 269 V300 H980 V337")}
+ }else{
+ // Separate return arrows indicate acknowledgement direction, from replicas toward the engine.
+ q+=path("M220 339 V300 H600",green,3.2)+path("M980 339 V300 H600",green,3.2)+path("M600 339 V272",green,3.2,'r'+k);
+ }
+ xs.forEach((x,i)=>{
+ q+=rect(x-164,340,328,160,"#f5f6f8",a,2.5,15)+txt(x,370,"Worker "+(i+1),24)+txt(x,398,"Replica "+(i+1),26,ink,true);
+ [99,100,101].forEach((n,j)=>{const hit=done&&j===1,bx=x-145+j*98;q+=rect(bx,414,92,47,hit?"#22c55e":"#e2e6ec",hit?green:gray,2.4,7)+txt(bx+46,445,String(n),24,hit?"#fff":ink)});
+ q+=txt(x,486,done?"4 KiB written":"Disk blocks",24,a);
+ if(done){q+=rect(x+12,304,94,30,"#d7fae4","none",0,8)+txt(x+59,326,"ACK ↑",20,"#166534")}
+ });
+ if(s===4){q+=path("M775 226 H875 V66 H804",green,5,'r'+k)+txt(916,154,"OK",28,green,true)}
+ return q+"</svg>";
+}
+document.getElementById("slides").innerHTML=steps.map((st,i)=>'<section id="step-'+(i+1)+'" class="'+(i===0?'active':'')+'"><div class="stage"><div class="top"><strong>Write operation</strong><span class="counter">Step '+(i+1)+' of 5</span></div>'+diagram(i)+'<div class="note"><strong>'+(i+1)+'. '+st[1]+'</strong>'+st[2]+'</div><div class="nav"><button onclick="go('+ (i-1)+')" '+(i===0?'disabled':'')+'>‹ Back</button><button onclick="go(0)" title="Restart">↻ Restart</button><div class="progress">'+steps.map((_,j)=>'<span class="'+(j<=i?'done':'')+'"></span>').join('')+'</div><button onclick="full()" title="Full screen">⛶</button><button class="next" onclick="go('+ (i+1)+')" '+(i===4?'disabled':'')+'>'+(i===4?'Completed ✓':'Next step ›')+'</button></div></div></section>').join('');
+let current=0,deck=null;
+function scale(){document.documentElement.style.setProperty("--scale",Math.min(innerWidth/1280,innerHeight/720)*.98)}
+function go(n){n=Math.max(0,Math.min(4,n));current=n;if(deck){deck.slide(n);return}document.querySelectorAll("#slides>section").forEach((el,i)=>el.classList.toggle("active",i===n))}
+function full(){if(document.fullscreenElement){document.exitFullscreen?.()}else{document.documentElement.requestFullscreen?.()}}
+addEventListener("resize",scale);scale();addEventListener("keydown",e=>{if(deck)return;if(["ArrowRight","ArrowDown"," "].includes(e.key)){e.preventDefault();go(current+1)}else if(["ArrowLeft","ArrowUp"].includes(e.key)){e.preventDefault();go(current-1)}else if(e.key==="Home"){go(0)}else if(e.key.toLowerCase()==="f"){full()}});
+</script><script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js" async onload="startReveal()"></script><script>
+async function startReveal(){try{const d=new Reveal(document.querySelector('.reveal'),{width:1280,height:720,margin:.02,controls:false,progress:false,hash:false,transition:'none',center:false,keyboard:true});await d.initialize();deck=d;document.body.classList.remove('fallback');d.slide(current);d.on('slidechanged',e=>current=e.indexh)}catch(e){document.body.classList.add('fallback');deck=null;go(current)}}
+</script></body></html>
