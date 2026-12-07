@@ -81,3 +81,34 @@ section[id^=topic-] .note{min-height:82px}section[id^=topic-] .nav button{paddin
 [data-theme="dark"] .diagram marker path[fill="#e2e6ec"]{fill:#354357}
 [data-theme="dark"] .diagram [stroke="#cbd5e1"]{stroke:#43536a}
 [data-theme="dark"] .diagram marker path[fill="#cbd5e1"]{fill:#43536a}
+
+/* Unified presenter toolbar — normal links work at every animation step. */
+.stage{padding:24px 34px 22px}
+.top{min-height:44px;gap:14px}.top .topic-select{margin-right:0}.top .slide-number{font-size:15px;letter-spacing:.015em;background:#eef2f7;border-radius:8px;padding:8px 11px;color:#40516a}.top .counter{font-size:17px}
+.top .theme-toggle{border-radius:100px;padding:8px 14px;min-height:38px;font-weight:600;box-shadow:0 1px 2px #0f172a12;transition:background .15s,transform .15s}
+.top .theme-toggle:hover{background:#edf4ff;transform:translateY(-1px)}
+.presentation-footer{display:flex;align-items:center;gap:22px;flex-shrink:0;margin:10px 12px 0;min-height:54px}
+.stage .presentation-footer .nav{margin:0;padding:0;gap:9px;flex:1;min-width:0}
+.presentation-footer .nav button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border-radius:11px;background:#fff;border:1px solid #dce3ed;color:#334155;font:600 16px Arial,sans-serif;white-space:nowrap;box-shadow:0 1px 2px #0f172a0b;transition:background .15s,transform .15s}
+.presentation-footer .nav button:not(:disabled):hover{background:#f1f5f9;transform:translateY(-1px)}
+.presentation-footer .nav button.next{background:#202c40;border-color:#202c40;color:#fff;flex:1}
+.presentation-footer .nav button.next:not(:disabled):hover{background:#344963}
+.presentation-footer .nav button:disabled{opacity:.42;box-shadow:none}
+.presentation-footer .progress{gap:4px}.presentation-footer .progress span{width:12px}
+.presentation-footer .page-nav{position:static;display:flex;align-items:center;gap:9px;flex-shrink:0;height:auto;border-left:1px solid #dce3ed;padding:0 0 0 20px}
+.slide-link{height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #dce3ed;border-radius:11px;padding:0 13px;background:#fff;color:#334155;text-decoration:none!important;font:600 15px Arial,sans-serif;white-space:nowrap;box-shadow:0 1px 2px #0f172a10;transition:background .15s,transform .15s}
+.slide-link svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.slide-link:hover{background:#eef4fd;transform:translateY(-1px)}
+.slide-link.slide-forward{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 3px 9px #2563eb35}
+.slide-link.slide-forward:hover{background:#1d4ed8}
+.slide-link.slide-disabled{opacity:.38;box-shadow:none;cursor:default;transform:none}
+.slide-link:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+.page-count{font:600 16px Arial,sans-serif;color:#334155;min-width:59px;font-variant-numeric:tabular-nums}.page-count span{color:#94a3b8}
+[data-theme="dark"] .top .slide-number{background:#253449;color:#c5d5eb}
+[data-theme="dark"] .presentation-footer .nav button,[data-theme="dark"] .slide-link{background:#202e42;border-color:#40516a;color:#e6edf7}
+[data-theme="dark"] .presentation-footer .nav button.next{background:#b4d2ff;border-color:#b4d2ff;color:#14243b}
+[data-theme="dark"] .presentation-footer .nav button:not(:disabled):hover,[data-theme="dark"] .slide-link:hover{background:#344c6d;color:#fff}
+[data-theme="dark"] .slide-link.slide-forward{background:#60a5fa;border-color:#60a5fa;color:#10243e;box-shadow:0 3px 12px #60a5fa25}
+[data-theme="dark"] .slide-link.slide-forward:hover{background:#93c5fd;color:#10243e}
+[data-theme="dark"] .page-count{color:#d5e0ef}
+[data-theme="dark"] .presentation-footer .page-nav{border-color:#40516a}

@@ -1,3 +1,5 @@
+(()=>{
+"use strict";
 
 const steps=[
 ["Idle","Application generates a write","The database generates a 4 KiB block write."],
@@ -197,23 +199,30 @@ themeButton.type="button";themeButton.className="theme-toggle";
 function applyTheme(){document.documentElement.dataset.theme=theme;themeButton.setAttribute("aria-pressed",String(theme==="dark"));themeButton.title=theme==="dark"?"Switch to light mode (D)":"Switch to dark mode (D)";themeButton.setAttribute("aria-label",themeButton.title);themeButton.innerHTML=theme==="dark"?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg> Light':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z"/></svg> Dark'}
 function toggleTheme(){theme=theme==="dark"?"light":"dark";try{localStorage.setItem(themeKey,theme)}catch(e){}applyTheme()}
 themeButton.addEventListener("click",toggleTheme);
-const top=section.querySelector(".top");
+const headerBar=section.querySelector(".top");
 const slideNumber=document.createElement("span");
 slideNumber.className="slide-number";slideNumber.textContent="Slide "+(pageIndex+1)+" of "+pages.length;
-top.append(slideNumber,themeButton);applyTheme();
+headerBar.append(slideNumber,themeButton);applyTheme();
 
 function navigateTopic(delta){
  const target=pages[pageIndex+delta];
  if(target)location.assign(target.url);
 }
+
 const pageNav=document.createElement("nav");
 pageNav.className="page-nav";
 pageNav.setAttribute("aria-label","Presentation slide navigation");
-pageNav.innerHTML='<span class="page-nav-label">SLIDES</span><button type="button" data-page-dir="-1" aria-label="Previous slide" title="Previous slide (← / Page Up)">‹ <span>Prev</span></button><button type="button" data-page-dir="1" aria-label="Next slide" title="Next slide (→ / Page Down)"><span>Next</span> ›</button>';
-section.querySelector(".stage").append(pageNav);
-pageNav.querySelector('[data-page-dir="-1"]').disabled=pageIndex===0;
-pageNav.querySelector('[data-page-dir="1"]').disabled=pageIndex===pages.length-1;
-pageNav.addEventListener("click",e=>{const b=e.target.closest("[data-page-dir]");if(b&&!b.disabled)navigateTopic(Number(b.dataset.pageDir))});
+const arrow=(direction)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(direction<0?'M15 18l-6-6 6-6':'M9 18l6-6-6-6')+'"/></svg>';
+function pageLink(delta){
+ const target=pages[pageIndex+delta],label=delta<0?"Previous slide":"Next slide";
+ const inside=delta<0?arrow(delta)+'<span>Previous slide</span>':'<span>Next slide</span>'+arrow(delta);
+ return target?'<a class="slide-link '+(delta>0?'slide-forward':'')+'" href="'+target.url+'" title="'+label+': '+target.label+'" aria-label="'+label+': '+target.label+'">'+inside+'</a>':'<span class="slide-link slide-disabled" aria-disabled="true">'+inside+'</span>';
+}
+pageNav.innerHTML=pageLink(-1)+'<span class="page-count" aria-label="Slide '+(pageIndex+1)+' of '+pages.length+'">'+String(pageIndex+1).padStart(2,"0")+' <span>/</span> '+String(pages.length).padStart(2,"0")+'</span>'+pageLink(1);
+const footer=document.createElement("footer");
+footer.className="presentation-footer";
+const stage=section.querySelector(".stage"),animationNav=stage.querySelector(".nav");
+stage.append(footer);footer.append(animationNav,pageNav);
 root.addEventListener("change",e=>{if(e.target.hasAttribute("data-topic-select"))location.assign(e.target.value)});
 
 addEventListener("resize",scale);scale();
@@ -231,3 +240,5 @@ addEventListener("keydown",e=>{
 });
 async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{width:1280,height:720,margin:.02,controls:false,progress:false,hash:false,transition:"none",center:false,keyboard:false,touch:false});await d.initialize();deck=d;document.body.classList.remove("fallback")}catch(e){document.body.classList.add("fallback");deck=null}}
 if(typeof Reveal!=="undefined")startReveal();
+
+})();
