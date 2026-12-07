@@ -188,6 +188,20 @@ if(page==="write"){section.id="write-slide";root.append(section);renderWrite()}
 else {const t=topics.find(x=>x.id===page);if(!t)throw Error("Unknown topic: "+page);section.id="topic-"+page;root.append(section);renderTopic(page)}
 
 const pageIndex=page==="write"?0:topics.findIndex(t=>t.id===page)+1;
+/* Theme preference is shared across all topic pages on this origin. */
+const themeKey="longhorn-presentation-theme";
+function readTheme(){try{const saved=localStorage.getItem(themeKey);if(saved==="dark"||saved==="light")return saved}catch(e){}return matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+let theme=readTheme();
+const themeButton=document.createElement("button");
+themeButton.type="button";themeButton.className="theme-toggle";
+function applyTheme(){document.documentElement.dataset.theme=theme;themeButton.setAttribute("aria-pressed",String(theme==="dark"));themeButton.title=theme==="dark"?"Switch to light mode (D)":"Switch to dark mode (D)";themeButton.setAttribute("aria-label",themeButton.title);themeButton.innerHTML=theme==="dark"?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg> Light':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A9 9 0 0 1 8.5 4 9 9 0 1 0 20 15.5Z"/></svg> Dark'}
+function toggleTheme(){theme=theme==="dark"?"light":"dark";try{localStorage.setItem(themeKey,theme)}catch(e){}applyTheme()}
+themeButton.addEventListener("click",toggleTheme);
+const top=section.querySelector(".top");
+const slideNumber=document.createElement("span");
+slideNumber.className="slide-number";slideNumber.textContent="Slide "+(pageIndex+1)+" of "+pages.length;
+top.append(slideNumber,themeButton);applyTheme();
+
 function navigateTopic(delta){
  const target=pages[pageIndex+delta];
  if(target)location.assign(target.url);
@@ -195,7 +209,7 @@ function navigateTopic(delta){
 const pageNav=document.createElement("nav");
 pageNav.className="page-nav";
 pageNav.setAttribute("aria-label","Presentation slide navigation");
-pageNav.innerHTML='<button data-page-dir="-1" aria-label="Previous slide" title="Previous slide (←)">‹</button><span class="page-count" aria-label="Slide '+(pageIndex+1)+' of '+pages.length+'">'+(pageIndex+1)+' / '+pages.length+'</span><button data-page-dir="1" aria-label="Next slide" title="Next slide (→)">›</button>';
+pageNav.innerHTML='<span class="page-nav-label">SLIDES</span><button type="button" data-page-dir="-1" aria-label="Previous slide" title="Previous slide (← / Page Up)">‹ <span>Prev</span></button><button type="button" data-page-dir="1" aria-label="Next slide" title="Next slide (→ / Page Down)"><span>Next</span> ›</button>';
 section.querySelector(".stage").append(pageNav);
 pageNav.querySelector('[data-page-dir="-1"]').disabled=pageIndex===0;
 pageNav.querySelector('[data-page-dir="1"]').disabled=pageIndex===pages.length-1;
@@ -207,12 +221,13 @@ addEventListener("keydown",e=>{
  if(e.target.closest("input,select,textarea,[contenteditable]")||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.target.closest("button")&&e.key===" ")return;
  const step=page==="write"?current:state[page].step;
- if(e.key==="ArrowRight"){e.preventDefault();navigateTopic(1)}
- else if(e.key==="ArrowLeft"){e.preventDefault();navigateTopic(-1)}
+ if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();navigateTopic(1)}
+ else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();navigateTopic(-1)}
  else if(["ArrowDown"," "].includes(e.key)){e.preventDefault();page==="write"?go(step+1):setTopicStep(page,step+1)}
  else if(e.key==="ArrowUp"){e.preventDefault();page==="write"?go(step-1):setTopicStep(page,step-1)}
  else if(e.key==="Home"){e.preventDefault();page==="write"?go(0):resetTopic(page)}
  else if(e.key.toLowerCase()==="f")full();
+ else if(e.key.toLowerCase()==="d")toggleTheme();
 });
 async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{width:1280,height:720,margin:.02,controls:false,progress:false,hash:false,transition:"none",center:false,keyboard:false,touch:false});await d.initialize();deck=d;document.body.classList.remove("fallback")}catch(e){document.body.classList.add("fallback");deck=null}}
 if(typeof Reveal!=="undefined")startReveal();
