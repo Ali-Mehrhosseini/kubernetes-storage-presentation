@@ -186,13 +186,31 @@ const root=document.getElementById("slides"),section=document.createElement("sec
 section.className="active";
 if(page==="write"){section.id="write-slide";root.append(section);renderWrite()}
 else {const t=topics.find(x=>x.id===page);if(!t)throw Error("Unknown topic: "+page);section.id="topic-"+page;root.append(section);renderTopic(page)}
+
+const pageIndex=page==="write"?0:topics.findIndex(t=>t.id===page)+1;
+function navigateTopic(delta){
+ const target=pages[pageIndex+delta];
+ if(target)location.assign(target.url);
+}
+const pageNav=document.createElement("nav");
+pageNav.className="page-nav";
+pageNav.setAttribute("aria-label","Presentation slide navigation");
+pageNav.innerHTML='<button data-page-dir="-1" aria-label="Previous slide" title="Previous slide (←)">‹</button><span class="page-count" aria-label="Slide '+(pageIndex+1)+' of '+pages.length+'">'+(pageIndex+1)+' / '+pages.length+'</span><button data-page-dir="1" aria-label="Next slide" title="Next slide (→)">›</button>';
+section.querySelector(".stage").append(pageNav);
+pageNav.querySelector('[data-page-dir="-1"]').disabled=pageIndex===0;
+pageNav.querySelector('[data-page-dir="1"]').disabled=pageIndex===pages.length-1;
+pageNav.addEventListener("click",e=>{const b=e.target.closest("[data-page-dir]");if(b&&!b.disabled)navigateTopic(Number(b.dataset.pageDir))});
 root.addEventListener("change",e=>{if(e.target.hasAttribute("data-topic-select"))location.assign(e.target.value)});
+
 addEventListener("resize",scale);scale();
 addEventListener("keydown",e=>{
- if(e.target.closest("input,select,button,textarea,[contenteditable]")||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.target.closest("input,select,textarea,[contenteditable]")||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.target.closest("button")&&e.key===" ")return;
  const step=page==="write"?current:state[page].step;
- if(["ArrowRight","ArrowDown"," "].includes(e.key)){e.preventDefault();page==="write"?go(step+1):setTopicStep(page,step+1)}
- else if(["ArrowLeft","ArrowUp"].includes(e.key)){e.preventDefault();page==="write"?go(step-1):setTopicStep(page,step-1)}
+ if(e.key==="ArrowRight"){e.preventDefault();navigateTopic(1)}
+ else if(e.key==="ArrowLeft"){e.preventDefault();navigateTopic(-1)}
+ else if(["ArrowDown"," "].includes(e.key)){e.preventDefault();page==="write"?go(step+1):setTopicStep(page,step+1)}
+ else if(e.key==="ArrowUp"){e.preventDefault();page==="write"?go(step-1):setTopicStep(page,step-1)}
  else if(e.key==="Home"){e.preventDefault();page==="write"?go(0):resetTopic(page)}
  else if(e.key.toLowerCase()==="f")full();
 });

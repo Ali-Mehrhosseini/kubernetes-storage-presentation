@@ -10,3 +10,13 @@ section[id^=topic-] .note{min-height:82px}section[id^=topic-] .nav button{paddin
 
 
 #write-slide .note{min-height:82px}
+
+/* Slide-level navigation is visually separate from animation-step controls. */
+.stage{position:relative;padding-bottom:24px}
+.stage .nav{padding-right:154px}
+.page-nav{position:absolute;right:46px;bottom:24px;display:flex;align-items:center;gap:8px;height:43px;border-left:1px solid #e0e3e7;padding-left:14px}
+.page-nav button{width:38px;height:38px;border:1px solid #dce1e8;border-radius:9px;background:#fff;color:#2563eb;font:32px/30px Arial,sans-serif;cursor:pointer;padding:0}
+.page-nav button:hover:not(:disabled){background:#eaf2ff;border-color:#2563eb}
+.page-nav button:disabled{opacity:.28;cursor:default}
+.page-nav button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+.page-count{font:16px Arial,sans-serif;color:#71757b;white-space:nowrap;min-width:40px;text-align:center}
