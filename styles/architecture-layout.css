@@ -1,0 +1,26 @@
+
+/* Shared diagram workspace. All layout changes preserve the underlying slide state. */
+.arch-split{--arch-ratio:.7;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
+.arch-pane{display:flex;flex-direction:column;min-height:0;min-width:0;flex:var(--arch-ratio) 1 0;overflow:hidden}
+.arch-tools{height:35px;min-height:35px;display:flex;align-items:center;gap:4px;padding:0 2px 4px;color:var(--muted)}
+.arch-kicker,.arch-explanation-head>span{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;font-weight:700;letter-spacing:.11em;color:var(--subtle)}
+.arch-kicker .lucide-icon,.arch-explanation-head .lucide-icon{width:15px;height:15px}
+.arch-tool-spacer{flex:1}.arch-btn{width:29px;height:28px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--muted);padding:0;transition:background .12s,border-color .12s,color .12s}
+.arch-btn .lucide-icon{width:16px;height:16px}.arch-btn:hover,.arch-btn[aria-pressed=true]{background:var(--active);color:var(--focus);border-color:var(--focus)}
+.arch-zoom{min-width:47px;font-size:12px;font-variant-numeric:tabular-nums;text-align:center}.arch-separator{height:20px;width:1px;background:var(--border);margin:0 3px}
+.arch-pane .labdiagram{flex:1;min-height:0;overflow:hidden;touch-action:none;position:relative;user-select:none;border:1px solid var(--border);border-radius:4px;background:var(--surface)}
+.arch-pane .labdiagram svg.diagram{width:100%;height:100%;display:block;max-height:none;max-width:none}
+.arch-pane .labdiagram.pan-enabled{cursor:grab}.arch-pane .labdiagram.dragging{cursor:grabbing}
+.arch-divider{height:12px;min-height:12px;display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none}
+.arch-divider span{width:46px;height:4px;border-radius:4px;background:var(--border);transition:background .12s}
+.arch-divider:hover span,.arch-divider:focus-visible span{background:var(--brand)}
+.arch-explanation{flex:calc(1 - var(--arch-ratio)) 1 0;display:flex;flex-direction:column;min-height:0;overflow:auto;background:var(--surface-muted);border:1px solid var(--border);border-radius:4px}
+.arch-explanation-head{display:flex;justify-content:space-between;align-items:center;padding:5px 10px 0;flex-shrink:0}
+.arch-explanation .note{flex:1;min-height:0;margin:0;padding:7px 12px 10px;border:0;border-radius:0;background:transparent;font-size:18px;overflow:auto}.arch-explanation .note strong{font-size:20px}
+.arch-split[data-mode=architecture] .arch-pane,.arch-split[data-mode=explanation] .arch-explanation{flex:1}
+.arch-split[data-mode=architecture] .arch-explanation,.arch-split[data-mode=architecture] .arch-divider,.arch-split[data-mode=explanation] .arch-pane,.arch-split[data-mode=explanation] .arch-divider{display:none}
+.arch-split[data-mode=explanation] .arch-explanation .note{font-size:27px;padding:30px;max-width:1000px}.arch-split[data-mode=explanation] .arch-explanation .note strong{font-size:34px;margin-bottom:12px}
+.arch-split[data-mode=explanation] .arch-explanation-head{padding:10px 14px}
+.stage>.labcontrols{order:2}.stage>.presentation-footer{order:3}.stage>.arch-split{order:1}
+.deck-viewport:fullscreen{width:100vw;height:100vh;background:var(--bg)}.deck-viewport:fullscreen .stage{border:0;border-radius:0}
+@media print{.arch-tools,.arch-divider,.arch-explanation-head{display:none}.arch-explanation{overflow:visible}}

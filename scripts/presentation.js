@@ -236,6 +236,7 @@ function pageLink(delta){const target=pages[pageIndex+delta],label=delta<0?"Prev
 pageNav.innerHTML='<span class="page-nav-label">SLIDES</span>'+pageLink(-1)+'<span class="page-count">'+(pageIndex+1)+' / '+pages.length+'</span>'+pageLink(1);
 const footer=document.createElement("footer");footer.className="presentation-footer";
 const stage=section.querySelector(".stage"),animationNav=stage.querySelector(".nav");stage.append(footer);footer.append(animationNav,pageNav);
+if(window.StorageLayout)window.StorageLayout.attach(stage);
 const key=page==="write"?"data-write":"data-act";
 buttonIcon(animationNav.querySelector('['+key+'="prev"]'),"chevron-left","Previous");buttonIcon(animationNav.querySelector('['+key+'="restart"]'),"rotate-ccw","");
 const restart=animationNav.querySelector('['+key+'="restart"]');restart.setAttribute("aria-label","Restart animation");restart.title="Restart animation";
