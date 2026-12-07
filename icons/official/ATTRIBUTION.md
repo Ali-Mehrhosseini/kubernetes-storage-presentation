@@ -12,3 +12,15 @@ Kubernetes Icons Set: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; s
 - `icons/official/kubernetes/api.svg`: https://github.com/kubernetes/community/blob/HEAD/icons/svg/control_plane_components/labeled/api.svg (blob `e93ac6c0b8237889547f84cec420cbfaedef9c41`) — CC BY 4.0
 - `icons/official/cncf/longhorn.svg`: https://github.com/cncf/artwork/blob/HEAD/projects/longhorn/icon/color/longhorn-icon-color.svg (blob `44ee9a768d1ecafb62ec8fcd67224096994462d9`) — CNCF project mark; Linux Foundation trademark guidelines
 - `icons/official/cncf/rook.svg`: https://github.com/cncf/artwork/blob/HEAD/projects/rook/icon/color/rook-icon-color.svg (blob `7a44dd4f5232081518b3d7cab66e380f0677b7f9`) — CNCF project mark; Linux Foundation trademark guidelines
+
+## AWS architecture artwork
+
+AWS product artwork for architecture illustrations. Source copies retrieved from a public AWS icon-package mirror; not independently verified as the current AWS release. Official download and usage guidance: https://aws.amazon.com/architecture/icons/. No vendor endorsement implied.
+
+- `icons/official/aws/ec2.svg`: https://github.com/AwesomeLogos/aws-icons/blob/HEAD/docs/images/Architecture-Service-Icons/Arch_Compute/64/Arch_Amazon-EC2_64.svg (blob `31a57ec3ed5c7cffa230f8db729795e352269709`)
+- `icons/official/aws/eks.svg`: https://github.com/AwesomeLogos/aws-icons/blob/HEAD/docs/images/Architecture-Service-Icons/Arch_Containers/64/Arch_Amazon-EKS-Cloud_64.svg (blob `2ffe358fefb4adcc669cedd09e565b68f73087d2`)
+- `icons/official/aws/ebs.svg`: https://github.com/AwesomeLogos/aws-icons/blob/HEAD/docs/images/Architecture-Service-Icons/Arch_Storage/64/Arch_Amazon-Elastic-Block-Store_64.svg (blob `f68c7d2bd195671be6fe9dcbf5fed99799f3c87a`)
+- `icons/official/aws/s3.svg`: https://github.com/AwesomeLogos/aws-icons/blob/HEAD/docs/images/Architecture-Service-Icons/Arch_Storage/64/Arch_Amazon-Simple-Storage-Service_64.svg (blob `a562fe1f689c3e0471b4c45b3d1b26925eac1742`)
+- `icons/official/aws/iam.svg`: https://github.com/AwesomeLogos/aws-icons/blob/HEAD/docs/images/Architecture-Service-Icons/Arch_Security-Identity-Compliance/64/Arch_AWS-Identity-and-Access-Management_64.svg (blob `135ff86fbcae3a0e0ad89fbbfb35cdde8e14a22b`)
+- `icons/official/aws/elb.svg`: https://github.com/AwesomeLogos/aws-icons/blob/HEAD/docs/images/Architecture-Service-Icons/Arch_Networking-Content-Delivery/64/Arch_Elastic-Load-Balancing_64.svg (blob `76c495be1468ce53cd291b7dda5ab1bfb21649a2`)
+- `icons/official/aws/vpc.svg`: https://github.com/AwesomeLogos/aws-icons/blob/HEAD/docs/images/Architecture-Service-Icons/Arch_Networking-Content-Delivery/64/Arch_Amazon-Virtual-Private-Cloud_64.svg (blob `9aef6eddb1283822ca80ef8a76805eb19e4aae3a`)

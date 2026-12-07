@@ -8,5 +8,12 @@ window.StorageOfficialIcons={
   "kubernetes/control-plane": "icons/official/kubernetes/control-plane.svg",
   "kubernetes/api": "icons/official/kubernetes/api.svg",
   "cncf/longhorn": "icons/official/cncf/longhorn.svg",
-  "cncf/rook": "icons/official/cncf/rook.svg"
+  "cncf/rook": "icons/official/cncf/rook.svg",
+  "aws/ec2": "icons/official/aws/ec2.svg",
+  "aws/eks": "icons/official/aws/eks.svg",
+  "aws/ebs": "icons/official/aws/ebs.svg",
+  "aws/s3": "icons/official/aws/s3.svg",
+  "aws/iam": "icons/official/aws/iam.svg",
+  "aws/elb": "icons/official/aws/elb.svg",
+  "aws/vpc": "icons/official/aws/vpc.svg"
 };
