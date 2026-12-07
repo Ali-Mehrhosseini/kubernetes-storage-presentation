@@ -22,3 +22,14 @@ Create an HTML slide in the appropriate chapter directory using the shared shell
 Left/right or Page Up/Down: slide. Up/down or Space: animation step. Home: restart. D: theme. F: presentation mode. In presenter mode, use the outer fullscreen control to keep fullscreen while changing topics.
 
 Visual references: https://kubernetes.io/docs/home/ and https://lucide.dev/icons/.
+
+## Architecture application framework
+
+- `scripts/core/layout.js` + `styles/architecture-layout.css`: shared 70/30 diagram/explanation split, drag/keyboard resizing, SVG viewBox zoom/pan/fit, explanation-only and native fullscreen architecture view. Layout state is separate from step state.
+- `scripts/components/catalog.js`: 54 semantic types for Kubernetes, Longhorn, Ceph, AWS, S3, MinIO, networking and multi-cluster diagrams.
+- `scripts/components/architecture.js`: fixed-position SVG renderer for nodes, nested boundaries, labeled management/data/response/failure/recovery/hash flows, packet animation, legends and official-icon lookup. `styles/components.css` defines technology palettes and traffic semantics.
+- `icons/official/`: 17 source-tracked upstream SVGs and attribution. Unavailable icons use custom schematic glyphs. AWS files are from a public distribution mirror; see attribution for sources and release limitations.
+- `scripts/lessons/longhorn-control-data.js`: first declarative lesson. Register via `window.StorageLessons[id]`, with `steps`, `notes` (array or function), `initial()`, `render(state, root)` and optional controls. Optional `onStep(state, step)`, `onAction(state, action, value)` and `onInput(state, key, value)` allow interactive simulations using data-lesson-action and data-lesson-input attributes. Native Reveal.js fragment indices synchronize with animation steps for registered lessons. Existing six simulations remain compatible through their original renderers.
+- Layout shortcuts: +/− zoom; 0 reset while the slide has focus. Drag diagram to pan, drag the divider to resize. Fullscreen architecture keeps the step and slide controls. Presenter mode remains available separately.
+
+The new lesson uses the Longhorn V1 ordinary replicated RWO model and logical controller grouping; it is not an exhaustive pod/process topology. See https://longhorn.io/docs/1.13.0/concepts/ and https://longhorn.io/docs/1.13.0/terminology/. No benchmark values are implied.

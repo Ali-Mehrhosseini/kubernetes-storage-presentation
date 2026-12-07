@@ -1,4 +1,4 @@
-/* Add future slides to this catalog, grouped by chapter. */
+/* Chapter catalog. */
 window.StorageChapters=[
   {
     "id": "kubernetes",
@@ -40,6 +40,11 @@ window.StorageChapters=[
         "id": "failure",
         "label": "Replica failure",
         "path": "slides/longhorn/replica-failure.html"
+      },
+      {
+        "id": "control-data",
+        "label": "Control plane & data plane",
+        "path": "slides/longhorn/control-data.html"
       }
     ]
   },
@@ -50,9 +55,33 @@ window.StorageChapters=[
     "slides": []
   },
   {
+    "id": "aws",
+    "label": "AWS architecture",
+    "icon": "layers",
+    "slides": []
+  },
+  {
+    "id": "s3",
+    "label": "Amazon S3",
+    "icon": "database",
+    "slides": []
+  },
+  {
     "id": "minio",
     "label": "MinIO",
     "icon": "database",
+    "slides": []
+  },
+  {
+    "id": "networking",
+    "label": "Networking",
+    "icon": "network",
+    "slides": []
+  },
+  {
+    "id": "multicluster",
+    "label": "Multi-cluster",
+    "icon": "network",
     "slides": []
   }
 ];
