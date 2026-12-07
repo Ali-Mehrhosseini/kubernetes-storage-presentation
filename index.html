@@ -115,7 +115,7 @@ function readDraw(a){
   let d=s===3&&selected?"M"+rx+" 339 V300 H600 V272": "M600 269 V300 H"+rx+" V337";
   if(rx===600)d=s===3&&selected?"M600 339 V272":"M600 269 V337";
   q+=conn("read",d,active,blue,active);
-  q+=replica(rx,i,selected&&s>=2,selected&&s>=2?"4 KiB block returned":"Healthy copy");
+  q+=replica(rx,i,selected&&s>=2,selected&&s>=2?(s===2?"Reading block 100":"4 KiB block returned"):"Healthy copy");
  });
  return q+"</svg>";
 }
@@ -126,8 +126,8 @@ function latencyDraw(a){
  const left=250,w=780;
  [0,5,10,15,20].forEach(v=>{let x=left+w*v/20;q+=path("M"+x+" 158 V404","#e2e6ec",1)+txt(x,147,v+" ms",19,"#64748b")});
  a.ms.forEach((v,i)=>{const y=178+i*78,ack=s>0&&v<=t,slow=v===max,c=slow?orange:green;
- q+=txt(130,y+30,"Replica "+(i+1),25,ink,true)+rect(left,y,w,42,"#f4f4f5","#e2e6ec",1,7)+rect(left,y,w*v/20,42,ack?c:"#dbe7fb",ack?c:blue,2,7)+txt(left+w*v/20+46,y+29,v+" ms",22,c,true);
- q+=txt(1120,y+29,ack?"ACK ✓":"Pending",20,ack?green:"#64748b",true);
+ q+=txt(130,y+30,"Replica "+(i+1),25,ink,true)+rect(left,y,w,42,"#f4f4f5","#e2e6ec",1,7)+rect(left,y,w*v/20,42,ack?c:"#dbe7fb",ack?c:blue,2,7)+txt(Math.min(left+w*v/20+42,1062),y+29,v+" ms",20,c,true);
+ q+=txt(1150,y+29,ack?"ACK ✓":"Pending",19,ack?green:"#64748b",true);
  });
  const tx=left+w*t/20;q+=path("M"+tx+" 160 V408",blue,3,"",true);
  q+=rect(280,421,640,73,s===3?paleGreen:"#f4f4f5",s===3?green:"#e2e6ec",2,13)+txt(600,451,"Completion time ≈ max(T1, T2, T3)",27,ink,true)+txt(600,480,max+" ms · illustrative, excludes overhead",23,s===3?green:orange,true);
