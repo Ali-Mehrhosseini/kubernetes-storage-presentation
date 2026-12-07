@@ -33,3 +33,10 @@ Visual references: https://kubernetes.io/docs/home/ and https://lucide.dev/icons
 - Layout shortcuts: +/− zoom; 0 reset while the slide has focus. Drag diagram to pan, drag the divider to resize. Fullscreen architecture keeps the step and slide controls. Presenter mode remains available separately.
 
 The new lesson uses the Longhorn V1 ordinary replicated RWO model and logical controller grouping; it is not an exhaustive pod/process topology. See https://longhorn.io/docs/1.13.0/concepts/ and https://longhorn.io/docs/1.13.0/terminology/. No benchmark values are implied.
+
+## Framework v1.1.0 (adaptive presentation)
+
+- Content-adaptive panel sizing measures actual SVG and explanation bounds across a slide's stages. A stable union viewBox avoids jumping layouts between stages; drag the divider to override per topic and press A to restore automatic sizing.
+- Presenter mode uses auto-hiding, non-layout-consuming controls. Move the pointer near the slide edge, tap, focus controls or press H to reveal them. Essential simulation inputs remain visible. Study mode retains compact controls.
+- M maximizes/restores the architecture; T toggles the technical panel; E selects explanation-only mode; +/− zoom; 0 reset; A auto layout; H show/hide controls. Existing slide and stage keys are unchanged.
+- No new technical content or stages. The prior seven topics and original root URLs remain available. Diagram geometry only was refined for icon spacing and arrow visibility.

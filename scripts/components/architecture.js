@@ -21,7 +21,7 @@ function flow(o){const kinds={management:"management",data:"data",response:"resp
  if(o.label&&o.lx!==undefined)q+=label(o.lx,o.ly,o.label,"arch-flow-label","middle");
  return q+"</g>";
 }
-function defs(){return '<defs>'+["management","data","response","failure","recovery","hash","idle"].map(k=>'<marker id="arch-arrow-'+k+'" class="arch-marker-'+k+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z"/></marker>').join("")+'</defs>'}
+function defs(){return '<defs>'+["management","data","response","failure","recovery","hash","idle"].map(k=>'<marker id="arch-arrow-'+k+'" class="arch-marker-'+k+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z"/></marker>').join("")+'</defs>'}
 function legend(items,x=24,y=490){return '<g class="arch-legend">'+items.map((i,n)=>{let xx=x+n*230;return '<g class="arch-flow arch-flow-'+esc(i.kind)+'"><path class="arch-wire" d="M'+xx+' '+y+'h36"/>'+label(xx+45,y+5,i.label,"arch-sub")+'</g>'}).join("")+"</g>"}
 function render(model,root="./"){const size=model.viewBox||[0,0,1200,510],nodes=model.nodes||[],flows=model.flows||[];return '<svg class="diagram architecture-scene" xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(" ")+'" role="img" aria-label="'+esc(model.title||"Architecture")+'">'+defs()+nodes.filter(isBoundary).map(n=>component(n,root)).join("")+flows.map(flow).join("")+nodes.filter(n=>!isBoundary(n)).map(n=>component(n,root)).join("")+(model.legend?legend(model.legend,model.legendX,model.legendY):"")+'</svg>'}
 window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc};

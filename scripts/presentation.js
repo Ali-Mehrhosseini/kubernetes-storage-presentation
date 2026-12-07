@@ -12,7 +12,7 @@ const blue="#326CE5", purple="#8955f5", green="#16a34a", gray="#94a3b8", ink="#2
 function rect(x,y,w,h,fill,stroke,sw=2.5,r=12){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>'}
 function txt(x,y,t,size=24,color=ink,bold=false){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="'+(bold?700:400)+'">'+t+'</text>'}
 function path(d,c,w,marker="",dash=false){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" '+(dash?'stroke-dasharray="9 7" ':'')+(marker?'marker-end="url(#'+marker+')"':'')+'/>'}
-function marker(id,color){return '<marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="'+color+'"/></marker>'}
+function marker(id,color){return '<marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="'+color+'"/></marker>'}
 function dot(d){return '<circle class="flow-dot" r="5"><animateMotion dur="1.6s" repeatCount="indefinite" path="'+d+'"/></circle>'}
 function diagram(s){
  const k=s+1,done=s>=3, a=done?green:gray;
@@ -94,13 +94,13 @@ function engineDraw(a){
  q+=conn("eng","M220 114 V133",true);
  q+=rect(90,137,260,54,"#eaf2ff",blue,s===0?5:2,10)+txt(220,160,"Logical block device",22,"#1d3fae",true)+txt(220,182,"10 GB volume",19,"#1d3fae");
  q+=conn("eng","M220 191 V214",s>=1);
- q+=rect(90,219,260,72,palePurple,purple,s===1?5:2,10)+txt(220,248,"Longhorn Engine",24,"#7025d9",true)+txt(220,275,"Volume A",21,"#7025d9");
+ q+=rect(90,219,260,72,palePurple,purple,s===1?5:2,10)+txt(235,248,"Longhorn Engine",23,"#7025d9",true)+txt(220,275,"Volume A",21,"#7025d9");
  xx.forEach((x,i)=>{
   let d=i===0?"M220 291 V348":"M220 291 V315 H"+x+" V348";
   q+=conn("eng",d,s>=2,green,s===2);
-  q+=rect(x-128,352,256,63,paleGreen,s>=2?green:gray,s===2?5:2,10)+txt(x,378,"Replica "+(i+1),24,"#166534",true)+txt(x,403,"Full copy",20,"#166534");
-  q+=conn("eng","M"+x+" 415 V438",s>=3,green,s===3);
-  q+=rect(x-92,442,184,43,"#e2e6ec",s>=3?green:gray,s===3?4:2,8)+txt(x,470,"Physical disk",23,ink,true);
+  q+=rect(x-128,352,256,50,paleGreen,s>=2?green:gray,s===2?4:2,6)+txt(x,373,"Replica "+(i+1),23,"#166534",true)+txt(x,393,"Full copy",18,"#166534");
+  q+=conn("eng","M"+x+" 402 V443",s>=3,green,s===3);
+  q+=rect(x-92,447,184,40,"#e2e6ec",s>=3?green:gray,s===3?4:2,5)+txt(x,474,"Physical disk",23,ink,true);
  });
  q+=txt(600,302,"Network replication",21,s>=2?green:gray,true);
  return q+"</svg>";
@@ -177,7 +177,7 @@ function decorate(svg,id){
  additions+=infra("box",420,36,32,"#326CE5")+infra("cpu",445,201,30,"#8955f5");
  for(const x of [220,600,980])additions+=infra("server",x-145,350,28,"#94a3b8");
  }else if(id==="engine"){
- additions+=infra("box",99,74,25,"#326CE5")+infra("cpu",98,235,25,"#8955f5");
+ additions+=infra("box",99,74,25,"#326CE5")+infra("cpu",101,235,23,"#8955f5");
  for(const x of [220,600,980])additions+=infra("server",x-145,18,24,"#94a3b8");
  }else if(id==="thin"){
  additions+=infra("database",370,42,38,"#326CE5");
@@ -244,7 +244,13 @@ function pageLink(delta){const target=pages[pageIndex+delta],label=delta<0?"Prev
 pageNav.innerHTML='<span class="page-nav-label">SLIDES</span>'+pageLink(-1)+'<span class="page-count">'+(pageIndex+1)+' / '+pages.length+'</span>'+pageLink(1);
 const footer=document.createElement("footer");footer.className="presentation-footer";
 const stage=section.querySelector(".stage"),animationNav=stage.querySelector(".nav");stage.append(footer);footer.append(animationNav,pageNav);
-if(window.StorageLayout)window.StorageLayout.attach(stage);
+
+if(window.StorageLayout)window.StorageLayout.attach(stage,{topic:page,
+ frames:()=>{if(page==="write")return steps.map((_,i)=>decorate(diagram(i),"write"));const t=topics.find(x=>x.id===page);return t.steps.map((_,i)=>{const a=JSON.parse(JSON.stringify(state[page]));a.step=i;if(page==="thin")a.used=[0,1,5,10][i];if(page==="failure")a.off=[0,1,2].map(j=>j<i);if(custom[page]?.onStep)custom[page].onStep(a,i);return decorate(drawers[page](a),page)})},
+ notes:()=>{if(page==="write")return steps.map((st,i)=>"<strong>"+(i+1)+". "+st[1]+"</strong>"+st[2]);const t=topics.find(x=>x.id===page);return t.steps.map((title,i)=>{const a=JSON.parse(JSON.stringify(state[page]));a.step=i;if(page==="thin")a.used=[0,1,5,10][i];if(page==="failure")a.off=[0,1,2].map(j=>j<i);if(custom[page]?.onStep)custom[page].onStep(a,i);return "<strong>"+(i+1)+". "+title+"</strong>"+describe(page,a)})}
+});
+const hint=document.createElement("div");hint.className="presentation-hint";hint.textContent="H controls · ←/→ slides · ↑/↓ steps";stage.append(hint);
+
 if(custom[page]){const f=document.createElement("div");f.className="arch-fragments";f.setAttribute("aria-hidden","true");f.innerHTML=custom[page].steps.slice(1).map((_,i)=>'<span class="fragment" data-fragment-index="'+i+'"></span>').join("");stage.append(f)}
 document.body.dataset.chapter=activePage.chapter.id;
 const key=page==="write"?"data-write":"data-act";

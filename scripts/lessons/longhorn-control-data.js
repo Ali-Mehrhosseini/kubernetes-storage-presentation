@@ -19,8 +19,8 @@ function render(a,root){
  {id:"app",type:"k8s.pod",x:35,y:191,w:157,h:54,label:"Database",sub:"Order #1042",active:s>=3},
  {id:"device",type:"longhorn.volume",x:220,y:191,w:157,h:54,label:"Block device",sub:"Volume A",active:s>=3},
  ...[0,1,2].map(i=>({id:"im"+i,type:"longhorn.instance-manager",x:33+i*394,y:267,w:346,h:139,label:"Instance Manager",boundary:true,active:s>=2})),
- {id:"engine",type:"longhorn.engine",x:45,y:307,w:157,h:65,label:"Engine",sub:"Volume A",active:s>=2,status:s===4?"active":"normal"},
- ...[0,1,2].map(i=>({id:"r"+i,type:"longhorn.replica",x:i===0?218:45+i*394,y:307,w:i===0?148:300,h:65,label:"Replica "+(i+1),sub:"Volume A",active:s>=2,status:s===4?"active":"normal"})),
+ {id:"engine",type:"longhorn.engine",x:45,y:307,w:148,h:65,label:"Engine",sub:"Volume A",active:s>=2,status:s===4?"active":"normal"},
+ ...[0,1,2].map(i=>({id:"r"+i,type:"longhorn.replica",x:i===0?229:45+i*394,y:307,w:i===0?148:300,h:65,label:"Replica "+(i+1),sub:"Volume A",active:s>=2,status:s===4?"active":"normal"})),
  ...[0,1,2].map(i=>({id:"disk"+i,type:"longhorn.disk",x:113+i*394,y:416,w:185,h:44,label:"Physical disk",active:s===4}))
  ];
  const flows=[
@@ -32,12 +32,12 @@ function render(a,root){
  {path:"M1070 108V142H390V218H378",kind:"management",active:s===3,label:"Attach / mount",lx:1020,ly:137},
  {path:"M192 218H219",kind:"data",active:s===4},
  {path:"M298 245V255H124V306",kind:"data",active:s===4},
- {path:"M202 339H217",kind:"data",active:s===4},
+ {path:"M193 339H225",kind:"data",active:s===4},
  {path:"M124 372V392H591V373",kind:"data",active:s===4},
  {path:"M124 392H985V373",kind:"data",active:s===4},
- {path:"M292 372V415",kind:"data",active:s===4},
- {path:"M589 372V415",kind:"data",active:s===4},
- {path:"M983 372V415",kind:"data",active:s===4}
+ {path:"M300 372V412",kind:"data",active:s===4},
+ {path:"M589 372V412",kind:"data",active:s===4},
+ {path:"M983 372V412",kind:"data",active:s===4}
  ];
  return window.StorageArchitecture.render({title:"Longhorn V1 control plane versus data plane, step "+(s+1),viewBox:[0,0,1200,510],nodes,flows,legend:[{kind:"management",label:"Management / setup"},{kind:"data",label:"Application block I/O"}],legendX:32,legendY:494},root);
 }

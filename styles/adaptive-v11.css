@@ -1,0 +1,53 @@
+
+/* Interactive Architecture Studio v1.1.0 — compact workspace and adaptive presenter. */
+.stage{padding:14px 20px 10px;border:0;border-radius:0;position:relative}
+.top{min-height:40px;padding-bottom:7px;margin-bottom:3px;gap:12px;flex-shrink:0;border-bottom:1px solid var(--border)}
+.top>strong{font-size:32px;line-height:1.13;font-weight:650;letter-spacing:-.025em}
+.top .counter,.slide-number{font-size:14px}.top .topic-select select{padding:5px 8px;max-width:230px;font-size:13px}
+.slide-number{border:0;padding:0}
+.arch-split{min-height:0;overflow:hidden}
+.arch-split[data-orientation=side]{flex-direction:row}
+.arch-split[data-orientation=side] .arch-divider{height:auto;min-height:0;min-width:12px;width:12px;cursor:col-resize}
+.arch-split[data-orientation=side] .arch-divider span{width:3px;height:36px}
+.arch-pane{position:relative}
+.arch-tools{height:30px;min-height:30px;padding:0 0 3px;gap:4px;justify-content:flex-end}
+.arch-tools .arch-kicker{display:none}.arch-tool-spacer{flex:1}
+.arch-btn{width:27px;height:26px;border:0;background:transparent;border-radius:4px}.arch-btn .lucide-icon{width:16px;height:16px}
+.arch-btn:hover,.arch-btn[aria-pressed=true]{background:var(--active);box-shadow:none}
+.arch-zoom{min-width:40px;font-size:12px}.arch-separator{height:17px}
+.arch-pane .labdiagram{border:0;border-radius:0;background:transparent}
+.arch-divider{height:10px;min-height:10px}.arch-divider span{width:32px;height:3px;opacity:.7}
+.arch-explanation{position:relative;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;overflow:auto}
+.arch-explanation-head{position:absolute;top:3px;right:2px;z-index:2;padding:0;pointer-events:none}
+.arch-explanation-head .arch-btn{pointer-events:auto;background:var(--surface)}
+.arch-explanation .note,.arch-measure-note .note{font-size:19px;line-height:1.36;min-height:0;margin:0;padding:7px 40px 5px 3px;border:0;border-radius:0;background:transparent;height:auto;flex:none;overflow:visible}
+.arch-explanation .note strong,.arch-measure-note .note strong{font-size:21px;line-height:1.2;margin-bottom:3px}
+.arch-measure-note,.arch-measure-svg{position:absolute!important;left:-20000px!important;top:0!important;visibility:hidden!important;pointer-events:none!important;height:auto!important;overflow:visible!important;z-index:-1}
+.arch-measure-svg{width:1200px}.arch-measure-svg svg{width:1200px;height:auto;display:block}
+.arch-split[data-orientation=side] .arch-explanation{border-top:0;border-left:1px solid var(--border);padding-left:12px}
+.arch-split[data-mode=explanation] .arch-explanation{border:0}
+.arch-split[data-mode=explanation] .arch-explanation .note{font-size:28px;line-height:1.45;max-width:1040px;padding:32px 55px}
+.arch-split[data-mode=explanation] .arch-explanation .note strong{font-size:34px}
+.labcontrols{min-height:0;flex-shrink:0;padding:2px 0}.labcontrols:empty{display:none}.labctl{font-size:16px;gap:14px}.labhint{font-size:13px}.labctl button{padding:4px 10px;border-radius:4px}
+.presentation-footer{margin:4px 0 0;padding-top:5px;border-top:0;gap:12px;min-height:34px}
+.nav{gap:6px}.nav button{min-height:30px;padding:5px 9px;border-radius:4px;font-size:13px;gap:5px}.nav button.next{min-width:104px}
+.nav button .lucide-icon{width:16px;height:16px}.page-nav{gap:6px;padding-left:12px}.page-nav .icon-btn{width:29px;height:29px;border-radius:4px}
+.page-nav-label{font-size:10px}.page-count{font-size:13px}.progress span{width:14px;height:3px}.progress{gap:4px;margin:0 4px}
+.presentation-hint{display:none;font-size:11px;color:var(--subtle);line-height:1.3;text-align:center;flex:none;order:4;user-select:none}
+body:not(.present-embed) .stage .slide-number{display:none}
+.present-embed .stage,.deck-viewport:fullscreen .stage{padding:12px 19px 10px;background:var(--surface)}
+.present-embed .top,.deck-viewport:fullscreen .top{border:0;padding-bottom:4px;margin-bottom:0}
+.present-embed .top .topic-select,.deck-viewport:fullscreen .top .topic-select{display:none}
+.present-embed .top .counter,.deck-viewport:fullscreen .top .counter{margin-left:auto}
+.present-embed .top .slide-number,.deck-viewport:fullscreen .top .slide-number{display:block;color:var(--subtle)}
+.present-embed .arch-tools,.deck-viewport:fullscreen .arch-tools{position:absolute;top:3px;right:3px;z-index:5;height:30px;min-height:0;padding:2px 5px;background:var(--surface);border:1px solid var(--border);border-radius:5px;box-shadow:0 2px 10px #0f172a10}
+.present-embed .presentation-footer,.deck-viewport:fullscreen .presentation-footer{position:absolute;bottom:2px;left:19px;right:19px;z-index:6;margin:0;padding:3px 6px;min-height:32px;background:var(--surface);border:1px solid var(--border);border-radius:5px;box-shadow:0 2px 12px #0f172a12}
+.present-embed .presentation-hint,.deck-viewport:fullscreen .presentation-hint{display:block;margin-top:3px}
+.present-embed .chrome-ready:not(.chrome-visible) .arch-tools:not(:focus-within),.present-embed .chrome-ready:not(.chrome-visible) .presentation-footer:not(:focus-within),.present-embed .chrome-ready:not(.chrome-visible) .arch-explanation-head:not(:focus-within),.deck-viewport:fullscreen .chrome-ready:not(.chrome-visible) .arch-tools:not(:focus-within),.deck-viewport:fullscreen .chrome-ready:not(.chrome-visible) .presentation-footer:not(:focus-within),.deck-viewport:fullscreen .chrome-ready:not(.chrome-visible) .arch-explanation-head:not(:focus-within){opacity:0;pointer-events:none;transform:translateY(3px)}
+.present-embed .arch-tools,.present-embed .presentation-footer,.present-embed .arch-explanation-head,.deck-viewport:fullscreen .arch-tools,.deck-viewport:fullscreen .presentation-footer,.deck-viewport:fullscreen .arch-explanation-head{transition:opacity .15s,transform .15s}
+.present-embed .chrome-visible .presentation-hint,.deck-viewport:fullscreen .chrome-visible .presentation-hint{visibility:hidden}
+.present-embed .arch-divider span,.deck-viewport:fullscreen .arch-divider span{opacity:0}
+.present-embed .arch-divider:hover span,.present-embed .arch-divider:focus-visible span,.deck-viewport:fullscreen .arch-divider:hover span,.deck-viewport:fullscreen .arch-divider:focus-visible span{opacity:1}
+.site-header{height:52px;flex-basis:52px;padding:0 16px}.brand img{width:29px;height:29px}.brand{font-size:17px}.brand small{font-size:8px}.main-content{padding:9px 14px 5px;gap:5px}.context-bar{min-height:20px}.shortcut-hint{font-size:10px}.chapter-sidebar{flex-basis:220px;padding:16px 10px}.sidebar-closed .chapter-sidebar{flex-basis:0;padding:0}
+@media(max-width:850px){.chapter-sidebar{top:52px}.main-content{padding:5px}.site-header{padding:0 8px}.header-actions{gap:5px}.header-context,.header-divider{display:none}}
+@media(prefers-reduced-motion:reduce){.arch-tools,.presentation-footer,.arch-explanation-head{transition:none!important}}

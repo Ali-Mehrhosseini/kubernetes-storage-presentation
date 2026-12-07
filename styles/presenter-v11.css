@@ -1,0 +1,9 @@
+
+/* Presenter shell: the iframe keeps the full viewport; outer controls only overlay it. */
+body.presenter{position:relative}.presenter-bar{position:absolute;top:7px;right:12px;left:auto;width:auto;height:35px;z-index:10;display:flex;gap:6px;border:1px solid var(--border);border-radius:5px;background:var(--surface);padding:3px 6px;box-shadow:0 2px 12px #0f172a15;transition:opacity .15s,transform .15s}
+.presenter-bar #title,.presenter-bar #position,.presenter-bar #prev,.presenter-bar #next,.presenter-bar .spacer{display:none}
+.presenter-bar .icon-btn{width:28px;height:28px}.presenter-bar .exit-link{font-size:12px;padding:0 5px}
+body.presenter.chrome-ready:not(.chrome-visible) .presenter-bar:not(:focus-within){opacity:0;pointer-events:none;transform:translateY(-3px)}
+body.presenter:fullscreen .presenter-bar{height:35px}
+.presenter iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(prefers-reduced-motion:reduce){.presenter-bar{transition:none}}
