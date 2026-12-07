@@ -1,8 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Longhorn | Write operation</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kubernetes storage | Longhorn interactive lessons</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f9;font-family:Arial,Helvetica,sans-serif;color:#20252c}.reveal{font-family:Arial,Helvetica,sans-serif;color:#20252c}.reveal .slides{text-align:left}.reveal .slides section{padding:0;height:720px}.stage{width:1280px;height:720px;padding:24px 34px 20px;background:white;border:1px solid #e4e6e9;border-radius:20px;display:flex;flex-direction:column;text-align:left}.top{display:flex;align-items:center;justify-content:space-between;font-size:26px;padding:0 12px}.counter{font-size:21px;color:#71757b;font-weight:400}.diagram{flex:1;min-height:0;width:100%;display:block}.note{background:#f4f4f5;padding:13px 20px;border-radius:13px;margin:6px 12px;font-size:22px;line-height:1.35}.note strong{display:block;font-weight:600;font-size:23px;margin-bottom:3px}.nav{display:flex;gap:12px;align-items:center;margin:8px 12px 0}.nav button{cursor:pointer;background:white;border:1px solid #e0e3e7;color:#20252c;border-radius:50px;padding:10px 24px;font:18px Arial,Helvetica,sans-serif}.nav button:disabled{opacity:.35;cursor:default}.nav button.next{background:#20252c;color:#fff;flex:1;border-color:#20252c}.nav button:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.progress{display:flex;gap:5px}.progress span{width:20px;height:5px;background:#dce1e8;border-radius:9px}.progress .done{background:#2563eb}.flow-dot{fill:#fff;stroke:#16a34a;stroke-width:2}.fallback .reveal{height:100vh;overflow:hidden}.fallback .slides{position:absolute!important;width:1280px!important;height:720px!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%) scale(var(--scale,1))!important;transform-origin:center!important}.fallback .slides>section{display:none!important;position:absolute!important;inset:0!important;transform:none!important}.fallback .slides>section.active{display:block!important}@media(prefers-reduced-motion:reduce){.flow-dot{display:none}}
+
+/* Shared visual style, scoped to the new learning components. */
+.labdiagram{flex:1;min-height:0;display:flex;align-items:stretch}.labdiagram .diagram{height:100%;width:100%;flex:1}
+.topic-select{display:flex;align-items:center;gap:8px;font-size:16px;color:#71757b;margin-left:auto;margin-right:18px}.topic-select select{max-width:260px;padding:7px 10px;background:white;border:1px solid #e0e3e7;border-radius:8px;color:#20252c;font:16px Arial,sans-serif}
+.top .counter{white-space:nowrap}.top>strong{white-space:nowrap}.top:has(.topic-select) .counter{order:3}
+.labcontrols{min-height:43px;display:flex;align-items:center;justify-content:center;margin:0 12px}.labctl{display:flex;align-items:center;justify-content:center;gap:18px;font:19px Arial,sans-serif;color:#20252c}.labctl label{display:flex;align-items:center;gap:8px}.labctl input[type=range]{width:152px;accent-color:#2563eb}.labctl input[type=checkbox]{width:20px;height:20px;accent-color:#dc2626}.labctl output{min-width:55px;font-weight:600}.labctl button{background:white;border:1px solid #dce1e8;border-radius:20px;padding:6px 15px;font:17px Arial,sans-serif;cursor:pointer}.labctl button.picked{background:#dbe7fb;color:#1d3fae;border-color:#2563eb}.labhint{font-size:16px;color:#71757b}.labctl :focus-visible,.topic-select :focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+section[id^=topic-] .note{min-height:82px}section[id^=topic-] .nav button{padding:10px 18px;white-space:nowrap}section[id^=topic-] .nav button[data-act^=topic]{border-radius:8px;font-size:16px}
+
 </style></head><body class="fallback"><div class="reveal"><div class="slides" id="slides"></div></div>
 <script>
 const steps=[
@@ -46,9 +54,140 @@ function diagram(s){
 document.getElementById("slides").innerHTML=steps.map((st,i)=>'<section id="step-'+(i+1)+'" class="'+(i===0?'active':'')+'"><div class="stage"><div class="top"><strong>Write operation</strong><span class="counter">Step '+(i+1)+' of 5</span></div>'+diagram(i)+'<div class="note"><strong>'+(i+1)+'. '+st[1]+'</strong>'+st[2]+'</div><div class="nav"><button onclick="go('+ (i-1)+')" '+(i===0?'disabled':'')+'>‹ Back</button><button onclick="go(0)" title="Restart">↻ Restart</button><div class="progress">'+steps.map((_,j)=>'<span class="'+(j<=i?'done':'')+'"></span>').join('')+'</div><button onclick="full()" title="Full screen">⛶</button><button class="next" onclick="go('+ (i+1)+')" '+(i===4?'disabled':'')+'>'+(i===4?'Completed ✓':'Next step ›')+'</button></div></div></section>').join('');
 let current=0,deck=null;
 function scale(){document.documentElement.style.setProperty("--scale",Math.min(innerWidth/1280,innerHeight/720)*.98)}
-function go(n){n=Math.max(0,Math.min(4,n));current=n;if(deck){deck.slide(n);return}document.querySelectorAll("#slides>section").forEach((el,i)=>el.classList.toggle("active",i===n))}
+function go(n){n=Math.max(0,Math.min(document.querySelectorAll('#slides>section').length-1,n));current=n;if(deck){deck.slide(n);return}document.querySelectorAll("#slides>section").forEach((el,i)=>el.classList.toggle("active",i===n))}
 function full(){if(document.fullscreenElement){document.exitFullscreen?.()}else{document.documentElement.requestFullscreen?.()}}
 addEventListener("resize",scale);scale();addEventListener("keydown",e=>{if(deck)return;if(["ArrowRight","ArrowDown"," "].includes(e.key)){e.preventDefault();go(current+1)}else if(["ArrowLeft","ArrowUp"].includes(e.key)){e.preventDefault();go(current-1)}else if(e.key==="Home"){go(0)}else if(e.key.toLowerCase()==="f"){full()}});
+
+/* Longhorn V1 learning slides: independent local step state, shared deck navigation. */
+const topics=[
+ {id:"thin",title:"Thin provisioning",steps:["Volume provisioned","First 1 GB written","More data written","Logical capacity reached"]},
+ {id:"engine",title:"Engine architecture",steps:["One logical block device","One active engine","Three complete replicas","Physical disks store the data"]},
+ {id:"read",title:"Read operation",steps:["Application requests a block","Engine receives the read","One replica serves the request","Data returns to the engine","Application receives the block"]},
+ {id:"latency",title:"Synchronous write latency",steps:["Parallel write dispatched","First acknowledgement","Second acknowledgement","All active replicas acknowledged"]},
+ {id:"failure",title:"Replica failure",steps:["Three healthy replicas","One replica failed","Two replicas failed","All replicas unavailable"]}
+];
+const state={thin:{step:0,used:0},engine:{step:0},read:{step:0,rep:0},latency:{step:0,ms:[1,2,5]},failure:{step:0,off:[false,false,false]}};
+const xx=[220,600,980], paleBlue="#dbe7fb",palePurple="#ede8fc",paleGreen="#d7fae4",red="#dc2626",orange="#ea580c";
+function svgOpen(id,label){return '<svg class="diagram" viewBox="0 0 1200 510" role="img" aria-label="'+label+'"><defs>'+marker(id+'g',gray)+marker(id+'b',blue)+marker(id+'r',green)+marker(id+'x',red)+'</defs>'}
+function conn(id,d,active,c=blue,animated=false){let m=c===green?'r':c===red?'x':'b';return path(d,active?c:gray,active?5:3,id+(active?m:'g'),!active)+(active&&animated?dot(d):'')}
+function pod(label="Database Pod",sub="Order #1042",active=true){return rect(400,18,400,96,paleBlue,blue,active?4:2.5,16)+txt(600,52,label,30,"#1d3fae",true)+rect(460,63,280,35,"#fff","none",0,7)+txt(600,89,sub,25,"#1d3fae")}
+function engine(sub,active=true){return rect(425,181,350,88,palePurple,purple,active?5:2.5,14)+txt(600,217,"Longhorn Engine",28,"#7025d9",true)+txt(600,248,sub,23,"#7025d9")}
+function blocks(x,hit,off=false){return [99,100,101].map((n,j)=>{let b=x-145+j*98,h=hit&&j===1;return rect(b,414,92,47,h?"#22c55e":"#e2e6ec",h?green:gray,2.4,7)+txt(b+46,445,String(n),24,h?"#fff":off?"#9ca3af":ink)}).join("")}
+function replica(x,i,active,status,off=false){let c=off?red:active?green:gray;return rect(x-164,340,328,160,off?"#fef2f2":active?"#f0fdf4":"#f5f6f8",c,active||off?3.5:2.5,15)+txt(x,370,"Worker "+(i+1),24)+txt(x,398,"Replica "+(i+1),26,ink,true)+blocks(x,active&&!off,off)+txt(x,486,status,22,c,true)}
+function thinDraw(a){
+ let q=svgOpen("thin","Thin provisioning: "+a.used+" GB per replica");
+ q+=rect(350,20,500,91,paleBlue,blue,3,16)+txt(600,57,"One logical volume",30,"#1d3fae",true)+txt(600,89,"10 GB capacity",26,"#1d3fae");
+ q+=txt(600,146,"Application data written: "+a.used+" GB",27,ink,true);
+ xx.forEach((x,i)=>{
+  q+=rect(x-164,177,328,252,"#f5f6f8",gray,2.5,15)+txt(x,212,"Worker "+(i+1),24)+txt(x,244,"Replica "+(i+1),27,ink,true);
+  q+=rect(x-135,270,270,53,"#e2e6ec",gray,2,7);
+  for(let j=0;j<10;j++){let hit=j<a.used;q+=rect(x-130+j*26,275,23,43,hit?green:"#f9fafb",hit?green:"#cbd5e1",1,3)}
+  q+=txt(x,355,a.used+" / 10 GB",30,green,true)+txt(x,397,"Used data / logical limit",21);
+ });
+ q+=txt(600,478,"Total replica data: "+(a.used*3)+" GB",30,green,true);
+ return q+"</svg>";
+}
+function engineDraw(a){
+ const s=a.step;let q=svgOpen("eng","One volume, one active engine, three replicas");
+ [60,440,820].forEach((x,i)=>{q+=rect(x,8,320,494,"#f7f8fa",gray,2,14)+txt(x+160,38,"Worker "+(i+1),24,ink,true)});
+ q+=rect(90,59,260,55,paleBlue,blue,3,10)+txt(220,93,"Database Pod",25,"#1d3fae",true);
+ q+=conn("eng","M220 114 V133",true);
+ q+=rect(90,137,260,54,"#eaf2ff",blue,s===0?5:2,10)+txt(220,160,"Logical block device",22,"#1d3fae",true)+txt(220,182,"10 GB volume",19,"#1d3fae");
+ q+=conn("eng","M220 191 V214",s>=1);
+ q+=rect(90,219,260,72,palePurple,purple,s===1?5:2,10)+txt(220,248,"Longhorn Engine",24,"#7025d9",true)+txt(220,275,"Volume A",21,"#7025d9");
+ xx.forEach((x,i)=>{
+  let d=i===0?"M220 291 V348":"M220 291 V315 H"+x+" V348";
+  q+=conn("eng",d,s>=2,green,s===2);
+  q+=rect(x-128,352,256,63,paleGreen,s>=2?green:gray,s===2?5:2,10)+txt(x,378,"Replica "+(i+1),24,"#166534",true)+txt(x,403,"Full copy",20,"#166534");
+  q+=conn("eng","M"+x+" 415 V438",s>=3,green,s===3);
+  q+=rect(x-92,442,184,43,"#e2e6ec",s>=3?green:gray,s===3?4:2,8)+txt(x,470,"Physical disk",23,ink,true);
+ });
+ q+=txt(600,302,"Network replication",21,s>=2?green:gray,true);
+ return q+"</svg>";
+}
+function readDraw(a){
+ let s=a.step,x=xx[a.rep],q=svgOpen("read","Single replica read, step "+(s+1));
+ q+=pod("Database Pod",s===4?"Order #1042 received":"READ block 100",s===0||s===4);
+ q+=conn("read",s===4?"M600 181 V116":"M600 114 V175",s===1||s===4,blue,s===1||s===4);
+ q+=engine(["Idle","READ received","Reading replica "+(a.rep+1),"Data received","Read completed"][s],s===1||s===3);
+ xx.forEach((rx,i)=>{
+  let selected=i===a.rep, active=selected&&(s===2||s===3);
+  let d=s===3&&selected?"M"+rx+" 339 V300 H600 V272": "M600 269 V300 H"+rx+" V337";
+  if(rx===600)d=s===3&&selected?"M600 339 V272":"M600 269 V337";
+  q+=conn("read",d,active,blue,active);
+  q+=replica(rx,i,selected&&s>=2,selected&&s>=2?"4 KiB block returned":"Healthy copy");
+ });
+ return q+"</svg>";
+}
+function latencyDraw(a){
+ const s=a.step,times=[...a.ms].sort((a,b)=>a-b),t=s===0?0:times[s-1],max=times[2];let q=svgOpen("lat","Parallel synchronous replica acknowledgements");
+ q+=rect(425,15,350,72,palePurple,purple,3,14)+txt(600,46,"Longhorn Engine",28,"#7025d9",true)+txt(600,72,s===3?"WRITE completed":"Waiting for active replicas",22,"#7025d9");
+ q+=txt(600,124,"Elapsed: "+t+" ms",29,ink,true);
+ const left=250,w=780;
+ [0,5,10,15,20].forEach(v=>{let x=left+w*v/20;q+=path("M"+x+" 158 V404","#e2e6ec",1)+txt(x,147,v+" ms",19,"#64748b")});
+ a.ms.forEach((v,i)=>{const y=178+i*78,ack=s>0&&v<=t,slow=v===max,c=slow?orange:green;
+ q+=txt(130,y+30,"Replica "+(i+1),25,ink,true)+rect(left,y,w,42,"#f4f4f5","#e2e6ec",1,7)+rect(left,y,w*v/20,42,ack?c:"#dbe7fb",ack?c:blue,2,7)+txt(left+w*v/20+46,y+29,v+" ms",22,c,true);
+ q+=txt(1120,y+29,ack?"ACK ✓":"Pending",20,ack?green:"#64748b",true);
+ });
+ const tx=left+w*t/20;q+=path("M"+tx+" 160 V408",blue,3,"",true);
+ q+=rect(280,421,640,73,s===3?paleGreen:"#f4f4f5",s===3?green:"#e2e6ec",2,13)+txt(600,451,"Completion time ≈ max(T1, T2, T3)",27,ink,true)+txt(600,480,max+" ms · illustrative, excludes overhead",23,s===3?green:orange,true);
+ return q+"</svg>";
+}
+function failureDraw(a){
+ const n=a.off.filter(x=>!x).length;let q=svgOpen("fail","Replica failure: "+n+" healthy replicas");
+ q+=rect(400,18,400,96,paleBlue,blue,3,16)+txt(600,52,"Database Pod",30,"#1d3fae",true)+txt(600,87,n?"Read / write available":"I/O unavailable",25,n?green:red,true);
+ q+=conn("fail","M600 114 V175",n>0,blue);
+ q+=engine(n===3?"Healthy":n?"Degraded":"Faulted",true);
+ xx.forEach((x,i)=>{
+  const off=a.off[i],d="M600 269 V300 H"+x+" V337";
+  q+=off?path(d,red,4,"failx",true):conn("fail",d,true,green,n>0);
+  q+=replica(x,i,!off,off?"ERR · Unavailable":"RW · Healthy",off);
+ });
+ return q+"</svg>";
+}
+const drawers={thin:thinDraw,engine:engineDraw,read:readDraw,latency:latencyDraw,failure:failureDraw};
+function describe(id,a){
+ const s=a.step;
+ if(id==="thin")return ["Thin provisioning allocates logical capacity, not all physical data immediately. Each copy currently contains "+a.used+" GB of application data.","Three replicas hold "+(a.used*3)+" GB in total. Filesystem, snapshots and metadata overhead excluded."][s===0?0:1];
+ if(id==="engine")return ["The application uses a single logical device, not three separate disks.","The active V1 engine runs on the node consuming the ordinary RWO volume.","The engine sends writes to participating replicas; each stores a full logical copy.","Replica processes store volume data on their underlying disks."][s];
+ if(id==="read")return ["Assume one 4 KiB block read for order #1042.","The engine receives the request for logical block 100.","Replica "+(a.rep+1)+" serves this read; the other copies are not needed.","The selected replica returns the 4 KiB block to the engine.","The engine completes the read. A later request may use a different replica."][s];
+ if(id==="latency")return ["All three writes begin concurrently. Adjust the replica response times below.","The first acknowledgement arrives; other active replicas may still be pending.","The second acknowledgement arrives; ties may complete together.","The slowest participating replica determines the illustrative completion time."][s];
+ const n=a.off.filter(x=>!x).length;return n===3?"All replicas are healthy. Toggle failures or advance through the scenario.":n===0?"No healthy replica remains; I/O cannot continue.":n+" consistent replica"+(n===1?" remains":"s remain")+". I/O can continue with an operational engine; redundancy is reduced.";
+}
+function topicControls(id,a){
+ if(id==="thin")return '<label class="labctl">Data written <input aria-label="Data written in GB" type="range" min="0" max="10" value="'+a.used+'" data-input="thin"> <output>'+a.used+' GB</output></label>';
+ if(id==="read")return '<div class="labctl">Serving replica: '+[0,1,2].map(i=>'<button data-rep="'+i+'" aria-pressed="'+(a.rep===i)+'" class="'+(a.rep===i?"picked":"")+'">R'+(i+1)+'</button>').join("")+' <button data-cycle="read">Next read ↻</button></div>';
+ if(id==="latency")return '<div class="labctl">'+a.ms.map((v,i)=>'<label>R'+(i+1)+' <input aria-label="Replica '+(i+1)+' response time" type="range" min="1" max="20" value="'+v+'" data-lat="'+i+'"> <output>'+v+' ms</output></label>').join("")+'</div>';
+ if(id==="failure")return '<div class="labctl">'+a.off.map((v,i)=>'<label><input type="checkbox" data-fail="'+i+'" '+(v?"checked":"")+'> Fail R'+(i+1)+'</label>').join("")+'<span class="labhint">Scenario toggles, not a recovery procedure.</span></div>';
+ return '<div class="labctl labhint">Traditional V1 replicated RWO volume · illustrative placement</div>';
+}
+const labels=["Write operation",...topics.map(t=>t.title)];
+function topicSelect(selected){return '<label class="topic-select"><span>Topic</span> <select aria-label="Choose presentation topic" data-topic-select>'+labels.map((v,i)=>'<option value="'+(i===0?0:i+4)+'" '+(i===selected?"selected":"")+'>'+v+'</option>').join("")+'</select></label>'}
+function resetTopic(id){if(id==="thin")state.thin={step:0,used:0};if(id==="engine")state.engine={step:0};if(id==="read")state.read={step:0,rep:0};if(id==="latency")state.latency={step:0,ms:[1,2,5]};if(id==="failure")state.failure={step:0,off:[false,false,false]};renderTopic(id)}
+function setTopicStep(id,n){let a=state[id],t=topics.find(x=>x.id===id);a.step=Math.max(0,Math.min(t.steps.length-1,n));if(id==="thin")a.used=[0,1,5,10][a.step];if(id==="failure")a.off=[0,1,2].map(i=>i<a.step);renderTopic(id)}
+function renderTopic(id,keepControls=false){
+ const t=topics.find(x=>x.id===id),a=state[id],el=document.getElementById("topic-"+id),i=topics.indexOf(t)+1,s=a.step;
+ const heading=id==="thin"?"Logical capacity vs physical data":id==="failure"?["Healthy","Degraded — two copies","Degraded — one copy","Faulted"][s]:t.steps[s];
+ if(!el.querySelector(".stage")){
+ el.innerHTML='<div class="stage"><div class="top"><strong>'+t.title+'</strong>'+topicSelect(i)+'<span class="counter"></span></div><div class="labdiagram"></div><div class="labcontrols"></div><div class="note" aria-live="polite"></div><div class="nav"><button data-act="prev">‹ Previous</button><button data-act="restart">↻ Restart</button><div class="progress"></div><button data-act="full" title="Full screen">⛶</button><button class="next" data-act="next">Next step ›</button><button data-act="topic-prev" title="Previous topic">‹ Topic</button><button data-act="topic-next" title="Next topic">Topic ›</button></div></div>';
+ el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const k=b.dataset.act;if(k==="prev")setTopicStep(id,state[id].step-1);if(k==="next")setTopicStep(id,state[id].step+1);if(k==="restart")resetTopic(id);if(k==="full")full();if(k==="topic-prev")go(i===1?4:i+3);if(k==="topic-next")go(i+5);if(b.hasAttribute("data-rep")){state.read.rep=Number(b.dataset.rep);state.read.step=0;renderTopic(id)}if(b.hasAttribute("data-cycle")){state.read.rep=(state.read.rep+1)%3;state.read.step=0;renderTopic(id)}});
+ el.addEventListener("input",e=>{const x=e.target,a=state[id];if(x.dataset.input==="thin"){a.used=Number(x.value);a.step=a.used===0?0:a.used<5?1:a.used<10?2:3;x.parentElement.querySelector("output").value=a.used+" GB";renderTopic(id,true)}if(x.hasAttribute("data-lat")){a.ms[Number(x.dataset.lat)]=Number(x.value);x.parentElement.querySelector("output").value=x.value+" ms";renderTopic(id,true)}if(x.hasAttribute("data-fail")){a.off[Number(x.dataset.fail)]=x.checked;a.step=a.off.filter(Boolean).length;renderTopic(id,true)}});
+ }
+ el.querySelector(".counter").textContent="Step "+(s+1)+" of "+t.steps.length;
+ el.querySelector(".labdiagram").innerHTML=drawers[id](a);
+ if(!keepControls)el.querySelector(".labcontrols").innerHTML=topicControls(id,a);
+ el.querySelector(".note").innerHTML="<strong>"+(s+1)+". "+heading+"</strong>"+describe(id,a);
+ el.querySelector(".progress").innerHTML=t.steps.map((_,j)=>'<span class="'+(j<=s?'done':'')+'"></span>').join("");
+ el.querySelector('[data-act="prev"]').disabled=s===0;
+ el.querySelector('[data-act="next"]').disabled=s===t.steps.length-1;
+ el.querySelector('[data-act="topic-next"]').disabled=i===topics.length;
+}
+topics.forEach(t=>{const el=document.createElement("section");el.id="topic-"+t.id;document.getElementById("slides").append(el);renderTopic(t.id)});
+document.querySelectorAll("#slides>section[id^='step-'] .top").forEach(el=>el.insertAdjacentHTML("beforeend",topicSelect(0)));
+const lastWrite=document.querySelector("#step-5 .nav .next");lastWrite.disabled=false;lastWrite.textContent="Next topic ›";lastWrite.onclick=()=>go(5);
+document.getElementById("slides").addEventListener("change",e=>{if(e.target.hasAttribute("data-topic-select")){const n=Number(e.target.value);e.target.value=e.target.closest("section").id.startsWith("step-")?"0":String(topics.findIndex(t=>"topic-"+t.id===e.target.closest("section").id)+5);go(n)}});
+document.getElementById("slides").addEventListener("keydown",e=>{if(e.target.matches("input,select,button")&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key))e.stopPropagation()});
+
 </script><script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js" async onload="startReveal()"></script><script>
 async function startReveal(){try{const d=new Reveal(document.querySelector('.reveal'),{width:1280,height:720,margin:.02,controls:false,progress:false,hash:false,transition:'none',center:false,keyboard:true});await d.initialize();deck=d;document.body.classList.remove('fallback');d.slide(current);d.on('slidechanged',e=>current=e.indexh)}catch(e){document.body.classList.add('fallback');deck=null;go(current)}}
 </script></body></html>
