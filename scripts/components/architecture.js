@@ -174,13 +174,22 @@ function component(o,root){const d=registry[o.type];if(!d)throw Error("Unknown c
  return q+"</g>";
 }
 function flow(o){const kinds={management:"management",data:"data",response:"response",failure:"failure",recovery:"recovery",hash:"hash"};const kind=kinds[o.kind]||"data",active=o.active!==false,cls="arch-flow arch-flow-"+kind+(active?"":" arch-flow-idle");
- let q='<g class="'+cls+'"><path class="arch-wire" d="'+esc(o.path)+'"'+wireAttrs(o.path,kind==="management",7,5)+' marker-end="url(#arch-arrow-'+(active?kind:"idle")+')"/>';
+ let q='<g class="'+cls+'"'+(o.id?' data-flow-id="'+esc(o.id)+'"':'')+(o.layer?' data-flow-layer="'+esc(o.layer)+'"':'')+'><path class="arch-wire" d="'+esc(o.path)+'"'+wireAttrs(o.path,kind==="management",7,5)+' marker-end="url(#arch-arrow-'+(active?kind:"idle")+')"/>';
  if(active&&o.animated!==false)q+=packet(o.path,"var(--wire)",o.duration);
  if(o.label&&o.lx!==undefined)q+=label(o.lx,o.ly,o.label,"arch-flow-label","middle");
  return q+"</g>";
 }
 function defs(){return '<defs>'+["management","data","response","failure","recovery","hash","idle"].map(k=>arrowMarker("arch-arrow-"+k,null,"arch-marker-"+k)).join("")+'</defs>'}
 function legend(items,x=24,y=490){return '<g class="arch-legend">'+items.map((i,n)=>{let xx=x+n*230;return '<g class="arch-flow arch-flow-'+esc(i.kind)+'"><path class="arch-wire" d="M'+xx+' '+y+'h36"/>'+label(xx+45,y+5,i.label,"arch-sub")+'</g>'}).join("")+"</g>"}
-function render(model,root="./"){const size=model.viewBox||[0,0,1200,510],nodes=model.nodes||[],flows=model.flows||[];return '<svg class="diagram architecture-scene" xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(" ")+'" role="img" aria-label="'+esc(model.title||"Architecture")+'">'+defs()+nodes.filter(isBoundary).map(n=>component(n,root)).join("")+[...flows].sort((a,b)=>Number(a.active!==false)-Number(b.active!==false)).map(flow).join("")+nodes.filter(n=>!isBoundary(n)).map(n=>component(n,root)).join("")+(model.legend?legend(model.legend,model.legendX,model.legendY):"")+'</svg>'}
-window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc,connector,labelBlock,layoutLabels,mountScene};
+// Semantic visibility: omitted relationships are not rendered, even as grey lines.
+// A scene may supply local geometry, while stable IDs preserve source identity.
+function selectScene(model,{nodeIds=null,layers=null,animate=true}={}){
+ const ids=nodeIds?new Set(nodeIds):null,allowed=layers?new Set(layers):null;
+ const nodes=(model.nodes||[]).filter(n=>!ids||ids.has(n.id));
+ const visible=new Set(nodes.map(n=>n.id));
+ const flows=(model.flows||[]).filter(f=>(!allowed||allowed.has(f.layer||f.kind))&&(!f.from||visible.has(f.from))&&(!f.to||visible.has(f.to))).map(f=>({...f,animated:animate&&f.animated!==false}));
+ return {...model,nodes,flows};
+}
+function render(model,root="./"){const size=model.viewBox||[0,0,1200,510],nodes=model.nodes||[],flows=model.flows||[];return '<svg class="diagram architecture-scene"'+(model.sceneId?' data-scene="'+esc(model.sceneId)+'"':'')+' xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(" ")+'" role="img" aria-label="'+esc(model.title||"Architecture")+'">'+defs()+nodes.filter(isBoundary).map(n=>component(n,root)).join("")+[...flows].sort((a,b)=>Number(a.active!==false)-Number(b.active!==false)).map(flow).join("")+nodes.filter(n=>!isBoundary(n)).map(n=>component(n,root)).join("")+(model.legend?legend(model.legend,model.legendX,model.legendY):"")+'</svg>'}
+window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc,connector,labelBlock,layoutLabels,mountScene,selectScene};
 })();
