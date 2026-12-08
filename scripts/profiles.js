@@ -31,5 +31,10 @@ function reconcile(p,catalog){const out=copy(p);const byId=new Map(catalog.map(t
 function all(catalog,name,id){return {id,name,topics:catalog.map(t=>({id:t.id,enabled:true,steps:t.steps.map(title=>({title,enabled:true}))}))}}
 function params(profile,embed=false){const q=new URLSearchParams();if(embed)q.set("embed","1");if(profile)q.set("profile",profile.id);return q.toString()?"?"+q.toString():""}
 function presenterURL(base,id,profile){const q=new URLSearchParams({topic:id});if(profile)q.set("profile",profile.id);return base+"present.html?"+q}
+/* One explicit theme preference across the editor, learning slides and audience. */
+const themeKey="longhorn-presentation-theme";
+function readTheme(){try{const v=localStorage.getItem(themeKey);if(v==="dark"||v==="light")return v}catch(e){}return "light"}
+function setTheme(v){if(v!=="dark"&&v!=="light")return;document.documentElement.dataset.theme=v;try{localStorage.setItem(themeKey,v)}catch(e){}}
+window.StorageTheme={read:readTheme,set:setTheme,key:themeKey};
 window.StorageProfiles={legacy,seed,load,save,active,selectPages,sequence,move,reconcile,all,params,presenterURL,clean,copy,KEY};
 })();
