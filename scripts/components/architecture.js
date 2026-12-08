@@ -183,6 +183,45 @@ function defs(){return '<defs>'+["management","data","response","failure","recov
 function legend(items,x=24,y=490){return '<g class="arch-legend">'+items.map((i,n)=>{let xx=x+n*230;return '<g class="arch-flow arch-flow-'+esc(i.kind)+'"><path class="arch-wire" d="M'+xx+' '+y+'h36"/>'+label(xx+45,y+5,i.label,"arch-sub")+'</g>'}).join("")+"</g>"}
 // Semantic visibility: omitted relationships are not rendered, even as grey lines.
 // A scene may supply local geometry, while stable IDs preserve source identity.
+
+// Orthogonal route audit: independent relationships may not overlap or
+// intersect unless the model explicitly describes an intentional junction.
+function routeSegments(d){
+ const t=String(d).match(/[A-Za-z]|[-+]?(?:\d*\.?\d+)(?:[eE][-+]?\d+)?/g)||[];
+ let i=0,x=0,y=0;const out=[];
+ while(i<t.length){const cmd=t[i++];let nx=x,ny=y;
+  if(cmd==="M"||cmd==="L"){nx=Number(t[i++]);ny=Number(t[i++])}
+  else if(cmd==="H")nx=Number(t[i++]);else if(cmd==="V")ny=Number(t[i++]);else return null;
+  if(!Number.isFinite(nx)||!Number.isFinite(ny))return null;
+  if(cmd!=="M"&&(x!==nx||y!==ny)){
+   if(x!==nx&&y!==ny)return null;
+   out.push({axis:y===ny?"h":"v",fixed:y===ny?y:x,lo:y===ny?Math.min(x,nx):Math.min(y,ny),hi:y===ny?Math.max(x,nx):Math.max(y,ny)});
+  }
+  x=nx;y=ny;
+ }
+ return out;
+}
+function auditOrthogonalRoutes(flows,{clearance=4}={}){
+ const issues=[],routes=flows.map(f=>({...f,segments:routeSegments(f.path)}));
+ for(const f of routes)if(!f.segments)issues.push((f.id||f.path)+": unsupported route geometry");
+ for(let i=0;i<routes.length;i++)for(let j=i+1;j<routes.length;j++){
+  const a=routes[i],b=routes[j];
+  if(a.junction&&a.junction===b.junction)continue;
+  if(!a.segments||!b.segments)continue;
+  let collision=false;
+  for(const s of a.segments)for(const t of b.segments){
+   if(s.axis===t.axis){
+    if(Math.abs(s.fixed-t.fixed)<clearance&&Math.min(s.hi,t.hi)-Math.max(s.lo,t.lo)>.01)collision=true;
+   }else{
+    const h=s.axis==="h"?s:t,v=s.axis==="v"?s:t;
+    if(v.fixed>=h.lo&&v.fixed<=h.hi&&h.fixed>=v.lo&&h.fixed<=v.hi)collision=true;
+   }
+  }
+  if(collision)issues.push((a.id||a.path)+" / "+(b.id||b.path)+": overlapping or intersecting independent paths");
+ }
+ return issues;
+}
+
 function selectScene(model,{nodeIds=null,layers=null,animate=true}={}){
  const ids=nodeIds?new Set(nodeIds):null,allowed=layers?new Set(layers):null;
  const nodes=(model.nodes||[]).filter(n=>!ids||ids.has(n.id));
@@ -191,5 +230,5 @@ function selectScene(model,{nodeIds=null,layers=null,animate=true}={}){
  return {...model,nodes,flows};
 }
 function render(model,root="./"){const size=model.viewBox||[0,0,1200,510],nodes=model.nodes||[],flows=model.flows||[];return '<svg class="diagram architecture-scene"'+(model.sceneId?' data-scene="'+esc(model.sceneId)+'"':'')+' xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(" ")+'" role="img" aria-label="'+esc(model.title||"Architecture")+'">'+defs()+nodes.filter(isBoundary).map(n=>component(n,root)).join("")+[...flows].sort((a,b)=>Number(a.active!==false)-Number(b.active!==false)).map(flow).join("")+nodes.filter(n=>!isBoundary(n)).map(n=>component(n,root)).join("")+(model.legend?legend(model.legend,model.legendX,model.legendY):"")+'</svg>'}
-window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc,connector,labelBlock,layoutLabels,mountScene,selectScene};
+window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc,connector,labelBlock,layoutLabels,mountScene,selectScene,auditOrthogonalRoutes};
 })();
