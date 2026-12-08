@@ -8,3 +8,7 @@
 [data-chapter=longhorn]{--chapter-color:#7555be}[data-chapter=kubernetes]{--chapter-color:#326CE5}[data-chapter=ceph]{--chapter-color:#b94b42}[data-chapter=aws]{--chapter-color:#c66b16}[data-chapter=s3]{--chapter-color:#40843f}[data-chapter=minio]{--chapter-color:#a73559}[data-chapter=networking],[data-chapter=multicluster]{--chapter-color:#287c89}
 [data-chapter] .stage .top{border-bottom-color:var(--chapter-color,var(--border))}
 @media(prefers-reduced-motion:reduce){.arch-packet{display:none}}
+
+/* Shared payloads use finite motion; direction remains visible without motion. */
+.connector-payload{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.connector-payload,.flow-dot,.arch-packet{display:none!important}}

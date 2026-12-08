@@ -11,9 +11,9 @@ const steps=[
 const blue="#326CE5", purple="#8955f5", green="#16a34a", gray="#94a3b8", ink="#20252c";
 function rect(x,y,w,h,fill,stroke,sw=2.5,r=12){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>'}
 function txt(x,y,t,size=24,color=ink,bold=false){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-size="'+size+'" font-weight="'+(bold?700:400)+'">'+t+'</text>'}
-function path(d,c,w,marker="",dash=false){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" '+(dash?'stroke-dasharray="9 7" ':'')+(marker?'marker-end="url(#'+marker+')"':'')+'/>'}
-function marker(id,color){return '<marker id="'+id+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="'+color+'"/></marker>'}
-function dot(d){return '<circle class="flow-dot" r="5"><animateMotion dur="1.6s" repeatCount="indefinite" path="'+d+'"/></circle>'}
+function path(d,c,w,marker="",dash=false){const shared=window.StorageArchitecture.connector,attrs=marker?shared.wireAttrs(d,dash):(dash?' stroke-dasharray="9 7"':"");return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(marker?Math.min(w,shared.geometry.maxStroke):w)+'" stroke-linejoin="round"'+attrs+(marker?' marker-end="url(#'+marker+')"':'')+'/>'}
+function marker(id,color){return window.StorageArchitecture.connector.arrowMarker(id,color)}
+function dot(d,c=green){return window.StorageArchitecture.connector.packet(d,c)}
 function diagram(s){
  const k=s+1,done=s>=3, a=done?green:gray;
  let q='<svg class="diagram" viewBox="0 0 1200 510" role="img" aria-label="Longhorn write operation step '+k+'"><defs>'+marker('g'+k,gray)+marker('b'+k,blue)+marker('r'+k,green)+'</defs>';
@@ -69,7 +69,7 @@ const topics=[
 const state={thin:{step:0,used:0},engine:{step:0},read:{step:0,rep:0},latency:{step:0,ms:[1,2,5]},failure:{step:0,off:[false,false,false]}};
 const xx=[220,600,980], paleBlue="#dbe7fb",palePurple="#ede8fc",paleGreen="#d7fae4",red="#dc2626",orange="#ea580c";
 function svgOpen(id,label){return '<svg class="diagram" viewBox="0 0 1200 510" role="img" aria-label="'+label+'"><defs>'+marker(id+'g',gray)+marker(id+'b',blue)+marker(id+'r',green)+marker(id+'x',red)+'</defs>'}
-function conn(id,d,active,c=blue,animated=false){let m=c===green?'r':c===red?'x':'b';return path(d,active?c:gray,active?5:3,id+(active?m:'g'),!active)+(active&&animated?dot(d):'')}
+function conn(id,d,active,c=blue,animated=false){let m=c===green?'r':c===red?'x':'b';return path(d,active?c:gray,active?5:3,id+(active?m:'g'),!active)+(active&&animated?dot(d,c):'')}
 function pod(label="Database Pod",sub="Order #1042",active=true){return rect(400,18,400,96,paleBlue,blue,active?4:2.5,16)+txt(600,52,label,30,"#1d3fae",true)+rect(460,63,280,35,"#fff","none",0,7)+txt(600,89,sub,25,"#1d3fae")}
 function engine(sub,active=true){return rect(425,181,350,88,palePurple,purple,active?5:2.5,14)+txt(600,217,"Longhorn Engine",28,"#7025d9",true)+txt(600,248,sub,23,"#7025d9")}
 function blocks(x,hit,off=false){return [99,100,101].map((n,j)=>{let b=x-145+j*98,h=hit&&j===1;return rect(b,414,92,47,h?"#22c55e":"#e2e6ec",h?green:gray,2.4,7)+txt(b+46,445,String(n),24,h?"#fff":off?"#9ca3af":ink)}).join("")}
