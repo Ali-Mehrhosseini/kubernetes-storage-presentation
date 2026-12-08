@@ -125,3 +125,7 @@
 .stage:not([data-controls=shown]) .arch-divider,.stage:not([data-controls=shown]) .arch-explanation-head{display:none!important}
 .stage[data-controls=shown] .arch-split[data-mode=explanation] .arch-explanation-head{display:flex}
 @media print{.stage>.presentation-footer,.stage>.presentation-settings,.stage>.labcontrols{display:none!important}}
+
+/* Audience exit remains visible and independent from optional diagram tools. */
+.stage .audience-exit{font-size:13px;white-space:nowrap;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:6px 9px;flex-shrink:0}.stage .audience-exit:hover{color:var(--ink);background:var(--active)}
+.stage .top .profile-caption{margin-left:0}

@@ -47,21 +47,30 @@ function diagram(s){
 
 let current=0,deck=null;
 const page=document.body.dataset.topic;
+const P=window.StorageProfiles,profile=P?.active()||null,requestedProfile=new URLSearchParams(location.search).get("profile");
+const writeTitles=steps.map(v=>v[1]);
+function stageSequence(id){const titles=id==="write"?writeTitles:topics.find(t=>t.id===id).steps;return P?P.sequence(profile,id,titles):titles.map((_,i)=>i)}
+function stagePosition(id,n){return stageSequence(id).indexOf(n)}
+function stageMove(id,n,d){const seq=stageSequence(id),i=seq.indexOf(n);return seq[Math.max(0,Math.min(seq.length-1,i+d))]}
+function stageAllowed(id,n){return !profile||stageSequence(id).includes(n)}
 function scale(){const v=document.querySelector(".deck-viewport");if(!v)return;document.documentElement.style.setProperty("--scale",Math.max(.05,Math.min(v.clientWidth/1280,v.clientHeight/720)*.985));if(deck)deck.layout()}
 function full(){if(embedded){parent.postMessage({type:"storage-fullscreen"},location.origin);return}location.assign(presenterURL(page))}
-function go(n){current=Math.max(0,Math.min(steps.length-1,n));renderWrite()}
+function go(n){if(!stageAllowed("write",n))return;current=Math.max(0,Math.min(steps.length-1,n));renderWrite()}
+function moveWrite(d){go(stageMove("write",current,d))}
+function resetWrite(){go(stageSequence("write")[0])}
 function renderWrite(){
  const i=current,st=steps[i],el=document.getElementById("write-slide");
  if(!el.querySelector(".stage")){
  el.innerHTML='<div class="stage"><div class="top"><strong>Write operation</strong>'+topicSelect(pages.findIndex(p=>p.id===page))+'<span class="counter"></span></div><div class="labdiagram"></div><div class="note" aria-live="polite"></div><div class="nav"><button data-write="prev">‹ Previous</button><button data-write="restart">↻ Restart</button><div class="progress"></div><button data-write="full" title="Full screen">⛶</button><button class="next" data-write="next">Next step ›</button></div></div>';
- el.addEventListener("click",e=>{let b=e.target.closest("[data-write]");if(!b)return;switch(b.dataset.write){case "prev":go(current-1);break;case "next":go(current+1);break;case "restart":go(0);break;case "full":full();break;}});
+ el.addEventListener("click",e=>{let b=e.target.closest("[data-write]");if(!b)return;switch(b.dataset.write){case "prev":moveWrite(-1);break;case "next":moveWrite(1);break;case "restart":resetWrite();break;case "full":full();break;}});
  }
- el.querySelector(".counter").textContent="Step "+(i+1)+" of "+steps.length;
+ const seq=stageSequence("write"),pos=seq.indexOf(i);
+ el.querySelector(".counter").textContent="Step "+(pos+1)+" of "+seq.length;
  window.StorageArchitecture.mountScene(el.querySelector(".labdiagram"),diagram(i));
- el.querySelector(".note").innerHTML="<strong>"+(i+1)+". "+st[1]+"</strong>"+st[2];
+ el.querySelector(".note").innerHTML="<strong>"+(pos+1)+". "+st[1]+"</strong>"+st[2];
  el.querySelector(".progress").innerHTML=steps.map((_,j)=>'<span class="'+(j<=i?'done':'')+'"></span>').join("");
- el.querySelector('[data-write="prev"]').disabled=i===0;
- const next=el.querySelector('[data-write="next"]');next.disabled=i===steps.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Animation complete":"Next step");
+ el.querySelector('[data-write="prev"]').disabled=pos===0;
+ const next=el.querySelector('[data-write="next"]');next.disabled=pos===seq.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Animation complete":"Next step");
 }
 /* Longhorn V1 learning slides: independent local step state, shared deck navigation. */
 const topics=[
@@ -177,17 +186,21 @@ function topicControls(id,a){
 
 
 const icon=window.StorageIcons,chapters=window.StorageChapters,base=document.body.dataset.root||"./",embedded=new URLSearchParams(location.search).get("embed")==="1";
-const pages=chapters.flatMap(ch=>ch.slides.map(s=>({...s,chapter:ch})));
-function pageURL(p){return base+p.path+(embedded?"?embed=1":"")}
-function presenterURL(id){return base+"present.html?topic="+encodeURIComponent(id)}
+const allPages=chapters.flatMap(ch=>ch.slides.map(s=>({...s,chapter:ch})));const pages=P?P.selectPages(profile,allPages):allPages;
+if(requestedProfile&&(!profile||!pages.length)){location.replace(base+"builder.html");return}
+if(profile&&!pages.some(p=>p.id===page)){location.replace(base+pages[0].path+P.params(profile,embedded));return}
+function pageURL(p){return base+p.path+(P?P.params(profile,embedded):(embedded?"?embed=1":""))}
+function presenterURL(id){return P?P.presenterURL(base,id,profile):base+"present.html?topic="+encodeURIComponent(id)}
 function topicSelect(selected){return '<label class="topic-select"><span class="sr-only">Choose topic</span><select aria-label="Choose presentation topic" data-topic-select>'+pages.map((p,i)=>'<option value="'+pageURL(p)+'" '+(i===selected?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>'}
 function infra(name,x,y,size,color){if(window.StorageArchitecture&&name==="box")return window.StorageArchitecture.image("k8s.pod",x,y,size,base);if(window.StorageArchitecture&&name==="server")return window.StorageArchitecture.image("k8s.node",x,y,size,base);return icon(name,'x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" style="color:'+color+';width:'+size+'px;height:'+size+'px"')}
 function buttonIcon(el,name,label){if(!el)return;el.innerHTML=icon(name)+(label?'<span>'+label+'</span>':'');}
-function resetTopic(id){if(window.StorageLessons?.[id])state[id]=window.StorageLessons[id].initial();if(id==="thin")state.thin={step:0,used:0};if(id==="engine")state.engine={step:0};if(id==="read")state.read={step:0,rep:0};if(id==="latency")state.latency={step:0,ms:[1,2,5]};if(id==="failure")state.failure={step:0,off:[false,false,false]};renderTopic(id);syncFragment(id)}
-function setTopicStep(id,n){let a=state[id],t=topics.find(x=>x.id===id);a.step=Math.max(0,Math.min(t.steps.length-1,n));if(id==="thin")a.used=[0,1,5,10][a.step];if(id==="failure")a.off=[0,1,2].map(i=>i<a.step);if(window.StorageLessons?.[id]?.onStep)window.StorageLessons[id].onStep(a,a.step);renderTopic(id);syncFragment(id)}
+function resetTopic(id){if(window.StorageLessons?.[id])state[id]=window.StorageLessons[id].initial();if(id==="thin")state.thin={step:0,used:0};if(id==="engine")state.engine={step:0};if(id==="read")state.read={step:0,rep:0};if(id==="latency")state.latency={step:0,ms:[1,2,5]};if(id==="failure")state.failure={step:0,off:[false,false,false]};if(profile)setTopicStep(id,stageSequence(id)[0]);else {renderTopic(id);syncFragment(id)}}
+function setTopicStep(id,n){let a=state[id],t=topics.find(x=>x.id===id);if(!stageAllowed(id,n))return;a.step=Math.max(0,Math.min(t.steps.length-1,n));if(id==="thin")a.used=[0,1,5,10][a.step];if(id==="failure")a.off=[0,1,2].map(i=>i<a.step);if(window.StorageLessons?.[id]?.onStep)window.StorageLessons[id].onStep(a,a.step);renderTopic(id);syncFragment(id)}
 
+function moveTopicStep(id,d){setTopicStep(id,stageMove(id,state[id].step,d))}
+function restoreHiddenStage(id,before){if(!stageAllowed(id,state[id].step)){state[id]=before;return true}return false}
 let fragmentSync=false;
-function syncFragment(id){if(!deck||!window.StorageLessons?.[id]||fragmentSync)return;fragmentSync=true;try{deck.slide(0,0,state[id].step-1)}finally{fragmentSync=false}}
+function syncFragment(id){if(profile||!deck||!window.StorageLessons?.[id]||fragmentSync)return;fragmentSync=true;try{deck.slide(0,0,state[id].step-1)}finally{fragmentSync=false}}
 // Optional structured learning content: talk mode is concise; E opens the
 // complete source-grounded study explanation for the same teaching stage.
 function teachingMarkup(entry,a){
@@ -207,18 +220,18 @@ function renderTopic(id,keepControls=false){
  const heading=id==="thin"?"Logical capacity vs physical data":id==="failure"?["Healthy","Degraded — two copies","Degraded — one copy","Faulted"][s]:t.steps[s];
  if(!el.querySelector(".stage")){
  el.innerHTML='<div class="stage"><div class="top"><strong>'+t.title+'</strong>'+topicSelect(pages.findIndex(p=>p.id===id))+'<span class="counter"></span></div><div class="labdiagram"></div><div class="labcontrols"></div><div class="note" aria-live="polite"></div><div class="nav"><button data-act="prev">‹ Previous</button><button data-act="restart">↻ Restart</button><div class="progress"></div><button data-act="full" title="Full screen">⛶</button><button class="next" data-act="next">Next step ›</button></div></div>';
- el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const k=b.dataset.act;if(k==="prev")setTopicStep(id,state[id].step-1);if(k==="next")setTopicStep(id,state[id].step+1);if(k==="restart")resetTopic(id);if(k==="full")full();if(b.hasAttribute("data-lesson-action")&&window.StorageLessons?.[id]?.onAction){window.StorageLessons[id].onAction(state[id],b.dataset.lessonAction,b.dataset.value);renderTopic(id);syncFragment(id)}if(b.hasAttribute("data-rep")){state.read.rep=Number(b.dataset.rep);state.read.step=0;renderTopic(id)}if(b.hasAttribute("data-cycle")){state.read.rep=(state.read.rep+1)%3;state.read.step=0;renderTopic(id)}});
- el.addEventListener("input",e=>{const x=e.target,a=state[id];if(x.hasAttribute("data-lesson-input")&&window.StorageLessons?.[id]?.onInput){window.StorageLessons[id].onInput(a,x.dataset.lessonInput,x.type==="checkbox"?x.checked:x.value);renderTopic(id,true);syncFragment(id)}if(x.dataset.input==="thin"){a.used=Number(x.value);a.step=a.used===0?0:a.used<5?1:a.used<10?2:3;x.parentElement.querySelector("output").value=a.used+" GB";renderTopic(id,true)}if(x.hasAttribute("data-lat")){a.ms[Number(x.dataset.lat)]=Number(x.value);x.parentElement.querySelector("output").value=x.value+" ms";renderTopic(id,true)}if(x.hasAttribute("data-fail")){a.off[Number(x.dataset.fail)]=x.checked;a.step=a.off.filter(Boolean).length;renderTopic(id,true)}});
+ el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const k=b.dataset.act;if(k==="prev")moveTopicStep(id,-1);if(k==="next")moveTopicStep(id,1);if(k==="restart")resetTopic(id);if(k==="full")full();if(b.hasAttribute("data-lesson-action")&&window.StorageLessons?.[id]?.onAction){const before=JSON.parse(JSON.stringify(state[id]));window.StorageLessons[id].onAction(state[id],b.dataset.lessonAction,b.dataset.value);if(restoreHiddenStage(id,before)&&b.dataset.lessonAction==="object"){state[id].obj=b.dataset.value}renderTopic(id);syncFragment(id)}if(b.hasAttribute("data-rep")){state.read.rep=Number(b.dataset.rep);state.read.step=stageAllowed("read",0)?0:state.read.step;renderTopic(id)}if(b.hasAttribute("data-cycle")){state.read.rep=(state.read.rep+1)%3;state.read.step=stageAllowed("read",0)?0:state.read.step;renderTopic(id)}});
+ el.addEventListener("input",e=>{const x=e.target,a=state[id];if(x.hasAttribute("data-lesson-input")&&window.StorageLessons?.[id]?.onInput){const before=JSON.parse(JSON.stringify(a));window.StorageLessons[id].onInput(a,x.dataset.lessonInput,x.type==="checkbox"?x.checked:x.value);const reverted=restoreHiddenStage(id,before);renderTopic(id,!reverted);syncFragment(id)}if(x.dataset.input==="thin"){const before={...a};a.used=Number(x.value);a.step=a.used===0?0:a.used<5?1:a.used<10?2:3;const reverted=restoreHiddenStage(id,before);if(!reverted)x.parentElement.querySelector("output").value=a.used+" GB";renderTopic(id,!reverted)}if(x.hasAttribute("data-lat")){a.ms[Number(x.dataset.lat)]=Number(x.value);x.parentElement.querySelector("output").value=x.value+" ms";renderTopic(id,true)}if(x.hasAttribute("data-fail")){const before={...a,off:a.off.slice()};a.off[Number(x.dataset.fail)]=x.checked;a.step=a.off.filter(Boolean).length;renderTopic(id,!restoreHiddenStage(id,before))}});
  }
- el.querySelector(".counter").textContent="Step "+(s+1)+" of "+t.steps.length;
+ const seq=stageSequence(id),pos=seq.indexOf(s);el.querySelector(".counter").textContent="Step "+(pos+1)+" of "+seq.length;
  window.StorageArchitecture.mountScene(el.querySelector(".labdiagram"),drawers[id](a));
  if(!keepControls)el.querySelector(".labcontrols").innerHTML=topicControls(id,a);
  const entry=window.StorageLessons?.[id]?.teaching?.[s];
  const note=el.querySelector(".note");note.classList.toggle("has-teaching",!!entry);
- note.innerHTML="<strong>"+(s+1)+". "+heading+"</strong>"+(entry?teachingMarkup(entry,a):describe(id,a));
+ note.innerHTML="<strong>"+(pos+1)+". "+heading+"</strong>"+(entry?teachingMarkup(entry,a):describe(id,a));
  el.querySelector(".progress").innerHTML=t.steps.map((_,j)=>'<span class="'+(j<=s?'done':'')+'"></span>').join("");
- el.querySelector('[data-act="prev"]').disabled=s===0;
- const next=el.querySelector('[data-act="next"]');next.disabled=s===t.steps.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Animation complete":"Next step");
+ el.querySelector('[data-act="prev"]').disabled=pos===0;
+ const next=el.querySelector('[data-act="next"]');next.disabled=pos===seq.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Animation complete":"Next step");
 
 }
 
@@ -227,29 +240,35 @@ const custom=window.StorageLessons||{};
 for(const l of Object.values(custom)){topics.push(l);state[l.id]=l.initial();drawers[l.id]=a=>l.render(a,base)}
 const root=document.getElementById("slides"),section=document.createElement("section");
 section.className="active";
-if(page==="write"){section.id="write-slide";root.append(section);renderWrite()}
-else {const t=topics.find(x=>x.id===page);if(!t)throw Error("Unknown topic: "+page);section.id="topic-"+page;root.append(section);renderTopic(page)}
+if(!stageSequence(page).length){location.replace(base+"builder.html"+(profile?"?profile="+encodeURIComponent(profile.id):""));return}
+if(page==="write"){section.id="write-slide";root.append(section);current=stageSequence(page)[0];renderWrite()}
+else {const t=topics.find(x=>x.id===page);if(!t)throw Error("Unknown topic: "+page);section.id="topic-"+page;root.append(section);if(profile)setTopicStep(page,stageSequence(page)[0]);else renderTopic(page)}
 
 
 const pageIndex=pages.findIndex(p=>p.id===page),activePage=pages[pageIndex];
 const themeKey="longhorn-presentation-theme";
-function readTheme(){try{const v=localStorage.getItem(themeKey);if(v==="dark"||v==="light")return v}catch(e){}return matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+function readTheme(){return window.StorageTheme?.read()||"light"}
 let theme=readTheme();
 const header=document.querySelector(".site-header"),sidebar=document.querySelector(".chapter-sidebar"),workspace=document.querySelector(".workspace");
 const btn=(name,label,cls="icon-btn")=>'<button type="button" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+icon(name)+'</button>';
-header.innerHTML='<a class="brand" href="'+base+'index.html"><img src="'+base+'assets/storage-mark.svg" alt=""><span>Kubernetes <strong>Storage</strong><small>ENGINEERING NOTES</small></span></a><span class="header-divider"></span><span class="header-context">Architecture &amp; data paths</span><div class="header-actions">'+btn("panel-left","Toggle chapter sidebar","icon-btn sidebar-toggle")+btn("moon","Toggle theme","icon-btn theme-toggle")+'<a class="present-link" href="'+presenterURL(page)+'">'+icon("presentation")+'<span>Present</span></a></div>';
+const builderURL=base+"builder.html"+(profile?"?profile="+encodeURIComponent(profile.id):"");
+header.innerHTML='<a class="brand" href="'+base+'index.html"><img src="'+base+'assets/storage-mark.svg" alt=""><span>Kubernetes <strong>Storage</strong><small>LEARNING WORKSPACE</small></span></a><nav class="workspace-nav" aria-label="Workspace"><a href="'+base+'index.html" aria-current="page">Syllabus</a><a href="'+builderURL+'">Presentation Builder</a></nav><div class="header-actions">'+btn("panel-left","Toggle syllabus","icon-btn sidebar-toggle")+btn("moon","Toggle theme","icon-btn theme-toggle")+'</div>';
 const themeButton=header.querySelector(".theme-toggle");
-function applyTheme(){document.documentElement.dataset.theme=theme;themeButton.innerHTML=icon(theme==="dark"?"sun":"moon");themeButton.title=theme==="dark"?"Switch to light mode (D)":"Switch to dark mode (D)";themeButton.setAttribute("aria-label",themeButton.title);themeButton.setAttribute("aria-pressed",String(theme==="dark"));}
-function toggleTheme(){theme=theme==="dark"?"light":"dark";try{localStorage.setItem(themeKey,theme)}catch(e){}applyTheme()}
+function applyTheme(){document.documentElement.dataset.theme=theme;themeButton.innerHTML=icon(theme==="dark"?"sun":"moon")+"<span>"+(theme==="dark"?"Light mode":"Dark mode")+"</span>";themeButton.title=theme==="dark"?"Switch to light mode (D)":"Switch to dark mode (D)";themeButton.setAttribute("aria-label",themeButton.title);themeButton.setAttribute("aria-pressed",String(theme==="dark"));}
+function toggleTheme(){theme=theme==="dark"?"light":"dark";window.StorageTheme?.set(theme);applyTheme()}
 themeButton.addEventListener("click",toggleTheme);applyTheme();addEventListener("storage",e=>{if(e.key===themeKey){theme=readTheme();applyTheme()}});
-sidebar.innerHTML='<div class="sidebar-title">CHAPTERS <span>'+pages.length+' topics</span></div>'+chapters.map(ch=>'<details '+(ch.id===activePage.chapter.id?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+pageURL(p)+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
+sidebar.innerHTML='<div class="sidebar-title">SYLLABUS <span>'+allPages.length+' topics</span></div>'+chapters.map(ch=>'<details '+(ch.slides.length?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+base+p.path+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
 const sidebarButton=header.querySelector(".sidebar-toggle");
 let collapsed=matchMedia("(max-width: 850px)").matches;try{const saved=localStorage.getItem("storage-sidebar");if(saved!==null)collapsed=saved==="closed"}catch(e){}
-function setSidebar(){workspace.classList.toggle("sidebar-closed",collapsed);sidebarButton.setAttribute("aria-expanded",String(!collapsed));sidebar.setAttribute("aria-hidden",String(collapsed));requestAnimationFrame(scale)}
+const narrowWorkspace=matchMedia("(max-width: 850px)");
+function setSidebar(){const hidden=narrowWorkspace.matches&&collapsed;workspace.classList.toggle("sidebar-closed",hidden);sidebarButton.setAttribute("aria-expanded",String(!hidden));sidebar.setAttribute("aria-hidden",String(hidden));requestAnimationFrame(scale)}
+narrowWorkspace.addEventListener?.("change",setSidebar);
 sidebarButton.addEventListener("click",()=>{collapsed=!collapsed;try{localStorage.setItem("storage-sidebar",collapsed?"closed":"open")}catch(e){}setSidebar()});setSidebar();
 document.querySelector(".breadcrumb").innerHTML='<span>Storage</span>'+icon("chevron-right")+'<span>'+activePage.chapter.label+'</span>'+icon("chevron-right")+'<strong>'+activePage.label+'</strong>';
 document.querySelector(".topic-position")?.remove();
 const headerBar=section.querySelector(".top");
+// The syllabus is the learning navigation; audience mode uses the footer only.
+headerBar.querySelector(".topic-select")?.remove();
 // The footer page-count is the only slide number.
 function navigateTopic(delta){const target=pages[pageIndex+delta];if(target)location.assign(pageURL(target))}
 const pageNav=document.createElement("nav");pageNav.className="page-nav";pageNav.setAttribute("aria-label","Slide navigation");
@@ -258,22 +277,25 @@ pageNav.innerHTML='<span class="page-nav-label">SLIDES</span>'+pageLink(-1)+'<sp
 const footer=document.createElement("footer");footer.className="presentation-footer";
 const stage=section.querySelector(".stage"),animationNav=stage.querySelector(".nav");stage.append(footer);animationNav.setAttribute("role","group");animationNav.setAttribute("aria-label","Animation steps");const stepLabel=document.createElement("span");stepLabel.className="step-nav-label";stepLabel.textContent="STEPS";animationNav.prepend(stepLabel);footer.append(animationNav,pageNav);
 const settings=document.createElement("div");settings.className="presentation-settings";settings.hidden=true;settings.setAttribute("role","group");settings.setAttribute("aria-label","Presentation settings");headerBar.after(settings);
-const themeControl=document.createElement("button");themeControl.type="button";themeControl.className="focus-extra";themeControl.textContent="Theme";themeControl.setAttribute("aria-label","Toggle theme");themeControl.addEventListener("click",toggleTheme);settings.append(themeControl);
-if(embedded){const exit=document.createElement("a");exit.className="focus-extra";exit.href=base+activePage.path;exit.target="_top";exit.textContent="Exit presentation";settings.append(exit)}
+if(embedded){
+ const themeControl=document.createElement("button");themeControl.type="button";themeControl.className="focus-extra";themeControl.textContent="Theme";themeControl.setAttribute("aria-label","Toggle theme");themeControl.addEventListener("click",toggleTheme);settings.append(themeControl);
+ const exit=document.createElement("a");exit.className="audience-exit";exit.href=builderURL;exit.target="_top";exit.textContent="Exit to builder";headerBar.append(exit);
+}
+if(profile){const label=document.createElement("span");label.className="profile-caption";label.textContent=profile.name;label.title=profile.name;label.style.cssText="max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted);flex-shrink:1";headerBar.append(label);}
 if(window.StorageLayout)window.StorageLayout.attach(stage);
 const tools=stage.querySelector(".arch-tools");if(tools)settings.append(tools);
 const stepCounter=headerBar.querySelector(".counter");if(stepCounter)animationNav.insertBefore(stepCounter,animationNav.querySelector(".next"));
 if(window.StorageChrome)window.StorageChrome.attach(stage);
-if(custom[page]){const f=document.createElement("div");f.className="arch-fragments";f.setAttribute("aria-hidden","true");f.innerHTML=custom[page].steps.slice(1).map((_,i)=>'<span class="fragment" data-fragment-index="'+i+'"></span>').join("");stage.append(f)}
+if(custom[page]&&!profile){const f=document.createElement("div");f.className="arch-fragments";f.setAttribute("aria-hidden","true");f.innerHTML=custom[page].steps.slice(1).map((_,i)=>'<span class="fragment" data-fragment-index="'+i+'"></span>').join("");stage.append(f)}
 document.body.dataset.chapter=activePage.chapter.id;
 const key=page==="write"?"data-write":"data-act";
 buttonIcon(animationNav.querySelector('['+key+'="prev"]'),"chevron-left","Previous step");buttonIcon(animationNav.querySelector('['+key+'="restart"]'),"rotate-ccw","");
 const restart=animationNav.querySelector('['+key+'="restart"]');restart.setAttribute("aria-label","Restart animation");restart.title="Restart animation";
 const fullButton=animationNav.querySelector('['+key+'="full"]');buttonIcon(fullButton,"maximize","");fullButton.setAttribute("aria-label",embedded?"Toggle fullscreen":"Presentation mode");fullButton.title=embedded?"Toggle fullscreen (F)":"Presentation mode (F)";
-fullButton.innerHTML=icon("maximize")+"<span>"+(embedded?"Fullscreen":"Present")+"</span>";fullButton.classList.add("focus-extra");settings.prepend(fullButton);
+if(embedded){fullButton.innerHTML=icon("maximize")+"<span>Fullscreen</span>";fullButton.classList.add("focus-extra");settings.prepend(fullButton)}else fullButton.remove();
 root.addEventListener("change",e=>{if(e.target.hasAttribute("data-topic-select"))location.assign(e.target.value)});
 if(embedded){document.body.classList.add("present-embed");parent.postMessage({type:"storage-topic",id:page,label:activePage.label,index:pageIndex,total:pages.length},location.origin);}
-if(embedded){addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=="storage-animation-key")return;const key=e.data.key,step=page==="write"?current:state[page].step;if(key==="ArrowDown"||key===" ")page==="write"?go(step+1):setTopicStep(page,step+1);else if(key==="ArrowUp")page==="write"?go(step-1):setTopicStep(page,step-1);else if(key==="Home")page==="write"?go(0):resetTopic(page);else if(key.toLowerCase()==="d")toggleTheme();else return;});}
+if(embedded){addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=="storage-animation-key")return;const key=e.data.key,step=page==="write"?current:state[page].step;if(key==="ArrowDown"||key===" ")page==="write"?moveWrite(1):moveTopicStep(page,1);else if(key==="ArrowUp")page==="write"?moveWrite(-1):moveTopicStep(page,-1);else if(key==="Home")page==="write"?resetWrite():resetTopic(page);else if(key.toLowerCase()==="d")toggleTheme();else return;});}
 addEventListener("resize",scale);if(typeof ResizeObserver!=="undefined")new ResizeObserver(scale).observe(document.querySelector(".deck-viewport"));scale();
 addEventListener("keydown",e=>{
  if(e.target.closest?.("input,select,textarea,[contenteditable]")||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -281,12 +303,12 @@ addEventListener("keydown",e=>{
  const step=page==="write"?current:state[page].step;
  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();navigateTopic(1)}
  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();navigateTopic(-1)}
- else if(["ArrowDown"," "].includes(e.key)){e.preventDefault();page==="write"?go(step+1):setTopicStep(page,step+1)}
- else if(e.key==="ArrowUp"){e.preventDefault();page==="write"?go(step-1):setTopicStep(page,step-1)}
- else if(e.key==="Home"){e.preventDefault();page==="write"?go(0):resetTopic(page)}
- else if(e.key.toLowerCase()==="f")full();
+ else if(["ArrowDown"," "].includes(e.key)){e.preventDefault();page==="write"?moveWrite(1):moveTopicStep(page,1)}
+ else if(e.key==="ArrowUp"){e.preventDefault();page==="write"?moveWrite(-1):moveTopicStep(page,-1)}
+ else if(e.key==="Home"){e.preventDefault();page==="write"?resetWrite():resetTopic(page)}
+ else if(e.key.toLowerCase()==="f"&&embedded)full();
  else if(e.key.toLowerCase()==="d")toggleTheme();
 });
-async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{embedded:true,width:1280,height:720,margin:.015,controls:false,progress:false,slideNumber:false,hash:false,transition:"none",center:false,keyboard:false,touch:false,overview:false});await d.initialize();deck=d;document.body.classList.remove("fallback");if(custom[page]){const changed=()=>{if(fragmentSync)return;const f=d.getIndices().f;const n=Number.isInteger(f)?f+1:0;if(state[page].step!==n){fragmentSync=true;try{setTopicStep(page,n)}finally{fragmentSync=false}}};d.on("fragmentshown",changed);d.on("fragmenthidden",changed);syncFragment(page)}scale()}catch(e){document.body.classList.add("fallback");deck=null;scale()}}
+async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{embedded:true,width:1280,height:720,margin:.015,controls:false,progress:false,slideNumber:false,hash:false,transition:"none",center:false,keyboard:false,touch:false,overview:false});await d.initialize();deck=d;document.body.classList.remove("fallback");if(custom[page]&&!profile){const changed=()=>{if(fragmentSync)return;const f=d.getIndices().f;const n=Number.isInteger(f)?f+1:0;if(state[page].step!==n){fragmentSync=true;try{setTopicStep(page,n)}finally{fragmentSync=false}}};d.on("fragmentshown",changed);d.on("fragmenthidden",changed);syncFragment(page)}scale()}catch(e){document.body.classList.add("fallback");deck=null;scale()}}
 if(typeof Reveal!=="undefined")startReveal();
 })();

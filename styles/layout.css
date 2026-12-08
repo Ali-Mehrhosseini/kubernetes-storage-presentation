@@ -9,10 +9,21 @@ body{display:flex;flex-direction:column;overflow:hidden}.site-header{height:64px
 .main-content{padding:9px 13px 7px;gap:5px}.site-header{height:52px;flex-basis:52px;padding:0 18px}.chapter-sidebar{flex-basis:216px;padding-top:14px}.context-bar{min-height:21px}.shortcut-hint{font-size:10px;line-height:1.25}.deck-viewport{background:var(--surface)}
 @media(max-width:850px){.chapter-sidebar{top:52px}.main-content{padding:5px;gap:3px}}
 
-/* The slide owns the only counter and explicit control toggle. */
-body[data-topic] .site-header,
-body[data-topic] .chapter-sidebar,
-body[data-topic] .context-bar,
-body[data-topic] .shortcut-hint{display:none!important}
-body[data-topic] .main-content{padding:0;gap:0}
+/* Learning workspace is persistent. Only audience mode hides the admin shell. */
 body[data-topic] .topic-position{display:none!important}
+body:not(.present-embed)[data-topic] .site-header{display:flex}
+body:not(.present-embed)[data-topic] .chapter-sidebar{flex-basis:228px}
+body:not(.present-embed)[data-topic] .sidebar-closed .chapter-sidebar{flex-basis:0}
+body:not(.present-embed)[data-topic] .main-content{padding:10px 12px 7px;gap:6px}
+body:not(.present-embed)[data-topic] .shortcut-hint{display:none}
+.workspace-nav{display:flex;align-items:center;gap:4px}
+.workspace-nav a{padding:8px 11px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--muted)}
+.workspace-nav a[aria-current=page]{background:var(--active);color:var(--ink)}
+.workspace-nav a:hover{background:var(--surface-muted);color:var(--ink)}
+.header-actions .theme-toggle{width:auto;padding:0 10px;gap:6px;font-size:12px;white-space:nowrap}
+.chapter-sidebar .sidebar-title{font-size:11px;letter-spacing:.08em}
+@media(min-width:851px){body:not(.present-embed)[data-topic] .chapter-sidebar{visibility:visible!important;display:flex!important;flex-basis:228px!important;padding:14px 12px 12px!important;border-right:1px solid var(--border)!important}.sidebar-toggle{display:none}}
+@media(max-width:850px){.site-header{gap:7px}.brand small{display:none}.brand img{width:24px;height:24px}.workspace-nav a{padding:7px 8px;font-size:12px}.header-actions{gap:4px}.header-actions .theme-toggle span{display:none}.header-context,.header-divider{display:none}.chapter-sidebar{z-index:20}.site-header .brand{font-size:14px}}
+@media(max-width:500px){.site-header .brand span{display:none}.site-header{padding:0 8px}.workspace-nav a{padding:7px 6px}.main-content .context-bar{display:none}}
+.present-embed .site-header,.present-embed .chapter-sidebar,.present-embed .context-bar,.present-embed .shortcut-hint{display:none!important}
+.present-embed .main-content{padding:0;gap:0}

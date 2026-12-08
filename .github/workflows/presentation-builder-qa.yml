@@ -1,0 +1,28 @@
+name: Presentation Builder QA
+on:
+  push:
+    branches: [review/presentation-builder]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install pinned browser and Reveal.js
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@5.1.0
+          npx playwright install --with-deps chromium
+      - name: Test profile editing and filtered presenter
+        run: node qa/profiles-browser.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: presentation-builder-review
+          path: visual-qa/profile-builder/
