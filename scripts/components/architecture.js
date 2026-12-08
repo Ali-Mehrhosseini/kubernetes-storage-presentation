@@ -43,10 +43,20 @@ function wireAttrs(d,dashed=false,on=9,off=7){
 }
 function packet(d,color="var(--wire)",duration){
  const n=pathLength(d),start=10,end=n-ARROW.packetEndClearance;
- // Short paths keep their static direction arrow; a moving payload would obscure it.
+ // Preserve the arrowhead clearance and keep very short connectors static.
  if(end<=start+8)return "";
- const dur=Math.min(1.8,Math.max(.5,Number(duration)||((end-start)/350)));
- return '<g class="connector-payload" style="color:'+esc(color)+'" visibility="hidden" aria-hidden="true"><rect x="-7" y="-4.5" width="14" height="9" rx="2" fill="currentColor"/><path d="M-3 -1.5H3 M-3 1.5H3" fill="none" stroke="#fff" stroke-width="1"/><set attributeName="visibility" to="visible" begin="0s" dur="'+dur+'s" fill="remove"/><animateMotion dur="'+dur+'s" repeatCount="1" fill="remove" calcMode="linear" keyTimes="0;1" keyPoints="'+(start/n).toFixed(6)+';'+(end/n).toFixed(6)+'" rotate="auto" path="'+esc(d)+'"/></g>';
+ const travel=end-start;
+ const dur=Math.min(3.2,Math.max(.9,Number(duration)||(travel/165)));
+ // Phase-offset packets form a stream instead of restarting in lockstep.
+ const count=Math.max(1,Math.min(10,Math.floor(travel/36),Math.floor(travel/12)));
+ const lanes=travel>=22?Math.max(2,count):count;
+ const timing=' begin="';
+ const points=(start/n).toFixed(6)+';'+(end/n).toFixed(6);
+ return Array.from({length:lanes},(_,i)=>{
+  const phase=-(i+.5)*dur/lanes;
+  const clock=timing+phase.toFixed(5)+'s" dur="'+dur.toFixed(5)+'s" repeatCount="indefinite"';
+  return '<g class="connector-payload" style="color:'+esc(color)+'" opacity="0" aria-hidden="true"><rect x="-5" y="-3.5" width="10" height="7" rx="1.8" fill="currentColor"/><path d="M-2 -1H2 M-2 1H2" fill="none" stroke="#fff" stroke-width=".8"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.88;1"'+clock+'/><animateMotion'+clock+' calcMode="linear" keyTimes="0;1" keyPoints="'+points+'" rotate="auto" path="'+esc(d)+'"/></g>';
+ }).join("");
 }
 const connector={geometry:ARROW,pathLength,shaftPattern,arrowMarker,wireAttrs,packet};
 
