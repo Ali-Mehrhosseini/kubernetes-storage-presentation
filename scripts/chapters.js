@@ -88,5 +88,6 @@ window.StorageChapters=[
     "label": "Multi-cluster",
     "icon": "network",
     "slides": []
-  }
+  },
+  {"id":"storage-fundamentals","label":"Storage fundamentals","icon":"database","slides":[{"id":"storage-types","label":"Block, file and object storage","path":"slides/storage/types.html"}]}
 ];
