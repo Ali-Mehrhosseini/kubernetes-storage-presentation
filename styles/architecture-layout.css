@@ -1,26 +1,60 @@
 
-/* Shared diagram workspace. All layout changes preserve the underlying slide state. */
-.arch-split{--arch-ratio:.7;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
-.arch-pane{display:flex;flex-direction:column;min-height:0;min-width:0;flex:var(--arch-ratio) 1 0;overflow:hidden}
-.arch-tools{height:35px;min-height:35px;display:flex;align-items:center;gap:4px;padding:0 2px 4px;color:var(--muted)}
-.arch-kicker,.arch-explanation-head>span{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;font-weight:700;letter-spacing:.11em;color:var(--subtle)}
-.arch-kicker .lucide-icon,.arch-explanation-head .lucide-icon{width:15px;height:15px}
-.arch-tool-spacer{flex:1}.arch-btn{width:29px;height:28px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--muted);padding:0;transition:background .12s,border-color .12s,color .12s}
-.arch-btn .lucide-icon{width:16px;height:16px}.arch-btn:hover,.arch-btn[aria-pressed=true]{background:var(--active);color:var(--focus);border-color:var(--focus)}
-.arch-zoom{min-width:47px;font-size:12px;font-variant-numeric:tabular-nums;text-align:center}.arch-separator{height:20px;width:1px;background:var(--border);margin:0 3px}
-.arch-pane .labdiagram{flex:1;min-height:0;overflow:hidden;touch-action:none;position:relative;user-select:none;border:1px solid var(--border);border-radius:4px;background:var(--surface)}
+/* v1.1.0: content-aware architecture layout and stable overlay controls. */
+.stage{padding:14px 20px 12px;border:0;border-radius:0;gap:0;position:relative}
+.top{min-height:36px;margin-bottom:4px;padding-bottom:5px;border-bottom:0;gap:11px;flex-shrink:0}
+.top>strong{font-size:26px;line-height:1.13;font-weight:650;letter-spacing:-.025em}
+.top .counter,.top .slide-number{font-size:14px;line-height:1.2}
+.top .slide-number{padding-left:9px}
+.topic-select select{font-size:13px;padding:5px 8px;max-width:230px}
+.arch-split{--arch-ratio:.86;position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
+.arch-pane{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;flex:var(--arch-ratio) 1 0;overflow:hidden}
+.arch-tools{position:absolute;z-index:5;right:2px;top:3px;display:flex;align-items:center;gap:3px;min-height:29px;padding:3px 4px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:5px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateY(-3px);transition:opacity .16s ease,transform .16s ease}
+.stage[data-controls=shown] .arch-tools,.arch-pane:focus-within .arch-tools,.arch-tools:hover,.arch-tools:focus-within{opacity:1;pointer-events:auto;transform:none}
+.arch-kicker,.arch-tool-spacer{display:none}
+.arch-btn{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:0;border-radius:3px;background:transparent;color:var(--muted);padding:0;transition:background .12s,color .12s}
+.arch-btn .lucide-icon{width:16px;height:16px}.arch-btn:hover,.arch-btn[aria-pressed=true]{background:var(--active);color:var(--focus)}
+.arch-zoom{min-width:40px;font-size:12px;font-variant-numeric:tabular-nums;text-align:center}.arch-separator{height:18px;width:1px;background:var(--border);margin:0 2px}
+.arch-pane .labdiagram{flex:1;min-height:0;overflow:hidden;touch-action:none;position:relative;user-select:none;background:transparent;border:0;border-radius:0}
 .arch-pane .labdiagram svg.diagram{width:100%;height:100%;display:block;max-height:none;max-width:none}
 .arch-pane .labdiagram.pan-enabled{cursor:grab}.arch-pane .labdiagram.dragging{cursor:grabbing}
-.arch-divider{height:12px;min-height:12px;display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none}
-.arch-divider span{width:46px;height:4px;border-radius:4px;background:var(--border);transition:background .12s}
-.arch-divider:hover span,.arch-divider:focus-visible span{background:var(--brand)}
-.arch-explanation{flex:calc(1 - var(--arch-ratio)) 1 0;display:flex;flex-direction:column;min-height:0;overflow:auto;background:var(--surface-muted);border:1px solid var(--border);border-radius:4px}
-.arch-explanation-head{display:flex;justify-content:space-between;align-items:center;padding:5px 10px 0;flex-shrink:0}
-.arch-explanation .note{flex:1;min-height:0;margin:0;padding:7px 12px 10px;border:0;border-radius:0;background:transparent;font-size:18px;overflow:auto}.arch-explanation .note strong{font-size:20px}
+.arch-divider{height:8px;min-height:8px;display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none}
+.arch-divider span{width:36px;height:2px;border-radius:2px;background:var(--border);opacity:.45;transition:opacity .12s,background .12s}
+.arch-divider:hover span,.arch-divider:focus-visible span{background:var(--brand);opacity:1}
+.arch-explanation{position:relative;flex:calc(1 - var(--arch-ratio)) 1 0;display:flex;flex-direction:column;min-height:0;overflow:auto;background:transparent;border:0;border-top:1px solid var(--border);border-radius:0}
+.arch-explanation-head{position:absolute;top:2px;right:2px;z-index:2;display:flex;align-items:center;background:var(--surface);opacity:0;pointer-events:none;transition:opacity .15s}
+.arch-explanation-head>span{display:none}
+.arch-explanation:focus-within .arch-explanation-head,.arch-explanation:hover .arch-explanation-head,.stage[data-controls=shown] .arch-explanation-head{opacity:1;pointer-events:auto}
+.arch-explanation .note{flex:0 0 auto;min-height:0;margin:0;padding:7px 38px 7px 0;border:0;border-radius:0;background:transparent;font-size:18px;line-height:1.32;overflow:visible}
+.arch-explanation .note strong{display:block;font-size:20px;line-height:1.2;margin-bottom:3px;font-weight:650}
 .arch-split[data-mode=architecture] .arch-pane,.arch-split[data-mode=explanation] .arch-explanation{flex:1}
 .arch-split[data-mode=architecture] .arch-explanation,.arch-split[data-mode=architecture] .arch-divider,.arch-split[data-mode=explanation] .arch-pane,.arch-split[data-mode=explanation] .arch-divider{display:none}
-.arch-split[data-mode=explanation] .arch-explanation .note{font-size:27px;padding:30px;max-width:1000px}.arch-split[data-mode=explanation] .arch-explanation .note strong{font-size:34px;margin-bottom:12px}
-.arch-split[data-mode=explanation] .arch-explanation-head{padding:10px 14px}
-.stage>.labcontrols{order:2}.stage>.presentation-footer{order:3}.stage>.arch-split{order:1}
-.deck-viewport:fullscreen{width:100vw;height:100vh;background:var(--bg)}.deck-viewport:fullscreen .stage{border:0;border-radius:0}
-@media print{.arch-tools,.arch-divider,.arch-explanation-head{display:none}.arch-explanation{overflow:visible}}
+.arch-split[data-mode=explanation] .arch-explanation{border:0;justify-content:center}
+.arch-split[data-mode=explanation] .arch-explanation .note{font-size:29px;line-height:1.45;padding:24px 60px;max-width:1110px}
+.arch-split[data-mode=explanation] .arch-explanation .note strong{font-size:34px;margin-bottom:12px}
+.arch-split[data-mode=explanation] .arch-explanation-head{opacity:1;pointer-events:auto}
+.stage>.labcontrols{order:2;min-height:0;padding:4px 0 2px;flex-shrink:0}
+.stage>.labcontrols:empty{display:none}
+.stage>.labcontrols .labctl{font-size:15px;gap:14px;line-height:1.2}.stage>.labcontrols .labctl button{font-size:14px;padding:4px 9px}
+.stage>.presentation-footer{order:3;min-height:33px;margin-top:3px;padding-top:3px;gap:12px;border-top:0;flex-shrink:0}
+.stage>.arch-split{order:1}
+.presentation-footer .nav{gap:6px}.presentation-footer .nav button{min-height:29px;padding:4px 8px;font-size:13px;border:0;background:transparent;font-weight:500;gap:4px}
+.presentation-footer .nav button.next{background:var(--brand);color:#fff;min-width:89px}.presentation-footer .nav button .lucide-icon{width:15px;height:15px}
+.presentation-footer .progress{gap:4px;margin:0 4px}.presentation-footer .progress span{width:13px;height:3px}
+.presentation-footer .page-nav{gap:5px;padding-left:9px}.page-nav-label{font-size:10px}.page-count{font-size:13px;min-width:34px}
+.presentation-footer .icon-btn{width:28px;height:28px;border:0}.presentation-footer .icon-btn .lucide-icon{width:16px;height:16px}
+.stage .control-edge{position:absolute;right:4px;bottom:2px;z-index:9;display:none;width:24px;height:24px;border:0;background:var(--surface);color:var(--muted);border-radius:4px;opacity:.65;padding:0;cursor:pointer}
+.control-edge .lucide-icon{width:15px;height:15px}.control-edge:hover,.control-edge:focus-visible{opacity:1}
+.present-embed .stage,.deck-viewport:fullscreen .stage{padding:10px 16px 9px}
+.present-embed .top,.deck-viewport:fullscreen .top{min-height:29px;padding-bottom:2px;margin-bottom:3px}
+.present-embed .top>strong,.deck-viewport:fullscreen .top>strong{font-size:23px}
+.present-embed .top .topic-select,.deck-viewport:fullscreen .top .topic-select{visibility:hidden}
+.present-embed .stage[data-controls=shown] .top .topic-select,.deck-viewport:fullscreen .stage[data-controls=shown] .top .topic-select,.present-embed .top:focus-within .topic-select,.deck-viewport:fullscreen .top:focus-within .topic-select{visibility:visible}
+.present-embed .presentation-footer,.deck-viewport:fullscreen .presentation-footer{opacity:0;pointer-events:none;transition:opacity .16s ease}
+.present-embed .stage[data-controls=shown] .presentation-footer,.deck-viewport:fullscreen .stage[data-controls=shown] .presentation-footer,.present-embed .presentation-footer:focus-within,.deck-viewport:fullscreen .presentation-footer:focus-within{opacity:1;pointer-events:auto}
+.present-embed .control-edge,.deck-viewport:fullscreen .control-edge{display:flex;align-items:center;justify-content:center}
+.present-embed .stage[data-controls=shown] .control-edge,.deck-viewport:fullscreen .stage[data-controls=shown] .control-edge{opacity:.15}
+.present-embed .presentation-footer,.deck-viewport:fullscreen .presentation-footer{padding-right:25px}
+.deck-viewport:fullscreen{width:100vw;height:100vh;background:var(--surface)}.deck-viewport:fullscreen .stage{border:0;border-radius:0}
+@media (hover:none){.arch-tools{opacity:1;pointer-events:auto;transform:none}.present-embed .presentation-footer,.deck-viewport:fullscreen .presentation-footer{opacity:1;pointer-events:auto}}
+@media(prefers-reduced-motion:reduce){.arch-tools,.presentation-footer,.arch-explanation-head{transition:none!important}}
+@media print{.arch-tools,.arch-divider,.arch-explanation-head,.control-edge{display:none}.arch-explanation{overflow:visible}.presentation-footer{display:none}}
