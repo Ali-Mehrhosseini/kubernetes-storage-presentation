@@ -1,7 +1,7 @@
 name: v1.1.0 Visual QA
 on:
   push:
-    branches: [v1.1.0-visual-qa]
+    branches: [v1.1.0-visual-qa, fix/global-slide-navigation-qa]
   workflow_dispatch:
 permissions:
   contents: read
