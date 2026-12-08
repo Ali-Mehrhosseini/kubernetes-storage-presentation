@@ -91,3 +91,26 @@
 .stage:not([data-controls=shown]) .top{margin-bottom:4px}
 .stage:not([data-controls=shown]) .arch-explanation .note{padding-right:0}
 @media print{.stage .top .control-edge{display:none!important}}
+
+/* Structured teaching content. Keep diagrams large in talk mode and expose
+   the complete learning explanation using the existing Explanation view. */
+.teaching-study{display:none}
+.arch-explanation .note.has-teaching .teaching-summary p{margin:0 0 3px;line-height:1.28}
+.arch-explanation .note.has-teaching .teaching-summary p:last-child{margin-bottom:0}
+.arch-split[data-mode=explanation] .arch-explanation:has(.has-teaching){justify-content:flex-start;overflow:auto;overscroll-behavior:contain}
+.arch-split[data-mode=explanation] .arch-explanation .note.has-teaching{box-sizing:border-box;width:100%;max-width:980px;margin:0 auto;padding:18px 36px 36px;font-size:20px;line-height:1.48}
+.arch-split[data-mode=explanation] .note.has-teaching>strong{font-size:30px;margin-bottom:16px}
+.arch-split[data-mode=explanation] .has-teaching .teaching-summary{display:none}
+.arch-split[data-mode=explanation] .teaching-study{display:block}
+.teaching-section{margin:0 0 24px}
+.teaching-section h3{margin:0 0 8px;font-size:23px;line-height:1.25;font-weight:650;color:var(--ink);letter-spacing:-.02em}
+.teaching-section p{margin:0 0 9px}
+.teaching-section ul,.teaching-section ol{margin:8px 0 10px 24px;padding:0}
+.teaching-section li{padding-left:4px;margin:4px 0}
+.teaching-section .teaching-caption{font-size:16px;color:var(--muted)}
+.teaching-table-wrap{max-width:100%;overflow:auto}
+.teaching-section table{width:100%;border-collapse:collapse;font-size:18px;line-height:1.4;text-align:left}
+.teaching-section th,.teaching-section td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.teaching-section th{font-weight:650;background:var(--surface-muted)}
+.teaching-section pre{margin:8px 0 12px;padding:14px 18px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:var(--surface-muted);color:var(--ink);font:16px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+@media print{.has-teaching .teaching-study{display:block}.has-teaching .teaching-summary{display:none}}

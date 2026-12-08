@@ -18,6 +18,63 @@ const notes=[
 "Run ip link show, then sudo ethtool -g eth0 (replace eth0 with your interface). The example shows current RX/TX entries of 512, with supported maxima of 4096. Values are illustrative, not measured.",
 "All 512 RX entries are occupied and the CPU has not yet processed them. What happens to the next packet? Open Controls to select an answer."
 ];
+
+/* Teaching content reconstructed from the visible original learning page and
+ * the existing lesson. Preserve the approved FIFO correction. This is a
+ * source-grounded study adaptation, not a verbatim transcript. */
+const teaching=[
+ {summary:["A ring buffer is a fixed-size circular structure at the NIC–driver interface.","It temporarily absorbs differences between packet arrival and CPU processing rates."],sections:[
+  {title:"What is a ring buffer?",paragraphs:["In Linux networking, a ring buffer is a circular data structure used by the Network Interface Card (NIC) and the Linux network driver to temporarily manage incoming and outgoing network packets.","Its main purpose is to allow the NIC and CPU to work asynchronously, even when packets arrive faster than the CPU can process them."]},
+  {title:"Why do we need it?",paragraphs:["Imagine a Linux server receiving packets from the network. The RX ring temporarily holds the work until the driver can process it."],bullets:["NIC receives 1,000 packets per second.","CPU can currently process 800 packets per second.","The remaining 200 packets per second accumulate while overload persists.","When the ring has no available receive buffers, new arrivals may be dropped."],caption:"Illustrative rates; not a measured benchmark. The diagram shows five occupied and three available entries."}
+ ]},
+ {summary:["Four packets occupy slots 0–3 in the eight-entry ring.","The next free producer position is slot 4; the oldest queued packet is P1."],sections:[
+  {title:"Why is it called a ring?",paragraphs:["When we reach the last position, we return to the first position and reuse available entries. The fixed-size structure does not require the array to shift."],bullets:["P1, P2, P3 and P4 occupy slots 0–3.","Occupancy is 4/8.","The consumer starts at slot 0; the producer can fill slot 4."],caption:"The packet labels represent logical occupancy, not bytes stored directly inside descriptors."}
+ ]},
+ {summary:["P5 and P6 fill slots 4 and 5.","Six of eight entries are occupied; the producer advances to slot 6."],sections:[
+  {title:"Packet arrival",paragraphs:["Incoming packets occupy available entries in order. The producer moves forward around the fixed-size ring."],bullets:["P1–P6 are queued.","Slots 6 and 7 remain free.","The oldest entry is still P1 at slot 0."]}
+ ]},
+ {summary:["The driver consumes P1 and P2 in FIFO order.","Slots 0 and 1 become available again, without shifting the remaining entries."],sections:[
+  {title:"Reclaiming entries",paragraphs:["The driver processes the oldest queued work first in this illustrative FIFO model. Processed entries can be reused."],bullets:["P3, P4, P5 and P6 remain in slots 2–5.","The next entry to consume is slot 2.","The next entry to fill is slot 6.","Occupancy falls to 4/8."]}
+ ]},
+ {summary:["P7 and P8 occupy the last two slots.","The producer wraps around to slot 0; the ring has six occupied entries."],sections:[
+  {title:"Wraparound",paragraphs:["The name ring comes from reusing the beginning of the array after reaching its end."],bullets:["P7 and P8 fill slots 6 and 7.","Slots 0 and 1 remain available after P1 and P2 were consumed.","The producer returns to slot 0 without moving existing entries."]}
+ ]},
+ {summary:["P9 and P10 reuse slots 0 and 1.","All eight entries are occupied. Without available RX buffers, new arrivals may be dropped."],sections:[
+  {title:"When the ring becomes full",paragraphs:["The fixed-size ring cannot accept additional work in this model until entries become available."],bullets:["P9 and P10 occupy slots 0 and 1.","The oldest queued packet is P3 at slot 2, not P9 at slot 0.","Occupancy is 8/8.","If the NIC has no available receive buffer, a newly arriving packet may be dropped."]}
+ ]},
+ {summary:["The next oldest entries are P3 and P4, so slots 2 and 3 are freed.","P9 and P10 remain queued; array position is not the same as arrival order."],sections:[
+  {title:"FIFO after wraparound",paragraphs:["Reclaiming the oldest entries follows the consumer position, not the numerical beginning of the array."],bullets:["P3 and P4 are processed next.","P5, P6, P7, P8, P9 and P10 remain queued in that order.","Occupancy is 6/8.","The consumer advances to slot 4."],caption:"Preserves the existing FIFO illustration correction: slots 2 and 3 are freed, not slots 0 and 1."}
+ ]},
+ {summary:["RX (Receive): incoming packets from the network → NIC → RX ring → Linux driver.","TX (Transmit): outgoing packets from the Linux driver → TX ring → NIC → network.","Modern NICs can have multiple RX/TX rings to distribute processing across CPU cores."],sections:[
+  {title:"RX ring vs. TX ring",paragraphs:["A network interface usually has two types of rings: receive (RX) and transmit (TX). The diagram shows both directions through the same NIC and Linux network driver."],table:{headers:["RX — Receive","TX — Transmit"],rows:[["Incoming packets from the network","Outgoing packets to the network"],["Network → NIC → RX ring → Linux driver","Linux driver → TX ring → NIC → network"]]}},
+  {title:"Why can a NIC have multiple rings?",paragraphs:["Modern NICs can have multiple RX and TX rings to distribute network processing across multiple CPU cores. The diagram is a simplified representation of one RX ring and one TX ring."],caption:"Filled and empty slots represent illustrative queue occupancy."}
+ ]},
+ {summary:["A ring typically contains descriptors, not the actual packet bytes.","Descriptors reference DMA-accessible packet buffers in system RAM."],sections:[
+  {title:"Where are packets actually stored?",paragraphs:["This is an important technical detail: the ring typically contains descriptors rather than the actual packet contents.","A descriptor contains information such as the buffer's DMA address, packet length and status. The actual packet bytes reside in system RAM buffers."],bullets:["Descriptor 0 references Buffer 0.","Descriptor 1 references Buffer 1.","Descriptor 2 references Buffer 2.","Descriptor 3 references Buffer 3."],caption:"Simplified illustrative descriptor-to-buffer mapping."}
+ ]},
+ {summary:["The driver prepares RX descriptors and buffers; the NIC writes packet bytes using DMA.","The Linux driver processes completed descriptors using mechanisms such as NAPI and replenishes buffers."],sections:[
+  {title:"Receive lifecycle",numbered:["The Linux driver allocates buffers in RAM.","The driver prepares the RX descriptors.","The NIC receives a packet.","The NIC writes the packet bytes into RAM using DMA (Direct Memory Access).","The Linux driver processes completed descriptors using mechanisms such as NAPI.","The driver replenishes the available receive buffers."]},
+  {title:"Why DMA matters",paragraphs:["The CPU does not need to manually copy every byte from the NIC to RAM. DMA allows the NIC to write into the prepared memory buffers."]}
+ ]},
+ {summary:["Qdisc belongs to the Linux networking stack and schedules packets.","The TX ring is at the driver/NIC interface and hands transmit work to the NIC."],sections:[
+  {title:"The transmission path",numbered:["Application","TCP/IP stack","Qdisc (e.g. FIFO, CoDel, FQ-CoDel)","Network driver","TX ring buffer","NIC","Physical network"]},
+  {title:"Two different kinds of queue",paragraphs:["The qdisc is responsible for scheduling and queue management. The TX ring is used to hand outgoing packet work from the driver to the NIC. They are distinct parts of the transmission path."]}
+ ]},
+ {summary:["Qdisc manages scheduling and congestion in the Linux stack; rings manage descriptors and available buffers at the driver/NIC interface.","Larger rings can absorb bursts and reduce drops, but may increase queuing latency under load."],sections:[
+  {title:"Ring buffer vs. Qdisc",table:{headers:["Feature","Qdisc","Ring buffer"],rows:[["Location","Linux networking stack","Driver/NIC interface"],["Purpose","Packet scheduling / queue management","Hand off packet work"],["Examples","FIFO, CoDel, FQ-CoDel","RX and TX rings"],["Congestion management","Depends on algorithm","Limited by available descriptors and buffers"]]}},
+  {title:"Ring-size trade-off",paragraphs:["A larger ring can absorb larger bursts and reduce packet drops, but it can also increase queuing delay under load. A ring is not a replacement for a qdisc."]}
+ ]},
+ {summary:["Use ip link show to find the interface and sudo ethtool -g eth0 to inspect ring configuration.","The illustrative output shows 512 configured RX/TX entries, with supported maxima of 4,096."],sections:[
+  {title:"Check ring buffers on Linux",paragraphs:["First inspect your network interfaces, then check the ring configuration. Replace eth0 with your actual interface name."],code:["ip link show","sudo ethtool -g eth0"]},
+  {title:"Example output",code:["Pre-set maximums:","RX: 4096","TX: 4096","","Current hardware settings:","RX: 512","TX: 512"],paragraphs:["This means the example RX and TX rings currently have 512 entries each and support a maximum of 4,096 entries. These are entries, not packet bytes."],caption:"Illustrative output, not measured on your machine."},
+  {title:"Remember the trade-off",paragraphs:["A larger ring can absorb bursts and reduce packet drops, but may increase queuing latency."]}
+ ]},
+ {summary:["Suppose all 512 RX entries are occupied and the CPU has not yet processed them.","What happens to the next packet? Select an answer in Controls."],sections:[
+  {title:"Check your understanding",paragraphs:["Suppose we have an RX ring with 512 entries. All entries are occupied, the CPU has not processed them, and a new packet arrives."],bullets:["A. The ring automatically doubles its size.","B. The packet is dropped if no receive buffer is available.","C. The NIC overwrites the oldest unprocessed packet.","D. The packet is transferred to the TX ring."]},
+  {title:"Feedback",quizFeedback:true}
+ ]}
+];
+
 const states=[[1,2,3,4,0,0,0,0],[1,2,3,4,5,6,0,0],[0,0,3,4,5,6,0,0],[0,0,3,4,5,6,7,8],[9,10,3,4,5,6,7,8],[9,10,0,0,5,6,7,8]];
 const read=[0,0,2,2,2,4],write=[4,6,6,0,2,2];
 const blue="#326CE5",green="#16804a",orange="#b45309",ink="var(--ink)",muted="var(--muted)",border="var(--border)",surface="var(--surface)",subtle="var(--surface-muted)";
@@ -115,5 +172,5 @@ function quiz(a){let q=T(600,48,"RX ring: 512 / 512 entries occupied",32,ink,700
 function render(a){const s=a.step;if(s===0)return intro();if(s<=6)return ring(s-1);return [paths,descriptors,receiving,qdisc,comparison,commands,()=>quiz(a)][s-7]();}
 function controls(a){if(a.step!==13)return "";return '<div class="labctl" role="group" aria-label="Select quiz answer">'+["A","B","C","D"].map(k=>'<button type="button" data-lesson-action="answer" data-value="'+k+'" aria-pressed="'+(a.answer===k)+'" class="'+(a.answer===k?"picked":"")+'">'+k+'</button>').join("")+'</div>'}
 window.StorageLessons=window.StorageLessons||{};
-window.StorageLessons["network-ring-buffer"]={id:"network-ring-buffer",title:"Linux networking · Ring buffers",steps,notes,initial:()=>({step:0,answer:""}),render,controls,onAction:(a,action,value)=>{if(action==="answer"&&"ABCD".includes(value))a.answer=value;}};
+window.StorageLessons["network-ring-buffer"]={id:"network-ring-buffer",title:"Linux networking · Ring buffers",steps,notes,teaching,initial:()=>({step:0,answer:""}),render,controls,onAction:(a,action,value)=>{if(action==="answer"&&"ABCD".includes(value))a.answer=value;}};
 })();

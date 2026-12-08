@@ -188,6 +188,20 @@ function setTopicStep(id,n){let a=state[id],t=topics.find(x=>x.id===id);a.step=M
 
 let fragmentSync=false;
 function syncFragment(id){if(!deck||!window.StorageLessons?.[id]||fragmentSync)return;fragmentSync=true;try{deck.slide(0,0,state[id].step-1)}finally{fragmentSync=false}}
+// Optional structured learning content: talk mode is concise; E opens the
+// complete source-grounded study explanation for the same teaching stage.
+function teachingMarkup(entry,a){
+ const esc=window.StorageArchitecture.escape;
+ const list=(items,tag)=>items?.length?"<"+tag+">"+items.map(t=>"<li>"+esc(t)+"</li>").join("")+"</"+tag+">":"";
+ const table=t=>!t?"":'<div class="teaching-table-wrap"><table><thead><tr>'+t.headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+t.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+ const summary='<div class="teaching-summary">'+entry.summary.map(t=>'<p>'+esc(t)+'</p>').join("")+'</div>';
+ const details=entry.sections.map(s=>{
+  const feedback=s.quizFeedback?(a.answer?(a.answer==="B"?"Correct: B. If no receive buffer is available, the incoming packet can be dropped. The driver needs to reclaim and replenish entries.":"Not quite. The configured ring has fixed capacity. Try again using Controls."):"Choose an answer in Controls before revealing feedback."):"";
+  return '<section class="teaching-section"><h3>'+esc(s.title)+'</h3>'+(s.paragraphs||[]).map(t=>'<p>'+esc(t)+'</p>').join("")+list(s.bullets,"ul")+list(s.numbered,"ol")+table(s.table)+(s.code?'<pre><code>'+esc(s.code.join("\n"))+'</code></pre>':"")+(s.caption?'<p class="teaching-caption">'+esc(s.caption)+'</p>':"")+(feedback?'<p>'+esc(feedback)+'</p>':"")+'</section>';
+ }).join("");
+ return summary+'<div class="teaching-study" data-study-content="">'+details+'</div>';
+}
+
 function renderTopic(id,keepControls=false){
  const t=topics.find(x=>x.id===id),a=state[id],el=document.getElementById("topic-"+id),i=topics.indexOf(t)+1,s=a.step;
  const heading=id==="thin"?"Logical capacity vs physical data":id==="failure"?["Healthy","Degraded — two copies","Degraded — one copy","Faulted"][s]:t.steps[s];
@@ -199,7 +213,9 @@ function renderTopic(id,keepControls=false){
  el.querySelector(".counter").textContent="Step "+(s+1)+" of "+t.steps.length;
  window.StorageArchitecture.mountScene(el.querySelector(".labdiagram"),drawers[id](a));
  if(!keepControls)el.querySelector(".labcontrols").innerHTML=topicControls(id,a);
- el.querySelector(".note").innerHTML="<strong>"+(s+1)+". "+heading+"</strong>"+describe(id,a);
+ const entry=window.StorageLessons?.[id]?.teaching?.[s];
+ const note=el.querySelector(".note");note.classList.toggle("has-teaching",!!entry);
+ note.innerHTML="<strong>"+(s+1)+". "+heading+"</strong>"+(entry?teachingMarkup(entry,a):describe(id,a));
  el.querySelector(".progress").innerHTML=t.steps.map((_,j)=>'<span class="'+(j<=s?'done':'')+'"></span>').join("");
  el.querySelector('[data-act="prev"]').disabled=s===0;
  const next=el.querySelector('[data-act="next"]');next.disabled=s===t.steps.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Animation complete":"Next step");
