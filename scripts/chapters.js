@@ -76,7 +76,9 @@ window.StorageChapters=[
     "id": "networking",
     "label": "Networking",
     "icon": "network",
-    "slides": []
+    "slides": [
+      {"id":"network-ring-buffer","label":"Linux ring buffers","path":"slides/networking/ring-buffer.html"}
+    ]
   },
   {
     "id": "multicluster",
