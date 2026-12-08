@@ -42,6 +42,37 @@ async function verifyConnectors(){
  });
  assert.deepEqual(report,[],"Connector geometry");
 }
+async function verifyRoutingGeometry(){
+ const issues=await page.evaluate(async()=>{
+  await document.fonts.ready;
+  const svg=document.querySelector(".labdiagram svg[data-scene]");
+  if(!svg)return [];
+  const arch=window.StorageArchitecture;arch.layoutLabels(svg);
+  const routes=[...svg.querySelectorAll("[data-flow-id]")].map(g=>({id:g.dataset.flowId,path:g.querySelector(".arch-wire").getAttribute("d"),element:g.querySelector(".arch-wire")}));
+  const problems=arch.auditOrthogonalRoutes(routes);
+  const obstacles=[];
+  for(const node of svg.querySelectorAll("[data-component]")){
+   const id=node.dataset.component;
+   for(const e of node.querySelectorAll("[data-label-icon],[data-label-row] text,[data-label-badge]")){
+    const b=e.getBBox();if(b.width&&b.height)obstacles.push({id:id+" label/icon",b,pad:5});
+   }
+   const rect=node.querySelector(".arch-node-box");
+   if(rect)obstacles.push({id:id+" node interior",b:rect.getBBox(),pad:-3});
+  }
+  for(const r of routes){
+   const length=r.element.getTotalLength(),hits=new Set();
+   for(let i=0;i<=Math.ceil(length/1.5);i++){
+    const p=r.element.getPointAtLength(Math.min(length,i*1.5));
+    for(const {id,b,pad} of obstacles)
+     if(p.x>b.x-pad&&p.x<b.x+b.width+pad&&p.y>b.y-pad&&p.y<b.y+b.height+pad)hits.add(id);
+   }
+   for(const id of hits)problems.push(r.id+" crosses "+id);
+  }
+  return problems;
+ });
+ assert.deepEqual(issues,[],"Directed routes must not overlap, cross, or cover rendered component labels/icons");
+}
+
 async function verifyLabelGeometry(){
  const report=await page.evaluate(async()=>{
   await document.fonts.ready;
@@ -80,7 +111,7 @@ try{
    await page.waitForFunction(v=>document.documentElement.dataset.theme===v,theme);
    for(let step=1;step<=count;step++){
     if(step>1){await page.keyboard.press("ArrowDown");await page.waitForFunction(i=>document.querySelector(".counter").textContent.startsWith("Step "+i+" "),step)}
-    await pause(120);await verifyConnectors();await verifyLabelGeometry();const m=await measure();
+    await pause(120);await verifyConnectors();await verifyLabelGeometry();await verifyRoutingGeometry();const m=await measure();
     assert.equal(m.mode,"split",id+" split layout");
     assert.ok(m.diagram>150,id+" visible diagram");
     assert.ok(m.note<=m.panel+4,id+" explanation clipped at "+step+" "+JSON.stringify(m));
@@ -116,7 +147,7 @@ try{
     assert.equal(await page.locator(".labdiagram [data-component]").count(),nodeCount,id+" visible component count");
     assert.equal(await page.locator(".labdiagram [data-flow-id]").count(),flowCount,id+" relevant relationship count");
     assert.equal(await page.locator(".labdiagram .arch-flow-idle").count(),0,"No irrelevant faded paths");
-    await verifyLabelGeometry();await verifyConnectors();
+    await verifyLabelGeometry();await verifyConnectors();await verifyRoutingGeometry();
     await capture("focused-"+id+"-"+viewport.width+"-"+embedded);
    }
    const step=await page.locator(".counter").textContent(),note=await page.locator(".note").textContent();
@@ -132,7 +163,7 @@ try{
     assert.equal(await page.locator(".labdiagram .connector-payload").count(),0,"Overview is static");
     assert.equal(await page.locator(".counter").textContent(),step);
     assert.equal(await page.locator(".note").textContent(),note);
-    await verifyLabelGeometry();await verifyConnectors();
+    await verifyLabelGeometry();await verifyConnectors();await verifyRoutingGeometry();
     await page.screenshot({path:resolve(out,"overview-"+layer+"-"+viewport.width+"-"+embedded+".png")});
    }
    await page.getByRole("button",{name:"Current step",exact:true}).click();

@@ -36,10 +36,13 @@ function request(){
 }
 function reconcile(){
  const nodes=[boundary("control","k8s.control-plane",100,14,390,136,"Kubernetes API resources"),api(130,61,330,75),manager(680,61,400,75)];
- [0,1,2].forEach(i=>{const x=18+i*394;nodes.push(worker(i,x,266,376,200),im(i,x+24,330,328,112))});
+ [0,1,2].forEach(i=>{const x=18+i*394;nodes.push(worker(i,x,266,376,200),im(i,x+24,330,318,112))});
+ // Separate manager ports; route down the right-hand worker gutter,
+ // never through the worker or instance-manager headings.
+ const source=[740,880,1020],lanes=[182,204,182];
  return scene("reconcile",nodes,[
   F("api-reconcile","mgr","api","M680 98H461","management"),
-  ...[0,1,2].map((i)=>F("schedule"+i,"mgr","im"+i,"M880 136V"+(174+i*22)+"H"+(206+i*394)+"V329","management"))
+  ...[0,1,2].map(i=>{const x=18+i*394;return F("schedule"+i,"mgr","im"+i,"M"+source[i]+" 136V"+lanes[i]+"H"+(x+364)+"V390H"+(x+343),"management")})
  ]);
 }
 function runtime(){
@@ -56,45 +59,55 @@ function attachment(){
   app(95,255,320,100),device(585,255,320,100)
  ],[F("attach","csi","device","M500 105V140H745V254","attachment")],[0,0,1000,430]);
 }
-function data(){
+// Common lower architecture geometry for the focus and overview scenes.
+// Header bands, remote-replication corridors, side gutters and disk lanes
+// are reserved separately. Worker containment and component IDs are stable.
+function workerInventory(base){
  const nodes=[];
- [0,1,2].forEach(i=>{const x=18+i*394;
-  nodes.push(worker(i,x,12,376,470),im(i,x+14,150,348,230));
-  if(i===0){nodes.push(app(x+14,64,160,65),device(x+194,64,166,65),engine(x+55,196,266,62))}
-  nodes.push(replica(i,x+55,302,266,62),disk(i,x+65,414,246,52));
- });
- return scene("data",nodes,[
-  F("app-device","app","device","M192 96H211","data"),
-  F("device-engine","device","engine","M295 129V195","data"),
-  F("engine-r0","engine","r0","M206 258V301","data"),
-  F("engine-r1","engine","r1","M275 258L600 301","data"),
-  F("engine-r2","engine","r2","M330 258L994 301","data"),
-  ...[0,1,2].map(i=>F("disk"+i,"r"+i,"disk"+i,"M"+(206+i*394)+" 364V413","data"))
- ]);
+ for(let i=0;i<3;i++){
+  const x=14+i*394;
+  nodes.push(worker(i,x,base,384,370),im(i,x+19,base+133,330,170));
+  if(i===0){
+   nodes.push(app(35,base+45,157,54),device(220,base+45,145,54),engine(45,base+215,145,65),replica(0,225,base+215,135,65),disk(0,205,base+315,185,44));
+  }else{
+   nodes.push(replica(i,x+31,base+215,300,65),disk(i,x+88,base+315,186,44));
+  }
+ }
+ return nodes;
+}
+function dataRoutes(b){
+ // The two remote replicas receive independent writes through distinct
+ // top ports and corridors. Disk writes leave bottom ports, never the
+ // same segment as a network input. No implied common bus.
+ return [
+  F("app-device","app","device","M192 "+(b+72)+"H219","data"),
+  F("device-engine","device","engine","M292 "+(b+99)+"V"+(b+115)+"H25V"+(b+247)+"H44","data"),
+  F("engine-r0","engine","r0","M190 "+(b+247)+"H224","data"),
+  F("engine-r1","engine","r1","M150 "+(b+215)+"V"+(b+200)+"H589V"+(b+214),"data"),
+  F("engine-r2","engine","r2","M90 "+(b+215)+"V"+(b+184)+"H983V"+(b+214),"data"),
+  ...[0,1,2].map(i=>F("disk"+i,"r"+i,"disk"+i,"M"+[297,589,983][i]+" "+(b+280)+"V"+(b+314),"data"))
+ ];
+}
+function data(){
+ const base=22;
+ return scene("data",workerInventory(base),dataRoutes(base),[0,0,1200,420]);
 }
 // Complete source inventory, with relationships optional and static.
-// Only one semantic layer is shown at a time; the overview is structural by default.
 function overview(){
+ const b=175;
  const nodes=[
   boundary("control","k8s.control-plane",14,8,550,116,"Kubernetes API resources"),pvc(35,48,225,60),api(315,48,230,60),manager(650,48,260,60),csi(956,48,226,60),
-  ...[0,1,2].map(i=>worker(i,14+i*394,151,384,319)),app(35,191,157,54),device(220,191,157,54),
-  ...[0,1,2].map(i=>im(i,33+i*394,267,346,139)),engine(45,307,157,65),
-  ...[0,1,2].map(i=>replica(i,i===0?218:45+i*394,307,i===0?148:300,65)),
-  ...[0,1,2].map(i=>disk(i,113+i*394,416,185,44))
+  ...workerInventory(b)
  ];
+ const source=[730,780,830],lane=[135,149,135];
  const flows=[
   F("request","pvc","api","M260 78H314","management"),
   F("api-reconcile","mgr","api","M650 78H546","management"),
-  ...[0,1,2].map(i=>F("schedule"+i,"mgr","im"+i,"M780 108V138H"+(207+i*394)+"V266","management")),
-  F("attach","csi","device","M1070 108V142H390V218H378","attachment"),
-  F("app-device","app","device","M192 218H219","data"),
-  F("device-engine","device","engine","M298 245V255H124V306","data"),
-  F("engine-r0","engine","r0","M202 339H217","data"),
-  F("engine-r1","engine","r1","M124 372V392H591V373","data"),
-  F("engine-r2","engine","r2","M124 372V392H985V373","data"),
-  ...[0,1,2].map(i=>F("disk"+i,"r"+i,"disk"+i,"M"+[292,589,983][i]+" 372V415","data"))
+  ...[0,1,2].map(i=>{const x=14+i*394;return F("schedule"+i,"mgr","im"+i,"M"+source[i]+" 108V"+lane[i]+"H"+(x+375)+"V"+(b+182)+"H"+(x+350),"management")}),
+  F("attach","csi","device","M1070 108V160H389V"+(b+72)+"H366","attachment"),
+  ...dataRoutes(b)
  ];
- return scene("overview",nodes,flows);
+ return scene("overview",nodes,flows,[0,0,1200,580]);
 }
 const scenes=[request,reconcile,runtime,attachment,data];
 const layers={structure:"Structure only",management:"Management / setup",attachment:"Attachment / mount",data:"Application block I/O"};
@@ -106,7 +119,7 @@ function render(a,root){
  if(!a.overview)filtered.nodes=filtered.nodes.map(n=>!n.boundary&&n.w>=280&&n.h>=75?{...n,titleSize:24,subSize:18,iconSize:40,iconGap:16}:n);
  // Static overview labels describe structural placement, not current activity.
  if(a.overview&&a.layer!=="structure"){
-  filtered.legend=[{kind:a.layer==="data"?"data":"management",label:layers[a.layer]}];filtered.legendX=24;filtered.legendY=490;
+  filtered.legend=[{kind:a.layer==="data"?"data":"management",label:layers[a.layer]}];filtered.legendX=24;filtered.legendY=565;
  }
  return arch.render(filtered,root);
 }
