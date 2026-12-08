@@ -190,6 +190,53 @@ try{
   }
  }
 
+
+ // Intro must be genuinely dynamic with controls hidden, not just animated arrows.
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await ready("ring-buffer");
+ await page.locator(".stage[data-controls=hidden]").waitFor();
+ const live=()=>page.evaluate(()=>{
+  const svg=document.querySelector(".labdiagram svg");
+  const frames=[...svg.querySelectorAll("[data-intro-frame]")];
+  const visible=frames.filter(g=>getComputedStyle(g).visibility==="visible");
+  const g=visible[0],pulse=svg.querySelector(".connector-payload"),m=pulse?.getCTM();
+  return {visible:visible.length,frame:Number(g?.dataset.introFrame),occupied:Number(g?.dataset.liveOccupied),arrived:Number(g?.dataset.liveArrivals),processed:Number(g?.dataset.liveProcessed),dropped:Number(g?.dataset.liveDropped),time:svg.getCurrentTime(),pulse:m?[m.e,m.f]:null};
+ });
+ const first=await live();
+ await page.waitForFunction(()=>[...document.querySelectorAll("[data-intro-frame]")].some(g=>Number(g.dataset.introFrame)>0&&getComputedStyle(g).visibility==="visible"),{},{timeout:5000});
+ const moving=await live();
+ assert.equal(moving.visible,1);assert.ok(moving.time>first.time);
+ assert.ok(moving.frame>0,"Queue occupancy/events advance while controls are hidden");
+ assert.equal(moving.occupied,5+moving.arrived-moving.processed-moving.dropped);
+ await verifyConnectors();
+ // Seek the actual SVG timeline to its final full-ring/dropped state and next cycle.
+ const replay=await page.evaluate(()=>{
+  const svg=document.querySelector(".labdiagram svg"),frames=[...svg.querySelectorAll("[data-intro-frame]")],last=frames.at(-1),a=last.querySelector("animate"),dur=parseFloat(a.getAttribute("dur")),from=Number(a.getAttribute("keyTimes").split(";")[1]);
+  svg.pauseAnimations();
+  const state=()=>{const v=frames.filter(g=>getComputedStyle(g).visibility==="visible");return {count:v.length,occupied:Number(v[0]?.dataset.liveOccupied),dropped:Number(v[0]?.dataset.liveDropped)}};
+  svg.setCurrentTime(dur*(from+1)/2);const full=state();
+  svg.setCurrentTime(dur+.1);const restart=state();svg.unpauseAnimations();return {full,restart};
+ });
+ assert.deepEqual(replay.full,{count:1,occupied:8,dropped:1});
+ assert.deepEqual(replay.restart,{count:1,occupied:5,dropped:0});
+ await setControls(page,true);
+ await page.getByRole("button",{name:"Stop / reset replay",exact:true}).click();
+ assert.equal(await page.locator("[data-intro-frame]").count(),0);
+ assert.equal(await page.locator(".connector-payload").count(),0);
+ await page.getByRole("button",{name:"Play from start",exact:true}).click();
+ assert.ok(await page.locator("[data-intro-frame]").count()>1);
+ await setControls(page,false);
+ await page.keyboard.press("ArrowDown");
+ await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 2 "));
+ assert.equal(await page.locator("[data-intro-frame]").count(),0,"Old animation removed on stage transition");
+ await page.keyboard.press("ArrowUp");
+ await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 1 "));
+ assert.ok(await page.locator("[data-intro-frame]").count()>1);
+ await page.emulateMedia({reducedMotion:"reduce"});
+ assert.equal(await page.locator(".ring-intro-live").isVisible(),false);
+ assert.equal(await page.locator(".ring-intro-static").isVisible(),true);
+ await verifyConnectors();
+
  // Focused architecture lesson: verify semantic coverage and layer state.
  const focusScenes=[["request",3,1],["reconcile",9,4],["runtime",10,0],["attachment",4,1],["data",15,8]];
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:900,height:600}]){
