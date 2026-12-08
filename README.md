@@ -33,3 +33,6 @@ Visual references: https://kubernetes.io/docs/home/ and https://lucide.dev/icons
 - Layout shortcuts: +/− zoom; 0 reset while the slide has focus. Drag diagram to pan, drag the divider to resize. Fullscreen architecture keeps the step and slide controls. Presenter mode remains available separately.
 
 The new lesson uses the Longhorn V1 ordinary replicated RWO model and logical controller grouping; it is not an exhaustive pod/process topology. See https://longhorn.io/docs/1.13.0/concepts/ and https://longhorn.io/docs/1.13.0/terminology/. No benchmark values are implied.
+
+## Global navigation contract
+Every topic uses the catalog-driven shared runtime. Keep Reveal's native slide counter disabled (`slideNumber: false`) and use `.topic-slide-number` for the custom counter. Counters are passive, and explicit Previous slide / Next slide links do not depend on animation state. Left/right and Page Up/Down navigate topics; up/down and Space advance animation steps. Reuse the shared footer and current asset cache versions on every new slide. Run the Chromium visual/navigation regression suite before publishing.
