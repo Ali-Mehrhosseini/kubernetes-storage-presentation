@@ -247,16 +247,17 @@ else {const t=topics.find(x=>x.id===page);if(!t)throw Error("Unknown topic: "+pa
 
 const pageIndex=pages.findIndex(p=>p.id===page),activePage=pages[pageIndex];
 const themeKey="longhorn-presentation-theme";
-function readTheme(){try{const v=localStorage.getItem(themeKey);if(v==="dark"||v==="light")return v}catch(e){}return matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+function readTheme(){return window.StorageTheme?.read()||"light"}
 let theme=readTheme();
 const header=document.querySelector(".site-header"),sidebar=document.querySelector(".chapter-sidebar"),workspace=document.querySelector(".workspace");
 const btn=(name,label,cls="icon-btn")=>'<button type="button" class="'+cls+'" aria-label="'+label+'" title="'+label+'">'+icon(name)+'</button>';
-header.innerHTML='<a class="brand" href="'+base+'index.html"><img src="'+base+'assets/storage-mark.svg" alt=""><span>Kubernetes <strong>Storage</strong><small>ENGINEERING NOTES</small></span></a><span class="header-divider"></span><span class="header-context">Architecture &amp; data paths</span><div class="header-actions">'+btn("panel-left","Toggle chapter sidebar","icon-btn sidebar-toggle")+btn("moon","Toggle theme","icon-btn theme-toggle")+'<a class="present-link" href="'+presenterURL(page)+'">'+icon("presentation")+'<span>Present</span></a></div>';
+const builderURL=base+"builder.html"+(profile?"?profile="+encodeURIComponent(profile.id):"");
+header.innerHTML='<a class="brand" href="'+base+'index.html"><img src="'+base+'assets/storage-mark.svg" alt=""><span>Kubernetes <strong>Storage</strong><small>LEARNING WORKSPACE</small></span></a><nav class="workspace-nav" aria-label="Workspace"><a href="'+base+'index.html" aria-current="page">Syllabus</a><a href="'+builderURL+'">Presentation Builder</a></nav><div class="header-actions">'+btn("panel-left","Toggle syllabus","icon-btn sidebar-toggle")+btn("moon","Toggle theme","icon-btn theme-toggle")+'</div>';
 const themeButton=header.querySelector(".theme-toggle");
-function applyTheme(){document.documentElement.dataset.theme=theme;themeButton.innerHTML=icon(theme==="dark"?"sun":"moon");themeButton.title=theme==="dark"?"Switch to light mode (D)":"Switch to dark mode (D)";themeButton.setAttribute("aria-label",themeButton.title);themeButton.setAttribute("aria-pressed",String(theme==="dark"));}
-function toggleTheme(){theme=theme==="dark"?"light":"dark";try{localStorage.setItem(themeKey,theme)}catch(e){}applyTheme()}
+function applyTheme(){document.documentElement.dataset.theme=theme;themeButton.innerHTML=icon(theme==="dark"?"sun":"moon")+"<span>"+(theme==="dark"?"Light mode":"Dark mode")+"</span>";themeButton.title=theme==="dark"?"Switch to light mode (D)":"Switch to dark mode (D)";themeButton.setAttribute("aria-label",themeButton.title);themeButton.setAttribute("aria-pressed",String(theme==="dark"));}
+function toggleTheme(){theme=theme==="dark"?"light":"dark";window.StorageTheme?.set(theme);applyTheme()}
 themeButton.addEventListener("click",toggleTheme);applyTheme();addEventListener("storage",e=>{if(e.key===themeKey){theme=readTheme();applyTheme()}});
-sidebar.innerHTML='<div class="sidebar-title">CHAPTERS <span>'+pages.length+' topics</span></div>'+chapters.map(ch=>'<details '+(ch.id===activePage.chapter.id?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+pageURL(p)+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
+sidebar.innerHTML='<div class="sidebar-title">SYLLABUS <span>'+allPages.length+' topics</span></div>'+chapters.map(ch=>'<details '+(ch.slides.length?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+base+p.path+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
 const sidebarButton=header.querySelector(".sidebar-toggle");
 let collapsed=matchMedia("(max-width: 850px)").matches;try{const saved=localStorage.getItem("storage-sidebar");if(saved!==null)collapsed=saved==="closed"}catch(e){}
 function setSidebar(){workspace.classList.toggle("sidebar-closed",collapsed);sidebarButton.setAttribute("aria-expanded",String(!collapsed));sidebar.setAttribute("aria-hidden",String(collapsed));requestAnimationFrame(scale)}
@@ -264,6 +265,8 @@ sidebarButton.addEventListener("click",()=>{collapsed=!collapsed;try{localStorag
 document.querySelector(".breadcrumb").innerHTML='<span>Storage</span>'+icon("chevron-right")+'<span>'+activePage.chapter.label+'</span>'+icon("chevron-right")+'<strong>'+activePage.label+'</strong>';
 document.querySelector(".topic-position")?.remove();
 const headerBar=section.querySelector(".top");
+// The syllabus is the learning navigation; audience mode uses the footer only.
+headerBar.querySelector(".topic-select")?.remove();
 // The footer page-count is the only slide number.
 function navigateTopic(delta){const target=pages[pageIndex+delta];if(target)location.assign(pageURL(target))}
 const pageNav=document.createElement("nav");pageNav.className="page-nav";pageNav.setAttribute("aria-label","Slide navigation");
@@ -272,10 +275,11 @@ pageNav.innerHTML='<span class="page-nav-label">SLIDES</span>'+pageLink(-1)+'<sp
 const footer=document.createElement("footer");footer.className="presentation-footer";
 const stage=section.querySelector(".stage"),animationNav=stage.querySelector(".nav");stage.append(footer);animationNav.setAttribute("role","group");animationNav.setAttribute("aria-label","Animation steps");const stepLabel=document.createElement("span");stepLabel.className="step-nav-label";stepLabel.textContent="STEPS";animationNav.prepend(stepLabel);footer.append(animationNav,pageNav);
 const settings=document.createElement("div");settings.className="presentation-settings";settings.hidden=true;settings.setAttribute("role","group");settings.setAttribute("aria-label","Presentation settings");headerBar.after(settings);
-const themeControl=document.createElement("button");themeControl.type="button";themeControl.className="focus-extra";themeControl.textContent="Theme";themeControl.setAttribute("aria-label","Toggle theme");themeControl.addEventListener("click",toggleTheme);settings.append(themeControl);
-const builderLink=document.createElement("a");builderLink.className="focus-extra";builderLink.href=base+"builder.html"+(profile?"?profile="+encodeURIComponent(profile.id):"");builderLink.target="_top";builderLink.textContent="Presentation Builder";settings.append(builderLink);
-if(profile){const learning=document.createElement("a");learning.className="focus-extra";learning.href=base+activePage.path;learning.target="_top";learning.textContent="Learning mode";settings.append(learning);const label=document.createElement("span");label.className="profile-caption";label.textContent=profile.name;label.title=profile.name;label.style.cssText="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted);flex-shrink:1";headerBar.insertBefore(label,headerBar.querySelector(".topic-select"));}
-if(embedded){const exit=document.createElement("a");exit.className="focus-extra";exit.href=base+activePage.path+(P?P.params(profile,false):"");exit.target="_top";exit.textContent="Exit presentation";settings.append(exit)}
+if(embedded){
+ const themeControl=document.createElement("button");themeControl.type="button";themeControl.className="focus-extra";themeControl.textContent="Theme";themeControl.setAttribute("aria-label","Toggle theme");themeControl.addEventListener("click",toggleTheme);settings.append(themeControl);
+ const exit=document.createElement("a");exit.className="audience-exit";exit.href=builderURL;exit.target="_top";exit.textContent="Exit to builder";headerBar.append(exit);
+}
+if(profile){const label=document.createElement("span");label.className="profile-caption";label.textContent=profile.name;label.title=profile.name;label.style.cssText="max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted);flex-shrink:1";headerBar.append(label);}
 if(window.StorageLayout)window.StorageLayout.attach(stage);
 const tools=stage.querySelector(".arch-tools");if(tools)settings.append(tools);
 const stepCounter=headerBar.querySelector(".counter");if(stepCounter)animationNav.insertBefore(stepCounter,animationNav.querySelector(".next"));
@@ -286,7 +290,7 @@ const key=page==="write"?"data-write":"data-act";
 buttonIcon(animationNav.querySelector('['+key+'="prev"]'),"chevron-left","Previous step");buttonIcon(animationNav.querySelector('['+key+'="restart"]'),"rotate-ccw","");
 const restart=animationNav.querySelector('['+key+'="restart"]');restart.setAttribute("aria-label","Restart animation");restart.title="Restart animation";
 const fullButton=animationNav.querySelector('['+key+'="full"]');buttonIcon(fullButton,"maximize","");fullButton.setAttribute("aria-label",embedded?"Toggle fullscreen":"Presentation mode");fullButton.title=embedded?"Toggle fullscreen (F)":"Presentation mode (F)";
-fullButton.innerHTML=icon("maximize")+"<span>"+(embedded?"Fullscreen":"Present")+"</span>";fullButton.classList.add("focus-extra");settings.prepend(fullButton);
+if(embedded){fullButton.innerHTML=icon("maximize")+"<span>Fullscreen</span>";fullButton.classList.add("focus-extra");settings.prepend(fullButton)}else fullButton.remove();
 root.addEventListener("change",e=>{if(e.target.hasAttribute("data-topic-select"))location.assign(e.target.value)});
 if(embedded){document.body.classList.add("present-embed");parent.postMessage({type:"storage-topic",id:page,label:activePage.label,index:pageIndex,total:pages.length},location.origin);}
 if(embedded){addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=="storage-animation-key")return;const key=e.data.key,step=page==="write"?current:state[page].step;if(key==="ArrowDown"||key===" ")page==="write"?moveWrite(1):moveTopicStep(page,1);else if(key==="ArrowUp")page==="write"?moveWrite(-1):moveTopicStep(page,-1);else if(key==="Home")page==="write"?resetWrite():resetTopic(page);else if(key.toLowerCase()==="d")toggleTheme();else return;});}
@@ -300,7 +304,7 @@ addEventListener("keydown",e=>{
  else if(["ArrowDown"," "].includes(e.key)){e.preventDefault();page==="write"?moveWrite(1):moveTopicStep(page,1)}
  else if(e.key==="ArrowUp"){e.preventDefault();page==="write"?moveWrite(-1):moveTopicStep(page,-1)}
  else if(e.key==="Home"){e.preventDefault();page==="write"?resetWrite():resetTopic(page)}
- else if(e.key.toLowerCase()==="f")full();
+ else if(e.key.toLowerCase()==="f"&&embedded)full();
  else if(e.key.toLowerCase()==="d")toggleTheme();
 });
 async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{embedded:true,width:1280,height:720,margin:.015,controls:false,progress:false,slideNumber:false,hash:false,transition:"none",center:false,keyboard:false,touch:false,overview:false});await d.initialize();deck=d;document.body.classList.remove("fallback");if(custom[page]&&!profile){const changed=()=>{if(fragmentSync)return;const f=d.getIndices().f;const n=Number.isInteger(f)?f+1:0;if(state[page].step!==n){fragmentSync=true;try{setTopicStep(page,n)}finally{fragmentSync=false}}};d.on("fragmentshown",changed);d.on("fragmenthidden",changed);syncFragment(page)}scale()}catch(e){document.body.classList.add("fallback");deck=null;scale()}}
