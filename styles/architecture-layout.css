@@ -79,17 +79,6 @@
 .stage[data-controls=shown] .presentation-footer{opacity:1!important;pointer-events:auto!important;padding-right:0}
 .stage[data-controls=shown] .top .topic-select{visibility:visible!important}
 .stage[data-controls=shown] .arch-split:not([data-mode=explanation]) .arch-explanation-head{display:none}
-.stage:not([data-controls=shown]) .top .topic-select,
-.stage:not([data-controls=shown]) .top .counter,
-.stage:not([data-controls=shown]) .focus-extra,
-.stage:not([data-controls=shown]) .arch-tools,
-.stage:not([data-controls=shown]) .arch-explanation-head,
-.stage:not([data-controls=shown]) .arch-divider,
-.stage:not([data-controls=shown]) .presentation-footer{display:none!important}
-.stage:not([data-controls=shown]) .labcontrols:not(:has(.labhint)){display:none!important}
-.stage:not([data-controls=shown]) .labcontrols .labctl:has(input,button,select)>:not(.labhint){display:none!important}
-.stage:not([data-controls=shown]) .top{margin-bottom:4px}
-.stage:not([data-controls=shown]) .arch-explanation .note{padding-right:0}
 @media print{.stage .top .control-edge{display:none!important}}
 
 /* Structured teaching content. Keep diagrams large in talk mode and expose
@@ -114,3 +103,25 @@
 .teaching-section th{font-weight:650;background:var(--surface-muted)}
 .teaching-section pre{margin:8px 0 12px;padding:14px 18px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:var(--surface-muted);color:var(--ink);font:16px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
 @media print{.has-teaching .teaching-study{display:block}.has-teaching .teaching-summary{display:none}}
+
+/* Navigation is essential; only optional settings may be collapsed. */
+.stage .top,.stage>.presentation-footer,.stage>.labcontrols{pointer-events:auto!important}
+.reveal .slides section.present,.reveal .slides section.active,.reveal .slides section.present .stage{pointer-events:auto}
+.stage .top .topic-select{visibility:visible!important}
+.stage .top .control-edge{cursor:pointer;touch-action:manipulation;pointer-events:auto!important}
+.stage .presentation-footer{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;padding:5px 0 0!important;margin-top:3px;border-top:1px solid var(--border);min-height:40px}
+.stage .presentation-footer .nav{gap:9px}
+.stage .presentation-footer .nav button.next{margin-left:0;min-width:105px}
+.stage .presentation-footer .counter{font-size:13px;min-width:80px;text-align:center}
+.stage .presentation-footer .page-nav{margin-left:auto}
+.stage .presentation-footer .nav button,.stage .page-nav .icon-btn{min-height:34px}
+.stage .presentation-footer .nav button:not(.next){border:1px solid var(--border)}
+.stage>.labcontrols:not(:empty){display:flex!important}
+.stage>.labcontrols .labctl{flex-wrap:wrap}
+.stage .presentation-settings{order:0;display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;padding:4px 0 6px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.stage .presentation-settings[hidden]{display:none!important}
+.stage .presentation-settings .arch-tools{margin:0 0 0 auto;align-self:center;flex:0 0 auto}
+.stage .presentation-settings .focus-extra{display:inline-flex;align-items:center;gap:5px;min-height:30px}
+.stage:not([data-controls=shown]) .arch-divider,.stage:not([data-controls=shown]) .arch-explanation-head{display:none!important}
+.stage[data-controls=shown] .arch-split[data-mode=explanation] .arch-explanation-head{display:flex}
+@media print{.stage>.presentation-footer,.stage>.presentation-settings,.stage>.labcontrols{display:none!important}}
