@@ -3,7 +3,9 @@ const P=window.StorageProfiles,$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let catalog=[],profiles=[],draft=null,dirty=false;const expanded=new Set();
 function status(msg){$("status").textContent=msg}
-function theme(){try{document.documentElement.dataset.theme=localStorage.getItem("longhorn-presentation-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}}
+function theme(){const current=window.StorageTheme.read();document.documentElement.dataset.theme=current;const b=$("theme-toggle");b.textContent=current==="dark"?"Light mode":"Dark mode";b.setAttribute("aria-label",current==="dark"?"Switch to light mode":"Switch to dark mode");b.setAttribute("aria-pressed",String(current==="dark"))}
+$("theme-toggle").addEventListener("click",()=>{window.StorageTheme.set(window.StorageTheme.read()==="dark"?"light":"dark");theme()});
+addEventListener("storage",e=>{if(e.key===window.StorageTheme.key)theme()});
 function script(url){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=url;s.onload=resolve;s.onerror=()=>reject(Error("Cannot load "+url));document.head.append(s)})}
 async function discover(){const chapters=window.StorageChapters;const pages=chapters.flatMap(ch=>ch.slides.map(s=>({...s,chapter:ch})));const loaded=new Set();
  for(const p of pages){if(P.legacy[p.id])continue;const url=new URL(p.path,location.href);const response=await fetch(url);if(!response.ok)throw Error("Cannot read "+p.path);const doc=new DOMParser().parseFromString(await response.text(),"text/html");for(const el of doc.querySelectorAll("script[src]")){const src=new URL(el.getAttribute("src"),url);if(src.origin!==location.origin||!src.pathname.includes("/scripts/lessons/")||loaded.has(src.pathname))continue;await script(src.href);loaded.add(src.pathname)}}
@@ -23,12 +25,12 @@ function safeSwitch(){return !dirty||confirm("Discard unsaved profile changes?")
 const id=()=>globalThis.crypto?.randomUUID?.()||("profile-"+Date.now()+"-"+Math.random().toString(36).slice(2));
 $("profiles").addEventListener("change",e=>{if(safeSwitch()){const p=profiles.find(p=>p.id===e.target.value);if(p)use(p);else renderProfiles()}else renderProfiles()});
 $("name").addEventListener("input",e=>{draft.name=e.target.value;dirty=true;status("Unsaved changes");counts()});
-$("save").onclick=persist;$("new").onclick=()=>{if(!safeSwitch())return;draft=P.all(catalog,"New presentation",id());dirty=true;expanded.clear();renderProfiles();render();status("New unsaved profile")};
-$("duplicate").onclick=()=>{draft={...P.copy(draft),id:id(),name:draft.name+" — copy"};dirty=true;renderProfiles();render();status("Unsaved copy")};
-$("delete").onclick=()=>{if(profiles.length<2||!profiles.some(p=>p.id===draft.id)||!confirm("Remove this saved profile? Original lessons will not be deleted."))return;try{profiles=P.save(profiles.filter(p=>p.id!==draft.id));use(profiles[0])}catch(e){status(e.message)}};
-$("all").onclick=()=>{draft.topics.forEach(t=>{t.enabled=true;t.steps.forEach(s=>s.enabled=true)});change()};
-$("none").onclick=()=>{draft.topics.forEach(t=>t.enabled=false);change()};
-$("reset").onclick=()=>{const old=new Map(draft.topics.map(t=>[t.id,t]));draft.topics=catalog.map(t=>{const o=old.get(t.id);return {...o,steps:t.steps.map(title=>o.steps.find(s=>s.title===title))}});change()};
+$("save").onclick=persist;$("new").onclick=()=>{$("new").closest("details").open=false;if(!safeSwitch())return;draft=P.all(catalog,"New presentation",id());dirty=true;expanded.clear();renderProfiles();render();status("New unsaved profile")};
+$("duplicate").onclick=()=>{$("duplicate").closest("details").open=false;draft={...P.copy(draft),id:id(),name:draft.name+" — copy"};dirty=true;renderProfiles();render();status("Unsaved copy")};
+$("delete").onclick=()=>{$("delete").closest("details").open=false;if(profiles.length<2||!profiles.some(p=>p.id===draft.id)||!confirm("Remove this saved profile? Original lessons will not be deleted."))return;try{profiles=P.save(profiles.filter(p=>p.id!==draft.id));use(profiles[0])}catch(e){status(e.message)}};
+$("all").onclick=()=>{$("all").closest("details").open=false;draft.topics.forEach(t=>{t.enabled=true;t.steps.forEach(s=>s.enabled=true)});change()};
+$("none").onclick=()=>{$("none").closest("details").open=false;draft.topics.forEach(t=>t.enabled=false);change()};
+$("reset").onclick=()=>{$("reset").closest("details").open=false;const old=new Map(draft.topics.map(t=>[t.id,t]));draft.topics=catalog.map(t=>{const o=old.get(t.id);return {...o,steps:t.steps.map(title=>o.steps.find(s=>s.title===title))}});change()};
 $("present").onclick=()=>{if(!selected().length||!persist())return;location.assign(P.presenterURL("./",selected()[0].id,draft))};
 $("chapters").addEventListener("change",e=>{const id=e.target.dataset.chapter;if(!id)return;const ids=new Set(catalog.filter(t=>t.chapter.id===id).map(t=>t.id));draft.topics.filter(t=>ids.has(t.id)).forEach(t=>t.enabled=e.target.checked);change()});
 $("topics").addEventListener("change",e=>{const t=e.target;if(t.hasAttribute("data-topic-toggle"))draft.topics[Number(t.dataset.topicToggle)].enabled=t.checked;else if(t.hasAttribute("data-step")){const [i,j]=t.dataset.step.split(":").map(Number);draft.topics[i].steps[j].enabled=t.checked}else return;change()});
