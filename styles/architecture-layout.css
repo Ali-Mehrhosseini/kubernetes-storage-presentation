@@ -3,8 +3,8 @@
 .stage{padding:14px 20px 12px;border:0;border-radius:0;gap:0;position:relative}
 .top{min-height:36px;margin-bottom:4px;padding-bottom:5px;border-bottom:0;gap:11px;flex-shrink:0}
 .top>strong{font-size:26px;line-height:1.13;font-weight:650;letter-spacing:-.025em}
-.top .counter,.top .slide-number{font-size:14px;line-height:1.2}
-.top .slide-number{padding-left:9px}
+.top .counter,.top .topic-slide-number{font-size:14px;line-height:1.2}
+.top .topic-slide-number{padding-left:9px}
 .topic-select select{font-size:13px;padding:5px 8px;max-width:230px}
 .arch-split{--arch-ratio:.86;position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
 .arch-pane{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;flex:var(--arch-ratio) 1 0;overflow:hidden}
@@ -58,3 +58,8 @@
 @media (hover:none){.arch-tools{opacity:1;pointer-events:auto;transform:none}.present-embed .presentation-footer,.deck-viewport:fullscreen .presentation-footer{opacity:1;pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){.arch-tools,.presentation-footer,.arch-explanation-head{transition:none!important}}
 @media print{.arch-tools,.arch-divider,.arch-explanation-head,.control-edge{display:none}.arch-explanation{overflow:visible}.presentation-footer{display:none}}
+
+/* Labels and fixed slide-navigation group override the icon-only compact layout. */
+.presentation-footer .page-nav .icon-btn{width:auto;min-height:30px;padding:4px 8px;gap:4px;border:1px solid var(--border)}
+.presentation-footer .nav{min-width:0}
+.presentation-footer .page-count{pointer-events:none;flex-shrink:0}
