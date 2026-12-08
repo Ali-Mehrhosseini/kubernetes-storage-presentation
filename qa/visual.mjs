@@ -97,8 +97,11 @@ try{
  await Promise.all([page.waitForURL(url("write-operation")),page.keyboard.press("PageUp")]);
  await page.goto("http://127.0.0.1:8765/present.html?topic=write");
  const frame=page.frameLocator("#slide-frame");await frame.locator(".stage").waitFor();
- await frame.locator(".labdiagram").click({position:{x:150,y:100}});
+ await frame.locator("body:not(.fallback)").waitFor();
+ await page.locator("#title").click();
  await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 2 "}).waitFor();
+ await frame.locator(".labdiagram").click({position:{x:150,y:100}});
+ await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 3 "}).waitFor();
  await page.mouse.move(10,10);
  await page.locator("#next").click();await frame.locator(".topic-slide-number").filter({hasText:"Slide 2 of "}).waitFor();
  await page.mouse.move(10,10);await page.locator("#prev").click();await frame.locator(".topic-slide-number").filter({hasText:"Slide 1 of "}).waitFor();
