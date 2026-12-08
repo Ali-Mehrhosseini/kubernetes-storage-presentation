@@ -64,12 +64,113 @@ const connector={geometry:ARROW,pathLength,shaftPattern,arrowMarker,wireAttrs,pa
 function image(type,x,y,size,root="./"){const d=registry[type];if(!d)throw Error("Unknown component: "+type);const asset=official[d[3]],color=colors[d[1]]||colors.kubernetes;const attrs='x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" style="width:'+size+'px;height:'+size+'px;color:'+color+'"';if(asset)return '<image href="'+esc(root+asset)+'" x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" preserveAspectRatio="xMidYMid meet"/>';
 return glyphs[d[2]]?'<svg '+attrs+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyphs[d[2]]+'</svg>':window.StorageIcons(d[2],attrs)}
 function label(x,y,t,cls="arch-label",anchor="start",maxWidth){const nominal=cls==="arch-sub"?14:cls==="arch-boundary-title"?16:18;const estimated=String(t).length*nominal*.55;const fit=maxWidth&&estimated>maxWidth?' style="font-size:'+Math.max(12,nominal*maxWidth/estimated).toFixed(1)+'px"':"";return '<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'"'+fit+'>'+esc(t)+'</text>'}
+
+// Shared measured label layout. Coordinates are SVG design units, not screen pixels.
+// Every renderer must reserve an icon lane before measuring text.
+const LABEL={gap:14,rowGap:5,padX:14,padY:8};
+function labelBlock(o){
+ const {x,y,w,h,rows}=o,padX=o.padX??(w<190?9:LABEL.padX),padY=o.padY??(h<60?6:LABEL.padY);
+ const gap=o.gap??LABEL.gap,right=o.right??padX;
+ const size=o.icon?Math.min(o.iconSize??(w<190?26:34),h-2*padY,w*.26):0;
+ const left=x+padX+(size?size+gap:0),limit=x+w-right,cx=(left+limit)/2;
+ let q='<g class="arch-label-layout" data-label-block="" data-x="'+x+'" data-y="'+y+'" data-w="'+w+'" data-h="'+h+'" data-left="'+left+'" data-right="'+limit+'" data-pad-y="'+padY+'" data-gap="'+gap+'">';
+ if(size)q+='<g data-label-icon="" aria-hidden="true">'+o.icon(x+padX,y+(h-size)/2,size)+'</g>';
+ rows.forEach((row,i)=>{
+  const font=row.size??24,min=row.min??Math.max(14,font-4);
+  q+='<g data-label-row="" data-full="'+esc(row.text)+'" data-size="'+font+'" data-min="'+min+'" data-wrap="'+(row.wrap!==false)+'">';
+  if(row.badge)q+='<rect data-label-badge="" fill="'+esc(row.badge)+'" rx="6" x="'+left+'" y="'+(y+h*.55)+'" width="'+(limit-left)+'" height="'+(font+6)+'"/>';
+  q+='<text x="'+cx+'" y="'+(y+h*(i+1)/(rows.length+1)+font*.3)+'" text-anchor="middle" style="font-size:'+font+'px;font-weight:'+(row.weight??(i===0?650:400))+';fill:'+esc(row.color??"var(--scene-ink)")+'">'+esc(row.text)+'</text></g>';
+ });
+ return q+'</g>';
+}
+function setMeasuredLines(text,lines,size,x=0,y=0){
+ text.style.fontSize=size+"px";text.setAttribute("x",x);text.setAttribute("y",y);text.replaceChildren();
+ lines.forEach((line,i)=>{const span=document.createElementNS("http://www.w3.org/2000/svg","tspan");span.setAttribute("x",x);span.setAttribute("y",y+i*size*1.14);span.textContent=line;text.append(span)});
+}
+function measureLabel(row,maxWidth){
+ const text=row.querySelector("text"),full=row.dataset.full,preferred=Number(row.dataset.size),min=Number(row.dataset.min),badge=row.querySelector("[data-label-badge]");
+ const padX=badge?9:0,padY=badge?3:0,available=maxWidth-2*padX;
+ const words=full.trim().split(/\s+/),variants=[];
+ function measure(lines,size){
+  setMeasuredLines(text,lines,size);
+  const b=text.getBBox();return {lines,size,b:{x:b.x,y:b.y,width:b.width,height:b.height},height:b.height+2*padY,padX,padY,score:size/preferred-.06*(lines.length-1)};
+ }
+ for(let size=preferred;size>=min-.01;size-=1){
+  const one=measure([full],size);
+  if(one.b.height<=0)return null;
+  if(one.b.width<=available+.01)variants.push(one);
+  else if(row.dataset.wrap==="true"&&words.length>1){
+   let best=null;
+   for(let cut=1;cut<words.length;cut++){
+    const v=measure([words.slice(0,cut).join(" "),words.slice(cut).join(" ")],size);
+    if(v.b.width<=available+.01&&(!best||v.b.width<best.b.width))best=v;
+   }
+   if(best)variants.push(best);
+  }
+ }
+ return variants;
+}
+function fitLabelBlock(g){
+ const x=Number(g.dataset.x),y=Number(g.dataset.y),w=Number(g.dataset.w),h=Number(g.dataset.h),left=Number(g.dataset.left),right=Number(g.dataset.right),padY=Number(g.dataset.padY),rows=[...g.querySelectorAll("[data-label-row]")];
+ const maxHeight=h-2*padY,available=right-left;
+ const options=rows.map(row=>measureLabel(row,available));
+ if(options.some(v=>v===null)){g.dataset.layoutReady="false";return false}
+ let best=null;
+ function choose(i,selected,height,score){
+  if(height>maxHeight+.01)return;
+  if(i===rows.length){if(!best||score>best.score)best={selected:[...selected],height,score};return}
+  for(const c of options[i])choose(i+1,[...selected,c],height+c.height+(i?LABEL.rowGap:0),score+c.score);
+ }
+ choose(0,[],0,0);
+ if(!best){
+  // Never claim a cramped component passed. The QA gate requires reflow,
+  // more space or a different diagram if no readable arrangement fits.
+  g.dataset.layoutReady="false";g.dataset.layoutError="No readable arrangement fits reserved label lane";
+  rows.forEach((row,i)=>setMeasuredLines(row.querySelector("text"),[row.dataset.full],Number(row.dataset.min),(left+right)/2,y+h*(i+1)/(rows.length+1)));
+  return false;
+ }
+ let top=y+(h-best.height)/2;
+ rows.forEach((row,i)=>{
+  const c=best.selected[i],text=row.querySelector("text"),badge=row.querySelector("[data-label-badge]");
+  const tx=(left+right)/2-(c.b.x+c.b.width/2),ty=top+c.padY-c.b.y;
+  setMeasuredLines(text,c.lines,c.size,tx,ty);
+  const b=text.getBBox();
+  if(badge){badge.setAttribute("x",b.x-c.padX);badge.setAttribute("y",b.y-c.padY);badge.setAttribute("width",b.width+2*c.padX);badge.setAttribute("height",b.height+2*c.padY)}
+  top+=c.height+LABEL.rowGap;
+ });
+ delete g.dataset.layoutError;g.dataset.layoutReady="true";return true;
+}
+function layoutLabels(svg){
+ if(!svg||!svg.isConnected||!svg.getBoundingClientRect().width)return;
+ for(const g of svg.querySelectorAll("[data-label-block]"))fitLabelBlock(g);
+}
+const sceneObservers=new WeakMap();
+function mountScene(container,markup){
+ sceneObservers.get(container)?.disconnect();
+ container.innerHTML=markup;
+ const svg=container.querySelector("svg.diagram")||container.querySelector("svg");
+ if(!svg)return;
+ let pending=false;
+ const run=()=>{pending=false;if(svg.isConnected)layoutLabels(svg)};
+ const schedule=()=>{if(!pending&&svg.isConnected){pending=true;requestAnimationFrame(run)}};
+ run();schedule();document.fonts?.ready.then(schedule);
+ if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(schedule);observer.observe(svg);sceneObservers.set(container,observer)}
+}
+
 function isBoundary(o){return o.boundary??registry[o.type]?.[4]==="boundary"}
 function component(o,root){const d=registry[o.type];if(!d)throw Error("Unknown component: "+o.type);const x=o.x,y=o.y,w=o.w||230,h=o.h||76,t=o.label||d[0],status=o.status||"normal",color=colors[d[1]]||colors.kubernetes,boundary=isBoundary(o),muted=o.active===false;
  const cls="arch-component "+(boundary?"arch-boundary":"arch-node")+" "+(muted?"arch-muted":"")+" "+(status==="failed"?"arch-failed":status==="active"?"arch-active":"");
  let q='<g class="'+cls+'" data-component="'+esc(o.id||o.type)+'" style="--component-color:'+color+'"><title>'+esc(t+(o.sub?" — "+o.sub:""))+'</title>';
- if(boundary){q+='<rect class="arch-boundary-box" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/>'+image(o.type,x+11,y+9,24,root)+label(x+44,y+27,t,"arch-boundary-title");}
- else{const iconSize=Math.min(32,h-16);q+='<rect class="arch-node-box" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/>'+image(o.type,x+12,y+(h-iconSize)/2,iconSize,root)+label(x+iconSize+22,y+(o.sub?h*.43:h*.59),t,"arch-label","start",w-iconSize-32);if(o.sub)q+=label(x+iconSize+22,y+h*.74,o.sub,"arch-sub","start",w-iconSize-32);if(status==="failed")q+=label(x+w-10,y+19,"×","arch-failure-mark","end");if(status==="active")q+='<circle class="arch-active-mark" cx="'+(x+w-11)+'" cy="'+(y+11)+'" r="4"/>';}
+ if(boundary){
+  q+='<rect class="arch-boundary-box" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/>';
+  q+=labelBlock({x,y,w,h:Math.min(h,40),padX:12,padY:5,iconSize:28,gap:12,icon:(ix,iy,z)=>image(o.type,ix,iy,z,root),rows:[{text:t,size:16,min:14,color:"var(--scene-ink)",weight:650}]});
+ }else{
+  q+='<rect class="arch-node-box" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/>';
+  const rows=[{text:t,size:18,min:14,color:"var(--scene-ink)",weight:650}];
+  if(o.sub)rows.push({text:o.sub,size:14,min:12,color:"var(--scene-muted)",weight:400});
+  q+=labelBlock({x,y,w,h,iconSize:w<190?26:32,gap:12,right:18,icon:(ix,iy,z)=>image(o.type,ix,iy,z,root),rows});
+  if(status==="failed")q+=label(x+w-10,y+19,"×","arch-failure-mark","end");if(status==="active")q+='<circle class="arch-active-mark" cx="'+(x+w-11)+'" cy="'+(y+11)+'" r="4"/>';
+ }
  return q+"</g>";
 }
 function flow(o){const kinds={management:"management",data:"data",response:"response",failure:"failure",recovery:"recovery",hash:"hash"};const kind=kinds[o.kind]||"data",active=o.active!==false,cls="arch-flow arch-flow-"+kind+(active?"":" arch-flow-idle");
@@ -81,5 +182,5 @@ function flow(o){const kinds={management:"management",data:"data",response:"resp
 function defs(){return '<defs>'+["management","data","response","failure","recovery","hash","idle"].map(k=>arrowMarker("arch-arrow-"+k,null,"arch-marker-"+k)).join("")+'</defs>'}
 function legend(items,x=24,y=490){return '<g class="arch-legend">'+items.map((i,n)=>{let xx=x+n*230;return '<g class="arch-flow arch-flow-'+esc(i.kind)+'"><path class="arch-wire" d="M'+xx+' '+y+'h36"/>'+label(xx+45,y+5,i.label,"arch-sub")+'</g>'}).join("")+"</g>"}
 function render(model,root="./"){const size=model.viewBox||[0,0,1200,510],nodes=model.nodes||[],flows=model.flows||[];return '<svg class="diagram architecture-scene" xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(" ")+'" role="img" aria-label="'+esc(model.title||"Architecture")+'">'+defs()+nodes.filter(isBoundary).map(n=>component(n,root)).join("")+[...flows].sort((a,b)=>Number(a.active!==false)-Number(b.active!==false)).map(flow).join("")+nodes.filter(n=>!isBoundary(n)).map(n=>component(n,root)).join("")+(model.legend?legend(model.legend,model.legendX,model.legendY):"")+'</svg>'}
-window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc,connector};
+window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc,connector,labelBlock,layoutLabels,mountScene};
 })();
