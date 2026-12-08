@@ -79,7 +79,7 @@ function labelBlock(o){
   const font=row.size??24,min=row.min??Math.max(14,font-4);
   q+='<g data-label-row="" data-full="'+esc(row.text)+'" data-size="'+font+'" data-min="'+min+'" data-wrap="'+(row.wrap!==false)+'">';
   if(row.badge)q+='<rect data-label-badge="" fill="'+esc(row.badge)+'" rx="6" x="'+left+'" y="'+(y+h*.55)+'" width="'+(limit-left)+'" height="'+(font+6)+'"/>';
-  q+='<text x="'+cx+'" y="'+(y+h*(i+1)/(rows.length+1)+font*.3)+'" text-anchor="middle" style="font-size:'+font+'px;font-weight:'+(row.weight??(i===0?650:400))+';fill:'+esc(row.color??"var(--scene-ink)")+'">'+esc(row.text)+'</text></g>';
+  q+='<text x="'+cx+'" y="'+(y+h*(i+1)/(rows.length+1)+font*.3)+'" text-anchor="middle" fill="'+esc(row.color??"var(--scene-ink)")+'" style="font-size:'+font+'px;font-weight:'+(row.weight??(i===0?650:400))+'">'+esc(row.text)+'</text></g>';
  });
  return q+'</g>';
 }
