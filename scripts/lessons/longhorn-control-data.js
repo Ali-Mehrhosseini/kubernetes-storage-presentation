@@ -67,8 +67,8 @@ function data(){
   F("app-device","app","device","M192 96H211","data"),
   F("device-engine","device","engine","M295 129V195","data"),
   F("engine-r0","engine","r0","M206 258V301","data"),
-  F("engine-r1","engine","r1","M206 258L600 301","data"),
-  F("engine-r2","engine","r2","M206 258L994 301","data"),
+  F("engine-r1","engine","r1","M275 258L600 301","data"),
+  F("engine-r2","engine","r2","M330 258L994 301","data"),
   ...[0,1,2].map(i=>F("disk"+i,"r"+i,"disk"+i,"M"+(206+i*394)+" 364V413","data"))
  ]);
 }
