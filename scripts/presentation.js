@@ -14,12 +14,17 @@ function txt(x,y,t,size=24,color=ink,bold=false){return '<text x="'+x+'" y="'+y+
 function path(d,c,w,marker="",dash=false){const shared=window.StorageArchitecture.connector,attrs=marker?shared.wireAttrs(d,dash):(dash?' stroke-dasharray="9 7"':"");return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(marker?Math.min(w,shared.geometry.maxStroke):w)+'" stroke-linejoin="round"'+attrs+(marker?' marker-end="url(#'+marker+')"':'')+'/>'}
 function marker(id,color){return window.StorageArchitecture.connector.arrowMarker(id,color)}
 function dot(d,c=green){return window.StorageArchitecture.connector.packet(d,c)}
+function labelNode(x,y,w,h,kind,rows,opts={}){
+ return window.StorageArchitecture.labelBlock({x,y,w,h,rows,...opts,icon:kind?(ix,iy,z)=>infra(kind,ix,iy,z,opts.iconColor||blue):undefined});
+}
+const titleRow=(text,size,color,min=Math.max(18,size-4))=>({text,size,min,color,weight:700});
+const subRow=(text,size,color,min=Math.max(16,size-4),badge)=>({text,size,min,color,weight:400,badge});
 function diagram(s){
  const k=s+1,done=s>=3, a=done?green:gray;
  let q='<svg class="diagram" viewBox="0 0 1200 510" role="img" aria-label="Longhorn write operation step '+k+'"><defs>'+marker('g'+k,gray)+marker('b'+k,blue)+marker('r'+k,green)+'</defs>';
- q+=rect(400,18,400,96,"#dbe7fb",blue,2.7,16)+txt(600,52,"Database Pod",30,"#1d3fae",true)+rect(460,63,280,35,"#fff","none",0,7)+txt(600,89,"Order #1042",25,"#1d3fae");
+ q+=rect(400,18,400,96,"#dbe7fb",blue,2.7,16)+labelNode(400,18,400,96,"box",[titleRow("Database Pod",28,"#1d3fae"),subRow("Order #1042",22,"#1d3fae",18,"#fff")],{iconSize:34});
  q+=path("M600 114 V175",s?blue:gray,s===1?6:3.5,(s?'b':'g')+k,!s);
- q+=rect(425,181,350,88,"#ede8fc",purple,s===1?5:2.7,14)+txt(600,217,"Longhorn Engine",28,"#7025d9",true)+txt(600,248,steps[s][0],24,"#7025d9");
+ q+=engine(steps[s][0],s===1);
  const xs=[220,600,980], col=s>=2?green:gray, width=s===2?5:3.2;
  if(!done){
  q+=path("M600 269 V300 H220 V337",col,width,(s>=2?'r':'g')+k,s<2);
@@ -31,7 +36,7 @@ function diagram(s){
  q+=path("M220 339 V300 H600",green,3.2)+path("M980 339 V300 H600",green,3.2)+path("M600 339 V272",green,3.2,'r'+k);
  }
  xs.forEach((x,i)=>{
- q+=rect(x-164,340,328,160,"#f5f6f8",a,2.5,15)+txt(x,370,"Worker "+(i+1),24)+txt(x,398,"Replica "+(i+1),26,ink,true);
+ q+=rect(x-164,340,328,160,"#f5f6f8",a,2.5,15)+replicaHeader(x,340,i);
  [99,100,101].forEach((n,j)=>{const hit=done&&j===1,bx=x-145+j*98;q+=rect(bx,414,92,47,hit?"#22c55e":"#e2e6ec",hit?green:gray,2.4,7)+txt(bx+46,445,String(n),24,hit?"#fff":ink)});
  q+=txt(x,486,done?"4 KiB written":"Disk blocks",24,a);
  if(done){q+=rect(x+12,304,94,30,"#d7fae4","none",0,8)+txt(x+59,326,"ACK ↑",20,"#166534")}
@@ -52,7 +57,7 @@ function renderWrite(){
  el.addEventListener("click",e=>{let b=e.target.closest("[data-write]");if(!b)return;switch(b.dataset.write){case "prev":go(current-1);break;case "next":go(current+1);break;case "restart":go(0);break;case "full":full();break;}});
  }
  el.querySelector(".counter").textContent="Step "+(i+1)+" of "+steps.length;
- el.querySelector(".labdiagram").innerHTML=decorate(diagram(i),"write");
+ window.StorageArchitecture.mountScene(el.querySelector(".labdiagram"),diagram(i));
  el.querySelector(".note").innerHTML="<strong>"+(i+1)+". "+st[1]+"</strong>"+st[2];
  el.querySelector(".progress").innerHTML=steps.map((_,j)=>'<span class="'+(j<=i?'done':'')+'"></span>').join("");
  el.querySelector('[data-write="prev"]').disabled=i===0;
@@ -70,16 +75,17 @@ const state={thin:{step:0,used:0},engine:{step:0},read:{step:0,rep:0},latency:{s
 const xx=[220,600,980], paleBlue="#dbe7fb",palePurple="#ede8fc",paleGreen="#d7fae4",red="#dc2626",orange="#ea580c";
 function svgOpen(id,label){return '<svg class="diagram" viewBox="0 0 1200 510" role="img" aria-label="'+label+'"><defs>'+marker(id+'g',gray)+marker(id+'b',blue)+marker(id+'r',green)+marker(id+'x',red)+'</defs>'}
 function conn(id,d,active,c=blue,animated=false){let m=c===green?'r':c===red?'x':'b';return path(d,active?c:gray,active?5:3,id+(active?m:'g'),!active)+(active&&animated?dot(d,c):'')}
-function pod(label="Database Pod",sub="Order #1042",active=true){return rect(400,18,400,96,paleBlue,blue,active?4:2.5,16)+txt(600,52,label,30,"#1d3fae",true)+rect(460,63,280,35,"#fff","none",0,7)+txt(600,89,sub,25,"#1d3fae")}
-function engine(sub,active=true){return rect(425,181,350,88,palePurple,purple,active?5:2.5,14)+txt(600,217,"Longhorn Engine",28,"#7025d9",true)+txt(600,248,sub,23,"#7025d9")}
+function pod(label="Database Pod",sub="Order #1042",active=true){return rect(400,18,400,96,paleBlue,blue,active?4:2.5,16)+labelNode(400,18,400,96,"box",[titleRow(label,28,"#1d3fae"),subRow(sub,22,"#1d3fae",18,"#fff")],{iconSize:34})}
+function engine(sub,active=true){return rect(425,181,350,88,palePurple,purple,active?5:2.5,14)+labelNode(425,181,350,88,"cpu",[titleRow("Longhorn Engine",26,"#7025d9"),subRow(sub,22,"#7025d9")],{iconSize:34,iconColor:purple})}
 function blocks(x,hit,off=false){return [99,100,101].map((n,j)=>{let b=x-145+j*98,h=hit&&j===1;return rect(b,414,92,47,h?"#22c55e":"#e2e6ec",h?green:gray,2.4,7)+txt(b+46,445,String(n),24,h?"#fff":off?"#9ca3af":ink)}).join("")}
-function replica(x,i,active,status,off=false){let c=off?red:active?green:gray;return rect(x-164,340,328,160,off?"#fef2f2":active?"#f0fdf4":"#f5f6f8",c,active||off?3.5:2.5,15)+txt(x,370,"Worker "+(i+1),24)+txt(x,398,"Replica "+(i+1),26,ink,true)+blocks(x,active&&!off,off)+txt(x,486,status,22,c,true)}
+function replicaHeader(x,y,i,kind="server"){return labelNode(x-164,y,328,70,kind,[subRow("Worker "+(i+1),21,ink),titleRow("Replica "+(i+1),24,ink)],{iconSize:32,iconColor:gray,padY:5})}
+function replica(x,i,active,status,off=false){let c=off?red:active?green:gray;return rect(x-164,340,328,160,off?"#fef2f2":active?"#f0fdf4":"#f5f6f8",c,active||off?3.5:2.5,15)+replicaHeader(x,340,i)+blocks(x,active&&!off,off)+txt(x,486,status,22,c,true)}
 function thinDraw(a){
  let q=svgOpen("thin","Thin provisioning: "+a.used+" GB per replica");
- q+=rect(350,20,500,91,paleBlue,blue,3,16)+txt(600,57,"One logical volume",30,"#1d3fae",true)+txt(600,89,"10 GB capacity",26,"#1d3fae");
+ q+=rect(350,20,500,91,paleBlue,blue,3,16)+labelNode(350,20,500,91,"database",[titleRow("One logical volume",28,"#1d3fae"),subRow("10 GB capacity",23,"#1d3fae")],{iconSize:36});
  q+=txt(600,146,"Application data written: "+a.used+" GB",27,ink,true);
  xx.forEach((x,i)=>{
-  q+=rect(x-164,177,328,252,"#f5f6f8",gray,2.5,15)+txt(x,212,"Worker "+(i+1),24)+txt(x,244,"Replica "+(i+1),27,ink,true);
+  q+=rect(x-164,177,328,252,"#f5f6f8",gray,2.5,15)+replicaHeader(x,181,i,"hard-drive");
   q+=rect(x-135,270,270,53,"#e2e6ec",gray,2,7);
   for(let j=0;j<10;j++){let hit=j<a.used;q+=rect(x-130+j*26,275,23,43,hit?green:"#f9fafb",hit?green:"#cbd5e1",1,3)}
   q+=txt(x,355,a.used+" / 10 GB",30,green,true)+txt(x,397,"Used data / logical limit",21);
@@ -89,16 +95,16 @@ function thinDraw(a){
 }
 function engineDraw(a){
  const s=a.step;let q=svgOpen("eng","One volume, one active engine, three replicas");
- [60,440,820].forEach((x,i)=>{q+=rect(x,8,320,494,"#f7f8fa",gray,2,14)+txt(x+160,38,"Worker "+(i+1),24,ink,true)});
- q+=rect(90,59,260,55,paleBlue,blue,3,10)+txt(220,93,"Database Pod",25,"#1d3fae",true);
+ [60,440,820].forEach((x,i)=>{q+=rect(x,8,320,494,"#f7f8fa",gray,2,14)+labelNode(x,8,320,48,"server",[titleRow("Worker "+(i+1),23,ink)],{iconSize:30,padY:5})});
+ q+=rect(90,59,260,55,paleBlue,blue,3,10)+labelNode(90,59,260,55,"box",[titleRow("Database Pod",25,"#1d3fae")],{iconSize:30,padY:6});
  q+=conn("eng","M220 114 V133",true);
- q+=rect(90,137,260,54,"#eaf2ff",blue,s===0?5:2,10)+txt(220,160,"Logical block device",22,"#1d3fae",true)+txt(220,182,"10 GB volume",19,"#1d3fae");
+ q+=rect(90,137,260,54,"#eaf2ff",blue,s===0?5:2,10)+labelNode(90,137,260,54,null,[titleRow("Logical block device",22,"#1d3fae",18),subRow("10 GB volume",18,"#1d3fae",15)],{padY:4});
  q+=conn("eng","M220 191 V214",s>=1);
- q+=rect(90,219,260,72,palePurple,purple,s===1?5:2,10)+txt(220,248,"Longhorn Engine",24,"#7025d9",true)+txt(220,275,"Volume A",21,"#7025d9");
+ q+=rect(90,219,260,72,palePurple,purple,s===1?5:2,10)+labelNode(90,219,260,72,"cpu",[titleRow("Longhorn Engine",24,"#7025d9",19),subRow("Volume A",20,"#7025d9",16)],{iconSize:32,iconColor:purple,padX:12,padY:6});
  xx.forEach((x,i)=>{
   let d=i===0?"M220 291 V348":"M220 291 V315 H"+x+" V348";
   q+=conn("eng",d,s>=2,green,s===2);
-  q+=rect(x-128,352,256,63,paleGreen,s>=2?green:gray,s===2?5:2,10)+txt(x,378,"Replica "+(i+1),24,"#166534",true)+txt(x,403,"Full copy",20,"#166534");
+  q+=rect(x-128,352,256,63,paleGreen,s>=2?green:gray,s===2?5:2,10)+labelNode(x-128,352,256,63,null,[titleRow("Replica "+(i+1),24,"#166534"),subRow("Full copy",20,"#166534")],{padY:5});
   q+=conn("eng","M"+x+" 415 V438",s>=3,green,s===3);
   q+=rect(x-92,442,184,43,"#e2e6ec",s>=3?green:gray,s===3?4:2,8)+txt(x,470,"Physical disk",23,ink,true);
  });
@@ -126,7 +132,7 @@ function readDraw(a){
 }
 function latencyDraw(a){
  const s=a.step,times=[...a.ms].sort((a,b)=>a-b),t=s===0?0:times[s-1],max=times[2];let q=svgOpen("lat","Parallel synchronous replica acknowledgements");
- q+=rect(425,15,350,72,palePurple,purple,3,14)+txt(600,46,"Longhorn Engine",28,"#7025d9",true)+txt(600,72,s===3?"WRITE completed":"Waiting for active replicas",22,"#7025d9");
+ q+=rect(425,15,350,72,palePurple,purple,3,14)+labelNode(425,15,350,72,"cpu",[titleRow("Longhorn Engine",26,"#7025d9"),subRow(s===3?"WRITE completed":"Waiting for active replicas",22,"#7025d9",17)],{iconSize:34,iconColor:purple,padY:5});
  q+=txt(600,124,"Elapsed: "+t+" ms",29,ink,true);
  const left=250,w=780;
  [0,5,10,15,20].forEach(v=>{let x=left+w*v/20;q+=path("M"+x+" 158 V404","#e2e6ec",1)+txt(x,147,v+" ms",19,"#64748b")});
@@ -140,7 +146,7 @@ function latencyDraw(a){
 }
 function failureDraw(a){
  const n=a.off.filter(x=>!x).length;let q=svgOpen("fail","Replica failure: "+n+" healthy replicas");
- q+=rect(400,18,400,96,paleBlue,blue,3,16)+txt(600,52,"Database Pod",30,"#1d3fae",true)+txt(600,87,n?"Read / write available":"I/O unavailable",25,n?green:red,true);
+ q+=rect(400,18,400,96,paleBlue,blue,3,16)+labelNode(400,18,400,96,"box",[titleRow("Database Pod",28,"#1d3fae"),titleRow(n?"Read / write available":"I/O unavailable",22,n?green:red)],{iconSize:34});
  q+=conn("fail","M600 114 V175",n>0,blue);
  q+=engine(n===3?"Healthy":n?"Degraded":"Faulted",true);
  xx.forEach((x,i)=>{
@@ -176,20 +182,6 @@ function pageURL(p){return base+p.path+(embedded?"?embed=1":"")}
 function presenterURL(id){return base+"present.html?topic="+encodeURIComponent(id)}
 function topicSelect(selected){return '<label class="topic-select"><span class="sr-only">Choose topic</span><select aria-label="Choose presentation topic" data-topic-select>'+pages.map((p,i)=>'<option value="'+pageURL(p)+'" '+(i===selected?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>'}
 function infra(name,x,y,size,color){if(window.StorageArchitecture&&name==="box")return window.StorageArchitecture.image("k8s.pod",x,y,size,base);if(window.StorageArchitecture&&name==="server")return window.StorageArchitecture.image("k8s.node",x,y,size,base);return icon(name,'x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" style="color:'+color+';width:'+size+'px;height:'+size+'px"')}
-function decorate(svg,id){
- let additions="";
- if(["write","read","failure"].includes(id)){
- additions+=infra("box",420,36,32,"#326CE5")+infra("cpu",445,201,30,"#8955f5");
- for(const x of [220,600,980])additions+=infra("server",x-145,350,28,"#94a3b8");
- }else if(id==="engine"){
- additions+=infra("box",99,74,25,"#326CE5")+infra("cpu",98,235,25,"#8955f5");
- for(const x of [220,600,980])additions+=infra("server",x-145,18,24,"#94a3b8");
- }else if(id==="thin"){
- additions+=infra("database",370,42,38,"#326CE5");
- for(const x of [220,600,980])additions+=infra("hard-drive",x-142,193,32,"#94a3b8");
- }else if(id==="latency")additions+=infra("cpu",444,33,30,"#8955f5");
- return svg.replace(/<\/svg>$/,additions+"</svg>");
-}
 function buttonIcon(el,name,label){if(!el)return;el.innerHTML=icon(name)+(label?'<span>'+label+'</span>':'');}
 function resetTopic(id){if(window.StorageLessons?.[id])state[id]=window.StorageLessons[id].initial();if(id==="thin")state.thin={step:0,used:0};if(id==="engine")state.engine={step:0};if(id==="read")state.read={step:0,rep:0};if(id==="latency")state.latency={step:0,ms:[1,2,5]};if(id==="failure")state.failure={step:0,off:[false,false,false]};renderTopic(id);syncFragment(id)}
 function setTopicStep(id,n){let a=state[id],t=topics.find(x=>x.id===id);a.step=Math.max(0,Math.min(t.steps.length-1,n));if(id==="thin")a.used=[0,1,5,10][a.step];if(id==="failure")a.off=[0,1,2].map(i=>i<a.step);if(window.StorageLessons?.[id]?.onStep)window.StorageLessons[id].onStep(a,a.step);renderTopic(id);syncFragment(id)}
@@ -205,7 +197,7 @@ function renderTopic(id,keepControls=false){
  el.addEventListener("input",e=>{const x=e.target,a=state[id];if(x.hasAttribute("data-lesson-input")&&window.StorageLessons?.[id]?.onInput){window.StorageLessons[id].onInput(a,x.dataset.lessonInput,x.type==="checkbox"?x.checked:x.value);renderTopic(id,true);syncFragment(id)}if(x.dataset.input==="thin"){a.used=Number(x.value);a.step=a.used===0?0:a.used<5?1:a.used<10?2:3;x.parentElement.querySelector("output").value=a.used+" GB";renderTopic(id,true)}if(x.hasAttribute("data-lat")){a.ms[Number(x.dataset.lat)]=Number(x.value);x.parentElement.querySelector("output").value=x.value+" ms";renderTopic(id,true)}if(x.hasAttribute("data-fail")){a.off[Number(x.dataset.fail)]=x.checked;a.step=a.off.filter(Boolean).length;renderTopic(id,true)}});
  }
  el.querySelector(".counter").textContent="Step "+(s+1)+" of "+t.steps.length;
- el.querySelector(".labdiagram").innerHTML=decorate(drawers[id](a),id);
+ window.StorageArchitecture.mountScene(el.querySelector(".labdiagram"),drawers[id](a));
  if(!keepControls)el.querySelector(".labcontrols").innerHTML=topicControls(id,a);
  el.querySelector(".note").innerHTML="<strong>"+(s+1)+". "+heading+"</strong>"+describe(id,a);
  el.querySelector(".progress").innerHTML=t.steps.map((_,j)=>'<span class="'+(j<=s?'done':'')+'"></span>').join("");

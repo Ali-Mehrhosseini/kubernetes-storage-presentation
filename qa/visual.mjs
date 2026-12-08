@@ -42,6 +42,33 @@ async function verifyConnectors(){
  });
  assert.deepEqual(report,[],"Connector geometry");
 }
+async function verifyLabelGeometry(){
+ const report=await page.evaluate(async()=>{
+  await document.fonts.ready;
+  const svg=document.querySelector(".labdiagram svg");
+  if(!svg)return ["missing SVG"];
+  window.StorageArchitecture.layoutLabels(svg);
+  const groups=[...svg.querySelectorAll("[data-label-block]")],issues=[];
+  if(!groups.length)issues.push("No measured component labels");
+  for(const g of groups){
+   const rows=[...g.querySelectorAll("[data-label-row]")],name=rows.map(r=>r.dataset.full).join(" / ");
+   const x=Number(g.dataset.x),y=Number(g.dataset.y),w=Number(g.dataset.w),h=Number(g.dataset.h),left=Number(g.dataset.left),right=Number(g.dataset.right);
+   const icon=g.querySelector("[data-label-icon]"),ib=icon?.getBBox();let previous=null;
+   if(g.dataset.layoutReady!=="true")issues.push(name+": "+(g.dataset.layoutError||"layout incomplete"));
+   if(ib&&(ib.width<21||ib.height<21||ib.x<x-1||ib.y<y-1||ib.x+ib.width>x+w+1||ib.y+ib.height>y+h+1))issues.push(name+": icon too small or outside component");
+   for(const row of rows){
+    const t=row.querySelector("text"),b=t.getBBox(),badge=row.querySelector("[data-label-badge]"),box=badge?badge.getBBox():b;
+    if(!b.width||!b.height||b.x<left-.5||b.x+b.width>right+.5||box.y<y-.5||box.y+box.height>y+h+.5)issues.push(name+": label outside allocated space");
+    if(ib&&box.x-(ib.x+ib.width)<11.5)issues.push(name+": insufficient icon/label gap");
+    if(previous&&box.y-(previous.y+previous.height)<3.5)issues.push(name+": overlapping label rows");
+    if(parseFloat(getComputedStyle(t).fontSize)+.1<Number(row.dataset.min))issues.push(name+": text below legibility minimum");
+    previous=box;
+   }
+  }
+  return issues;
+ });
+ assert.deepEqual(report,[],"Measured icon and typography geometry");
+}
 const results=[];
 try{
  for(const theme of ["light","dark"]){
@@ -53,7 +80,7 @@ try{
    await page.waitForFunction(v=>document.documentElement.dataset.theme===v,theme);
    for(let step=1;step<=count;step++){
     if(step>1){await page.keyboard.press("ArrowDown");await page.waitForFunction(i=>document.querySelector(".counter").textContent.startsWith("Step "+i+" "),step)}
-    await pause(120);await verifyConnectors();const m=await measure();
+    await pause(120);await verifyConnectors();await verifyLabelGeometry();const m=await measure();
     assert.equal(m.mode,"split",id+" split layout");
     assert.ok(m.diagram>150,id+" visible diagram");
     assert.ok(m.note<=m.panel+4,id+" explanation clipped at "+step+" "+JSON.stringify(m));
@@ -94,7 +121,7 @@ try{
  // Verify the actual left and right routed streams, not just their metadata.
  // Seek SMIL to known distances on either side of each orthogonal bend.
  for(const replica of [0,2]){
-  await setControls(page,true);await page.locator('[data-rep="'+replica+'"]').click();
+  await setControls(page,true);await page.locator('[data-rep="'+replica+'"]').click();await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 1 "));await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 3 "));await verifyLabelGeometry();
   const geometry=await page.evaluate(()=>{
    const svg=document.querySelector(".labdiagram svg"),g=svg.querySelector(".connector-payload"),a=g?.querySelector("animateMotion");
    if(!a)return {errors:["missing stream"]};
