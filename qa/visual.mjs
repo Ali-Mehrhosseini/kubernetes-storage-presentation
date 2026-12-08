@@ -123,6 +123,36 @@ async function verifyRingSource(step){
  assert.deepEqual(issues,[],"Source visual fidelity at ring step "+step);
 }
 
+async function verifyTeachingNotes(step,theme){
+ const expected=[["1,000","800","200"],["4/8","slot 4"],["P1–P6","Slots 6 and 7"],["P3, P4","slot 2"],["slot 0","P7 and P8"],["8/8","P3"],["P5, P6, P7, P8, P9 and P10","slots 2 and 3"],["RX — Receive","TX — Transmit","CPU cores"],["DMA address","Descriptor 3"],["NAPI","Direct Memory Access"],["Qdisc","Physical network"],["FIFO, CoDel, FQ-CoDel","queuing delay"],["sudo ethtool -g eth0","RX: 4096","RX: 512"],["512","Choose an answer"]][step-1];
+ const summary=page.locator(".teaching-summary"),study=page.locator(".teaching-study");
+ assert.ok(await summary.isVisible(),"Talk explanation missing");
+ assert.ok(await summary.locator("p").count()>=2,"Talk mode needs meaningful explanation");
+ assert.equal(await study.isVisible(),false);
+ const before=await page.locator(".counter").textContent();
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>document.querySelector(".arch-split").dataset.mode==="explanation");
+ assert.ok(await study.isVisible(),"Study explanation missing");
+ assert.equal(await summary.isVisible(),false);
+ const content=await study.textContent();
+ for(const value of expected)assert.ok(content.includes(value),"Missing source teaching point: "+value+" at step "+step);
+ const geometry=await page.evaluate(()=>{
+  const panel=document.querySelector(".arch-explanation"),notes=panel.querySelector(".teaching-study");
+  const bottom=notes.lastElementChild.getBoundingClientRect().bottom;
+  panel.scrollTop=panel.scrollHeight;
+  const last=notes.lastElementChild.getBoundingClientRect().bottom,limit=panel.getBoundingClientRect().bottom;
+  const reachable=last<=limit+2;panel.scrollTop=0;
+  return {reachable,width:panel.clientWidth,scrollWidth:panel.scrollWidth,bottom};
+ });
+ assert.ok(geometry.reachable,"Study notes must be scrollable through their final section");
+ assert.ok(geometry.scrollWidth<=geometry.width+2,"Study content horizontal overflow");
+ await page.screenshot({path:resolve(out,"ring-study-"+theme+"-"+step+".png")});
+ await page.keyboard.press("e");
+ await page.waitForFunction(()=>document.querySelector(".arch-split").dataset.mode==="split");
+ assert.equal(await page.locator(".counter").textContent(),before,"Study mode changed step");
+ assert.ok(await summary.isVisible());assert.equal(await study.isVisible(),false);
+}
+
 const results=[];
 try{
  for(const theme of ["light","dark"]){
@@ -140,9 +170,10 @@ try{
     assert.ok(m.note<=m.panel+4,id+" explanation clipped at "+step+" "+JSON.stringify(m));
     assert.ok(m.ratio>=45,id+" insufficient architecture area");
     await capture(theme+"-"+id+"-"+step);
+    if(id==="ring-buffer")await verifyTeachingNotes(step,theme);
     results.push({theme,id,step,...m});
    }
-   if(id==="ring-buffer"){await setControls(page,true);await page.locator('[data-lesson-action="answer"][data-value="B"]').click();assert.ok((await page.locator(".labdiagram").textContent()).includes("Correct"));await setControls(page,false)}
+   if(id==="ring-buffer"){await setControls(page,true);await page.locator('[data-lesson-action="answer"][data-value="B"]').click();assert.ok((await page.locator(".labdiagram").textContent()).includes("Correct"));await setControls(page,false);await page.keyboard.press("e");await page.waitForFunction(()=>document.querySelector(".arch-split").dataset.mode==="explanation");assert.ok((await page.locator(".teaching-study").textContent()).includes("Correct: B"));await page.keyboard.press("e");await page.waitForFunction(()=>document.querySelector(".arch-split").dataset.mode==="split")}
    const end=(await measure()).step;
    await page.keyboard.press("m");await page.waitForFunction(()=>document.querySelector(".arch-split").dataset.mode==="architecture");assert.equal((await measure()).step,end);
    await page.keyboard.press("m");await page.waitForFunction(()=>document.querySelector(".arch-split").dataset.mode==="split");
