@@ -1,15 +1,2 @@
-
-body.presenter{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--surface)}
-.presenter-bar{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:7px;height:38px;padding:0 10px;background:var(--surface);color:var(--ink);border-bottom:1px solid var(--border);opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .16s,transform .16s}
-.presenter[data-controls=shown] .presenter-bar,.presenter-bar:focus-within,.presenter-bar:hover{opacity:1;pointer-events:auto;transform:none}
-.presenter-title{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.presenter-bar .spacer{flex:1}
-.presenter-bar .icon-btn{width:27px;height:27px;border:0}.presenter-bar .icon-btn .lucide-icon{width:15px;height:15px}.presenter-bar .exit-link{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;white-space:nowrap}.presenter-bar .exit-link:hover{color:var(--brand)}
-.presenter iframe{border:0;width:100%;flex:1;min-height:0;background:var(--surface)}#position{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(hover:none){.presenter-bar{opacity:1;pointer-events:auto;transform:none}}
-@media(prefers-reduced-motion:reduce){.presenter-bar{transition:none}}
-
-/* The presenter controls have explicit labels and a passive position indicator. */
-#position{pointer-events:none;flex-shrink:0}
-.presenter-bar #prev,.presenter-bar #next{width:auto;flex-shrink:0;padding:0 5px;gap:3px;white-space:nowrap;font-size:12px}
-.presenter-bar .icon-btn{flex-shrink:0}
-@media(max-width:640px){.presenter-title{display:none}.presenter-bar{gap:4px}.presenter-bar #prev span,.presenter-bar #next span{display:none}.presenter-bar #prev,.presenter-bar #next{width:30px}.presenter-bar .exit-link{white-space:nowrap}}
+body.presenter{display:flex;flex-direction:column;overflow:hidden;background:var(--surface)}
+.presenter iframe{border:0;width:100%;flex:1;min-height:0;background:var(--surface)}
