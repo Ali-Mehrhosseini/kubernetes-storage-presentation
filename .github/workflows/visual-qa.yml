@@ -1,8 +1,11 @@
-name: v1.1.0 Visual QA
+name: Presentation Visual QA
 on:
   push:
-    branches: [v1.1.0-visual-qa]
+    branches: [v1.1.0-visual-qa, fix/global-slide-navigation-qa]
   workflow_dispatch:
+concurrency:
+  group: visual-qa-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -10,10 +13,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Install pinned browser and Reveal.js runtime
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@5.1.0
@@ -27,7 +31,7 @@ jobs:
         run: .qa-venv/bin/python qa/contact-sheets.py
       - name: Upload screenshots for human visual inspection
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: v1.1.0-visual-review
           path: visual-qa/

@@ -56,7 +56,7 @@ function renderWrite(){
  el.querySelector(".note").innerHTML="<strong>"+(i+1)+". "+st[1]+"</strong>"+st[2];
  el.querySelector(".progress").innerHTML=steps.map((_,j)=>'<span class="'+(j<=i?'done':'')+'"></span>').join("");
  el.querySelector('[data-write="prev"]').disabled=i===0;
- const next=el.querySelector('[data-write="next"]');next.disabled=i===steps.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Complete":"Next step");
+ const next=el.querySelector('[data-write="next"]');next.disabled=i===steps.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Animation complete":"Next step");
 }
 /* Longhorn V1 learning slides: independent local step state, shared deck navigation. */
 const topics=[
@@ -205,7 +205,7 @@ function renderTopic(id,keepControls=false){
  el.querySelector(".note").innerHTML="<strong>"+(s+1)+". "+heading+"</strong>"+describe(id,a);
  el.querySelector(".progress").innerHTML=t.steps.map((_,j)=>'<span class="'+(j<=s?'done':'')+'"></span>').join("");
  el.querySelector('[data-act="prev"]').disabled=s===0;
- const next=el.querySelector('[data-act="next"]');next.disabled=s===t.steps.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Complete":"Next step");
+ const next=el.querySelector('[data-act="next"]');next.disabled=s===t.steps.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Animation complete":"Next step");
 
 }
 
@@ -237,23 +237,24 @@ sidebarButton.addEventListener("click",()=>{collapsed=!collapsed;try{localStorag
 document.querySelector(".breadcrumb").innerHTML='<span>Storage</span>'+icon("chevron-right")+'<span>'+activePage.chapter.label+'</span>'+icon("chevron-right")+'<strong>'+activePage.label+'</strong>';
 document.querySelector(".topic-position").innerHTML='<span>Slide <strong>'+String(pageIndex+1).padStart(2,"0")+'</strong> / '+String(pages.length).padStart(2,"0")+'</span><span class="deck-progress"><i style="width:'+((pageIndex+1)/pages.length*100)+'%"></i></span>';
 const headerBar=section.querySelector(".top");
-const slideNumber=document.createElement("span");slideNumber.className="slide-number";slideNumber.textContent="Slide "+(pageIndex+1)+" of "+pages.length;headerBar.append(slideNumber);
+const slideNumber=document.createElement("span");slideNumber.className="topic-slide-number";slideNumber.textContent="Slide "+(pageIndex+1)+" of "+pages.length;headerBar.append(slideNumber);
 function navigateTopic(delta){const target=pages[pageIndex+delta];if(target)location.assign(pageURL(target))}
 const pageNav=document.createElement("nav");pageNav.className="page-nav";pageNav.setAttribute("aria-label","Slide navigation");
-function pageLink(delta){const target=pages[pageIndex+delta],label=delta<0?"Previous slide":"Next slide",glyph=icon(delta<0?"chevron-left":"chevron-right");return target?'<a class="icon-btn slide-link" href="'+pageURL(target)+'" aria-label="'+label+': '+target.label+'" title="'+label+': '+target.label+'">'+glyph+'</a>':'<span class="icon-btn slide-disabled" aria-disabled="true">'+glyph+'</span>'}
+function pageLink(delta){const target=pages[pageIndex+delta],label=delta<0?"Previous slide":"Next slide",glyph=icon(delta<0?"chevron-left":"chevron-right");const content=delta<0?glyph+'<span>'+label+'</span>':'<span>'+label+'</span>'+glyph;return target?'<a class="icon-btn slide-link" href="'+pageURL(target)+'" aria-label="'+label+': '+target.label+'" title="'+label+': '+target.label+'">'+content+'</a>':'<span class="icon-btn slide-disabled" aria-disabled="true" aria-label="'+label+'">'+content+'</span>'}
 pageNav.innerHTML='<span class="page-nav-label">SLIDES</span>'+pageLink(-1)+'<span class="page-count">'+(pageIndex+1)+' / '+pages.length+'</span>'+pageLink(1);
 const footer=document.createElement("footer");footer.className="presentation-footer";
-const stage=section.querySelector(".stage"),animationNav=stage.querySelector(".nav");stage.append(footer);footer.append(animationNav,pageNav);
+const stage=section.querySelector(".stage"),animationNav=stage.querySelector(".nav");stage.append(footer);animationNav.setAttribute("role","group");animationNav.setAttribute("aria-label","Animation steps");const stepLabel=document.createElement("span");stepLabel.className="step-nav-label";stepLabel.textContent="STEPS";animationNav.prepend(stepLabel);footer.append(animationNav,pageNav);
 if(window.StorageLayout)window.StorageLayout.attach(stage);
 if(window.StorageChrome)window.StorageChrome.attach(stage);
 if(custom[page]){const f=document.createElement("div");f.className="arch-fragments";f.setAttribute("aria-hidden","true");f.innerHTML=custom[page].steps.slice(1).map((_,i)=>'<span class="fragment" data-fragment-index="'+i+'"></span>').join("");stage.append(f)}
 document.body.dataset.chapter=activePage.chapter.id;
 const key=page==="write"?"data-write":"data-act";
-buttonIcon(animationNav.querySelector('['+key+'="prev"]'),"chevron-left","Previous");buttonIcon(animationNav.querySelector('['+key+'="restart"]'),"rotate-ccw","");
+buttonIcon(animationNav.querySelector('['+key+'="prev"]'),"chevron-left","Previous step");buttonIcon(animationNav.querySelector('['+key+'="restart"]'),"rotate-ccw","");
 const restart=animationNav.querySelector('['+key+'="restart"]');restart.setAttribute("aria-label","Restart animation");restart.title="Restart animation";
 const fullButton=animationNav.querySelector('['+key+'="full"]');buttonIcon(fullButton,"maximize","");fullButton.setAttribute("aria-label","Presentation mode");fullButton.title="Presentation mode (F)";
 root.addEventListener("change",e=>{if(e.target.hasAttribute("data-topic-select"))location.assign(e.target.value)});
 if(embedded){document.body.classList.add("present-embed");parent.postMessage({type:"storage-topic",id:page,label:activePage.label,index:pageIndex,total:pages.length},location.origin);addEventListener("pointermove",e=>{if(e.clientY<42)parent.postMessage({type:"storage-controls"},location.origin)});addEventListener("keydown",e=>{if(e.key.toLowerCase()==="c"&&!e.target?.closest?.("input,select,textarea,[contenteditable]"))parent.postMessage({type:"storage-controls"},location.origin)})}
+if(embedded){addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=="storage-animation-key")return;const key=e.data.key,step=page==="write"?current:state[page].step;if(key==="ArrowDown"||key===" ")page==="write"?go(step+1):setTopicStep(page,step+1);else if(key==="ArrowUp")page==="write"?go(step-1):setTopicStep(page,step-1);else if(key==="Home")page==="write"?go(0):resetTopic(page);else return;});}
 addEventListener("resize",scale);if(typeof ResizeObserver!=="undefined")new ResizeObserver(scale).observe(document.querySelector(".deck-viewport"));scale();
 addEventListener("keydown",e=>{
  if(e.target.closest?.("input,select,textarea,[contenteditable]")||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -267,6 +268,6 @@ addEventListener("keydown",e=>{
  else if(e.key.toLowerCase()==="f")full();
  else if(e.key.toLowerCase()==="d")toggleTheme();
 });
-async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{embedded:true,width:1280,height:720,margin:.015,controls:false,progress:false,hash:false,transition:"none",center:false,keyboard:false,touch:false,overview:false});await d.initialize();deck=d;document.body.classList.remove("fallback");if(custom[page]){const changed=()=>{if(fragmentSync)return;const f=d.getIndices().f;const n=Number.isInteger(f)?f+1:0;if(state[page].step!==n){fragmentSync=true;try{setTopicStep(page,n)}finally{fragmentSync=false}}};d.on("fragmentshown",changed);d.on("fragmenthidden",changed);syncFragment(page)}scale()}catch(e){document.body.classList.add("fallback");deck=null;scale()}}
+async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{embedded:true,width:1280,height:720,margin:.015,controls:false,progress:false,slideNumber:false,hash:false,transition:"none",center:false,keyboard:false,touch:false,overview:false});await d.initialize();deck=d;document.body.classList.remove("fallback");if(custom[page]){const changed=()=>{if(fragmentSync)return;const f=d.getIndices().f;const n=Number.isInteger(f)?f+1:0;if(state[page].step!==n){fragmentSync=true;try{setTopicStep(page,n)}finally{fragmentSync=false}}};d.on("fragmentshown",changed);d.on("fragmenthidden",changed);syncFragment(page)}scale()}catch(e){document.body.classList.add("fallback");deck=null;scale()}}
 if(typeof Reveal!=="undefined")startReveal();
 })();

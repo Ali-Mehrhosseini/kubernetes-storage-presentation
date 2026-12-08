@@ -7,3 +7,9 @@ body.presenter{position:relative;display:flex;flex-direction:column;overflow:hid
 .presenter iframe{border:0;width:100%;flex:1;min-height:0;background:var(--surface)}#position{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(hover:none){.presenter-bar{opacity:1;pointer-events:auto;transform:none}}
 @media(prefers-reduced-motion:reduce){.presenter-bar{transition:none}}
+
+/* The presenter controls have explicit labels and a passive position indicator. */
+#position{pointer-events:none;flex-shrink:0}
+.presenter-bar #prev,.presenter-bar #next{width:auto;flex-shrink:0;padding:0 5px;gap:3px;white-space:nowrap;font-size:12px}
+.presenter-bar .icon-btn{flex-shrink:0}
+@media(max-width:640px){.presenter-title{display:none}.presenter-bar{gap:4px}.presenter-bar #prev span,.presenter-bar #next span{display:none}.presenter-bar #prev,.presenter-bar #next{width:30px}.presenter-bar .exit-link{white-space:nowrap}}
