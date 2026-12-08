@@ -1,0 +1,32 @@
+name: v1.1.0 Visual QA
+on:
+  push:
+    branches: [v1.1.0-visual-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser and Reveal.js runtime
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@5.1.0
+          npx playwright install --with-deps chromium
+          python3 -m pip install pillow
+      - name: Render all slides and stages
+        run: node qa/visual.mjs
+      - name: Generate review contact sheets
+        if: always()
+        run: python3 qa/contact-sheets.py
+      - name: Upload screenshots for human visual inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v1.1.0-visual-review
+          path: visual-qa/
