@@ -52,7 +52,10 @@ window.StorageChapters=[
     "id": "ceph",
     "label": "Rook / Ceph",
     "icon": "network",
-    "slides": []
+    "slides": [
+      {"id":"ceph-architecture","label":"Architecture and write path","path":"slides/ceph/architecture.html"},
+      {"id":"ceph-placement","label":"RADOS, pools, PGs and CRUSH","path":"slides/ceph/placement.html"}
+    ]
   },
   {
     "id": "aws",
