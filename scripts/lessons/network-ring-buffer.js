@@ -54,12 +54,12 @@ function ring(i){
  }
  q+=T(cx,218,"RX ring capacity",21,muted,600)+T(cx,270,count+"/8",55,ink,700)+T(cx,301,"Occupied slots",20,muted);
  q+='<path d="M253 348 Q315 380 377 348" fill="none" stroke="'+muted+'" stroke-width="2"/><path d="M366 348 L379 347 L373 358 Z" fill="'+muted+'"/>';
- q+='<g aria-hidden="true">'+R(173,492,15,12,blue,blue)+T(198,503,"Occupied",15,muted,500,"start")+R(318,492,15,12,border,surface)+T(343,503,"Available",15,muted,500,"start")+'</g></g>';
+ q+='<g aria-hidden="true">'+R(173,521,15,12,blue,blue)+T(198,532,"Occupied",15,muted,500,"start")+R(318,521,15,12,border,surface)+T(343,532,"Available",15,muted,500,"start")+'</g></g>';
  q+=R(680,70,480,368,border,subtle)+T(714,108,"Circular FIFO",26,ink,650,"start")+T(714,161,"Next entry to consume",19,muted,500,"start")+T(714,195,"Slot "+read[i],30,ink,650,"start")+T(714,245,count===8?"Producer position (full)":"Next entry to fill",19,muted,500,"start")+T(714,279,"Slot "+write[i],30,ink,650,"start")+T(714,336,"Oldest → newest",19,muted,500,"start");
  const order=Array.from({length:count},(_,k)=>v[(read[i]+k)%8]).map(n=>"P"+n);
  q+=T(714,373,order.slice(0,4).join("  →  "),23,ink,600,"start");
  if(order.length>4)q+=T(714,408,order.slice(4).join("  →  "),23,ink,600,"start");
- return svg(steps[i+1],q,[],[0,0,1200,525]);
+ return svg(steps[i+1],q,[],[0,0,1200,550]);
 }
 function intro(){
  let q='<g data-source-visual="network-rx-driver">'+B(240,15,280,56,"Network");
