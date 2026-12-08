@@ -8,39 +8,116 @@ const notes=[
 "CSI handles attachment and mounting. The application accesses the resulting block device through its filesystem or raw block interface; CSI is not in the steady-state read/write path.",
 "Order #1042 produces block writes. The active engine distributes writes to three participating replicas, each backed by a physical disk. The Longhorn Manager and Kubernetes API are not data-path proxies."
 ];
-function render(a,root){
- const s=a.step, nodes=[
- {id:"control",type:"k8s.control-plane",x:14,y:8,w:550,h:116,label:"Kubernetes API resources",boundary:true},
- {id:"pvc",type:"k8s.pvc",x:35,y:48,w:225,h:60,label:"PVC",sub:"10 GiB · RWO",active:s===0,status:s===0?"active":"normal"},
- {id:"api",type:"k8s.api",x:315,y:48,w:230,h:60,label:"Kubernetes API",sub:"desired state",active:s<=1},
- {id:"mgr",type:"longhorn.manager",x:650,y:48,w:260,h:60,label:"Longhorn Manager",sub:"DaemonSet · logical group",active:s===1,status:s===1?"active":"normal"},
- {id:"csi",type:"k8s.csi",x:956,y:48,w:226,h:60,label:"CSI components",sub:"attach / mount",active:s===3,status:s===3?"active":"normal"},
- ...[0,1,2].map(i=>({id:"worker"+i,type:"k8s.node",x:14+i*394,y:151,w:384,h:319,label:"Worker "+(i+1),boundary:true})),
- {id:"app",type:"k8s.pod",x:35,y:191,w:157,h:54,label:"Database",sub:"Order #1042",active:s>=3},
- {id:"device",type:"longhorn.volume",x:220,y:191,w:157,h:54,label:"Block device",sub:"Volume A",active:s>=3},
- ...[0,1,2].map(i=>({id:"im"+i,type:"longhorn.instance-manager",x:33+i*394,y:267,w:346,h:139,label:"Instance Manager",boundary:true,active:s>=2})),
- {id:"engine",type:"longhorn.engine",x:45,y:307,w:157,h:65,label:"Engine",sub:"Volume A",active:s>=2,status:s===4?"active":"normal"},
- ...[0,1,2].map(i=>({id:"r"+i,type:"longhorn.replica",x:i===0?218:45+i*394,y:307,w:i===0?148:300,h:65,label:"Replica "+(i+1),sub:"Volume A",active:s>=2,status:s===4?"active":"normal"})),
- ...[0,1,2].map(i=>({id:"disk"+i,type:"longhorn.disk",x:113+i*394,y:416,w:185,h:44,label:"Physical disk",active:s===4}))
+
+const N=(id,type,x,y,w,h,label,sub,extra={})=>({id,type,x,y,w,h,label,...(sub?{sub}:{}),...extra});
+const F=(id,from,to,path,layer,label,lx,ly)=>({id,from,to,path,layer,kind:layer==="data"?"data":"management",...(label?{label,lx,ly}:{})});
+const boundary=(id,type,x,y,w,h,label)=>N(id,type,x,y,w,h,label,null,{boundary:true});
+const worker=(i,x,y,w,h)=>boundary("worker"+i,"k8s.node",x,y,w,h,"Worker "+(i+1));
+const im=(i,x,y,w,h)=>boundary("im"+i,"longhorn.instance-manager",x,y,w,h,"Instance Manager");
+const replica=(i,x,y,w,h)=>N("r"+i,"longhorn.replica",x,y,w,h,"Replica "+(i+1),"Volume A");
+const disk=(i,x,y,w,h)=>N("disk"+i,"longhorn.disk",x,y,w,h,"Physical disk");
+const app=(x,y,w,h)=>N("app","k8s.pod",x,y,w,h,"Database","Order #1042");
+const device=(x,y,w,h)=>N("device","longhorn.volume",x,y,w,h,"Block device","Volume A");
+const engine=(x,y,w,h)=>N("engine","longhorn.engine",x,y,w,h,"Engine","Volume A");
+const api=(x,y,w,h)=>N("api","k8s.api",x,y,w,h,"Kubernetes API","desired state");
+const pvc=(x,y,w,h)=>N("pvc","k8s.pvc",x,y,w,h,"PVC","10 GiB · RWO");
+const manager=(x,y,w,h)=>N("mgr","longhorn.manager",x,y,w,h,"Longhorn Manager","DaemonSet · logical group");
+const csi=(x,y,w,h)=>N("csi","k8s.csi",x,y,w,h,"CSI components","attach / mount");
+function scene(id,nodes,flows,viewBox=[0,0,1200,510]){
+ return {sceneId:id,title:"Longhorn V1 — "+id,viewBox,nodes,flows};
+}
+// Each scene answers one question. Stable semantic IDs keep source identity
+// across compositions; omitted nodes and links are not rendered at all.
+function request(){
+ return scene("request",[
+  boundary("control","k8s.control-plane",80,65,880,230,"Kubernetes API resources"),
+  pvc(115,145,320,100),api(605,145,320,100)
+ ],[F("request","pvc","api","M435 195H604","management")],[40,20,960,330]);
+}
+function reconcile(){
+ const nodes=[boundary("control","k8s.control-plane",100,14,390,136,"Kubernetes API resources"),api(130,61,330,75),manager(680,61,400,75)];
+ [0,1,2].forEach(i=>{const x=18+i*394;nodes.push(worker(i,x,266,376,200),im(i,x+24,330,328,112))});
+ return scene("reconcile",nodes,[
+  F("api-reconcile","mgr","api","M680 98H461","management"),
+  ...[0,1,2].map((i)=>F("schedule"+i,"mgr","im"+i,"M880 136V"+(174+i*22)+"H"+(206+i*394)+"V329","management"))
+ ]);
+}
+function runtime(){
+ const nodes=[];
+ [0,1,2].forEach(i=>{const x=18+i*394;nodes.push(worker(i,x,60,376,385),im(i,x+18,136,340,270));
+  if(i===0){nodes.push(engine(x+45,190,286,80),replica(i,x+45,300,286,80))}
+  else nodes.push(replica(i,x+45,245,286,90));
+ });
+ return scene("runtime",nodes,[]);
+}
+function attachment(){
+ return scene("attachment",[
+  csi(330,20,340,85),worker(0,55,175,890,220),
+  app(95,255,320,100),device(585,255,320,100)
+ ],[F("attach","csi","device","M500 105V140H745V254","attachment")],[0,0,1000,430]);
+}
+function data(){
+ const nodes=[];
+ [0,1,2].forEach(i=>{const x=18+i*394;
+  nodes.push(worker(i,x,12,376,470),im(i,x+14,150,348,230));
+  if(i===0){nodes.push(app(x+14,64,160,65),device(x+194,64,166,65),engine(x+55,196,266,62))}
+  nodes.push(replica(i,x+55,302,266,62),disk(i,x+65,414,246,52));
+ });
+ return scene("data",nodes,[
+  F("app-device","app","device","M192 96H211","data"),
+  F("device-engine","device","engine","M295 129V195","data"),
+  F("engine-r0","engine","r0","M206 258V301","data"),
+  F("engine-r1","engine","r1","M275 258L600 301","data"),
+  F("engine-r2","engine","r2","M330 258L994 301","data"),
+  ...[0,1,2].map(i=>F("disk"+i,"r"+i,"disk"+i,"M"+(206+i*394)+" 364V413","data"))
+ ]);
+}
+// Complete source inventory, with relationships optional and static.
+// Only one semantic layer is shown at a time; the overview is structural by default.
+function overview(){
+ const nodes=[
+  boundary("control","k8s.control-plane",14,8,550,116,"Kubernetes API resources"),pvc(35,48,225,60),api(315,48,230,60),manager(650,48,260,60),csi(956,48,226,60),
+  ...[0,1,2].map(i=>worker(i,14+i*394,151,384,319)),app(35,191,157,54),device(220,191,157,54),
+  ...[0,1,2].map(i=>im(i,33+i*394,267,346,139)),engine(45,307,157,65),
+  ...[0,1,2].map(i=>replica(i,i===0?218:45+i*394,307,i===0?148:300,65)),
+  ...[0,1,2].map(i=>disk(i,113+i*394,416,185,44))
  ];
  const flows=[
- {path:"M260 78H314",kind:"management",active:s===0},
- {path:"M650 78H546",kind:"management",active:s===1},
- {path:"M780 108V138H207V266",kind:"management",active:s===1,label:"Reconcile / schedule",lx:780,ly:133},
- {path:"M600 138V266",kind:"management",active:s===1},
- {path:"M780 138H995V266",kind:"management",active:s===1},
- {path:"M1070 108V142H390V218H378",kind:"management",active:s===3,label:"Attach / mount",lx:1020,ly:137},
- {path:"M192 218H219",kind:"data",active:s===4},
- {path:"M298 245V255H124V306",kind:"data",active:s===4},
- {path:"M202 339H217",kind:"data",active:s===4},
- {path:"M124 372V392H591V373",kind:"data",active:s===4},
- {path:"M124 392H985V373",kind:"data",active:s===4},
- {path:"M292 372V415",kind:"data",active:s===4},
- {path:"M589 372V415",kind:"data",active:s===4},
- {path:"M983 372V415",kind:"data",active:s===4}
+  F("request","pvc","api","M260 78H314","management"),
+  F("api-reconcile","mgr","api","M650 78H546","management"),
+  ...[0,1,2].map(i=>F("schedule"+i,"mgr","im"+i,"M780 108V138H"+(207+i*394)+"V266","management")),
+  F("attach","csi","device","M1070 108V142H390V218H378","attachment"),
+  F("app-device","app","device","M192 218H219","data"),
+  F("device-engine","device","engine","M298 245V255H124V306","data"),
+  F("engine-r0","engine","r0","M202 339H217","data"),
+  F("engine-r1","engine","r1","M124 372V392H591V373","data"),
+  F("engine-r2","engine","r2","M124 372V392H985V373","data"),
+  ...[0,1,2].map(i=>F("disk"+i,"r"+i,"disk"+i,"M"+[292,589,983][i]+" 372V415","data"))
  ];
- return window.StorageArchitecture.render({title:"Longhorn V1 control plane versus data plane, step "+(s+1),viewBox:[0,0,1200,510],nodes,flows,legend:[{kind:"management",label:"Management / setup"},{kind:"data",label:"Application block I/O"}],legendX:32,legendY:494},root);
+ return scene("overview",nodes,flows);
+}
+const scenes=[request,reconcile,runtime,attachment,data];
+const layers={structure:"Structure only",management:"Management / setup",attachment:"Attachment / mount",data:"Application block I/O"};
+function render(a,root){
+ const arch=window.StorageArchitecture;
+ const model=a.overview?overview():scenes[a.step]();
+ const selected=a.overview?(a.layer==="structure"?[]:[a.layer]):null;
+ const filtered=arch.selectScene(model,{layers:selected,animate:!a.overview});
+ if(!a.overview)filtered.nodes=filtered.nodes.map(n=>!n.boundary&&n.w>=280&&n.h>=75?{...n,titleSize:24,subSize:18,iconSize:40,iconGap:16}:n);
+ // Static overview labels describe structural placement, not current activity.
+ if(a.overview&&a.layer!=="structure"){
+  filtered.legend=[{kind:a.layer==="data"?"data":"management",label:layers[a.layer]}];filtered.legendX=24;filtered.legendY=490;
+ }
+ return arch.render(filtered,root);
+}
+function controls(a){
+ const button=(action,value,label,pressed)=>'<button type="button" data-lesson-action="'+action+'" data-value="'+value+'" aria-pressed="'+pressed+'" class="'+(pressed?'picked':'')+'">'+label+'</button>';
+ return '<div class="labctl" role="group" aria-label="Architecture view">'+button("view","focus","Current step",!a.overview)+button("view","overview","Full overview",a.overview)+(a.overview?'<span>Relationships:</span>'+Object.entries(layers).map(([v,l])=>button("layer",v,l,a.layer===v)).join(""):"")+'</div>';
+}
+function onAction(a,action,value){
+ if(action==="view"&&["focus","overview"].includes(value)){a.overview=value==="overview";if(a.overview)a.layer="structure"}
+ if(action==="layer"&&a.overview&&Object.hasOwn(layers,value))a.layer=value;
 }
 window.StorageLessons=window.StorageLessons||{};
-window.StorageLessons["control-data"]={id:"control-data",title:"Control plane & data plane",steps,notes,initial:()=>({step:0}),render,controls:()=>'<div class="labctl labhint">Illustrative Longhorn V1 · ordinary replicated RWO · 3 replicas · logical controller grouping</div>',sources:["https://longhorn.io/docs/1.13.0/concepts/","https://longhorn.io/docs/1.13.0/terminology/","https://longhorn.io/docs/1.13.0/references/networking/"]};
+window.StorageLessons["control-data"]={id:"control-data",title:"Control plane & data plane",steps,notes,initial:()=>({step:0,overview:false,layer:"structure"}),render,controls,onAction,onStep:a=>{a.overview=false;a.layer="structure"},sources:["https://longhorn.io/docs/1.13.0/concepts/","https://longhorn.io/docs/1.13.0/terminology/","https://longhorn.io/docs/1.13.0/references/networking/"]};
 })();
