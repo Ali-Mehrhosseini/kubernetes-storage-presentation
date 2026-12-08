@@ -257,11 +257,12 @@ function pageLink(delta){const target=pages[pageIndex+delta],label=delta<0?"Prev
 pageNav.innerHTML='<span class="page-nav-label">SLIDES</span>'+pageLink(-1)+'<span class="page-count">'+(pageIndex+1)+' / '+pages.length+'</span>'+pageLink(1);
 const footer=document.createElement("footer");footer.className="presentation-footer";
 const stage=section.querySelector(".stage"),animationNav=stage.querySelector(".nav");stage.append(footer);animationNav.setAttribute("role","group");animationNav.setAttribute("aria-label","Animation steps");const stepLabel=document.createElement("span");stepLabel.className="step-nav-label";stepLabel.textContent="STEPS";animationNav.prepend(stepLabel);footer.append(animationNav,pageNav);
-if(embedded){
- const exit=document.createElement("a");exit.className="focus-extra";exit.href=base+activePage.path;exit.target="_top";exit.textContent="Exit presentation";headerBar.append(exit);
- const themeControl=document.createElement("button");themeControl.type="button";themeControl.className="focus-extra";themeControl.textContent="Theme";themeControl.setAttribute("aria-label","Toggle theme");themeControl.addEventListener("click",toggleTheme);headerBar.append(themeControl);
-}
+const settings=document.createElement("div");settings.className="presentation-settings";settings.hidden=true;settings.setAttribute("role","group");settings.setAttribute("aria-label","Presentation settings");headerBar.after(settings);
+const themeControl=document.createElement("button");themeControl.type="button";themeControl.className="focus-extra";themeControl.textContent="Theme";themeControl.setAttribute("aria-label","Toggle theme");themeControl.addEventListener("click",toggleTheme);settings.append(themeControl);
+if(embedded){const exit=document.createElement("a");exit.className="focus-extra";exit.href=base+activePage.path;exit.target="_top";exit.textContent="Exit presentation";settings.append(exit)}
 if(window.StorageLayout)window.StorageLayout.attach(stage);
+const tools=stage.querySelector(".arch-tools");if(tools)settings.append(tools);
+const stepCounter=headerBar.querySelector(".counter");if(stepCounter)animationNav.insertBefore(stepCounter,animationNav.querySelector(".next"));
 if(window.StorageChrome)window.StorageChrome.attach(stage);
 if(custom[page]){const f=document.createElement("div");f.className="arch-fragments";f.setAttribute("aria-hidden","true");f.innerHTML=custom[page].steps.slice(1).map((_,i)=>'<span class="fragment" data-fragment-index="'+i+'"></span>').join("");stage.append(f)}
 document.body.dataset.chapter=activePage.chapter.id;
@@ -269,6 +270,7 @@ const key=page==="write"?"data-write":"data-act";
 buttonIcon(animationNav.querySelector('['+key+'="prev"]'),"chevron-left","Previous step");buttonIcon(animationNav.querySelector('['+key+'="restart"]'),"rotate-ccw","");
 const restart=animationNav.querySelector('['+key+'="restart"]');restart.setAttribute("aria-label","Restart animation");restart.title="Restart animation";
 const fullButton=animationNav.querySelector('['+key+'="full"]');buttonIcon(fullButton,"maximize","");fullButton.setAttribute("aria-label",embedded?"Toggle fullscreen":"Presentation mode");fullButton.title=embedded?"Toggle fullscreen (F)":"Presentation mode (F)";
+fullButton.innerHTML=icon("maximize")+"<span>"+(embedded?"Fullscreen":"Present")+"</span>";fullButton.classList.add("focus-extra");settings.prepend(fullButton);
 root.addEventListener("change",e=>{if(e.target.hasAttribute("data-topic-select"))location.assign(e.target.value)});
 if(embedded){document.body.classList.add("present-embed");parent.postMessage({type:"storage-topic",id:page,label:activePage.label,index:pageIndex,total:pages.length},location.origin);}
 if(embedded){addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=="storage-animation-key")return;const key=e.data.key,step=page==="write"?current:state[page].step;if(key==="ArrowDown"||key===" ")page==="write"?go(step+1):setTopicStep(page,step+1);else if(key==="ArrowUp")page==="write"?go(step-1):setTopicStep(page,step-1);else if(key==="Home")page==="write"?go(0):resetTopic(page);else if(key.toLowerCase()==="d")toggleTheme();else return;});}

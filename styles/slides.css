@@ -61,3 +61,21 @@
 .presentation-footer .page-nav .icon-btn{width:auto;height:auto;min-height:36px;padding:5px 9px;gap:5px;flex-shrink:0;border:1px solid var(--border);font-size:13px;font-weight:600;white-space:nowrap}
 .presentation-footer .page-nav .slide-link:last-child{border-color:var(--brand);color:var(--brand)}
 .step-nav-label{font-size:10px;letter-spacing:.1em;color:var(--subtle);font-weight:650}
+
+/* Ceph semantic text accents: readable on both surfaces. */
+.ceph-diagram text[fill="#326CE5"]{fill:#1d4ed8}
+.ceph-diagram text[fill="#0d9488"]{fill:#0f766e}
+.ceph-diagram text[fill="#8955f5"]{fill:#6d28d9}
+.ceph-diagram text[fill="#d97706"]{fill:#92400e}
+.ceph-diagram text[fill="#94a3b8"]{fill:var(--muted)}
+.ceph-diagram text[fill="#dc2626"]{fill:#b91c1c}
+[data-theme=dark] .ceph-diagram text[fill="#326CE5"]{fill:#93c5fd}
+[data-theme=dark] .ceph-diagram text[fill="#0d9488"]{fill:#5eead4}
+[data-theme=dark] .ceph-diagram text[fill="#8955f5"]{fill:#c4b5fd}
+[data-theme=dark] .ceph-diagram text[fill="#d97706"]{fill:#fbbf24}
+[data-theme=dark] .ceph-diagram text[fill="#94a3b8"]{fill:#cbd5e1}
+[data-theme=dark] .ceph-diagram text[fill="#dc2626"]{fill:#fca5a5}
+[data-theme=dark] .ceph-diagram [stroke="#0d9488"]{stroke:#5eead4}
+[data-theme=dark] .ceph-diagram marker path[fill="#0d9488"]{fill:#5eead4}
+[data-theme=dark] .ceph-diagram [stroke="#d97706"]{stroke:#fbbf24}
+[data-theme=dark] .ceph-diagram marker path[fill="#d97706"]{fill:#fbbf24}

@@ -10,9 +10,9 @@ body{display:flex;flex-direction:column;overflow:hidden}.site-header{height:64px
 @media(max-width:850px){.chapter-sidebar{top:52px}.main-content{padding:5px;gap:3px}}
 
 /* The slide owns the only counter and explicit control toggle. */
-body[data-topic]:not([data-controls=shown]) .site-header,
-body[data-topic]:not([data-controls=shown]) .chapter-sidebar,
-body[data-topic]:not([data-controls=shown]) .context-bar,
-body[data-topic]:not([data-controls=shown]) .shortcut-hint{display:none!important}
-body[data-topic]:not([data-controls=shown]) .main-content{padding:0;gap:0}
+body[data-topic] .site-header,
+body[data-topic] .chapter-sidebar,
+body[data-topic] .context-bar,
+body[data-topic] .shortcut-hint{display:none!important}
+body[data-topic] .main-content{padding:0;gap:0}
 body[data-topic] .topic-position{display:none!important}
