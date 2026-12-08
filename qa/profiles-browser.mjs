@@ -17,6 +17,11 @@ const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(Stri
 const expectText=async(locator,text)=>{await locator.filter({hasText:text}).waitFor();assert.ok((await locator.textContent()).includes(text))};
 try{
  await page.goto(origin+"/builder.html");await page.locator("#editor").waitFor();
+ assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+ await page.getByRole("button",{name:"Switch to dark mode",exact:true}).click();assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+ await page.getByRole("link",{name:"Syllabus",exact:true}).click();await page.locator(".stage").waitFor();assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+ await page.getByRole("button",{name:/Switch to light mode/}).click();assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+ await page.getByRole("link",{name:"Presentation Builder",exact:true}).click();await page.locator("#editor").waitFor();assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
  await expectText(page.locator("#counts"),"2 / 10 topics · 23 selected steps");
  await page.screenshot({path:resolve(out,"builder-default.png"),fullPage:true});
  const arch=page.locator('[data-topic="ceph-architecture"]'),placement=page.locator('[data-topic="ceph-placement"]');
@@ -25,7 +30,7 @@ try{
  await expectText(page.locator("#counts"),"22 selected steps");
  await arch.getByLabel("MON — Monitor quorum",{exact:true}).check();
  await expectText(page.locator("#counts"),"23 selected steps");
- await page.locator("#duplicate").click();
+ await page.getByText("Profile options",{exact:true}).click();await page.locator("#duplicate").click();
  await page.locator("#name").fill("QA reordered Ceph");
  await arch.getByRole("button",{name:"Move Storage interfaces and RADOS up",exact:true}).click();
  await placement.getByRole("button",{name:"Move RADOS, pools, PGs and CRUSH up",exact:true}).click();
@@ -61,10 +66,17 @@ try{
  await page.screenshot({path:resolve(out,"filtered-presentation.png")});
  await frame.locator(".control-edge").click();await frame.locator(".presentation-settings").waitFor();
  assert.equal(await frame.locator(".presentation-footer").isVisible(),true);
- await frame.getByRole("link",{name:"Learning mode",exact:true}).click();
+ await frame.getByRole("link",{name:"Exit to builder",exact:true}).click();
+ await page.waitForURL(/builder\.html\?profile=/);await page.locator("#editor").waitFor();
+ await page.getByRole("link",{name:"Syllabus",exact:true}).click();await page.waitForURL(/index\.html$/);
+ await page.locator(".stage").waitFor();await page.locator(".chapter-sidebar").waitFor({state:"visible"});
+ assert.equal(await page.locator(".chapter-sidebar .chapter-items a").count(),10);
+ await page.locator(".chapter-sidebar").getByRole("link",{name:"Architecture and write path",exact:true}).click();
  await page.waitForURL(/slides\/ceph\/architecture\.html$/);
- await expectText(page.locator(".counter"),"Step 1 of 13");
- await expectText(page.locator(".page-count"),"/ 10");
+ await expectText(page.locator(".counter"),"Step 1 of 13");await expectText(page.locator(".page-count"),"/ 10");
+ assert.equal(await page.getByRole("link",{name:"Presentation Builder",exact:true}).count(),1);
+ assert.equal(await page.locator(".site-header .present-link").count(),0);
+ await page.getByRole("link",{name:"Presentation Builder",exact:true}).click();await page.waitForURL(/builder\.html$/);await page.locator("#editor").waitFor();
  await page.goto(origin+"/builder.html");await page.locator("#editor").waitFor();
  await page.locator("#profiles").selectOption({label:"Ceph — selected concepts"});await expectText(page.locator("#counts"),"23 selected steps");
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:resolve(out,"builder-mobile.png"),fullPage:true});
