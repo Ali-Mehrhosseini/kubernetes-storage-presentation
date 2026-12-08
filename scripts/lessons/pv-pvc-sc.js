@@ -45,7 +45,7 @@ const R=(x,y,w,h,stroke=border,fill=surface,extra="")=>'<rect x="'+x+'" y="'+y+'
 const B=(x,y,w,h,title,sub="",color=border,active=false,semantic="")=>'<g data-source-node="'+E(semantic||title)+'">'+R(x,y,w,h,color,surface,active?'style="stroke-width:4"':"")+A().labelBlock({x,y,w,h,padY:8,rows:[{text:title,size:27,min:21,color:ink,weight:650},...(sub?[{text:sub,size:20,min:16,color:muted,weight:400}]:[])]})+'</g>';
 const F=(id,path,label,lx,ly,active=false,kind="management")=>({id,path,label,lx,ly,kind,animated:active});
 function svg(title,body,flows=[],viewBox=[0,0,1200,510]){
- return A().render({sceneId:id,title,viewBox,nodes:[],flows:[]}).replace("</svg>",flows.map(f=>A().flow(f)).join("")+body+"</svg>");
+ return A().render({sceneId:id,title,viewBox,nodes:[],flows:[]}).replace("</svg>",body+flows.map(f=>A().flow(f)).join("")+"</svg>");
 }
 function heading(s,sub=""){return T(600,39,s,31,ink,700)+(sub?T(600,69,sub,19,muted):"")}
 function intro(){let q=heading("A Pod can disappear — its local data can be lost");
