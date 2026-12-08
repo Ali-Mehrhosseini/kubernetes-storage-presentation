@@ -103,6 +103,48 @@ try{
    }
   }
  }
+
+ // Focused architecture lesson: verify semantic coverage and layer state.
+ const focusScenes=[["request",3,1],["reconcile",9,4],["runtime",10,0],["attachment",4,1],["data",15,8]];
+ for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:900,height:600}]){
+  await page.setViewportSize(viewport);
+  for(const embedded of [false,true]){
+   await ready("control-data",embedded);
+   for(const [index,[id,nodeCount,flowCount]] of focusScenes.entries()){
+    if(index)await page.keyboard.press("ArrowDown");
+    await page.locator('.labdiagram svg[data-scene="'+id+'"]').waitFor();
+    assert.equal(await page.locator(".labdiagram [data-component]").count(),nodeCount,id+" visible component count");
+    assert.equal(await page.locator(".labdiagram [data-flow-id]").count(),flowCount,id+" relevant relationship count");
+    assert.equal(await page.locator(".labdiagram .arch-flow-idle").count(),0,"No irrelevant faded paths");
+    await verifyLabelGeometry();await verifyConnectors();
+    await capture("focused-"+id+"-"+viewport.width+"-"+embedded);
+   }
+   const step=await page.locator(".counter").textContent(),note=await page.locator(".note").textContent();
+   await setControls(page,true);
+   await page.getByRole("button",{name:"Full overview",exact:true}).click();
+   await page.locator('.labdiagram svg[data-scene="overview"]').waitFor();
+   assert.equal(await page.locator(".labdiagram [data-component]").count(),20,"Complete source component inventory");
+   assert.equal(await page.locator(".labdiagram [data-flow-id]").count(),0,"Structure view has no edges");
+   for(const [label,layer,count] of [["Management / setup","management",5],["Attachment / mount","attachment",1],["Application block I/O","data",8],["Structure only","structure",0]]){
+    await page.getByRole("button",{name:label,exact:true}).click();
+    assert.equal(await page.locator(".labdiagram [data-flow-id]").count(),count);
+    assert.equal(await page.locator('.labdiagram [data-flow-id]:not([data-flow-layer="'+layer+'"])').count(),0,"Only selected layer is rendered");
+    assert.equal(await page.locator(".labdiagram .connector-payload").count(),0,"Overview is static");
+    assert.equal(await page.locator(".counter").textContent(),step);
+    assert.equal(await page.locator(".note").textContent(),note);
+    await verifyLabelGeometry();await verifyConnectors();
+    await page.screenshot({path:resolve(out,"overview-"+layer+"-"+viewport.width+"-"+embedded+".png")});
+   }
+   await page.getByRole("button",{name:"Current step",exact:true}).click();
+   await page.locator('.labdiagram svg[data-scene="data"]').waitFor();
+   assert.equal(await page.locator(".counter").textContent(),step);
+   await page.getByRole("button",{name:"Full overview",exact:true}).click();
+   await page.keyboard.press("ArrowUp");
+   await page.locator('.labdiagram svg[data-scene="attachment"]').waitFor();
+   await page.keyboard.press("Home");await page.locator('.labdiagram svg[data-scene="request"]').waitFor();
+  }
+ }
+ await page.setViewportSize({width:1280,height:720});
  await page.goto("http://127.0.0.1:8765/present.html?topic=write");const pf=page.frameLocator("#slide-frame");await pf.locator(".stage[data-controls=hidden]").waitFor();await pf.locator(".presentation-footer").waitFor({state:"hidden"});await page.screenshot({path:resolve(out,"presenter-hidden.png")});await pf.locator(".control-edge").click();await pf.locator(".presentation-footer").waitFor();await page.screenshot({path:resolve(out,"presenter-shown.png")});
  await page.emulateMedia({reducedMotion:"no-preference"});await ready("read-operation");await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 2 "));await verifyConnectors();
  // Sample actual animated positions after multiple full cycles, rather than only testing markup.
