@@ -35,7 +35,7 @@ async function verifyConnectors(){
   }
   for(const a of svg.querySelectorAll(".connector-payload animateMotion")){
    const n=c.pathLength(a.getAttribute("path")),end=Number(a.getAttribute("keyPoints")?.split(";")[1]);
-   if(a.getAttribute("repeatCount")!=="1"||!Number.isFinite(end)||n*(1-end)<25.9)issues.push("payload overlaps arrow zone");
+   if(a.getAttribute("repeatCount")!=="indefinite"||!Number.isFinite(end)||n*(1-end)<25.9)issues.push("payload overlaps arrow zone");
   }
   if(matchMedia("(prefers-reduced-motion: reduce)").matches&&[...svg.querySelectorAll(".connector-payload")].some(g=>getComputedStyle(g).display!=="none"))issues.push("reduced motion payload visible");
   return issues;
@@ -77,7 +77,20 @@ try{
   }
  }
  await page.goto("http://127.0.0.1:8765/present.html?topic=write");const pf=page.frameLocator("#slide-frame");await pf.locator(".stage[data-controls=hidden]").waitFor();await pf.locator(".presentation-footer").waitFor({state:"hidden"});await page.screenshot({path:resolve(out,"presenter-hidden.png")});await pf.locator(".control-edge").click();await pf.locator(".presentation-footer").waitFor();await page.screenshot({path:resolve(out,"presenter-shown.png")});
- await page.emulateMedia({reducedMotion:"no-preference"});await ready("engine-architecture");await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 3 "));await verifyConnectors();await page.screenshot({path:resolve(out,"connector-motion-start.png")});await pause(650);await page.screenshot({path:resolve(out,"connector-motion-mid.png")});await pause(1800);assert.ok(await page.locator(".connector-payload").evaluateAll(gs=>gs.every(g=>getComputedStyle(g).visibility==="hidden")),"payloads finish and disappear");await capture("connector-motion-end");
+ await page.emulateMedia({reducedMotion:"no-preference"});await ready("read-operation");await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 2 "));await verifyConnectors();
+ // Sample actual animated positions after multiple full cycles, rather than only testing markup.
+ const streamSample=()=>page.evaluate(()=>{const svg=document.querySelector(".labdiagram svg");return [...svg.querySelectorAll(".connector-payload")].map(g=>{const m=g.getCTM();return {x:m.e,y:m.f,opacity:Number(getComputedStyle(g).opacity),path:g.querySelector("animateMotion").getAttribute("path")}})});
+ const initial=await streamSample();assert.ok(initial.length>=2,"Read request has staggered packets");assert.equal(new Set(initial.map(p=>p.path)).size,1,"Only the active request path streams");
+ await page.screenshot({path:resolve(out,"connector-motion-start.png")});await pause(4000);
+ const samples=[];for(let i=0;i<8;i++){samples.push(await streamSample());await pause(137)}
+ assert.ok(samples.every(s=>s.length===initial.length),"Stream count remains stable after multiple cycles");
+ assert.ok(samples.every(s=>s.some(p=>p.opacity>.2)),"Stream remains visible after multiple cycles");
+ assert.ok(samples.some(s=>s.some((p,i)=>Math.hypot(p.x-samples[0][i].x,p.y-samples[0][i].y)>1)),"Packets still move after multiple cycles");
+ assert.equal((await measure()).step,"Step 2 of 5","Streaming does not advance the lesson");
+ await capture("connector-motion-streaming");
+ await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 3 "));await verifyConnectors();
+ const nextStream=await streamSample();assert.ok(nextStream.length>0&&nextStream.every(p=>p.path!==initial[0].path),"Old request stream is removed on step change");
+ assert.equal(new Set(nextStream.map(p=>p.path)).size,1,"Only the selected replica streams");
  // Navigation regression: test initial, intermediate and final animation steps.
  const navChecks=[];
  async function verifyNavigationGeometry(p){
