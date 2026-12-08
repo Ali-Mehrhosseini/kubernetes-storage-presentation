@@ -118,13 +118,47 @@ function ring(i){
  if(order.length>4)q+=T(714,408,order.slice(4).join("  →  "),23,ink,600,"start");
  return svg(steps[i+1],q,[],[0,0,1200,550]);
 }
-function intro(){
- let q='<g data-source-visual="network-rx-driver">'+B(240,15,280,56,"Network");
+// A slowed, illustrative replay of the source's 1,000:800 arrival/service
+// ratio. Each batch attempts five arrivals and four FIFO consumptions.
+// The queue is fixed-size; the only loss occurs at an occupied producer slot.
+// Never silently overwrite or remove entries to manufacture a loop.
+function introTimeline(){
+ const slots=[1,2,3,4,5,0,0,0],frames=[];
+ let head=0,tail=5,next=6,arrivals=0,processed=0,dropped=0;
+ function record(event,duration){frames.push({slots:[...slots],event,duration,arrivals,processed,dropped,occupied:slots.filter(Boolean).length})}
+ function consume(){if(!slots[head])throw Error("Unexpected empty FIFO head");const packet=slots[head];slots[head]=0;head=(head+1)%8;processed++;record("Driver processes P"+packet,.28)}
+ function arrive(){const packet=next++;arrivals++;if(slots[tail]){dropped++;record("P"+packet+" dropped · no free entry",.9)}else{slots[tail]=packet;tail=(tail+1)%8;record("NIC queues P"+packet,.28)}}
+ record("Initial state · 5 queued",1.3);
+ for(let batch=0;batch<4;batch++){for(let i=0;i<4;i++){consume();arrive()}arrive()}
+ record("Ring full · replay restarts",1.7);
+ return frames;
+}
+function intro(a){
+ const frames=introTimeline(),total=frames.reduce((n,f)=>n+f.duration,0);
+ const animate=!(a&&a.introPaused);
+ let q='<g data-source-visual="network-rx-driver" data-live-simulation="'+(animate?"playing":"paused")+'">'+B(240,15,280,56,"Network");
+ q+=T(18,39,"1,000 packets/s",18,blue,650,"start");
  q+='<g data-incoming-packets="">'+[0,1,2,3].map(i=>'<rect data-incoming-packet="'+i+'" x="'+(282+i*50)+'" y="84" width="38" height="21" rx="4" fill="'+blue+'" opacity=".78"/>').join("")+'</g>';
  q+=B(200,143,360,61,"NIC","",blue);
- q+=T(60,230,"RX ring",22,green,650,"start")+R(55,240,650,94,green,surface)+slots(68,252,624,70,[1,2,3,4,5,0,0,0],{labels:true,id:"intro-rx"});
- q+=B(200,390,360,57,"CPU / Linux driver")+'</g>';
- return svg(steps[0],q,[F("intro-network-nic","M380 111V139","data",false,muted),F("intro-nic-ring","M380 204V236","data",false,muted),F("intro-ring-driver","M380 334V386","data",false,muted)],[0,0,760,465]);
+ q+=T(60,230,"RX ring",22,green,650,"start")+R(55,240,650,94,green,surface);
+ const status=(frame)=>T(700,230,frame.occupied+"/8 occupied",19,frame.occupied===8?orange:green,650,"end")+T(380,365,frame.event,19,frame.dropped&&frame.event.includes("dropped")?orange:ink,650)+T(380,386,"Dropped: "+frame.dropped,17,frame.dropped?orange:muted,500);
+ // The initial source screenshot is preserved as the static/reduced-motion
+ // fallback. The animated layer renders the actual queue state, not just dots.
+ q+='<g class="ring-intro-static">'+slots(68,252,624,70,frames[0].slots,{labels:true,id:"intro-rx"})+status(frames[0])+'</g>';
+ if(animate){
+  q+='<style>@media(prefers-reduced-motion:no-preference){.ring-intro-static{display:none}}@media(prefers-reduced-motion:reduce){.ring-intro-live{display:none}}</style><g class="ring-intro-live" aria-hidden="true">';
+  let elapsed=0;
+  frames.forEach((frame,i)=>{
+   const from=elapsed/total;elapsed+=frame.duration;const to=elapsed/total;
+   const times=i===0?"0;"+to.toFixed(7)+";1":i===frames.length-1?"0;"+from.toFixed(7)+";1":"0;"+from.toFixed(7)+";"+to.toFixed(7)+";1";
+   const values=i===0?"visible;hidden;hidden":i===frames.length-1?"hidden;visible;visible":"hidden;visible;hidden;hidden";
+   q+='<g data-intro-frame="'+i+'" data-live-occupied="'+frame.occupied+'" data-live-arrivals="'+frame.arrivals+'" data-live-processed="'+frame.processed+'" data-live-dropped="'+frame.dropped+'" visibility="'+(i===0?"visible":"hidden")+'">'+slots(68,252,624,70,frame.slots,{labels:true,id:"intro-frame-"+i})+status(frame)+'<animate attributeName="visibility" calcMode="discrete" values="'+values+'" keyTimes="'+times+'" dur="'+total.toFixed(4)+'s" repeatCount="indefinite"/></g>';
+  });
+  q+='</g>';
+ }
+ q+=B(200,410,360,57,"CPU / Linux driver")+T(575,444,"800 packets/s",18,green,650,"start");
+ q+=T(380,493,"Illustrative replay · slowed for clarity · 5 arrivals / 4 processed per batch",15,muted,500)+'</g>';
+ return svg(steps[0],q,[F("intro-network-nic","M380 111V139","data",animate,blue),F("intro-nic-ring","M380 204V236","data",animate,blue),F("intro-ring-driver","M120 334V402H200V437","data",animate,green)],[0,0,760,510]);
 }
 function paths(){
  let q='<g data-source-visual="shared-rx-tx">'+B(145,16,530,61,"Network")+B(145,126,530,61,"NIC");
@@ -169,8 +203,8 @@ function commands(){
 }
 const answers=["A. The ring automatically doubles its size.","B. The packet is dropped if no receive buffer is available.","C. The NIC overwrites the oldest unprocessed packet.","D. The packet is transferred to the TX ring."];
 function quiz(a){let q=T(600,48,"RX ring: 512 / 512 entries occupied",32,ink,700)+T(600,87,"What happens to a newly arriving packet?",23,muted);answers.forEach((s,i)=>{const k="ABCD"[i],selected=a.answer===k;q+=R(80,115+i*74,1040,62,selected?(k==="B"?green:orange):border,subtle)+T(110,154+i*74,s,24,ink,selected?650:500,"start")});q+=T(600,465,a.answer?(a.answer==="B"?"Correct — the driver must reclaim and replenish entries.":"Not quite — the configured ring has fixed capacity."):"Open Controls to choose A, B, C or D.",23,a.answer==="B"?green:ink,650);return svg(steps[13],q);}
-function render(a){const s=a.step;if(s===0)return intro();if(s<=6)return ring(s-1);return [paths,descriptors,receiving,qdisc,comparison,commands,()=>quiz(a)][s-7]();}
-function controls(a){if(a.step!==13)return "";return '<div class="labctl" role="group" aria-label="Select quiz answer">'+["A","B","C","D"].map(k=>'<button type="button" data-lesson-action="answer" data-value="'+k+'" aria-pressed="'+(a.answer===k)+'" class="'+(a.answer===k?"picked":"")+'">'+k+'</button>').join("")+'</div>'}
+function render(a){const s=a.step;if(s===0)return intro(a);if(s<=6)return ring(s-1);return [paths,descriptors,receiving,qdisc,comparison,commands,()=>quiz(a)][s-7]();}
+function controls(a){if(a.step===0)return '<div class="labctl" role="group" aria-label="Ring simulation controls"><button type="button" data-lesson-action="intro-toggle" data-value="toggle" aria-pressed="'+Boolean(a.introPaused)+'">'+(a.introPaused?"Play from start":"Stop / reset replay")+'</button><button type="button" data-lesson-action="intro-replay" data-value="replay">Replay</button></div>';if(a.step!==13)return "";return '<div class="labctl" role="group" aria-label="Select quiz answer">'+["A","B","C","D"].map(k=>'<button type="button" data-lesson-action="answer" data-value="'+k+'" aria-pressed="'+(a.answer===k)+'" class="'+(a.answer===k?"picked":"")+'">'+k+'</button>').join("")+'</div>'}
 window.StorageLessons=window.StorageLessons||{};
-window.StorageLessons["network-ring-buffer"]={id:"network-ring-buffer",title:"Linux networking · Ring buffers",steps,notes,teaching,initial:()=>({step:0,answer:""}),render,controls,onAction:(a,action,value)=>{if(action==="answer"&&"ABCD".includes(value))a.answer=value;}};
+window.StorageLessons["network-ring-buffer"]={id:"network-ring-buffer",title:"Linux networking · Ring buffers",steps,notes,teaching,initial:()=>({step:0,answer:"",introPaused:false}),render,controls,onAction:(a,action,value)=>{if(action==="answer"&&"ABCD".includes(value))a.answer=value;if(action==="intro-toggle")a.introPaused=!a.introPaused;if(action==="intro-replay")a.introPaused=false;},introTimeline};
 })();
