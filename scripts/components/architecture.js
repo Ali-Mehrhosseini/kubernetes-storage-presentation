@@ -7,7 +7,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 // Shared connector geometry for both legacy and catalog-based scenes.
 // All values are in SVG viewBox units, independent of active-state stroke width.
-const ARROW={width:12,height:10,refX:14,refY:5,shaftTrim:7,maxStroke:3.2,packetEndClearance:26};
+const ARROW={width:12,height:10,refX:14,refY:5,shaftTrim:7,maxStroke:3.2,packetEndClearance:2};
 function pathLength(d){
  if(typeof document!=="undefined"){
   try{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);const n=p.getTotalLength();if(Number.isFinite(n)&&n>0)return n}catch(_){}
@@ -42,20 +42,21 @@ function wireAttrs(d,dashed=false,on=9,off=7){
  return ' style="stroke-linecap:butt;stroke-dasharray:'+shaftPattern(n,dashed,on,off)+'"';
 }
 function packet(d,color="var(--wire)",duration){
- const n=pathLength(d),start=10,end=n-ARROW.packetEndClearance;
- // Preserve the arrowhead clearance and keep very short connectors static.
- if(end<=start+8)return "";
+ const n=pathLength(d);
+ // The marker tip is 2 units before the geometric endpoint (refX 14, tip 12).
+ // Travel the complete visible route, including both end segments and bends.
+ const start=0,end=n-ARROW.packetEndClearance;
+ if(end<=4)return "";
  const travel=end-start;
- const dur=Math.min(3.2,Math.max(.9,Number(duration)||(travel/165)));
- // Phase-offset packets form a stream instead of restarting in lockstep.
- const count=Math.max(1,Math.min(10,Math.floor(travel/36),Math.floor(travel/12)));
- const lanes=travel>=22?Math.max(2,count):count;
- const timing=' begin="';
- const points=(start/n).toFixed(6)+';'+(end/n).toFixed(6);
+ const dur=Math.max(.35,Number(duration)>0?Number(duration):travel/105);
+ const count=Math.max(1,Math.min(16,Math.round(travel/62)));
+ const lanes=travel>=28?Math.max(2,count):count;
+ const fade=Math.min(.12,3/travel);
+ const points='0;'+(end/n).toFixed(8);
  return Array.from({length:lanes},(_,i)=>{
   const phase=-(i+.5)*dur/lanes;
-  const clock=timing+phase.toFixed(5)+'s" dur="'+dur.toFixed(5)+'s" repeatCount="indefinite"';
-  return '<g class="connector-payload" style="color:'+esc(color)+'" opacity="0" aria-hidden="true"><rect x="-5" y="-3.5" width="10" height="7" rx="1.8" fill="currentColor"/><path d="M-2 -1H2 M-2 1H2" fill="none" stroke="#fff" stroke-width=".8"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.88;1"'+clock+'/><animateMotion'+clock+' calcMode="linear" keyTimes="0;1" keyPoints="'+points+'" rotate="auto" path="'+esc(d)+'"/></g>';
+  const clock=' begin="'+phase.toFixed(5)+'s" dur="'+dur.toFixed(5)+'s" repeatCount="indefinite"';
+  return '<g class="connector-payload" style="color:'+esc(color)+'" opacity="0" aria-hidden="true"><circle r="8" fill="currentColor" opacity=".17"/><circle r="5" fill="#fff" stroke="currentColor" stroke-width="1.8"/><circle r="2" fill="currentColor"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;'+fade.toFixed(6)+';'+(1-fade).toFixed(6)+';1"'+clock+'/><animateMotion'+clock+' calcMode="linear" keyTimes="0;1" keyPoints="'+points+'" rotate="auto" path="'+esc(d)+'"/></g>';
  }).join("");
 }
 const connector={geometry:ARROW,pathLength,shaftPattern,arrowMarker,wireAttrs,packet};
@@ -79,6 +80,6 @@ function flow(o){const kinds={management:"management",data:"data",response:"resp
 }
 function defs(){return '<defs>'+["management","data","response","failure","recovery","hash","idle"].map(k=>arrowMarker("arch-arrow-"+k,null,"arch-marker-"+k)).join("")+'</defs>'}
 function legend(items,x=24,y=490){return '<g class="arch-legend">'+items.map((i,n)=>{let xx=x+n*230;return '<g class="arch-flow arch-flow-'+esc(i.kind)+'"><path class="arch-wire" d="M'+xx+' '+y+'h36"/>'+label(xx+45,y+5,i.label,"arch-sub")+'</g>'}).join("")+"</g>"}
-function render(model,root="./"){const size=model.viewBox||[0,0,1200,510],nodes=model.nodes||[],flows=model.flows||[];return '<svg class="diagram architecture-scene" xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(" ")+'" role="img" aria-label="'+esc(model.title||"Architecture")+'">'+defs()+nodes.filter(isBoundary).map(n=>component(n,root)).join("")+flows.map(flow).join("")+nodes.filter(n=>!isBoundary(n)).map(n=>component(n,root)).join("")+(model.legend?legend(model.legend,model.legendX,model.legendY):"")+'</svg>'}
+function render(model,root="./"){const size=model.viewBox||[0,0,1200,510],nodes=model.nodes||[],flows=model.flows||[];return '<svg class="diagram architecture-scene" xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(" ")+'" role="img" aria-label="'+esc(model.title||"Architecture")+'">'+defs()+nodes.filter(isBoundary).map(n=>component(n,root)).join("")+[...flows].sort((a,b)=>Number(a.active!==false)-Number(b.active!==false)).map(flow).join("")+nodes.filter(n=>!isBoundary(n)).map(n=>component(n,root)).join("")+(model.legend?legend(model.legend,model.legendX,model.legendY):"")+'</svg>'}
 window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc,connector};
 })();

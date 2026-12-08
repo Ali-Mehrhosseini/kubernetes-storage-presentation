@@ -34,8 +34,8 @@ async function verifyConnectors(){
    if(!Number.isFinite(visibleEnd)||Math.abs(visibleEnd-Math.max(0,length-c.geometry.shaftTrim))>.2)issues.push("shaft trim "+id);
   }
   for(const a of svg.querySelectorAll(".connector-payload animateMotion")){
-   const n=c.pathLength(a.getAttribute("path")),end=Number(a.getAttribute("keyPoints")?.split(";")[1]);
-   if(a.getAttribute("repeatCount")!=="indefinite"||!Number.isFinite(end)||n*(1-end)<25.9)issues.push("payload overlaps arrow zone");
+   const n=c.pathLength(a.getAttribute("path")),[start,end]=a.getAttribute("keyPoints").split(";").map(Number);
+   if(a.getAttribute("repeatCount")!=="indefinite"||start!==0||!Number.isFinite(end)||Math.abs(n*(1-end)-c.geometry.packetEndClearance)>.01)issues.push("payload does not cover the full visible connector");
   }
   if(matchMedia("(prefers-reduced-motion: reduce)").matches&&[...svg.querySelectorAll(".connector-payload")].some(g=>getComputedStyle(g).display!=="none"))issues.push("reduced motion payload visible");
   return issues;
@@ -91,6 +91,32 @@ try{
  await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 3 "));await verifyConnectors();
  const nextStream=await streamSample();assert.ok(nextStream.length>0&&nextStream.every(p=>p.path!==initial[0].path),"Old request stream is removed on step change");
  assert.equal(new Set(nextStream.map(p=>p.path)).size,1,"Only the selected replica streams");
+ // Verify the actual left and right routed streams, not just their metadata.
+ // Seek SMIL to known distances on either side of each orthogonal bend.
+ for(const replica of [0,2]){
+  await setControls(page,true);await page.locator('[data-rep="'+replica+'"]').click();
+  const geometry=await page.evaluate(()=>{
+   const svg=document.querySelector(".labdiagram svg"),g=svg.querySelector(".connector-payload"),a=g?.querySelector("animateMotion");
+   if(!a)return {errors:["missing stream"]};
+   const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",a.getAttribute("path"));
+   const length=path.getTotalLength(),[start,end]=a.getAttribute("keyPoints").split(";").map(Number),dur=parseFloat(a.getAttribute("dur")),begin=parseFloat(a.getAttribute("begin")),travel=(end-start)*length;
+   const errors=[],saved=svg.getCurrentTime();svg.pauseAnimations();
+   try{
+    for(const distance of [4,27,35,travel-40,travel-20,travel-4].filter(d=>d>=0&&d<=travel)){
+     svg.setCurrentTime(begin+dur*(2+distance/travel));
+     const m=svg.getCTM().inverse().multiply(g.getCTM()),expected=path.getPointAtLength(distance+start*length);
+     if(Math.hypot(m.e-expected.x,m.f-expected.y)>1.5)errors.push("stream leaves routed path at "+distance);
+     if(Number(getComputedStyle(g).opacity)<.5)errors.push("stream invisible at "+distance);
+    }
+    const wire=[...svg.querySelectorAll("path[marker-end]")].find(p=>p.getAttribute("d")===a.getAttribute("path"));
+    const idle=[...svg.querySelectorAll("path[marker-end]")].filter(p=>p.getAttribute("stroke")==="#94a3b8"&&p.getAttribute("d").startsWith("M600 269"));
+    if(!wire||idle.some(p=>!(p.compareDocumentPosition(wire)&Node.DOCUMENT_POSITION_FOLLOWING)))errors.push("idle branch covers active route");
+   }finally{svg.setCurrentTime(saved);svg.unpauseAnimations()}
+   return {errors};
+  });
+  assert.deepEqual(geometry.errors,[],"Full-path stream geometry for replica "+(replica+1));
+ }
+ await capture("connector-motion-full-route");
  // Navigation regression: test initial, intermediate and final animation steps.
  const navChecks=[];
  async function verifyNavigationGeometry(p){

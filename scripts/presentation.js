@@ -106,15 +106,20 @@ function engineDraw(a){
  return q+"</svg>";
 }
 function readDraw(a){
- let s=a.step,x=xx[a.rep],q=svgOpen("read","Single replica read, step "+(s+1));
+ let s=a.step,q=svgOpen("read","Single replica read, step "+(s+1));
  q+=pod("Database Pod",s===4?"Order #1042 received":"READ block 100",s===0||s===4);
  q+=conn("read",s===4?"M600 181 V116":"M600 114 V175",s===1||s===4,blue,s===1||s===4);
  q+=engine(["Idle","READ received","Reading replica "+(a.rep+1),"Data received","Read completed"][s],s===1||s===3);
- xx.forEach((rx,i)=>{
-  let selected=i===a.rep, active=selected&&(s===2||s===3);
-  let d=s===3&&selected?"M"+rx+" 339 V300 H600 V272": "M600 269 V300 H"+rx+" V337";
+ const links=xx.map((rx,i)=>{
+  const selected=i===a.rep,active=selected&&(s===2||s===3);
+  // Return data runs towards the engine. Render idle branches before active
+  // branches so shared trunks never paint grey dashes over the blue stream.
+  let d=s===3&&selected?"M"+rx+" 339 V300 H600 V272":"M600 269 V300 H"+rx+" V337";
   if(rx===600)d=s===3&&selected?"M600 339 V272":"M600 269 V337";
-  q+=conn("read",d,active,blue,active);
+  return {d,active};
+ });
+ links.sort((a,b)=>Number(a.active)-Number(b.active)).forEach(l=>{q+=conn("read",l.d,l.active,blue,l.active)});
+ xx.forEach((rx,i)=>{const selected=i===a.rep;
   q+=replica(rx,i,selected&&s>=2,selected&&s>=2?(s===2?"Reading block 100":"4 KiB block returned"):"Healthy copy");
  });
  return q+"</svg>";
