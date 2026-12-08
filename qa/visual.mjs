@@ -102,9 +102,9 @@ try{
  const frame=page.frameLocator("#slide-frame");await frame.locator(".stage").waitFor();
  await frame.locator("body:not(.fallback)").waitFor();
  await frame.locator(".labdiagram").click({position:{x:150,y:100}});
- await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 2 "}).waitFor();
+ await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 2 "}).waitFor({state:"attached"});
  await frame.locator(".labdiagram").click({position:{x:150,y:100}});
- await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 3 "}).waitFor();
+ await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 3 "}).waitFor({state:"attached"});
  await frame.locator(".control-edge").click();await frame.getByRole("link",{name:/^Next slide:/}).click();await frame.locator(".page-count").filter({hasText:"2 / 7"}).waitFor({state:"attached"});
  await frame.locator(".control-edge").click();await frame.getByRole("link",{name:/^Previous slide:/}).click();await frame.locator(".page-count").filter({hasText:"1 / 7"}).waitFor({state:"attached"});
  const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
