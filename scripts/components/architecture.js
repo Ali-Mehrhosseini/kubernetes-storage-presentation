@@ -166,9 +166,9 @@ function component(o,root){const d=registry[o.type];if(!d)throw Error("Unknown c
   q+=labelBlock({x,y,w,h:Math.min(h,40),padX:12,padY:5,iconSize:28,gap:12,icon:(ix,iy,z)=>image(o.type,ix,iy,z,root),rows:[{text:t,size:16,min:14,color:"var(--scene-ink)",weight:650}]});
  }else{
   q+='<rect class="arch-node-box" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/>';
-  const rows=[{text:t,size:18,min:14,color:"var(--scene-ink)",weight:650}];
-  if(o.sub)rows.push({text:o.sub,size:14,min:12,color:"var(--scene-muted)",weight:400});
-  q+=labelBlock({x,y,w,h,iconSize:w<190?26:32,gap:12,right:18,icon:(ix,iy,z)=>image(o.type,ix,iy,z,root),rows});
+  const rows=[{text:t,size:o.titleSize??18,min:14,color:"var(--scene-ink)",weight:650}];
+  if(o.sub)rows.push({text:o.sub,size:o.subSize??14,min:12,color:"var(--scene-muted)",weight:400});
+  q+=labelBlock({x,y,w,h,iconSize:o.iconSize??(w<190?26:32),gap:o.iconGap??12,right:18,icon:(ix,iy,z)=>image(o.type,ix,iy,z,root),rows});
   if(status==="failed")q+=label(x+w-10,y+19,"×","arch-failure-mark","end");if(status==="active")q+='<circle class="arch-active-mark" cx="'+(x+w-11)+'" cy="'+(y+11)+'" r="4"/>';
  }
  return q+"</g>";
