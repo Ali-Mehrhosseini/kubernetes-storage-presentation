@@ -20,8 +20,8 @@ const url=id=>"http://127.0.0.1:8765/slides/longhorn/"+id+".html";
 const pause=ms=>page.waitForTimeout(ms);
 async function ready(id,embedded=true){await page.goto(url(id)+(embedded?"?embed=1":""));await page.locator(".stage .arch-split").waitFor();await page.waitForFunction(()=>!document.body.classList.contains("fallback"));await pause(200)}
 async function measure(){return page.evaluate(()=>{let s=document.querySelector(".stage"),p=document.querySelector(".arch-split"),d=document.querySelector(".arch-pane"),e=document.querySelector(".arch-explanation"),n=document.querySelector(".note"),svg=document.querySelector(".labdiagram svg");return {ratio:Math.round(d.clientHeight/(p.clientHeight||1)*100),panel:e.clientHeight,note:n.scrollHeight,diagram:svg.getBoundingClientRect().height,stage:s.getBoundingClientRect().height,mode:p.dataset.mode,step:document.querySelector(".counter").textContent}})}
-async function capture(name){await page.evaluate(()=>{document.activeElement?.blur();document.querySelector(".stage").dataset.controls="hidden"});await page.mouse.move(640,360);await pause(100);await page.screenshot({path:resolve(out,name+".png"),animations:"disabled"})}
-
+async function setControls(p,show){const button=p.locator(".control-edge");if((await button.getAttribute("aria-expanded"))!==String(show))await button.click();await p.locator(".stage[data-controls="+(show?"shown":"hidden")+"]").waitFor();await p.locator(".presentation-footer").waitFor({state:show?"visible":"hidden"})}
+async function capture(name){await setControls(page,false);await page.mouse.move(640,360);await pause(100);await page.screenshot({path:resolve(out,name+".png"),animations:"disabled"})}
 async function verifyConnectors(){
  const report=await page.evaluate(()=>{
   const svg=document.querySelector(".labdiagram svg"),c=window.StorageArchitecture.connector,issues=[];
@@ -42,7 +42,6 @@ async function verifyConnectors(){
  });
  assert.deepEqual(report,[],"Connector geometry");
 }
-
 const results=[];
 try{
  for(const theme of ["light","dark"]){
@@ -77,8 +76,103 @@ try{
    }
   }
  }
- await page.goto("http://127.0.0.1:8765/present.html?topic=write");await page.frameLocator("#slide-frame").locator(".stage").waitFor();await pause(2400);assert.equal(await page.locator("body").getAttribute("data-controls"),"hidden");await page.screenshot({path:resolve(out,"presenter-hidden.png")});await page.mouse.move(10,10);await pause(250);assert.equal(await page.locator("body").getAttribute("data-controls"),"shown");await page.screenshot({path:resolve(out,"presenter-shown.png")});
+ await page.goto("http://127.0.0.1:8765/present.html?topic=write");const pf=page.frameLocator("#slide-frame");await pf.locator(".stage[data-controls=hidden]").waitFor();await pf.locator(".presentation-footer").waitFor({state:"hidden"});await page.screenshot({path:resolve(out,"presenter-hidden.png")});await pf.locator(".control-edge").click();await pf.locator(".presentation-footer").waitFor();await page.screenshot({path:resolve(out,"presenter-shown.png")});
  await page.emulateMedia({reducedMotion:"no-preference"});await ready("engine-architecture");await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 3 "));await verifyConnectors();await page.screenshot({path:resolve(out,"connector-motion-start.png")});await pause(650);await page.screenshot({path:resolve(out,"connector-motion-mid.png")});await pause(1800);assert.ok(await page.locator(".connector-payload").evaluateAll(gs=>gs.every(g=>getComputedStyle(g).visibility==="hidden")),"payloads finish and disappear");await capture("connector-motion-end");
+ // Navigation regression: test initial, intermediate and final animation steps.
+ const navChecks=[];
+ async function verifyNavigationGeometry(p){
+  await setControls(p,true);
+  const checks=await p.evaluate(()=>{
+   const footer=document.querySelector(".presentation-footer"),links=[...footer.querySelectorAll(".slide-link")];
+   const counters=[...document.querySelectorAll(".counter,.page-count")];
+   const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+   return {nativeVisible:[...document.querySelectorAll(".reveal>.slide-number")].some(n=>getComputedStyle(n).display!=="none"&&n.getBoundingClientRect().width>0),counterPassive:counters.every(n=>getComputedStyle(n).pointerEvents==="none"),links:links.map(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {label:n.textContent,hit:!!hit&&n.contains(hit),overlap:counters.some(c=>overlap(r,c.getBoundingClientRect()))}})};
+  });
+  assert.equal(checks.nativeVisible,false);assert.equal(checks.counterPassive,true);
+  for(const l of checks.links){assert.equal(l.hit,true,JSON.stringify(l));assert.equal(l.overlap,false,JSON.stringify(l));}
+ }
+ for(const [idx,[id,count]] of topics.entries()){
+  for(const step of [...new Set([1,Math.min(2,count),count])]){
+   await ready(id,false);
+   for(let n=1;n<step;n++)await page.keyboard.press("ArrowDown");
+   await page.waitForFunction(n=>document.querySelector(".counter").textContent.startsWith("Step "+n+" "),step);
+   await verifyNavigationGeometry(page);
+   assert.equal(await page.locator(".page-count").textContent(),(idx+1)+" / "+topics.length);
+   assert.equal(await page.locator(".topic-slide-number,.topic-position").count(),0);
+   if(step===2)await page.screenshot({path:resolve(out,"navigation-"+id+".png")});
+   if(idx<topics.length-1){
+    await Promise.all([page.waitForURL(url(topics[idx+1][0])),page.getByRole("link",{name:/^Next slide:/}).click()]);
+    await page.locator(".stage").waitFor();
+    assert.equal(await page.locator(".counter").textContent(),"Step 1 of "+topics[idx+1][1]);
+    await setControls(page,true);await Promise.all([page.waitForURL(url(id)),page.getByRole("link",{name:/^Previous slide:/}).click()]);
+   }else assert.equal(await page.locator(".slide-disabled[aria-label='Next slide']").count(),1);
+   if(idx>0){await page.waitForFunction(()=>!!document.querySelector(".stage"));await Promise.all([page.waitForURL(url(topics[idx-1][0])),page.keyboard.press("ArrowLeft")]);}
+   else assert.equal(await page.locator(".slide-disabled[aria-label='Previous slide']").count(),1);
+   navChecks.push({id,step});
+  }
+ }
+ await page.setViewportSize({width:1920,height:1080});await ready("control-data",true);
+ await page.mouse.move(960,1000);assert.equal(await page.locator(".stage").getAttribute("data-controls"),"hidden");await verifyNavigationGeometry(page);
+ await page.screenshot({path:resolve(out,"navigation-embedded-1920.png")});
+ await page.setViewportSize({width:1280,height:720});await ready("write-operation",false);
+ await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 2 "));
+ await Promise.all([page.waitForURL(url("thin-provisioning")),page.keyboard.press("PageDown")]);
+ await page.locator(".stage").waitFor();
+ await Promise.all([page.waitForURL(url("write-operation")),page.keyboard.press("PageUp")]);
+ await page.goto("http://127.0.0.1:8765/present.html?topic=write");
+ const frame=page.frameLocator("#slide-frame");await frame.locator(".stage").waitFor();
+ await frame.locator("body:not(.fallback)").waitFor();
+ await frame.locator(".labdiagram").click({position:{x:150,y:100}});
+ await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 2 "}).waitFor({state:"attached"});
+ await frame.locator(".labdiagram").click({position:{x:150,y:100}});
+ await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 3 "}).waitFor({state:"attached"});
+ await frame.locator(".control-edge").click();await frame.getByRole("link",{name:/^Next slide:/}).click();await frame.locator(".page-count").filter({hasText:"2 / 7"}).waitFor({state:"attached"});
+ await frame.locator(".control-edge").click();await frame.getByRole("link",{name:/^Previous slide:/}).click();await frame.locator(".page-count").filter({hasText:"1 / 7"}).waitFor({state:"attached"});
+ const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
+ try{
+  await touch.route("https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/**",async route=>{const name=new URL(route.request().url()).pathname.split("/dist/").pop();await route.fulfill({path:resolve(root,"node_modules/reveal.js/dist",name),contentType:mime[extname(name)]||"application/octet-stream"})});
+  const p=await touch.newPage();p.on("pageerror",e=>errors.push(String(e)));
+  await p.goto(url("write-operation")+"?embed=1");await p.locator(".stage").waitFor();await p.waitForFunction(()=>!document.body.classList.contains("fallback"));
+  await verifyNavigationGeometry(p);await p.screenshot({path:resolve(out,"navigation-touch.png")});
+  await Promise.all([p.waitForURL(url("thin-provisioning")+"?embed=1"),p.getByRole("link",{name:/^Next slide:/}).tap()]);
+ }finally{await touch.close()}
+
+ // Focus mode is explicit, consistent and physically reclaims layout space.
+ const focusResults=[];
+ for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:900,height:600}]){
+  await page.setViewportSize(viewport);
+  for(const embedded of [false,true]){
+   await ready("engine-architecture",embedded);
+   await page.locator(".stage[data-controls=hidden]").waitFor();
+   const hidden=await measure();
+   assert.equal(await page.locator(".arch-tools").isVisible(),false);
+   assert.equal(await page.locator(".presentation-footer").isVisible(),false);
+   assert.equal(await page.locator(".counter").isVisible(),false);
+   assert.equal(await page.locator(".topic-position,.topic-slide-number").count(),0);
+   await page.mouse.move(viewport.width*.8,viewport.height*.2);
+   await pause(100);assert.equal(await page.locator(".stage").getAttribute("data-controls"),"hidden");
+   await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 2 "));
+   await page.screenshot({path:resolve(out,"focus-hidden-"+viewport.width+"-"+embedded+".png")});
+   await setControls(page,true);await pause(150);
+   const shown=await measure();
+   assert.ok(hidden.diagram>=shown.diagram-2,"Hidden chrome must reclaim diagram area");
+   const geometry=await page.evaluate(()=>{
+    const r=document.querySelector(".arch-tools").getBoundingClientRect(),s=document.querySelector(".labdiagram").getBoundingClientRect();
+    return {toolBottom:r.bottom,diagramTop:s.top,slideCounters:[...document.querySelectorAll(".page-count,.topic-slide-number,.topic-position,#position")].filter(e=>e.getBoundingClientRect().width>0).length};
+   });
+   assert.ok(geometry.toolBottom<=geometry.diagramTop+1,"Toolbar must not cover diagram");
+   assert.equal(geometry.slideCounters,1);
+   await page.screenshot({path:resolve(out,"focus-shown-"+viewport.width+"-"+embedded+".png")});
+   await setControls(page,false);
+   assert.equal((await measure()).step,"Step 2 of 4");
+   await page.keyboard.press("c");assert.equal(await page.locator(".control-edge").getAttribute("aria-expanded"),"true");
+   await page.keyboard.press("c");assert.equal(await page.locator(".control-edge").getAttribute("aria-expanded"),"false");
+   focusResults.push({viewport,embedded,hiddenDiagram:hidden.diagram,shownDiagram:shown.diagram});
+  }
+ }
+ console.log("FOCUS_QA "+JSON.stringify(focusResults));
+
+ console.log("NAVIGATION_QA "+JSON.stringify(navChecks));
  assert.deepEqual(errors,[],"Browser JavaScript errors");
  console.log("QA_SUMMARY "+JSON.stringify({frames:results.length,slides:topics.length,results}));
 }finally{await browser.close();server.close()}

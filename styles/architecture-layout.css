@@ -3,8 +3,8 @@
 .stage{padding:14px 20px 12px;border:0;border-radius:0;gap:0;position:relative}
 .top{min-height:36px;margin-bottom:4px;padding-bottom:5px;border-bottom:0;gap:11px;flex-shrink:0}
 .top>strong{font-size:26px;line-height:1.13;font-weight:650;letter-spacing:-.025em}
-.top .counter,.top .slide-number{font-size:14px;line-height:1.2}
-.top .slide-number{padding-left:9px}
+.top .counter,.top .topic-slide-number{font-size:14px;line-height:1.2}
+.top .topic-slide-number{padding-left:9px}
 .topic-select select{font-size:13px;padding:5px 8px;max-width:230px}
 .arch-split{--arch-ratio:.86;position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
 .arch-pane{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;flex:var(--arch-ratio) 1 0;overflow:hidden}
@@ -58,3 +58,36 @@
 @media (hover:none){.arch-tools{opacity:1;pointer-events:auto;transform:none}.present-embed .presentation-footer,.deck-viewport:fullscreen .presentation-footer{opacity:1;pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){.arch-tools,.presentation-footer,.arch-explanation-head{transition:none!important}}
 @media print{.arch-tools,.arch-divider,.arch-explanation-head,.control-edge{display:none}.arch-explanation{overflow:visible}.presentation-footer{display:none}}
+
+/* Labels and fixed slide-navigation group override the icon-only compact layout. */
+.presentation-footer .page-nav .icon-btn{width:auto;min-height:30px;padding:4px 8px;gap:4px;border:1px solid var(--border)}
+.presentation-footer .nav{min-width:0}
+.presentation-footer .page-count{pointer-events:none;flex-shrink:0}
+
+/* Explicit, space-reclaiming focus mode. Hidden chrome is removed from layout,
+   not merely made transparent. Shown tools occupy their own row, never the SVG. */
+.stage .top>strong{margin-right:auto;white-space:normal;min-width:0}
+.stage .top .topic-select{margin-left:0}
+.stage .top .control-edge{position:static;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;flex-shrink:0;width:auto;height:30px;padding:4px 8px;opacity:1!important;z-index:auto;background:var(--surface);border:1px solid var(--border);border-radius:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.stage .top .control-edge .lucide-icon{width:16px;height:16px}
+.stage .top .control-edge[aria-expanded=true]{background:var(--active);color:var(--brand)}
+.stage .top .focus-extra{font-size:13px;border:1px solid var(--border);padding:5px 8px;border-radius:5px;background:var(--surface);color:var(--muted);white-space:nowrap}
+.stage .arch-tools{position:static;align-self:flex-end;flex:0 0 auto;max-width:100%;margin:0 0 4px;box-shadow:none;transform:none;opacity:1;pointer-events:auto}
+.stage .arch-explanation-head{position:static;align-self:flex-end;flex:0 0 auto;opacity:1;pointer-events:auto}
+.stage .arch-explanation .note{padding-right:0}
+.stage .presentation-footer .progress{display:none}
+.stage[data-controls=shown] .presentation-footer{opacity:1!important;pointer-events:auto!important;padding-right:0}
+.stage[data-controls=shown] .top .topic-select{visibility:visible!important}
+.stage[data-controls=shown] .arch-split:not([data-mode=explanation]) .arch-explanation-head{display:none}
+.stage:not([data-controls=shown]) .top .topic-select,
+.stage:not([data-controls=shown]) .top .counter,
+.stage:not([data-controls=shown]) .focus-extra,
+.stage:not([data-controls=shown]) .arch-tools,
+.stage:not([data-controls=shown]) .arch-explanation-head,
+.stage:not([data-controls=shown]) .arch-divider,
+.stage:not([data-controls=shown]) .presentation-footer{display:none!important}
+.stage:not([data-controls=shown]) .labcontrols:not(:has(.labhint)){display:none!important}
+.stage:not([data-controls=shown]) .labcontrols .labctl:has(input,button,select)>:not(.labhint){display:none!important}
+.stage:not([data-controls=shown]) .top{margin-bottom:4px}
+.stage:not([data-controls=shown]) .arch-explanation .note{padding-right:0}
+@media print{.stage .top .control-edge{display:none!important}}
