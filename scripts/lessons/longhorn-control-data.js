@@ -103,6 +103,7 @@ function render(a,root){
  const model=a.overview?overview():scenes[a.step]();
  const selected=a.overview?(a.layer==="structure"?[]:[a.layer]):null;
  const filtered=arch.selectScene(model,{layers:selected,animate:!a.overview});
+ if(!a.overview)filtered.nodes=filtered.nodes.map(n=>!n.boundary&&n.w>=280&&n.h>=75?{...n,titleSize:24,subSize:18,iconSize:40,iconGap:16}:n);
  // Static overview labels describe structural placement, not current activity.
  if(a.overview&&a.layer!=="structure"){
   filtered.legend=[{kind:a.layer==="data"?"data":"management",label:layers[a.layer]}];filtered.legendX=24;filtered.legendY=490;
