@@ -15,8 +15,8 @@ const ctx=await browser.newContext({viewport:{width:1280,height:720},deviceScale
 await ctx.route("https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/**",async route=>{const name=new URL(route.request().url()).pathname.split("/dist/").pop();await route.fulfill({path:resolve(root,"node_modules/reveal.js/dist",name),contentType:mime[extname(name)]||"application/octet-stream"})});
 const page=await ctx.newPage(),errors=[];
 page.on("pageerror",e=>errors.push(String(e)));
-const topics=[["write-operation",5],["thin-provisioning",4],["engine-architecture",4],["read-operation",5],["write-latency",4],["replica-failure",4],["control-data",5]];
-const url=id=>"http://127.0.0.1:8765/slides/longhorn/"+id+".html";
+const topics=[["write-operation",5],["thin-provisioning",4],["engine-architecture",4],["read-operation",5],["write-latency",4],["replica-failure",4],["control-data",5],["ring-buffer",14]];
+const url=id=>"http://127.0.0.1:8765/slides/"+(id==="ring-buffer"?"networking":"longhorn")+"/"+id+".html";
 const pause=ms=>page.waitForTimeout(ms);
 async function ready(id,embedded=true){await page.goto(url(id)+(embedded?"?embed=1":""));await page.locator(".stage .arch-split").waitFor();await page.waitForFunction(()=>!document.body.classList.contains("fallback"));await pause(200)}
 async function measure(){return page.evaluate(()=>{let s=document.querySelector(".stage"),p=document.querySelector(".arch-split"),d=document.querySelector(".arch-pane"),e=document.querySelector(".arch-explanation"),n=document.querySelector(".note"),svg=document.querySelector(".labdiagram svg");return {ratio:Math.round(d.clientHeight/(p.clientHeight||1)*100),panel:e.clientHeight,note:n.scrollHeight,diagram:svg.getBoundingClientRect().height,stage:s.getBoundingClientRect().height,mode:p.dataset.mode,step:document.querySelector(".counter").textContent}})}
@@ -80,7 +80,7 @@ async function verifyLabelGeometry(){
   if(!svg)return ["missing SVG"];
   window.StorageArchitecture.layoutLabels(svg);
   const groups=[...svg.querySelectorAll("[data-label-block]")],issues=[];
-  if(!groups.length)issues.push("No measured component labels");
+  if(!groups.length&&document.body.dataset.topic!=="network-ring-buffer")issues.push("No measured component labels");
   for(const g of groups){
    const rows=[...g.querySelectorAll("[data-label-row]")],name=rows.map(r=>r.dataset.full).join(" / ");
    const x=Number(g.dataset.x),y=Number(g.dataset.y),w=Number(g.dataset.w),h=Number(g.dataset.h),left=Number(g.dataset.left),right=Number(g.dataset.right);
@@ -100,6 +100,29 @@ async function verifyLabelGeometry(){
  });
  assert.deepEqual(report,[],"Measured icon and typography geometry");
 }
+async function verifyRingSource(step){
+ const issues=await page.evaluate(async step=>{
+  await document.fonts.ready;
+  const svg=document.querySelector(".labdiagram svg"),problems=[];
+  const q=(sel,n)=>{const a=svg.querySelectorAll(sel).length;if(a!==n)problems.push(sel+": expected "+n+", got "+a)};
+  const queue=(id,n,occupied)=>{q('[data-queue="'+id+'"] [data-slot]',n);q('[data-queue="'+id+'"] [data-occupied="true"]',occupied)};
+  if(step===1){q("[data-incoming-packet]",4);queue("intro-rx",8,5)}
+  if(step>=2&&step<=7){
+   const expected=[[1,2,3,4,0,0,0,0],[1,2,3,4,5,6,0,0],[0,0,3,4,5,6,0,0],[0,0,3,4,5,6,7,8],[9,10,3,4,5,6,7,8],[9,10,0,0,5,6,7,8]][step-2];
+   q("[data-ring-slot]",8);
+   const packets=[...svg.querySelectorAll("[data-ring-slot]")].map(e=>Number(e.dataset.packet||0));
+   if(JSON.stringify(packets)!==JSON.stringify(expected))problems.push("FIFO state mismatch");
+  }
+  if(step===8){queue("rx",5,3);queue("tx",5,3);for(const prefix of ["rx","tx"]){for(let i=0;i<3;i++){const p=svg.querySelector('[data-flow-id="'+prefix+i+'"] .arch-wire');if(!p){problems.push("Missing "+prefix+i);continue}const a=p.getPointAtLength(0),b=p.getPointAtLength(p.getTotalLength());if(prefix==="rx"?b.y<=a.y:b.y>=a.y)problems.push("Wrong "+prefix+" direction")}}}
+  if(step===9){q("[data-descriptor]",4);q("[data-buffer]",4)}
+  if(step===11)queue("qdisc-tx",6,4);
+  const vb=svg.viewBox.baseVal;
+  for(const t of svg.querySelectorAll("text")){const b=t.getBBox();if(b.x<vb.x-.5||b.y<vb.y-.5||b.x+b.width>vb.x+vb.width+.5||b.y+b.height>vb.y+vb.height+.5)problems.push("Text outside scene: "+t.textContent)}
+  return problems;
+ },step);
+ assert.deepEqual(issues,[],"Source visual fidelity at ring step "+step);
+}
+
 const results=[];
 try{
  for(const theme of ["light","dark"]){
@@ -111,7 +134,7 @@ try{
    await page.waitForFunction(v=>document.documentElement.dataset.theme===v,theme);
    for(let step=1;step<=count;step++){
     if(step>1){await page.keyboard.press("ArrowDown");await page.waitForFunction(i=>document.querySelector(".counter").textContent.startsWith("Step "+i+" "),step)}
-    await pause(120);await verifyConnectors();await verifyLabelGeometry();await verifyRoutingGeometry();const m=await measure();
+    await pause(120);await verifyConnectors();await verifyLabelGeometry();await verifyRoutingGeometry();if(id==="ring-buffer")await verifyRingSource(step);const m=await measure();
     assert.equal(m.mode,"split",id+" split layout");
     assert.ok(m.diagram>150,id+" visible diagram");
     assert.ok(m.note<=m.panel+4,id+" explanation clipped at "+step+" "+JSON.stringify(m));
@@ -119,6 +142,7 @@ try{
     await capture(theme+"-"+id+"-"+step);
     results.push({theme,id,step,...m});
    }
+   if(id==="ring-buffer"){await setControls(page,true);await page.locator('[data-lesson-action="answer"][data-value="B"]').click();assert.ok((await page.locator(".labdiagram").textContent()).includes("Correct"));await setControls(page,false)}
    const end=(await measure()).step;
    await page.keyboard.press("m");await page.waitForFunction(()=>document.querySelector(".arch-split").dataset.mode==="architecture");assert.equal((await measure()).step,end);
    await page.keyboard.press("m");await page.waitForFunction(()=>document.querySelector(".arch-split").dataset.mode==="split");
@@ -265,8 +289,8 @@ try{
  await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 2 "}).waitFor({state:"attached"});
  await frame.locator(".labdiagram").click({position:{x:150,y:100}});
  await page.keyboard.press("ArrowDown");await frame.locator(".counter").filter({hasText:"Step 3 "}).waitFor({state:"attached"});
- await frame.locator(".control-edge").click();await frame.getByRole("link",{name:/^Next slide:/}).click();await frame.locator(".page-count").filter({hasText:"2 / 7"}).waitFor({state:"attached"});
- await frame.locator(".control-edge").click();await frame.getByRole("link",{name:/^Previous slide:/}).click();await frame.locator(".page-count").filter({hasText:"1 / 7"}).waitFor({state:"attached"});
+ await frame.locator(".control-edge").click();await frame.getByRole("link",{name:/^Next slide:/}).click();await frame.locator(".page-count").filter({hasText:"2 / 8"}).waitFor({state:"attached"});
+ await frame.locator(".control-edge").click();await frame.getByRole("link",{name:/^Previous slide:/}).click();await frame.locator(".page-count").filter({hasText:"1 / 8"}).waitFor({state:"attached"});
  const touch=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
  try{
   await touch.route("https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/**",async route=>{const name=new URL(route.request().url()).pathname.split("/dist/").pop();await route.fulfill({path:resolve(root,"node_modules/reveal.js/dist",name),contentType:mime[extname(name)]||"application/octet-stream"})});
