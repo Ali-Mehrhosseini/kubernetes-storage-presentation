@@ -21,6 +21,28 @@ const pause=ms=>page.waitForTimeout(ms);
 async function ready(id,embedded=true){await page.goto(url(id)+(embedded?"?embed=1":""));await page.locator(".stage .arch-split").waitFor();await page.waitForFunction(()=>!document.body.classList.contains("fallback"));await pause(200)}
 async function measure(){return page.evaluate(()=>{let s=document.querySelector(".stage"),p=document.querySelector(".arch-split"),d=document.querySelector(".arch-pane"),e=document.querySelector(".arch-explanation"),n=document.querySelector(".note"),svg=document.querySelector(".labdiagram svg");return {ratio:Math.round(d.clientHeight/(p.clientHeight||1)*100),panel:e.clientHeight,note:n.scrollHeight,diagram:svg.getBoundingClientRect().height,stage:s.getBoundingClientRect().height,mode:p.dataset.mode,step:document.querySelector(".counter").textContent}})}
 async function capture(name){await page.evaluate(()=>{document.activeElement?.blur();document.querySelector(".stage").dataset.controls="hidden"});await page.mouse.move(640,360);await pause(100);await page.screenshot({path:resolve(out,name+".png"),animations:"disabled"})}
+
+async function verifyConnectors(){
+ const report=await page.evaluate(()=>{
+  const svg=document.querySelector(".labdiagram svg"),c=window.StorageArchitecture.connector,issues=[];
+  if(!svg||!c)return ["shared renderer unavailable"];
+  for(const p of svg.querySelectorAll("path[marker-end]")){
+   const id=p.getAttribute("marker-end").match(/#([^)]+)/)?.[1],m=id?svg.querySelector('[id="'+id+'"]'):null;
+   if(!m||m.getAttribute("markerUnits")!=="userSpaceOnUse"||Number(m.getAttribute("refX"))!==14)issues.push("marker geometry "+id);
+   if(parseFloat(getComputedStyle(p).strokeWidth)>3.21)issues.push("oversized connector "+id);
+   const length=p.getTotalLength(),pattern=p.style.strokeDasharray.split(/[ ,]+/).map(parseFloat),visibleEnd=pattern.slice(0,-1).reduce((a,b)=>a+b,0);
+   if(!Number.isFinite(visibleEnd)||Math.abs(visibleEnd-Math.max(0,length-c.geometry.shaftTrim))>.2)issues.push("shaft trim "+id);
+  }
+  for(const a of svg.querySelectorAll(".connector-payload animateMotion")){
+   const n=c.pathLength(a.getAttribute("path")),end=Number(a.getAttribute("keyPoints")?.split(";")[1]);
+   if(a.getAttribute("repeatCount")!=="1"||!Number.isFinite(end)||n*(1-end)<25.9)issues.push("payload overlaps arrow zone");
+  }
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches&&[...svg.querySelectorAll(".connector-payload")].some(g=>getComputedStyle(g).display!=="none"))issues.push("reduced motion payload visible");
+  return issues;
+ });
+ assert.deepEqual(report,[],"Connector geometry");
+}
+
 const results=[];
 try{
  for(const theme of ["light","dark"]){
@@ -32,7 +54,7 @@ try{
    await page.waitForFunction(v=>document.documentElement.dataset.theme===v,theme);
    for(let step=1;step<=count;step++){
     if(step>1){await page.keyboard.press("ArrowDown");await page.waitForFunction(i=>document.querySelector(".counter").textContent.startsWith("Step "+i+" "),step)}
-    await pause(120);const m=await measure();
+    await pause(120);await verifyConnectors();const m=await measure();
     assert.equal(m.mode,"split",id+" split layout");
     assert.ok(m.diagram>150,id+" visible diagram");
     assert.ok(m.note<=m.panel+4,id+" explanation clipped at "+step+" "+JSON.stringify(m));
@@ -56,6 +78,7 @@ try{
   }
  }
  await page.goto("http://127.0.0.1:8765/present.html?topic=write");await page.frameLocator("#slide-frame").locator(".stage").waitFor();await pause(2400);assert.equal(await page.locator("body").getAttribute("data-controls"),"hidden");await page.screenshot({path:resolve(out,"presenter-hidden.png")});await page.mouse.move(10,10);await pause(250);assert.equal(await page.locator("body").getAttribute("data-controls"),"shown");await page.screenshot({path:resolve(out,"presenter-shown.png")});
+ await page.emulateMedia({reducedMotion:"no-preference"});await ready("engine-architecture");await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 3 "));await verifyConnectors();await page.screenshot({path:resolve(out,"connector-motion-start.png")});await pause(650);await page.screenshot({path:resolve(out,"connector-motion-mid.png")});await pause(1800);assert.ok(await page.locator(".connector-payload").evaluateAll(gs=>gs.every(g=>getComputedStyle(g).visibility==="hidden")),"payloads finish and disappear");await capture("connector-motion-end");
  assert.deepEqual(errors,[],"Browser JavaScript errors");
  console.log("QA_SUMMARY "+JSON.stringify({frames:results.length,slides:topics.length,results}));
 }finally{await browser.close();server.close()}

@@ -4,6 +4,52 @@ const registry=window.ArchitectureCatalog,official=window.StorageOfficialIcons||
 const colors={kubernetes:"#326CE5",longhorn:"#7555be",ceph:"#b94b42",aws:"#c66b16",s3:"#40843f",minio:"#a73559",network:"#287c89"};
 const glyphs={container:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 5v14m5-14v14m5-14v14"/>',plug:'<path d="M12 22v-5M9 8V3m6 5V3M7 8h10v4a5 5 0 0 1-10 0Z"/>',monitor:'<rect x="2" y="3" width="20" height="15" rx="2"/><path d="M8 22h8m-4-4v4"/>',folder:'<path d="M3 19V5h7l3 3h8v11Z"/>',cloud:'<path d="M6 17a5 5 0 1 1 1-10 6 6 0 0 1 11 2 4 4 0 1 1 0 8Z"/>',globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',key:'<circle cx="8" cy="8" r="5"/><path d="m12 12 9 9m-6-6 3-3m0 6 3-3"/>',bucket:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="m4 5 2 15a9 3 0 0 0 12 0l2-15"/>',file:'<path d="M5 3h9l5 5v13H5Z M14 3v5h5M8 12h8m-8 4h8"/>',trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',packet:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 6v12m5-12v12"/>',router:'<circle cx="12" cy="12" r="9"/><path d="M5 12h14M12 5v14m-5-9-2 2 2 2m10-4 2 2-2 2m-7-7 2-2 2 2m-4 10 2 2 2-2"/>',switch:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M5 12h14m-9-3-3 3 3 3m4-6 3 3-3 3"/>',};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Shared connector geometry for both legacy and catalog-based scenes.
+// All values are in SVG viewBox units, independent of active-state stroke width.
+const ARROW={width:12,height:10,refX:14,refY:5,shaftTrim:7,maxStroke:3.2,packetEndClearance:26};
+function pathLength(d){
+ if(typeof document!=="undefined"){
+  try{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);const n=p.getTotalLength();if(Number.isFinite(n)&&n>0)return n}catch(_){}
+ }
+ // Deterministic fallback for the absolute orthogonal/linear paths in the current deck.
+ const t=String(d).match(/[A-Za-z]|[-+]?(?:\d*\.?\d+)(?:[eE][-+]?\d+)?/g)||[];let i=0,x=0,y=0,total=0;
+ while(i<t.length){const cmd=t[i++];let nx=x,ny=y;
+  if(cmd==="M"||cmd==="L"){nx=Number(t[i++]);ny=Number(t[i++])}
+  else if(cmd==="H")nx=Number(t[i++]);else if(cmd==="V")ny=Number(t[i++]);else return 0;
+  if(!Number.isFinite(nx)||!Number.isFinite(ny))return 0;
+  if(cmd!=="M")total+=Math.hypot(nx-x,ny-y);x=nx;y=ny;
+ }
+ return total;
+}
+function arrowMarker(id,color,cls=""){
+ return '<marker id="'+esc(id)+'"'+(cls?' class="'+esc(cls)+'"':'')+' viewBox="0 0 12 10" refX="'+ARROW.refX+'" refY="'+ARROW.refY+'" markerWidth="'+ARROW.width+'" markerHeight="'+ARROW.height+'" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L12 5 L0 10 Z"'+(color?' fill="'+esc(color)+'"':'')+'/></marker>';
+}
+function shaftPattern(length,dashed=false,on=9,off=7){
+ const visible=Math.max(0,length-ARROW.shaftTrim);
+ if(!dashed||visible<=on+off)return [visible,length+ARROW.width].map(n=>n.toFixed(3)).join(" ");
+ // Distribute complete dashes across the visible shaft; end with a dash under the arrow base.
+ const count=Math.max(1,Math.round((visible+off)/(on+off)));
+ const dash=(visible-(count-1)*off)/count;
+ if(dash<=0)return [visible,length+ARROW.width].map(n=>n.toFixed(3)).join(" ");
+ const parts=[];for(let i=0;i<count;i++){parts.push(dash);parts.push(i===count-1?length+ARROW.width:off)}
+ return parts.map(n=>n.toFixed(3)).join(" ");
+}
+function wireAttrs(d,dashed=false,on=9,off=7){
+ const n=pathLength(d);
+ // The marker remains anchored to the original endpoint. The painted shaft ends
+ // inside the triangle, so the rectangular shaft cannot blunt or protrude past its tip.
+ return ' style="stroke-linecap:butt;stroke-dasharray:'+shaftPattern(n,dashed,on,off)+'"';
+}
+function packet(d,color="var(--wire)",duration){
+ const n=pathLength(d),start=10,end=n-ARROW.packetEndClearance;
+ // Short paths keep their static direction arrow; a moving payload would obscure it.
+ if(end<=start+8)return "";
+ const dur=Math.min(1.8,Math.max(.5,Number(duration)||((end-start)/350)));
+ return '<g class="connector-payload" style="color:'+esc(color)+'" visibility="hidden" aria-hidden="true"><rect x="-7" y="-4.5" width="14" height="9" rx="2" fill="currentColor"/><path d="M-3 -1.5H3 M-3 1.5H3" fill="none" stroke="#fff" stroke-width="1"/><set attributeName="visibility" to="visible" begin="0s" dur="'+dur+'s" fill="remove"/><animateMotion dur="'+dur+'s" repeatCount="1" fill="remove" calcMode="linear" keyTimes="0;1" keyPoints="'+(start/n).toFixed(6)+';'+(end/n).toFixed(6)+'" rotate="auto" path="'+esc(d)+'"/></g>';
+}
+const connector={geometry:ARROW,pathLength,shaftPattern,arrowMarker,wireAttrs,packet};
+
 function image(type,x,y,size,root="./"){const d=registry[type];if(!d)throw Error("Unknown component: "+type);const asset=official[d[3]],color=colors[d[1]]||colors.kubernetes;const attrs='x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" style="width:'+size+'px;height:'+size+'px;color:'+color+'"';if(asset)return '<image href="'+esc(root+asset)+'" x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" preserveAspectRatio="xMidYMid meet"/>';
 return glyphs[d[2]]?'<svg '+attrs+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyphs[d[2]]+'</svg>':window.StorageIcons(d[2],attrs)}
 function label(x,y,t,cls="arch-label",anchor="start",maxWidth){const nominal=cls==="arch-sub"?14:cls==="arch-boundary-title"?16:18;const estimated=String(t).length*nominal*.55;const fit=maxWidth&&estimated>maxWidth?' style="font-size:'+Math.max(12,nominal*maxWidth/estimated).toFixed(1)+'px"':"";return '<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'"'+fit+'>'+esc(t)+'</text>'}
@@ -16,13 +62,13 @@ function component(o,root){const d=registry[o.type];if(!d)throw Error("Unknown c
  return q+"</g>";
 }
 function flow(o){const kinds={management:"management",data:"data",response:"response",failure:"failure",recovery:"recovery",hash:"hash"};const kind=kinds[o.kind]||"data",active=o.active!==false,cls="arch-flow arch-flow-"+kind+(active?"":" arch-flow-idle");
- let q='<g class="'+cls+'"><path class="arch-wire" d="'+esc(o.path)+'" marker-end="url(#arch-arrow-'+(active?kind:"idle")+')"/>';
- if(active&&o.animated!==false)q+='<circle class="arch-packet" r="4.5"><animateMotion dur="'+(Number(o.duration)||1.7)+'s" repeatCount="indefinite" path="'+esc(o.path)+'"/></circle>';
+ let q='<g class="'+cls+'"><path class="arch-wire" d="'+esc(o.path)+'"'+wireAttrs(o.path,kind==="management",7,5)+' marker-end="url(#arch-arrow-'+(active?kind:"idle")+')"/>';
+ if(active&&o.animated!==false)q+=packet(o.path,"var(--wire)",o.duration);
  if(o.label&&o.lx!==undefined)q+=label(o.lx,o.ly,o.label,"arch-flow-label","middle");
  return q+"</g>";
 }
-function defs(){return '<defs>'+["management","data","response","failure","recovery","hash","idle"].map(k=>'<marker id="arch-arrow-'+k+'" class="arch-marker-'+k+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z"/></marker>').join("")+'</defs>'}
+function defs(){return '<defs>'+["management","data","response","failure","recovery","hash","idle"].map(k=>arrowMarker("arch-arrow-"+k,null,"arch-marker-"+k)).join("")+'</defs>'}
 function legend(items,x=24,y=490){return '<g class="arch-legend">'+items.map((i,n)=>{let xx=x+n*230;return '<g class="arch-flow arch-flow-'+esc(i.kind)+'"><path class="arch-wire" d="M'+xx+' '+y+'h36"/>'+label(xx+45,y+5,i.label,"arch-sub")+'</g>'}).join("")+"</g>"}
 function render(model,root="./"){const size=model.viewBox||[0,0,1200,510],nodes=model.nodes||[],flows=model.flows||[];return '<svg class="diagram architecture-scene" xmlns="http://www.w3.org/2000/svg" viewBox="'+size.join(" ")+'" role="img" aria-label="'+esc(model.title||"Architecture")+'">'+defs()+nodes.filter(isBoundary).map(n=>component(n,root)).join("")+flows.map(flow).join("")+nodes.filter(n=>!isBoundary(n)).map(n=>component(n,root)).join("")+(model.legend?legend(model.legend,model.legendX,model.legendY):"")+'</svg>'}
-window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc};
+window.StorageArchitecture={registry,colors,render,component,flow,legend,image,escape:esc,connector};
 })();
