@@ -245,6 +245,7 @@ pageNav.innerHTML='<span class="page-nav-label">SLIDES</span>'+pageLink(-1)+'<sp
 const footer=document.createElement("footer");footer.className="presentation-footer";
 const stage=section.querySelector(".stage"),animationNav=stage.querySelector(".nav");stage.append(footer);footer.append(animationNav,pageNav);
 if(window.StorageLayout)window.StorageLayout.attach(stage);
+if(window.StorageChrome)window.StorageChrome.attach(stage);
 if(custom[page]){const f=document.createElement("div");f.className="arch-fragments";f.setAttribute("aria-hidden","true");f.innerHTML=custom[page].steps.slice(1).map((_,i)=>'<span class="fragment" data-fragment-index="'+i+'"></span>').join("");stage.append(f)}
 document.body.dataset.chapter=activePage.chapter.id;
 const key=page==="write"?"data-write":"data-act";
@@ -252,7 +253,7 @@ buttonIcon(animationNav.querySelector('['+key+'="prev"]'),"chevron-left","Previo
 const restart=animationNav.querySelector('['+key+'="restart"]');restart.setAttribute("aria-label","Restart animation");restart.title="Restart animation";
 const fullButton=animationNav.querySelector('['+key+'="full"]');buttonIcon(fullButton,"maximize","");fullButton.setAttribute("aria-label","Presentation mode");fullButton.title="Presentation mode (F)";
 root.addEventListener("change",e=>{if(e.target.hasAttribute("data-topic-select"))location.assign(e.target.value)});
-if(embedded){document.body.classList.add("present-embed");parent.postMessage({type:"storage-topic",id:page,label:activePage.label,index:pageIndex,total:pages.length},location.origin)}
+if(embedded){document.body.classList.add("present-embed");parent.postMessage({type:"storage-topic",id:page,label:activePage.label,index:pageIndex,total:pages.length},location.origin);addEventListener("pointermove",e=>{if(e.clientY<42)parent.postMessage({type:"storage-controls"},location.origin)});addEventListener("keydown",e=>{if(e.key.toLowerCase()==="c"&&!e.target?.closest?.("input,select,textarea,[contenteditable]"))parent.postMessage({type:"storage-controls"},location.origin)})}
 addEventListener("resize",scale);if(typeof ResizeObserver!=="undefined")new ResizeObserver(scale).observe(document.querySelector(".deck-viewport"));scale();
 addEventListener("keydown",e=>{
  if(e.target.closest?.("input,select,textarea,[contenteditable]")||e.altKey||e.ctrlKey||e.metaKey)return;
