@@ -59,10 +59,13 @@ function block(a){const live=a.blockLive!==false;let q=B(340,12,520,70,"PostgreS
 function file(a){const app=a.fileApp??0;let q="";[45,435,825].forEach((x,i)=>q+=B(x,20,330,75,"Application "+(i+1),"Worker "+(i+1),blue,"box",i===app));q+=B(390,172,420,80,"NFS server","Shared filesystem",gold,"server",true)+folder(500,295,200,70,"/shared",true);["report.pdf","photo.jpg","data.csv"].forEach((t,i)=>q+=B(45+i*390,420,330,60,t,"",gold,"file",i===0));const ports=[465,600,735];return svg(steps[3],q,[...Array.from({length:3},(_,i)=>F("nfs"+i,"M"+(210+390*i)+" 95V"+(i===1?150:130)+"H"+ports[i]+"V167",gold,i===app,i===app)),F("folder","M600 252V290",gold,true),...Array.from({length:3},(_,i)=>F("file"+i,"M"+(i===0?550:i===1?600:650)+" 365V"+(i===1?402:390)+"H"+(210+390*i)+"V415",gold,i===0,i===0))]);}
 function object(a){const put=a.objectOp!=="get";let q=B(380,15,440,70,"Web application","",blue,"globe",true)+T(540,125,"PUT",24,put?ok:muted,650,"end")+T(660,125,"GET",24,!put?ok:muted,650,"start")+R(60,175,1080,305,green)+T(600,214,"S3 bucket: my-storage",28,ink,650)+obj(100,245,310,195,"photo.jpg","2 MB",true)+obj(445,245,310,195,"video.mp4","800 MB")+obj(790,245,310,195,"backup.zip","5 GB");return svg(steps[5],q,[F("put","M565 85V170",green,put,put),F("get","M635 175V90",green,!put,!put)]);}
 
-function table(title,heads,rows,widths,colors=[]){let x=[35];widths.forEach((w,i)=>x.push(x[i]+w));const rowH=Math.min(62,Math.floor(410/(rows.length+1)));let q="";
- heads.forEach((h,i)=>q+=T(x[i]+16,43,h,24,colors[i]||ink,700,"start"));
- rows.forEach((row,j)=>{const y=60+j*rowH;q+=R(30,y,1140,rowH-4,border);row.forEach((v,i)=>q+=T(x[i]+16,y+rowH*.60,v,22,colors[i]||ink,i===0?650:500,"start"))});
- return svg(title,q,[],[0,0,1200,Math.max(260,75+rows.length*rowH)]);
+function table(title,heads,rows,widths,colors=[]){
+ let x=[30];widths.forEach((w,i)=>x.push(x[i]+w));
+ const rowH=Math.min(62,Math.floor(435/(rows.length+1)));let q="";
+ const cell=(v,i,y,h,head)=>A.labelBlock({x:x[i]+3,y,w:widths[i]-6,h,padX:9,padY:4,rows:[{text:v,size:head?23:21,min:16,color:head?(colors[i]||ink):ink,weight:head||i===0?650:400}]});
+ q+=R(30,8,1140,48,border,tint(border));heads.forEach((h,i)=>q+=cell(h,i,8,48,true));
+ rows.forEach((row,j)=>{const y=63+j*rowH;q+=R(30,y,1140,rowH-4,border,j%2===0?surface:tint(border),1.2);row.forEach((v,i)=>q+=cell(v,i,y,rowH-4,false))});
+ return svg(title,q,[],[0,0,1200,Math.max(260,70+rows.length*rowH)]);
 }
 function demo(a){const mode=a.mode,c={block:blue,file:gold,object:green}[mode],whole=mode==="object",title={block:"Block device",file:"/shared/document.txt",object:"Object: document.txt"}[mode],action={block:"Block write",file:"File write",object:"PUT object"}[mode];
  const vals=Array.from({length:8},(_,i)=>a.updated&&i===3?"D′":String.fromCharCode(65+i));
