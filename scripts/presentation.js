@@ -260,7 +260,9 @@ themeButton.addEventListener("click",toggleTheme);applyTheme();addEventListener(
 sidebar.innerHTML='<div class="sidebar-title">SYLLABUS <span>'+allPages.length+' topics</span></div>'+chapters.map(ch=>'<details '+(ch.slides.length?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+base+p.path+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
 const sidebarButton=header.querySelector(".sidebar-toggle");
 let collapsed=matchMedia("(max-width: 850px)").matches;try{const saved=localStorage.getItem("storage-sidebar");if(saved!==null)collapsed=saved==="closed"}catch(e){}
-function setSidebar(){workspace.classList.toggle("sidebar-closed",collapsed);sidebarButton.setAttribute("aria-expanded",String(!collapsed));sidebar.setAttribute("aria-hidden",String(collapsed));requestAnimationFrame(scale)}
+const narrowWorkspace=matchMedia("(max-width: 850px)");
+function setSidebar(){const hidden=narrowWorkspace.matches&&collapsed;workspace.classList.toggle("sidebar-closed",hidden);sidebarButton.setAttribute("aria-expanded",String(!hidden));sidebar.setAttribute("aria-hidden",String(hidden));requestAnimationFrame(scale)}
+narrowWorkspace.addEventListener?.("change",setSidebar);
 sidebarButton.addEventListener("click",()=>{collapsed=!collapsed;try{localStorage.setItem("storage-sidebar",collapsed?"closed":"open")}catch(e){}setSidebar()});setSidebar();
 document.querySelector(".breadcrumb").innerHTML='<span>Storage</span>'+icon("chevron-right")+'<span>'+activePage.chapter.label+'</span>'+icon("chevron-right")+'<strong>'+activePage.label+'</strong>';
 document.querySelector(".topic-position")?.remove();
