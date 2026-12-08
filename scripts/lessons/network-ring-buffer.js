@@ -141,7 +141,7 @@ function intro(a){
  q+='<g data-incoming-packets="">'+[0,1,2,3].map(i=>'<rect data-incoming-packet="'+i+'" x="'+(282+i*50)+'" y="84" width="38" height="21" rx="4" fill="'+blue+'" opacity=".78"/>').join("")+'</g>';
  q+=B(200,143,360,61,"NIC","",blue);
  q+=T(60,230,"RX ring",22,green,650,"start")+R(55,240,650,94,green,surface);
- const status=(frame)=>T(700,230,frame.occupied+"/8 occupied",19,frame.occupied===8?orange:green,650,"end")+T(380,365,frame.event,19,frame.dropped&&frame.event.includes("dropped")?orange:ink,650)+T(380,386,"Dropped: "+frame.dropped,17,frame.dropped?orange:muted,500);
+ const status=(frame)=>T(700,230,frame.occupied+"/8 occupied",19,frame.occupied===8?orange:green,650,"end")+T(55,478,frame.event,19,frame.dropped&&frame.event.includes("dropped")?orange:ink,650,"start")+T(705,478,"Dropped: "+frame.dropped,18,frame.dropped?orange:muted,650,"end");
  // The initial source screenshot is preserved as the static/reduced-motion
  // fallback. The animated layer renders the actual queue state, not just dots.
  q+='<g class="ring-intro-static">'+slots(68,252,624,70,frames[0].slots,{labels:true,id:"intro-rx"})+status(frames[0])+'</g>';
@@ -156,9 +156,9 @@ function intro(a){
   });
   q+='</g>';
  }
- q+=B(200,410,360,57,"CPU / Linux driver")+T(575,444,"800 packets/s",18,green,650,"start");
- q+=T(380,493,"Illustrative replay · slowed for clarity · 5 arrivals / 4 processed per batch",15,muted,500)+'</g>';
- return svg(steps[0],q,[F("intro-network-nic","M380 111V139","data",animate,blue),F("intro-nic-ring","M380 204V236","data",animate,blue),F("intro-ring-driver","M120 334V402H200V437","data",animate,green)],[0,0,760,510]);
+ q+=B(200,390,360,57,"CPU / Linux driver")+T(575,424,"800 packets/s",18,green,650,"start");
+ q+=T(380,505,"Illustrative replay · slowed for clarity · 5 arrivals / 4 processed per batch",15,muted,500)+'</g>';
+ return svg(steps[0],q,[F("intro-network-nic","M380 111V139","data",animate,blue),F("intro-nic-ring","M380 204V236","data",animate,blue),F("intro-ring-driver","M380 334V386","data",animate,green)],[0,0,760,520]);
 }
 function paths(){
  let q='<g data-source-visual="shared-rx-tx">'+B(145,16,530,61,"Network")+B(145,126,530,61,"NIC");
