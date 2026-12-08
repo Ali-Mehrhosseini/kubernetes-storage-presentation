@@ -61,7 +61,7 @@ function attach(stage){
  function toggleFull(){if(document.fullscreenElement===viewport){document.exitFullscreen?.();return}modeBeforeFull=mode;setMode("architecture");if(viewport.requestFullscreen){try{const promise=viewport.requestFullscreen();if(promise?.catch)promise.catch(()=>{})}catch(e){}}}
  document.addEventListener("fullscreenchange",()=>{const was=fullOwned;fullOwned=document.fullscreenElement===viewport;if(was&&!fullOwned)setMode(modeBeforeFull);syncButtons()});
  function action(a){if(a==="in")zoomBy(1.25);if(a==="out")zoomBy(.8);if(a==="reset")reset();if(a==="fit")fit();if(a==="auto"){autoSize();syncButtons()}if(a==="pan"){pan=!pan;syncButtons()}if(a==="explain")setMode(mode==="explanation"?"split":"explanation");if(a==="collapse"||a==="max")setMode(mode==="architecture"?"split":"architecture");if(a==="restore")setMode("split");if(a==="full")toggleFull()}
- split.addEventListener("click",e=>{const b=e.target.closest("[data-arch]");if(b){e.preventDefault();e.stopPropagation();action(b.dataset.arch)}});
+ stage.addEventListener("click",e=>{const b=e.target.closest("[data-arch]");if(b){e.preventDefault();e.stopPropagation();action(b.dataset.arch)}});
  divider.addEventListener("pointerdown",e=>{e.preventDefault();divider.setPointerCapture?.(e.pointerId);divider.dataset.dragging="1"});
  divider.addEventListener("pointermove",e=>{if(!divider.dataset.dragging)return;const b=split.getBoundingClientRect();if(b.height){setRatio((e.clientY-b.top)/b.height);manualRatio=ratio}});
  function endDivider(){delete divider.dataset.dragging;saveRatio()}
