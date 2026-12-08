@@ -9,6 +9,6 @@
 [data-chapter] .stage .top{border-bottom-color:var(--chapter-color,var(--border))}
 @media(prefers-reduced-motion:reduce){.arch-packet{display:none}}
 
-/* Shared payloads use finite motion; direction remains visible without motion. */
+/* Shared payloads stream while active; direction remains visible without motion. */
 .connector-payload{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.connector-payload,.flow-dot,.arch-packet{display:none!important}}
