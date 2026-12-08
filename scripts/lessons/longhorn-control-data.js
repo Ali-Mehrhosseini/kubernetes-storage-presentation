@@ -68,9 +68,9 @@ function workerInventory(base){
   const x=14+i*394;
   nodes.push(worker(i,x,base,384,370),im(i,x+19,base+133,330,170));
   if(i===0){
-   nodes.push(app(35,base+45,157,54),device(220,base+45,145,54),engine(45,base+215,145,65),replica(0,225,base+215,145,65),disk(0,205,base+315,185,44));
+   nodes.push(app(35,base+45,157,54),device(220,base+45,145,54),engine(45,base+215,145,65),replica(0,225,base+215,135,65),disk(0,205,base+315,185,44));
   }else{
-   nodes.push(replica(i,x+31,base+215,300,65),disk(i,x+106,base+315,150,44));
+   nodes.push(replica(i,x+31,base+215,300,65),disk(i,x+88,base+315,186,44));
   }
  }
  return nodes;
