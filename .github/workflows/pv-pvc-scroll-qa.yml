@@ -1,0 +1,34 @@
+name: PV PVC Scroll Visual QA
+on:
+  push:
+    branches: [review/pv-pvc-sc-lesson]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install pinned browser and Reveal.js
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@5.1.0
+          npx playwright install --with-deps chromium
+      - name: Test provisioning zoom and YAML focus independently
+        run: node qa/pv-pvc-provision-focus-browser.mjs
+      - name: Test storage provider bridge independently
+        run: node qa/pv-pvc-provider-browser.mjs
+      - name: Test YAML routing and code layout independently
+        run: node qa/pv-pvc-code-routing.mjs
+      - name: Test native scroll-driven states
+        run: node qa/pv-pvc-scroll-browser.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: pv-pvc-scroll-visual-review
+          path: visual-qa/pv-pvc-scroll/

@@ -4,7 +4,7 @@ window.StorageChapters=[
     "id": "kubernetes",
     "label": "Kubernetes",
     "icon": "box",
-    "slides": []
+    "slides": [{"id":"k8s-pv-pvc-sc","label":"PV, PVC and StorageClass","path":"slides/kubernetes/pv-pvc-sc.html"}]
   },
   {
     "id": "longhorn",

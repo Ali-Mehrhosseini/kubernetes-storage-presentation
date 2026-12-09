@@ -1,0 +1,154 @@
+.scroll-lesson{margin:0;background:#061b29;color:#f1f5f9;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--surface:#0c2433;--surface-muted:#112d3e;--ink:#f1f5f9;--muted:#a9bfce;--border:#365263;--brand:#70a9ff;--focus:#7dd3fc}
+.scroll-toolbar{height:60px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 20px;border-bottom:1px solid #365263;background:#061b29;position:relative;z-index:5}
+.scroll-brand{display:flex;flex-direction:column;white-space:nowrap;font-size:13px}.scroll-brand strong{font-size:15px}.scroll-brand span{color:#a9bfce}
+.scroll-toolbar nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.scroll-toolbar button,.scroll-toolbar a,.story-actions button{background:#102f40;color:#f1f5f9;border:1px solid #365263;border-radius:6px;padding:8px 12px;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}.scroll-toolbar button:disabled{opacity:.4;cursor:default}.scroll-toolbar output{font-size:13px;min-width:52px;text-align:center}.scroll-toolbar :focus-visible,.story-actions :focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+.scroll-viewport{position:absolute;inset:60px 0 0;overflow:hidden}.scroll-viewport .reveal{width:100%;height:100%;color:#f1f5f9;background:#061b29}.scroll-viewport .reveal .slides{text-align:left}
+.lesson-scroll-section{box-sizing:border-box;padding:12px 24px!important;height:720px;color:#f1f5f9;text-align:left!important}
+.story-kicker{font-size:19px;font-weight:600;letter-spacing:.04em;color:#9eb8ca;margin:0 0 8px}.story-title{font-size:41px;line-height:1.14;font-weight:650;letter-spacing:-.025em;margin:0 0 20px!important;color:#f1f5f9}
+.story-body{height:520px;display:flex;flex-direction:column;gap:12px;min-height:0}.story-caption{font-size:21px;line-height:1.35;color:#c4d6e2;margin:13px 0 0!important;max-width:1180px}
+.story-diagram{flex:1;min-height:0}.story-diagram svg{display:block;width:100%;height:100%}.story-actions:empty{display:none}.story-actions .labctl{display:flex;align-items:center;gap:12px}.story-actions button[aria-pressed=true]{border-color:#22d3ee;background:#124658}
+.linked-code{position:relative;height:437px;flex-shrink:0;padding:0 22px 0 0;box-sizing:border-box}.linked-grid{display:flex;align-items:stretch;gap:25px;height:391px}
+.code-window{min-width:0;background:#020c12;border:1px solid #2a4554;border-radius:8px;box-sizing:border-box;overflow:hidden;position:relative}.code-window.quiet{opacity:.33}.code-title{height:35px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#020608;color:#b8cbd6;padding:0 12px;font:15px ui-monospace,SFMono-Regular,Consolas,monospace}.code-dots{font-size:11px;letter-spacing:1px;color:#536671}
+.code-lines{margin:0!important;box-shadow:none!important;padding:9px 10px;width:auto!important;font:15px/19px ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box;color:#d9b7f4;tab-size:2}.code-line{display:block;min-height:19px}.code-key{color:#85b2ff}.code-value,.code-field{color:#efbaf7}.code-field.highlight{outline:1.5px solid #22d3ee;outline-offset:2px;background:#12373e;border-radius:2px;color:#f6dcff}.linked-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.resource-lane{display:flex;gap:15px;align-items:stretch;flex:1}.resource-node{flex:1;min-width:0;border:1px solid #365263;border-radius:8px;background:#0b2433;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:5px;color:#b2cad9}.resource-node strong{font-size:22px;font-weight:650}.resource-node span{font-size:17px}.resource-node.active{border:2px solid #22d3ee;color:#f1f5f9;background:#123342;padding:9px 11px}
+.story-table{border-collapse:collapse;width:100%;font-size:25px;line-height:1.35}.story-table td,.story-table th{padding:20px 24px;text-align:left;border-bottom:1px solid #365263}.story-table th{background:#123342;color:#a8ddff}.story-table tr:nth-child(even){background:#0b2433}
+@media(max-width:700px){.scroll-toolbar{height:88px;padding:6px 8px;gap:5px;flex-wrap:wrap}.scroll-toolbar nav{gap:4px;justify-content:flex-start}.scroll-toolbar button,.scroll-toolbar a{padding:5px 7px;font-size:12px}.scroll-viewport{top:88px}.scroll-brand{font-size:11px;flex-direction:row;gap:8px;align-items:center}.scroll-brand strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.reveal *{animation-duration:0.001ms!important;transition-duration:0.001ms!important}}
+/* v2: focused, stable code scenes. One native section per learning objective. */
+.story-title{font-size:35px;margin-bottom:12px!important}.story-kicker{font-size:17px;margin-bottom:6px}
+.story-body{height:565px;gap:8px}.diagram-section .story-body{height:640px}.diagram-section .story-kicker{margin-bottom:0}
+.phase-controls{display:flex;align-items:center;gap:8px;min-height:38px;flex-shrink:0}.phase-controls button{border:1px solid #365263;border-radius:5px;color:#d9e7f0;background:#102f40;font:600 16px/1.2 system-ui,sans-serif;cursor:pointer;padding:7px 13px}.phase-controls button[aria-pressed=true]{background:#123d4c;border-color:#22d3ee;color:#fff}.phase-controls button:disabled{opacity:.35;cursor:default}.phase-controls button:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}.phase-status{min-width:300px;text-align:center;font-size:19px;color:#c4d6e2}
+.linked-code{height:428px;padding-right:24px}.linked-grid{height:396px;gap:28px}.code-window.focused{border-color:#377e89}.code-lines{font-size:16px;line-height:20px;white-space:pre-wrap;overflow-wrap:normal;padding:8px 11px}.code-line{min-height:20px;overflow-wrap:anywhere}.code-field{display:inline-block;white-space:nowrap}.code-field.highlight{outline-offset:1px}.code-title{height:33px;font-size:14px}
+.resource-lane{flex:0 0 64px;gap:14px}.resource-node{padding:7px 12px;gap:3px}.resource-node strong{font-size:19px}.resource-node span{font-size:16px}.resource-node.active{padding:6px 11px}.resource-node.pending{opacity:.45;border-style:dashed}
+.phase-caption{font-size:19px;line-height:1.28;color:#c4d6e2;min-height:25px}.comparison-note{color:#c4d6e2;font-size:25px;margin:12px 0!important}
+.scroll-toolbar{height:52px;padding:5px 16px}.scroll-viewport{top:52px}.scroll-toolbar button,.scroll-toolbar a{padding:6px 10px}.scroll-brand span{display:none}
+@media(max-width:700px){.scroll-toolbar{height:76px;padding:5px 8px}.scroll-viewport{top:76px}.scroll-toolbar button,.scroll-toolbar a{padding:5px 7px}}
+
+/* Native fragment-driven, sticky scroll story: never use fake wheel interception. */
+.phase-marker{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;inset:auto 0 0 auto!important}
+.phase-controls button{transition:background .18s,border-color .18s,color .18s}
+.code-field{transition:background .22s,color .22s,outline-color .22s}.code-window{transition:border-color .22s}
+.resource-node{transition:opacity .25s,border-color .25s,background .25s}.story-table tr{transition:opacity .24s}.story-table tr.row-quiet{opacity:.30}
+.scroll-lesson[data-scroll-mode=scroll] .scroll-toolbar{border-bottom-color:#2b576b}
+.scroll-brand strong::after{content:"";display:inline-block;width:6px;height:6px;margin-left:10px;border-radius:50%;background:#22d3ee;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.phase-controls button,.code-field,.code-window,.resource-node,.story-table tr{transition:none!important}}
+
+/* Opening narrative: stable geometry, independent objects, no audience prompt. */
+.cluster-opening .story-kicker{display:none}.cluster-opening .cluster-body{height:680px;gap:0}
+.cluster-story{display:flex;flex-direction:column;height:100%;gap:12px;color:#f1f5f9}
+.cluster-headline{font-size:38px;line-height:1.13;font-weight:650;letter-spacing:-.025em;margin:8px 0 0!important;min-height:48px}
+.cluster-visual{flex:1;min-height:0}.cluster-canvas{display:block;width:100%;height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#edf5fa}
+.cluster-caption{font-size:22px;line-height:1.35;color:#bdd2de;margin:0!important;min-height:60px;max-width:1180px}
+.cluster-boundary{fill:#0a2332;stroke:#3e6e8d;stroke-width:2;stroke-dasharray:8 6}.worker-frame{fill:#0b2939;stroke:#416174;stroke-width:1.8}
+.pod-frame{fill:#153c67;stroke:#75a7ff;stroke-width:2}.pod-name{font-weight:650}.pod-identity{fill:#9dbddd}.quiet-text{fill:#aac3d2}
+.cluster-object{opacity:0}.cluster-object[data-shown=true]{opacity:1}
+.file-saved{fill:#12473d;stroke:#48dc9a;stroke-width:1.5}.file-lost{fill:#3b3038;stroke:#ba7781;stroke-width:1.5;stroke-dasharray:5 4}
+.cluster-object:has(.file-saved){color:#a4ffd0;fill:#a4ffd0}.cluster-object:has(.file-lost){color:#ffb5bd;fill:#ffb5bd}
+@media(prefers-reduced-motion:reduce){.cluster-object{transition:none!important}}
+
+/* v5: light Longhorn-style presentation; keep the entire deck light. */
+.scroll-lesson{color-scheme:light;background:#fff;color:#172538;--surface:#fff;--surface-muted:#f1f4f8;--ink:#172538;--muted:#58677a;--border:#dce2eb;--brand:#326ce5;--focus:#326ce5}
+.scroll-toolbar{background:#fff;border-bottom-color:#dce2eb}
+.scroll-lesson[data-scroll-mode=scroll] .scroll-toolbar{border-bottom-color:#dce2eb}
+.scroll-toolbar button,.scroll-toolbar a,.story-actions button,.phase-controls button{background:#fff;color:#24374f;border-color:#d5deeb}
+.scroll-toolbar button:hover:not(:disabled),.scroll-toolbar a:hover,.phase-controls button:hover{background:#edf3ff;border-color:#9bb8f4}
+.scroll-toolbar :focus-visible,.story-actions :focus-visible,.phase-controls button:focus-visible{outline-color:#326ce5}
+.scroll-toolbar .scroll-brand strong::after{background:#326ce5}
+.scroll-viewport .reveal{color:#172538;background:#fff}
+.lesson-scroll-section,.story-title,.cluster-story{color:#172538}
+.story-kicker,.story-caption,.phase-caption,.phase-status,.comparison-note,.cluster-caption{color:#58677a}
+.phase-controls button[aria-pressed=true],.story-actions button[aria-pressed=true]{color:#1d3fae;background:#e9f0ff;border-color:#326ce5}
+.code-window{background:#f8fafc;border-color:#d5deeb}.code-window.focused{border-color:#326ce5}
+.code-title{background:#e8eef5;color:#48586d}.code-dots{color:#8493a7}
+.code-lines,.code-value,.code-field{color:#71389b}.code-key{color:#2559b3}
+.code-field.highlight{color:#1d3fae;background:#e9f0ff;outline-color:#326ce5}
+.resource-node{background:#f8fafc;color:#58677a;border-color:#d5deeb}.resource-node.active{background:#e9f0ff;color:#1d3fae;border-color:#326ce5}
+.story-table td,.story-table th{border-bottom-color:#dce2eb}.story-table th{background:#e9f0ff;color:#1d3fae}.story-table tr:nth-child(even){background:#f4f6f9}
+.cluster-opening .cluster-body{height:680px}.cluster-headline{font-size:38px;line-height:1.15;min-height:50px;color:#172538}
+.cluster-canvas{fill:#172538}.cluster-caption{font-size:22px;line-height:1.35;min-height:62px}
+.cluster-canvas .connector-payload{pointer-events:none}
+
+/* Proportional opening scene: full-height stable workers, substantial disk cards. */
+.cluster-opening .cluster-body{height:688px}
+.cluster-story{gap:7px}.cluster-headline{font-size:37px;min-height:48px;margin:2px 0 0!important}
+.cluster-caption{font-size:22px;min-height:54px;margin:0!important}
+.cluster-canvas{--scene-ink:#172538;--scene-muted:#58677a;--scene-surface:#fff}
+
+/* Same architecture viewport and component visual language as engineDraw. */
+.cluster-opening .cluster-body{height:688px}
+.cluster-story{gap:4px;position:relative}
+.cluster-headline{font-size:36px;font-weight:700;letter-spacing:-.02em;min-height:44px;margin:0!important}
+.cluster-caption{font-size:19px;min-height:30px;line-height:1.25;color:#58677a}
+.cluster-next-concept{position:absolute;right:0;top:5px;font-size:17px;font-weight:650;color:#166534}
+.cluster-next-concept[hidden]{display:none}
+
+/* Two-worker cinematic opening: shared Longhorn geometry and an illustrative data area. */
+.cluster-opening .cluster-body{height:688px}
+.cluster-canvas [data-filled-block]{transition:opacity 160ms ease-out}
+.cluster-canvas [data-shard]{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.cluster-canvas [data-filled-block]{transition:none!important}}
+
+/* Progressive resource creation: full manifests, measured fit, only current files. */
+.code-window .code-lines{max-height:none!important;overflow:visible!important}
+.progressive-static .story-title{font-size:35px;line-height:1.13;margin-bottom:12px!important}
+.progressive-static .story-kicker{font-size:16px;margin-bottom:6px}
+.progressive-body{height:617px;gap:7px;display:flex;flex-direction:column}
+.progressive-code-host{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center}
+.progressive-code{height:100%;width:100%;padding-right:22px}
+.progressive-code[data-file-count="1"]{max-width:820px}
+.progressive-code .linked-grid{height:calc(100% - 34px);gap:30px}
+.progressive-code .code-window{height:100%;overflow:hidden}
+.progressive-code .code-title{height:34px;font-size:16px}
+.progressive-code .code-lines{padding:9px 14px}
+.static-architecture{height:125px;flex:0 0 125px}
+.static-architecture svg{width:100%;height:100%;display:block}
+.progressive-static .phase-caption{font-size:20px;line-height:1.22;min-height:24px}
+.static-source-note{font-size:14px;color:#58677a;line-height:1.2}
+
+/* Compact code relationship routing, with enough space for complete manifests. */
+.progressive-code[data-file-count="3"] .linked-grid{gap:26px;height:calc(100% - 14px)}
+.progressive-code[data-file-count="3"] .code-lines{padding:7px 9px}
+.progressive-code[data-file-count="3"]{padding-right:10px}
+.linked-wires{z-index:2}
+
+/* Readable source rows with dedicated gutter ports. Never draw across text. */
+.linked-code .linked-grid,.progressive-code .linked-grid{gap:38px}
+.progressive-code[data-file-count="3"] .linked-grid{gap:34px}
+.linked-code .code-window{flex-basis:0!important;min-width:0}
+.linked-code .code-lines{padding:9px 24px 9px 10px!important;white-space:pre-wrap;overflow-wrap:normal;word-break:normal}
+.linked-code .code-line{overflow-wrap:normal;word-break:normal;position:relative}
+.linked-code .code-line.linked-row{background:color-mix(in srgb,var(--link-color) 7%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--link-color) 7%,transparent),24px 0 0 color-mix(in srgb,var(--link-color) 7%,transparent)}
+.linked-code .code-field.highlight{outline-color:var(--link-color,#326ce5);color:var(--link-color,#1d3fae);background:color-mix(in srgb,var(--link-color,#326ce5) 10%,#fff)}
+.progressive-code[data-file-count="3"]{padding-right:4px}
+
+/* Storage-provider bridge: persistent geometry and six scroll states. */
+.provider-section .story-kicker{display:none}
+.provider-section .provider-body{height:688px;gap:0}
+.provider-story{height:100%;display:flex;flex-direction:column;gap:9px}
+.provider-headline{font-size:37px;line-height:1.13;font-weight:700;letter-spacing:-.02em;color:#172538;margin:0!important;min-height:44px}
+.provider-visual{flex:1;min-height:0}
+.provider-visual svg{display:block;width:100%;height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.provider-caption{color:#58677a;font-size:21px;line-height:1.25;margin:0!important;min-height:52px}
+
+/* Native scroll fragments control a persistent SVG camera; no browser/page zoom. */
+.provision-focus-section .story-kicker{display:none}
+.provision-focus-section .provision-focus-body{height:688px;gap:0}
+.provision-focus-story{display:flex;flex-direction:column;height:100%;gap:10px}
+.provision-focus-title{font-size:37px;line-height:1.13;font-weight:700;letter-spacing:-.02em;color:#172538;margin:0!important;min-height:44px}
+.provision-focus-stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.provision-focus-graph{position:absolute;inset:0}
+.provision-focus-graph svg{display:block;width:100%;height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.provision-camera{transform-origin:0 0;transition:transform 620ms cubic-bezier(.22,.8,.25,1)}
+.provision-node,.provision-edge{transition:opacity 280ms ease}
+.provision-focus-detail{position:absolute;left:45%;right:1%;top:1%;bottom:1%;display:flex;flex-direction:column;justify-content:center;gap:12px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 200ms ease,visibility 200ms}
+.is-focused .provision-focus-detail{opacity:1;visibility:visible;pointer-events:auto}
+.provision-focus-detail .focus-code{width:100%;height:100%;max-height:510px;padding-right:0}
+.provision-focus-detail .linked-grid{height:100%;gap:0}
+.provision-focus-detail .code-window{height:100%;overflow:hidden}
+.provision-focus-detail .code-lines{padding:10px 12px!important}
+.provision-focus-detail h3{font-size:30px;font-weight:700;margin:0 0 12px!important;color:#1d3fae}
+.provision-operation{padding:14px 18px;border:1px solid #d5deeb;border-radius:8px;background:#f7f8fa;display:flex;flex-direction:column;gap:5px}
+.provision-operation span{font-size:18px;color:#58677a}.provision-operation strong{font-size:25px;color:#172538}
+.provision-focus-caption{font-size:21px;line-height:1.25;color:#58677a;margin:0!important;min-height:52px}
+.provision-focus-story.no-motion .provision-camera,.provision-focus-story.no-motion .provision-node,.provision-focus-story.no-motion .provision-edge,.provision-focus-story.no-motion .provision-focus-detail{transition:none!important}
+@media(prefers-reduced-motion:reduce){.provision-camera,.provision-node,.provision-edge,.provision-focus-detail{transition:none!important}}

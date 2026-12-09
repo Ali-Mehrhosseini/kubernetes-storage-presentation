@@ -1,0 +1,6 @@
+# Scroll pilot — source, design and verification
+- Native Reveal.js 5.1.0, real sections, and native toggleScrollView. Existing workspace, audience and builder remain available. Full-topic pilot is not a filtered profile; returning to the original workspace is separate navigation.
+- Static reference: pv-vol1 / myclaim / 500Mi / ReadWriteOnce / pd-disk / ext4 / random-number-generator / alpine / /opt. Pod volumes indentation normalized; historical gcePersistentDisk kept as illustrative, not current deployment YAML. No extra storageClassName or selector invented.
+- Dynamic YAML fields derived from original lesson, not retyped. Source-level field and link validation passed for 19 stages. Original dynamic examples, diagram steps, deletion simulation, commands and quiz retained. Complete teaching text remains in original study view.
+- Reusable components: connected-code.js and scroll-lesson.js. Measured field bounds and dedicated routing gutters; static config links are not data traffic. No additional dependency. Dark style follows the reference screenshot.
+- Actual browser QA blocked: container cannot resolve github.com or CDN assets. Browser rendering, connector overlap and geometry, font sizes, native scroll/slide toggle, touch, theme, fullscreen, responsive layout and prior presenter regression remain unverified. Keep in review; do not merge until tested.

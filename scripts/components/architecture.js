@@ -41,7 +41,7 @@ function wireAttrs(d,dashed=false,on=9,off=7){
  // inside the triangle, so the rectangular shaft cannot blunt or protrude past its tip.
  return ' style="stroke-linecap:butt;stroke-dasharray:'+shaftPattern(n,dashed,on,off)+'"';
 }
-function packet(d,color="var(--wire)",duration){
+function packet(d,color="var(--wire)",duration,options={}){
  const n=pathLength(d);
  // The marker tip is 2 units before the geometric endpoint (refX 14, tip 12).
  // Travel the complete visible route, including both end segments and bends.
@@ -49,14 +49,16 @@ function packet(d,color="var(--wire)",duration){
  if(end<=4)return "";
  const travel=end-start;
  const dur=Math.max(.35,Number(duration)>0?Number(duration):travel/105);
- const count=Math.max(1,Math.min(16,Math.round(travel/62)));
+ const scale=Math.max(.65,Math.min(2,Number(options.scale)||1));
+ const spacing=Math.max(30*scale,Number(options.spacing)||62);
+ const count=Math.max(1,Math.min(16,Math.round(travel/spacing)));
  const lanes=travel>=28?Math.max(2,count):count;
  const fade=Math.min(.12,3/travel);
  const points='0;'+(end/n).toFixed(8);
  return Array.from({length:lanes},(_,i)=>{
   const phase=-(i+.5)*dur/lanes;
   const clock=' begin="'+phase.toFixed(5)+'s" dur="'+dur.toFixed(5)+'s" repeatCount="indefinite"';
-  return '<g class="connector-payload" style="color:'+esc(color)+'" opacity="0" aria-hidden="true"><circle r="8" fill="currentColor" opacity=".17"/><circle r="5" fill="#fff" stroke="currentColor" stroke-width="1.8"/><circle r="2" fill="currentColor"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;'+fade.toFixed(6)+';'+(1-fade).toFixed(6)+';1"'+clock+'/><animateMotion'+clock+' calcMode="linear" keyTimes="0;1" keyPoints="'+points+'" rotate="auto" path="'+esc(d)+'"/></g>';
+  return '<g class="connector-payload" style="color:'+esc(color)+'" opacity="0" aria-hidden="true"><circle r="'+(8*scale)+'" fill="currentColor" opacity=".17"/><circle r="'+(5*scale)+'" fill="#fff" stroke="currentColor" stroke-width="'+(1.8*scale)+'"/><circle r="'+(2*scale)+'" fill="currentColor"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;'+fade.toFixed(6)+';'+(1-fade).toFixed(6)+';1"'+clock+'/><animateMotion'+clock+' calcMode="linear" keyTimes="0;1" keyPoints="'+points+'" rotate="auto" path="'+esc(d)+'"/></g>';
  }).join("");
 }
 const connector={geometry:ARROW,pathLength,shaftPattern,arrowMarker,wireAttrs,packet};
