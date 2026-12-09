@@ -585,3 +585,94 @@ window.PVScrollStory={
     12
   ]
 };
+
+window.PVScrollStory.designPlan=[
+  {
+    "id": "why",
+    "kind": "original",
+    "indices": [
+      0
+    ]
+  },
+  {
+    "id": "static-yaml",
+    "kind": "code",
+    "group": "static",
+    "title": "Static provisioning: match the PV and PVC",
+    "labels": [
+      "Prepare PV",
+      "Access mode",
+      "Capacity",
+      "Pod reference"
+    ],
+    "stages": [
+      "static-create",
+      "static-mode",
+      "static-capacity",
+      "static-pod"
+    ]
+  },
+  {
+    "id": "roles",
+    "kind": "original",
+    "indices": [
+      1
+    ]
+  },
+  {
+    "id": "dynamic-yaml",
+    "kind": "code",
+    "group": "dynamic",
+    "title": "Dynamic provisioning: let StorageClass define how",
+    "labels": [
+      "Select class",
+      "Create PV",
+      "Claim reference",
+      "Mount volume"
+    ],
+    "stages": [
+      "dynamic-select",
+      "dynamic-create",
+      "dynamic-claim",
+      "dynamic-mount"
+    ]
+  },
+  {
+    "id": "provisioning",
+    "kind": "original",
+    "title": "From request to mounted volume",
+    "indices": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  {
+    "id": "compare",
+    "kind": "table",
+    "stage": "compare"
+  },
+  {
+    "id": "persistence",
+    "kind": "original",
+    "indices": [
+      10
+    ]
+  },
+  {
+    "id": "inspect",
+    "kind": "original",
+    "indices": [
+      11
+    ]
+  },
+  {
+    "id": "quiz",
+    "kind": "original",
+    "indices": [
+      12
+    ]
+  }
+];
