@@ -110,3 +110,13 @@
 .progressive-code[data-file-count="3"] .code-lines{padding:7px 9px}
 .progressive-code[data-file-count="3"]{padding-right:10px}
 .linked-wires{z-index:2}
+
+/* Readable source rows with dedicated gutter ports. Never draw across text. */
+.linked-code .linked-grid,.progressive-code .linked-grid{gap:38px}
+.progressive-code[data-file-count="3"] .linked-grid{gap:34px}
+.linked-code .code-window{flex-basis:0!important;min-width:0}
+.linked-code .code-lines{padding:9px 24px 9px 10px!important;white-space:pre-wrap;overflow-wrap:normal;word-break:normal}
+.linked-code .code-line{overflow-wrap:normal;word-break:normal;position:relative}
+.linked-code .code-line.linked-row{background:color-mix(in srgb,var(--link-color) 7%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--link-color) 7%,transparent),24px 0 0 color-mix(in srgb,var(--link-color) 7%,transparent)}
+.linked-code .code-field.highlight{outline-color:var(--link-color,#326ce5);color:var(--link-color,#1d3fae);background:color-mix(in srgb,var(--link-color,#326ce5) 10%,#fff)}
+.progressive-code[data-file-count="3"]{padding-right:4px}

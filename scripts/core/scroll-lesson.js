@@ -68,7 +68,7 @@ function progressiveStatic(p){
    if(m.bound&&!before?.bound){for(const e of svg.querySelectorAll('[data-static-resource="1"],[data-static-resource="2"],[data-resource-link="1"]'))e.animate([{opacity:.25},{opacity:1}],{duration:500,easing:"ease-out"})}}
  }
  function render(i){const m=models[i],animate=previousPhase>=0&&!reduce()&&deck?.getCurrentSlide()===rec.s;
-  const files=story.files.static.filter(f=>m.files.includes(f.id)).map(f=>({...f,weight:f.id==="pod"?1.65:1})),key=m.files.join(",");
+  const files=story.files.static.filter(f=>m.files.includes(f.id)).map(f=>({...f,weight:f.id==="pod"?1.85:f.id==="pvc"?1.13:1})),key=m.files.join(",");
   rec.s.querySelector(".story-title").textContent=m.title;
   if(key!==previousFiles){const old=previousFiles.split(",");panel=window.ConnectedCodePanels.create({...m,files});panel.classList.add("progressive-code");panel.dataset.fileCount=String(files.length);codeHost.replaceChildren(panel);previousFiles=key;
    panel.fitCode();panel.redrawLinks();

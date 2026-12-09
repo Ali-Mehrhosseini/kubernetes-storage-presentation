@@ -6,69 +6,78 @@ const root=elem("div","linked-code"),grid=elem("div","linked-grid"),svg=document
 svg.classList.add("linked-wires");svg.setAttribute("aria-hidden","true");root.append(grid,svg);
 for(const file of model.files){const panel=elem("div","code-window");panel.style.flex=String(file.weight);panel.dataset.file=file.id;panels.set(file.id,panel);const title=elem("div","code-title");title.append(elem("span","code-dots","● ● ●"),elem("span","",file.name));const pre=elem("pre","code-lines");pre.setAttribute("aria-label",file.name);file.lines.forEach((line,i)=>{const row=elem("span","code-line");let p=0;const fields=file.fields.filter(f=>f.line===i).map(f=>({...f,start:line.indexOf(f.token)})).sort((a,b)=>a.start-b.start);
 function syntax(s,start){const c=line.indexOf(":");if(c>=start&&c<start+s.length){row.append(elem("span","code-key",s.slice(0,c-start+1)),elem("span","code-value",s.slice(c-start+1)))}else row.append(elem("span",c>=0&&start<=c?"code-key":"code-value",s))}
-for(const f of fields){if(f.start<p)throw Error("Invalid field "+f.id);syntax(line.slice(p,f.start),p);const span=elem("span","code-field",f.token);span.dataset.field=f.id;row.append(span);targets.set(f.id,{span,panel});p=f.start+f.token.length}syntax(line.slice(p),p);pre.append(row)});panel.append(title,pre);grid.append(panel)}
-root.setFocus=(focus)=>{links=focus.links||[];const selected=new Set([...(focus.highlight||[]),...links.flatMap(l=>[l.from,l.to])]);for(const [k,t] of targets){t.span.classList.toggle("highlight",selected.has(k))}for(const panel of panels.values()){panel.classList.toggle("focused",Array.from(selected).some(k=>targets.get(k)?.panel===panel))}root.redrawLinks()};
-root.fitCode=()=>{if(!root.isConnected||!root.offsetWidth)return;
- for(const panel of panels.values()){const pre=panel.querySelector(".code-lines"),title=panel.querySelector(".code-title");if(!panel.clientWidth||!panel.clientHeight)continue;const rows=[...pre.querySelectorAll(".code-line")],maxHeight=panel.clientHeight-title.offsetHeight;
- pre.style.whiteSpace="pre-wrap";pre.style.overflowWrap="anywhere";
- for(let size=21;size>=15;size--){pre.style.fontSize=size+"px";pre.style.lineHeight=Math.round(size*1.25)+"px";for(const row of rows)row.style.minHeight=Math.round(size*1.25)+"px";if(pre.scrollHeight<=maxHeight+1&&pre.scrollWidth<=pre.clientWidth+1)break}
- panel.dataset.codeFits=String(pre.scrollHeight<=maxHeight+1&&pre.scrollWidth<=pre.clientWidth+1);
- }
-};
-function routeCode(p,q,obstacles,bounds,used=[],sameFile=false){
- // All coordinates are unscaled SVG units. Ports point outward from the field.
- const pad=4,ports=b=>[
-  {x:b.right+pad,y:b.cy,side:"right"},{x:b.left-pad,y:b.cy,side:"left"},
-  {x:(b.left+b.right)/2,y:b.top-pad,side:"top"},{x:(b.left+b.right)/2,y:b.bottom+pad,side:"bottom"}];
- const inside=(x,y,b)=>x>b.left+.05&&x<b.right-.05&&y>b.top+.05&&y<b.bottom-.05;
- const clear=(a,b)=>{if(Math.abs(a.x-b.x)>.01&&Math.abs(a.y-b.y)>.01)return false;
-  if(a.x<bounds.left||b.x<bounds.left||a.x>bounds.right||b.x>bounds.right||a.y<bounds.top||b.y<bounds.top||a.y>bounds.bottom||b.y>bounds.bottom)return false;
-  return !obstacles.some(o=>Math.abs(a.x-b.x)<.01?(a.x>o.left&&a.x<o.right&&Math.max(a.y,b.y)>o.top&&Math.min(a.y,b.y)<o.bottom):(a.y>o.top&&a.y<o.bottom&&Math.max(a.x,b.x)>o.left&&Math.min(a.x,b.x)<o.right));
- };
- const overlaps=(a,b)=>used.some(([c,d])=>Math.abs(a.x-b.x)<.01&&Math.abs(c.x-d.x)<.01&&Math.abs(a.x-c.x)<3&&Math.min(Math.max(a.y,b.y),Math.max(c.y,d.y))-Math.max(Math.min(a.y,b.y),Math.min(c.y,d.y))>8||Math.abs(a.y-b.y)<.01&&Math.abs(c.y-d.y)<.01&&Math.abs(a.y-c.y)<3&&Math.min(Math.max(a.x,b.x),Math.max(c.x,d.x))-Math.max(Math.min(a.x,b.x),Math.min(c.x,d.x))>8);
- let best=null,score=Infinity;
- const add=(pts)=>{pts=pts.filter((a,i)=>i===0||Math.abs(a.x-pts[i-1].x)+Math.abs(a.y-pts[i-1].y)>.05);for(let i=pts.length-2;i>0;i--)if(pts[i-1].x===pts[i].x&&pts[i].x===pts[i+1].x||pts[i-1].y===pts[i].y&&pts[i].y===pts[i+1].y)pts.splice(i,1);
-  if(pts.length<2)return;let cost=(pts.length-2)*18;
-  for(let i=1;i<pts.length;i++){if(!clear(pts[i-1],pts[i]))return;cost+=Math.abs(pts[i].x-pts[i-1].x)+Math.abs(pts[i].y-pts[i-1].y);if(overlaps(pts[i-1],pts[i]))cost+=900}
-  if(cost<score){score=cost;best=pts}
- };
- for(const a of ports(p))for(const b of ports(q)){
-  if(obstacles.some(o=>inside(a.x,a.y,o)||inside(b.x,b.y,o)))continue;
-  // Respect port direction: the short approach cannot go back through its token.
-  const exit=v=>v.side==="right"?{x:v.x+6,y:v.y}:v.side==="left"?{x:v.x-6,y:v.y}:v.side==="top"?{x:v.x,y:v.y-4}:{x:v.x,y:v.y+4};
-  const u=exit(a),v=exit(b),xs=[(u.x+v.x)/2,u.x,v.x],ys=[(u.y+v.y)/2,u.y,v.y];
-  // Candidate lanes adjacent to text, rather than at the outside of a panel.
-  for(const o of obstacles){if(o.bottom>=Math.min(u.y,v.y)-25&&o.top<=Math.max(u.y,v.y)+25){xs.push(o.left-3,o.right+3)}if(o.right>=Math.min(u.x,v.x)-25&&o.left<=Math.max(u.x,v.x)+25)ys.push(o.top-2,o.bottom+2)}
-  add([a,u,{x:v.x,y:u.y},v,b]);add([a,u,{x:u.x,y:v.y},v,b]);
-  for(const x of new Set(xs))add([a,u,{x,y:u.y},{x,y:v.y},v,b]);
-  for(const y of new Set(ys))add([a,u,{x:u.x,y},{x:v.x,y},v,b]);
- }
- return best;
-}
+for(const f of fields){if(f.start<p)throw Error("Invalid field "+f.id);syntax(line.slice(p,f.start),p);const span=elem("span","code-field",f.token);span.dataset.field=f.id;row.append(span);targets.set(f.id,{span,panel,row});p=f.start+f.token.length}syntax(line.slice(p),p);pre.append(row)});panel.append(title,pre);grid.append(panel)}
+// Layout first, then route. Cross-file links use only the inter-panel gutter.
+// The highlighted row is the port, so no connector has to cross the YAML key.
 let lastSignature="";
-root.redrawLinks=()=>{if(!root.isConnected||!root.offsetWidth||!root.offsetHeight)return;const r=root.getBoundingClientRect(),sx=r.width/root.offsetWidth,sy=r.height/root.offsetHeight;if(!sx||!sy)return;
-const rect=b=>({left:(b.left-r.left)/sx,right:(b.right-r.left)/sx,top:(b.top-r.top)/sy,bottom:(b.bottom-r.top)/sy,cy:(b.top+b.bottom-2*r.top)/(2*sy)});
-const fields=new Map([...targets].map(([k,t])=>[k,rect(t.span.getBoundingClientRect())]));
-const signature=JSON.stringify([root.offsetWidth,root.offsetHeight,links,[...fields].map(([k,b])=>[k,...Object.values(b).map(v=>Math.round(v*10)/10)])]);if(signature===lastSignature)return;lastSignature=signature;
-const obstacles=[];
-for(const panel of panels.values()){const title=panel.querySelector(".code-title");obstacles.push(rect(title.getBoundingClientRect()));const walker=document.createTreeWalker(panel.querySelector(".code-lines"),NodeFilter.SHOW_TEXT);let n;
- while(n=walker.nextNode()){const str=n.nodeValue;for(const m of str.matchAll(/\S+/g)){const range=document.createRange();range.setStart(n,m.index);range.setEnd(n,m.index+m[0].length);for(const box of range.getClientRects()){if(box.width>0&&box.height>0){const b=rect(box);obstacles.push({left:b.left-1.5,right:b.right+1.5,top:b.top+.6,bottom:b.bottom-.6})}}}}
-}
-for(const [k,b] of fields)if(targets.get(k).span.classList.contains("highlight"))obstacles.push({left:b.left-2,right:b.right+2,top:b.top-1,bottom:b.bottom+1});
-svg.setAttribute("viewBox","0 0 "+root.offsetWidth+" "+root.offsetHeight);svg.innerHTML="<defs>"+window.StorageArchitecture.connector.arrowMarker(id,"#326ce5")+"</defs>";
-const used=[];const bounds={left:2,right:root.offsetWidth-2,top:2,bottom:root.offsetHeight-2};
-for(const l of links){const a=targets.get(l.from),b=targets.get(l.to);if(!a||!b)throw Error("Invalid link");const p=fields.get(l.from),q=fields.get(l.to);
+const palette=["#326ce5","#8053c6","#16804a","#087f8c"];
+function linkInfo(l,i){
  const matching=l.kind==="match"||/mode|size/.test(l.from)&&/mode|size/.test(l.to);
- // Manifest references point from the consumer to its declaration. Matching is symmetric.
  const reverse=!matching&&(/claim$/.test(l.from)&&/pod-claim/.test(l.to)||l.from==="sc-name"||/volume-name/.test(l.from)&&/mount-name/.test(l.to));
- const points=routeCode(reverse?q:p,reverse?p:q,obstacles,bounds,used,a.panel===b.panel);
- if(!points){root.dataset.routeFallback="true";continue}
- const d=points.map((v,i)=>(i?"L":"M")+v.x.toFixed(2)+" "+v.y.toFixed(2)).join(" ");
- for(let i=1;i<points.length;i++)used.push([points[i-1],points[i]]);
- const path=document.createElementNS(ns,"path");const attrs={d,fill:"none",stroke:"#326ce5","stroke-width":"1.8","stroke-dasharray":"5 4","stroke-linejoin":"round","stroke-linecap":"round"};if(!matching)attrs["marker-end"]="url(#"+id+")";for(const [k,v] of Object.entries(attrs))path.setAttribute(k,v);
- path.dataset.link=l.from+"--"+l.to;path.dataset.routeLength=String(Math.round(points.slice(1).reduce((n,v,i)=>n+Math.abs(v.x-points[i].x)+Math.abs(v.y-points[i].y),0)));svg.append(path);
+ const color=/mode/.test(l.from)?palette[0]:/size/.test(l.from)?palette[1]:/claim|sc-name/.test(l.from)?palette[2]:palette[3];
+ return {l,matching,source:targets.get(reverse?l.to:l.from),target:targets.get(reverse?l.from:l.to),color};
 }
-root.dataset.routedLinks=String(svg.querySelectorAll("[data-link]").length);root.dataset.routeFallback=String(svg.querySelectorAll("[data-link]").length!==links.length);
+root.setFocus=(focus)=>{
+ links=focus.links||[];const selected=new Set([...(focus.highlight||[]),...links.flatMap(l=>[l.from,l.to])]);
+ for(const [k,t] of targets){t.span.classList.toggle("highlight",selected.has(k));t.span.style.removeProperty("--link-color");t.row.classList.remove("linked-row");t.row.style.removeProperty("--link-color");}
+ for(const [i,l] of links.entries()){const info=linkInfo(l,i);for(const t of [info.source,info.target]){if(!t)throw Error("Invalid link");t.row.classList.add("linked-row");t.row.style.setProperty("--link-color",info.color);t.span.style.setProperty("--link-color",info.color);}}
+ for(const panel of panels.values())panel.classList.toggle("focused",Array.from(selected).some(k=>targets.get(k)?.panel===panel));
+ lastSignature="";root.redrawLinks();
+};
+root.fitCode=()=>{
+ if(!root.isConnected||!root.offsetWidth)return;
+ const items=[...panels.values()].map(panel=>({panel,pre:panel.querySelector(".code-lines"),title:panel.querySelector(".code-title")}));
+ if(items.some(({panel})=>!panel.clientWidth||!panel.clientHeight))return;
+ for(let size=21;size>=13;size--){
+  for(const {pre} of items){pre.style.fontSize=size+"px";pre.style.lineHeight=Math.round(size*1.28)+"px";for(const row of pre.querySelectorAll(".code-line"))row.style.minHeight=Math.round(size*1.28)+"px";}
+  if(items.every(({panel,pre,title})=>pre.scrollHeight<=panel.clientHeight-title.offsetHeight+1&&pre.scrollWidth<=pre.clientWidth+1))break;
+ }
+ for(const {panel,pre,title} of items)panel.dataset.codeFits=String(pre.scrollHeight<=panel.clientHeight-title.offsetHeight+1&&pre.scrollWidth<=pre.clientWidth+1);
+};
+root.redrawLinks=()=>{
+ if(!root.isConnected||!root.offsetWidth||!root.offsetHeight)return;
+ const r=root.getBoundingClientRect(),sx=r.width/root.offsetWidth,sy=r.height/root.offsetHeight;if(!sx||!sy)return;
+ const rect=b=>({left:(b.left-r.left)/sx,right:(b.right-r.left)/sx,top:(b.top-r.top)/sy,bottom:(b.bottom-r.top)/sy,cy:(b.top+b.bottom-2*r.top)/(2*sy)});
+ const box=e=>rect(e.getBoundingClientRect());
+ const signature=JSON.stringify([root.offsetWidth,root.offsetHeight,links,[...targets].map(([k,t])=>[k,...Object.values(box(t.span)).map(v=>Math.round(v*10)/10)])]);if(signature===lastSignature)return;lastSignature=signature;
+ svg.setAttribute("viewBox","0 0 "+root.offsetWidth+" "+root.offsetHeight);
+ svg.innerHTML="<defs>"+palette.map((c,i)=>'<marker id="'+id+'-'+i+'" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="'+c+'"/></marker>').join("")+"</defs>";
+ const info=links.map(linkInfo),groups=new Map();
+ const textRight=row=>{let max=box(row).left;const range=document.createRange();range.selectNodeContents(row);for(const br of range.getClientRects())if(br.width>0)max=Math.max(max,rect(br).right);return max};
+ for(const item of info){
+  const {source,target}=item;
+  if(source.panel===target.panel)continue;
+  const left=box(source.panel).left<box(target.panel).left?source:target,right=left===source?target:source;
+  const key=left.panel.dataset.file+"--"+right.panel.dataset.file;
+  if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);
+ }
+ for(const item of info){
+  const {l,source,target,matching,color}=item;const p=box(source.span),q=box(target.span),ap=box(source.panel),bp=box(target.panel);let pts,kind;
+  if(source.panel===target.panel){
+   const rows=[...source.panel.querySelectorAll(".code-line")],i=rows.indexOf(source.row),j=rows.indexOf(target.row);
+   const maxRight=Math.max(...rows.slice(Math.min(i,j),Math.max(i,j)+1).map(textRight));
+   const x=Math.min(ap.right-8,maxRight+20);
+   const a=textRight(source.row)+5,b=textRight(target.row)+5;
+   // A compact rail stays to the right of every intervening line, including wrapped text.
+   if(x<Math.max(a,b)+5){root.dataset.routeFallback="true";continue}
+   pts=[[a,p.cy],[x,p.cy],[x,q.cy],[b,q.cy]];kind="local";
+  }else{
+   const left=ap.left<bp.left?source:target,right=left===source?target:source;
+   const lp=box(left.panel),rp=box(right.panel),key=left.panel.dataset.file+"--"+right.panel.dataset.file,group=groups.get(key);
+   const slot=group.indexOf(item),mid=lp.right+(rp.left-lp.right)*(slot+1)/(group.length+1);
+   const a=source===left?ap.right:ap.left,b=target===left?bp.right:bp.left;
+   pts=Math.abs(p.cy-q.cy)<1.5?[[a,p.cy],[b,p.cy]]:[[a,p.cy],[mid,p.cy],[mid,q.cy],[b,q.cy]];kind="gutter";
+  }
+  const clean=pts.filter((v,i)=>!i||Math.abs(v[0]-pts[i-1][0])+Math.abs(v[1]-pts[i-1][1])>.1);
+  const d=clean.map((v,i)=>(i?"L":"M")+v[0].toFixed(2)+" "+v[1].toFixed(2)).join(" ");
+  const path=document.createElementNS(ns,"path");const attrs={d,fill:"none",stroke:color,"stroke-width":"2.2","stroke-linejoin":"round","stroke-linecap":"round"};
+  if(matching)attrs["stroke-dasharray"]="5 4";else attrs["marker-end"]="url(#"+id+"-"+palette.indexOf(color)+")";
+  for(const [k,v] of Object.entries(attrs))path.setAttribute(k,v);
+  path.dataset.link=l.from+"--"+l.to;path.dataset.routeKind=kind;path.dataset.routePoints=JSON.stringify(clean);path.dataset.routeLength=String(Math.round(clean.slice(1).reduce((n,v,i)=>n+Math.abs(v[0]-clean[i][0])+Math.abs(v[1]-clean[i][1]),0)));svg.append(path);
+  // Matching uses identical end dots; references have a clear arrow at the declaration.
+  for(const v of matching?[clean[0],clean.at(-1)]:[clean[0]]){const dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",v[0]);dot.setAttribute("cy",v[1]);dot.setAttribute("r","3");dot.setAttribute("fill",color);svg.append(dot)}
+ }
+ root.dataset.routedLinks=String(svg.querySelectorAll("[data-link]").length);root.dataset.routeFallback=String(svg.querySelectorAll("[data-link]").length!==links.length);
 };root.setFocus(model);return root}
 window.ConnectedCodePanels={create};
 })(window);

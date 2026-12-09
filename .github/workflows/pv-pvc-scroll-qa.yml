@@ -19,6 +19,8 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@5.1.0
           npx playwright install --with-deps chromium
+      - name: Test YAML routing and code layout independently
+        run: node qa/pv-pvc-code-routing.mjs
       - name: Test native scroll-driven states
         run: node qa/pv-pvc-scroll-browser.mjs
       - uses: actions/upload-artifact@v6

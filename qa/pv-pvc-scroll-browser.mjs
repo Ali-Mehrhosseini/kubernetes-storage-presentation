@@ -50,7 +50,7 @@ const visible=await section.locator(".code-window").evaluateAll(els=>els.map(e=>
 assert.ok(visible.every(x=>x.fit==="true"&&x.within),"All YAML lines must be visible: "+JSON.stringify(visible));
 if(i>=5)assert.ok(visible.some(x=>x.file==="pod"&&x.last.includes("claimName: myclaim")));
 if(i===7){assert.equal(await section.locator("[data-link]").count(),4);assert.equal(await section.locator(".linked-code").getAttribute("data-route-fallback"),"false");}
-if(i===6){const len=Number(await section.locator("[data-link]").getAttribute("data-route-length"));assert.ok(len<220,"Same-file route must be local: "+len);}
+if(i===6)assert.equal(await section.locator("[data-link]").getAttribute("data-route-kind"),"local");
 if(i>=2){const routes=await section.locator("[data-link]").evaluateAll(els=>els.map(e=>({id:e.dataset.link,length:Number(e.dataset.routeLength)})));console.log("Code routes",i,routes);}
 }if(p.id==="dynamic-yaml"&&i===3)assert.equal(await section.locator('[data-link="volume-name--mount-name"]').count(),1);if(p.id==="persistence"&&i===1)assert.match(await section.textContent(),/Deleted/);if(p.id==="persistence"&&i===2)assert.match(await section.textContent(),/Replacement Pod/);await page.waitForTimeout(p.id==="why"?1900:500);await page.screenshot({path:resolve(out,viewport.width+"-"+p.id+"-"+i+".png")})}}
  await go("why",5);await go("why",1);await page.waitForFunction(()=>document.querySelector(".cluster-story").dataset.filledBlocks==="6");assert.equal(await page.locator('[data-order-id="1042"]').getAttribute("data-order-state"),"available");await go("static-yaml",3);await go("static-yaml",0);assert.equal(await page.locator('section[data-stage="static-yaml"] [data-link]').count(),0);
