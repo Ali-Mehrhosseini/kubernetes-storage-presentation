@@ -30,6 +30,13 @@ try{for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
  assert.equal(await scene.getAttribute("data-focus-resource"),expected[i]);
  const result=await scene.evaluate(root=>{const detail=root.querySelector(".provision-focus-detail"),panel=detail.querySelector(".code-window"),box=e=>e.getBoundingClientRect(),last=panel?.querySelector(".code-line:last-child"),node=root.querySelector('[data-focused="true"]'),n=node?box(node):null,d=box(detail);return {active:detail.getAttribute("aria-hidden"),node:node?.dataset.focusNode||null,shown:root.querySelectorAll('[data-shown="true"]').length,fit:panel?.dataset.codeFits,last:!!last&&box(last).bottom<=box(panel).bottom+1,overlap:n?Math.min(n.right,d.right)-Math.max(n.left,d.left):0,text:detail.textContent,transform:getComputedStyle(root.querySelector(".provision-camera")).transform}});
  assert.equal(result.active,expected[i]==="overview"?"true":"false");if(expected[i]!=="overview"){assert.equal(result.node,expected[i]);assert.ok(result.overlap<=2,"Focus card overlaps detail: "+JSON.stringify(result));assert.notEqual(result.transform,"matrix(1, 0, 0, 1, 0, 0)");if(expected[i]!=="csi"){assert.equal(result.fit,"true",JSON.stringify(result));assert.ok(result.last,JSON.stringify(result))}else assert.match(result.text,/CSI CreateVolume/)}
+ const activeEdges=await scene.getAttribute("data-active-edges");
+ const expectedEdges=["","","select","","provisioner,create","","bind,represents","","uses","","io"][i];
+ assert.equal(activeEdges,expectedEdges);
+ if(expectedEdges){
+  const readMotion=()=>scene.evaluate(root=>{const svg=root.querySelector(".provision-focus-graph svg");const groups=[...root.querySelectorAll('[data-edge-active="true"]')];return {clock:svg.getCurrentTime(),paused:svg.animationsPaused(),positions:groups.flatMap(g=>[...g.querySelectorAll(".connector-payload")].map(e=>{const m=e.getCTM();return [m.e,m.f]})),visible:groups.every(g=>g.querySelector("[data-edge-packets]").getAttribute("opacity")==="1")};});
+  const first=await readMotion();await page.waitForTimeout(230);const second=await readMotion();assert.ok(first.visible&&!second.paused&&second.clock>first.clock);assert.notDeepEqual(first.positions,second.positions);
+ }else assert.equal(await scene.locator('[data-edge-packets][opacity="1"]').count(),0);
  if(i===7)assert.match(result.text,/volumeHandle:/);if(i===9)assert.match(result.text,/claimName: shop-pvc/);if(i===10)assert.equal(result.shown,6);
  await page.screenshot({path:resolve(out,viewport.width+"-focus-"+i+".png")});
  }

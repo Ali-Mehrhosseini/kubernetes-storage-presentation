@@ -1,33 +1,34 @@
 (function focusStory(window){"use strict";
 const A=window.StorageArchitecture,blue="#326ce5",purple="#8053c6",green="#16804a",gray="#94a3b8",ink="#20252c",muted="#58677a";
 const phases=[
- {title:"Request storage through a PVC",focus:null,step:0,caption:"A claim requests 10 GiB from an existing StorageClass."},
+ {title:"Request 10 GiB of persistent storage",focus:null,step:0,caption:"The StorageClass already exists; the new PVC is Pending."},
  {title:"PVC — what storage do we need?",focus:"pvc",step:0,file:"pvc",fields:["select","size","mode"],caption:"The claim requests 10Gi, ReadWriteOnce, and selects longhorn."},
- {title:"The PVC selects the StorageClass",focus:null,step:1,caption:"storageClassName refers to the name of the existing class."},
+ {title:"The PVC selects the StorageClass",focus:null,step:1,active:["select"],caption:"The claim refers to the existing class by name."},
  {title:"StorageClass — how is storage created?",focus:"sc",step:1,file:"sc",fields:["sc-name","driver","replicas"],caption:"Longhorn is the provisioner; three replicas are requested."},
- {title:"Longhorn creates the backing volume",focus:null,step:2,caption:"The external provisioner and CSI driver arrange volume creation."},
- {title:"CSI — create the Longhorn volume",focus:"csi",step:2,operation:true,caption:"This is a provisioning operation, not a YAML resource or the application data path."},
- {title:"A PV is created and bound to the PVC",focus:null,step:3,caption:"The new PV represents the provisioned Longhorn volume."},
- {title:"PV — which volume was allocated?",focus:"pv",step:3,file:"generated-pv",fields:["pv-capacity","pv-class","pv-driver","pv-handle"],caption:"This is an illustrative excerpt of generated PV YAML, not a manifest to apply."},
- {title:"The Pod uses the bound claim",focus:null,step:4,caption:"Kubernetes makes the volume available to the Pod."},
+ {title:"Longhorn creates a 10 GiB volume",focus:null,step:2,active:["provisioner","create"],caption:"The external provisioner watches the claim and calls the CSI driver with the class configuration."},
+ {title:"CSI — create the Longhorn volume",focus:"csi",step:2,operation:true,caption:"CSI handles volume provisioning, not the application’s read/write data path."},
+ {title:"Kubernetes binds the new PV to the claim",focus:null,step:3,active:["bind","represents"],caption:"The PV records the volume identity; the PVC becomes Bound."},
+ {title:"PV — which volume was allocated?",focus:"pv",step:3,file:"generated-pv",fields:["pv-capacity","pv-class","pv-driver","pv-handle"],caption:"Illustrative generated PV excerpt, not a manifest to apply."},
+ {title:"The Pod references the bound claim",focus:null,step:4,active:["uses"],caption:"The Pod specifies the PVC. Kubernetes arranges attachment and mounting."},
  {title:"Pod — where is the volume mounted?",focus:"pod",step:4,file:"pod",fields:["pod-claim","mount","mount-name","volume-name"],caption:"The Pod references shop-pvc and mounts shop-data at /data."},
- {title:"Dynamic provisioning — the complete architecture",focus:null,step:4,caption:"PVC requests → StorageClass configures → CSI provisions → PV binds → Pod mounts."}
+ {title:"The application writes to persistent storage",focus:null,step:4,active:["io"],caption:"Application data flows through the mounted filesystem and Longhorn data path, not through PVC, PV or StorageClass API objects."}
 ];
 const nodes=[
- {id:"pvc",x:30,y:68,w:320,h:114,title:"PVC",sub:"shop-pvc · 10 GiB",icon:"k8s.pvc",color:blue,fill:"#dbe7fb",step:0},
- {id:"sc",x:440,y:68,w:320,h:114,title:"StorageClass",sub:"longhorn",icon:"k8s.storageclass",color:purple,fill:"#eee6fa",step:0},
- {id:"csi",x:850,y:68,w:320,h:114,title:"Longhorn CSI",sub:"Provisioner / driver",icon:"k8s.csi",color:purple,fill:"#eee6fa",step:2},
- {id:"pod",x:30,y:340,w:320,h:114,title:"Application Pod",sub:"shop · /data",icon:"k8s.pod",color:blue,fill:"#dbe7fb",step:4},
- {id:"pv",x:440,y:340,w:320,h:114,title:"PersistentVolume",sub:"10 GiB · Bound",icon:"k8s.pv",color:green,fill:"#d7fae4",step:3},
- {id:"volume",x:850,y:340,w:320,h:114,title:"Longhorn volume",sub:"10 GiB · 3 replicas",icon:"longhorn.volume",color:green,fill:"#d7fae4",step:2}
+ {id:"sc",x:30,y:68,w:320,h:106,title:"StorageClass",sub:"longhorn",icon:"k8s.storageclass",color:purple,fill:"#eee6fa",step:0},
+ {id:"pvc",x:440,y:68,w:320,h:106,title:"PVC",sub:"shop-pvc · 10 GiB",icon:"k8s.pvc",color:blue,fill:"#dbe7fb",step:0},
+ {id:"csi",x:850,y:68,w:320,h:106,title:"Longhorn CSI",sub:"Provisioner / driver",icon:"k8s.csi",color:purple,fill:"#eee6fa",step:2},
+ {id:"pod",x:30,y:335,w:320,h:106,title:"Application Pod",sub:"shop · /data",icon:"k8s.pod",color:blue,fill:"#dbe7fb",step:4},
+ {id:"pv",x:440,y:335,w:320,h:106,title:"PersistentVolume",sub:"10 GiB · Bound",icon:"k8s.pv",color:green,fill:"#d7fae4",step:3},
+ {id:"volume",x:850,y:335,w:320,h:106,title:"Longhorn volume",sub:"10 GiB · 3 replicas",icon:"longhorn.volume",color:green,fill:"#d7fae4",step:2}
 ];
 const edges=[
- {id:"select",d:"M350 125H436",label:"Selects",x:395,y:104,step:1},
- {id:"provisioner",d:"M760 125H846",label:"Driver",x:805,y:104,step:2},
- {id:"create",d:"M1010 182V336",label:"Creates",x:1010,y:252,step:2,vertical:true},
- {id:"bind",d:"M600 340V258H300V186",label:"Bound to claim",x:450,y:248,step:3,green:true},
- {id:"represents",d:"M760 397H846",label:"Volume",x:805,y:376,step:3,green:true},
- {id:"uses",d:"M145 340V186",label:"Uses PVC",x:145,y:300,step:4,vertical:true}
+ {id:"select",d:"M432 121H358",label:"Selects",x:395,y:101,step:1,reference:true},
+ {id:"provisioner",d:"M768 121H842",label:"Request",x:805,y:101,step:2},
+ {id:"create",d:"M1010 182V327",label:"Creates",x:1010,y:250,step:2,vertical:true},
+ {id:"bind",d:"M600 182V327",label:"Binds",x:600,y:250,step:3,vertical:true,green:true,reference:true},
+ {id:"represents",d:"M768 388H842",label:"Volume",x:805,y:368,step:3,green:true,reference:true},
+ {id:"uses",d:"M190 327V245H520V182",label:"Uses PVC",x:355,y:232,step:4,reference:true},
+ {id:"io",d:"M190 449V492H1010V449",label:"WRITE via /data",x:600,y:480,step:4,green:true,data:true}
 ];
 let serial=0;
 function create(files){
@@ -41,13 +42,14 @@ function create(files){
  const id="provision-focus-"+(++serial);
  const arrow=(color,mid)=>A.connector.arrowMarker(mid,color);
  const markup=nodes.map(n=>`<g data-focus-node="${n.id}" class="provision-node"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12" fill="${n.fill}" stroke="${n.color}" stroke-width="2.8"/>${A.labelBlock({x:n.x,y:n.y,w:n.w,h:n.h,padX:16,padY:9,gap:16,iconSize:43,icon:(x,y,z)=>A.image(n.icon,x,y,z,"../../"),rows:[{text:n.title,size:27,min:22,color:ink,weight:700},{text:n.sub,size:21,min:18,color:muted,weight:500}]})}</g>`).join("");
- const links=edges.map(e=>{const color=e.green?green:blue;return `<g data-focus-edge="${e.id}" class="provision-edge"><path d="${e.d}" fill="none" stroke="${color}" stroke-width="3" ${A.connector.wireAttrs(e.d)} marker-end="url(#${id+(e.green?"-green":"-blue")})"/>${t(e.vertical?e.x+16:e.x,e.y,e.label,18,color,650,e.vertical?"start":"middle")}</g>`}).join("");
+ const links=edges.map(e=>{const color=e.green?green:blue;return `<g data-focus-edge="${e.id}" class="provision-edge"><path data-relation-shaft="true" d="${e.d}" fill="none" stroke="${color}" stroke-width="3" ${A.connector.wireAttrs(e.d,!!e.reference)} marker-end="url(#${id+(e.green?"-green":"-blue")})"/><g data-edge-packets="true" opacity="0">${A.connector.packet(e.d,color,undefined,{scale:1.2,spacing:55})}</g>${t(e.vertical?e.x+16:e.x,e.y,e.label,18,color,650,e.vertical?"start":"middle")}</g>`}).join("");
  graph.innerHTML=`<svg viewBox="0 0 1200 510" role="img" aria-label="Dynamic provisioning architecture"><defs>${arrow(blue,id+"-blue")}${arrow(green,id+"-green")}</defs><g class="provision-camera">${links}${markup}</g></svg>`;
  const svg=graph.querySelector("svg"),camera=svg.querySelector(".provision-camera");
  // Stable card identities; only the camera transform and opacity change.
  stage.append(graph,detail);host.append(title,stage,caption);
  const generated={id:"generated-pv",name:"Generated PV · excerpt",weight:1,lines:["apiVersion: v1","kind: PersistentVolume","metadata:","  name: pvc-<claim-uid>","spec:","  capacity:","    storage: 10Gi","  accessModes:","    - ReadWriteOnce","  storageClassName: longhorn","  csi:","    driver: driver.longhorn.io","    volumeHandle: <volume-id>"],fields:[{id:"pv-capacity",line:6,token:"10Gi"},{id:"pv-class",line:9,token:"longhorn"},{id:"pv-driver",line:11,token:"driver.longhorn.io"},{id:"pv-handle",line:12,token:"<volume-id>"}]};
  const available=[...files,generated];
+ const updatePlayback=()=>{if(active&&current>=0&&!phases[current].focus&&!reduced())svg.unpauseAnimations?.();else svg.pauseAnimations?.()};
  let current=-1,active=false,panel=null,anim=null;
  const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
  function showDetail(m){
@@ -67,7 +69,12 @@ function create(files){
   current=n;host.dataset.provisionPhase=String(n);host.dataset.focusResource=m.focus||"overview";title.textContent=m.title;caption.textContent=m.caption;
   if(anim)anim.cancel();host.classList.toggle("no-motion",!animate);
   for(const node of nodes){const g=svg.querySelector('[data-focus-node="'+node.id+'"]'),visible=node.step<=m.step,focus=!m.focus||node.id===m.focus;g.style.opacity=visible&&focus?"1":"0";g.dataset.shown=String(visible);g.dataset.focused=String(node.id===m.focus);g.setAttribute("aria-hidden",String(!visible||!focus))}
-  for(const edge of edges){const g=svg.querySelector('[data-focus-edge="'+edge.id+'"]');g.style.opacity=!m.focus&&edge.step<=m.step?"1":"0"}
+  for(const edge of edges){const g=svg.querySelector('[data-focus-edge="'+edge.id+'"]'),visible=!m.focus&&edge.step<=m.step&&(!edge.data||n===phases.length-1),on=visible&&(m.active||[]).includes(edge.id);
+   g.style.opacity=visible?(on?"1":".32"):"0";g.dataset.edgeActive=String(on);g.dataset.edgeVisible=String(visible);
+   const packets=g.querySelector("[data-edge-packets]");packets.setAttribute("opacity",on&&active&&!reduced()?"1":"0");
+  }
+  for(const node of nodes){const g=svg.querySelector('[data-focus-node="'+node.id+'"]');if(node.id==="pvc"&&m.step>=3){g.querySelector("rect").setAttribute("fill","#d7fae4");g.querySelector("rect").setAttribute("stroke",green)}else{g.querySelector("rect").setAttribute("fill",node.fill);g.querySelector("rect").setAttribute("stroke",node.color)}}
+  host.dataset.activeEdges=(m.active||[]).join(",");updatePlayback();
   if(m.focus){const node=nodes.find(x=>x.id===m.focus),scale=1.38,x=35-node.x*scale,y=170-node.y*scale;
    camera.style.transform=`translate(${x}px,${y}px) scale(${scale})`;showDetail(m);
    detail.setAttribute("aria-hidden","false");detail.inert=false;host.classList.add("is-focused");
@@ -75,7 +82,7 @@ function create(files){
   }else{camera.style.transform="translate(0px,0px) scale(1)";host.classList.remove("is-focused");detail.setAttribute("aria-hidden","true");detail.inert=true;}
   requestAnimationFrame(layout);
  };
- host.setActive=on=>{if(active===on)return;active=on;if(!on){anim?.cancel();host.classList.add("no-motion")}else{layout();document.fonts.ready.then(layout)}};
+ host.setActive=on=>{if(active===on)return;active=on;for(const g of svg.querySelectorAll("[data-focus-edge]"))g.querySelector("[data-edge-packets]").setAttribute("opacity",active&&g.dataset.edgeActive==="true"&&!reduced()?"1":"0");updatePlayback();if(!on){anim?.cancel();host.classList.add("no-motion")}else{layout();document.fonts.ready.then(layout)}};
  host.setPhase(0,{motion:false});return host;
 }
 window.ProvisionFocusStory={create,phases,nodes};
