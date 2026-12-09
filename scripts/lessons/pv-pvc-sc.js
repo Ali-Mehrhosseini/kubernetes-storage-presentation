@@ -107,5 +107,5 @@ const btn=(action,value,label,selected=false)=>'<button type="button" data-lesso
 function controls(a){if(a.step===10)return '<div class="labctl" role="group" aria-label="Pod deletion simulation">'+btn("delete","toggle",a.deleted?"Create replacement Pod":"Simulate Pod deletion",a.deleted)+'</div>';if(a.step===12)return '<div class="labctl" role="group" aria-label="Choose quiz answer">'+["A","B","C","D"].map(k=>btn("answer",k,k,a.answer===k)).join("")+'</div>';return ""}
 function onAction(a,action,value){if(action==="delete"&&a.step===10)a.deleted=!a.deleted;if(action==="answer"&&a.step===12&&"ABCD".includes(value))a.answer=value}
 window.StorageLessons=window.StorageLessons||{};
-window.StorageLessons[id]={id,title:"Persistent storage · PV, PVC and StorageClass",steps,notes,teaching,initial:()=>({step:0,deleted:false,answer:""}),render,controls,onAction};
+window.StorageLessons[id]={id,title:"Persistent storage · PV, PVC and StorageClass",steps,notes,teaching,yaml,initial:()=>({step:0,deleted:false,answer:""}),render,controls,onAction};
 })(window);

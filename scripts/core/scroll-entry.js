@@ -1,0 +1,1 @@
+(()=>{"use strict";document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".stage .top");if(!t)return;const a=document.createElement("a");a.className="topic-scroll-entry";a.href="pv-pvc-scroll.html";a.target="_top";a.textContent="Scroll lesson";t.append(a)})})();
