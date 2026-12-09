@@ -129,3 +129,26 @@
 .provider-visual{flex:1;min-height:0}
 .provider-visual svg{display:block;width:100%;height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .provider-caption{color:#58677a;font-size:21px;line-height:1.25;margin:0!important;min-height:52px}
+
+/* Native scroll fragments control a persistent SVG camera; no browser/page zoom. */
+.provision-focus-section .story-kicker{display:none}
+.provision-focus-section .provision-focus-body{height:688px;gap:0}
+.provision-focus-story{display:flex;flex-direction:column;height:100%;gap:10px}
+.provision-focus-title{font-size:37px;line-height:1.13;font-weight:700;letter-spacing:-.02em;color:#172538;margin:0!important;min-height:44px}
+.provision-focus-stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.provision-focus-graph{position:absolute;inset:0}
+.provision-focus-graph svg{display:block;width:100%;height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.provision-camera{transform-origin:0 0;transition:transform 620ms cubic-bezier(.22,.8,.25,1)}
+.provision-node,.provision-edge{transition:opacity 280ms ease}
+.provision-focus-detail{position:absolute;left:45%;right:1%;top:1%;bottom:1%;display:flex;flex-direction:column;justify-content:center;gap:12px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 200ms ease,visibility 200ms}
+.is-focused .provision-focus-detail{opacity:1;visibility:visible;pointer-events:auto}
+.provision-focus-detail .focus-code{width:100%;height:100%;max-height:510px;padding-right:0}
+.provision-focus-detail .linked-grid{height:100%;gap:0}
+.provision-focus-detail .code-window{height:100%;overflow:hidden}
+.provision-focus-detail .code-lines{padding:10px 12px!important}
+.provision-focus-detail h3{font-size:30px;font-weight:700;margin:0 0 12px!important;color:#1d3fae}
+.provision-operation{padding:14px 18px;border:1px solid #d5deeb;border-radius:8px;background:#f7f8fa;display:flex;flex-direction:column;gap:5px}
+.provision-operation span{font-size:18px;color:#58677a}.provision-operation strong{font-size:25px;color:#172538}
+.provision-focus-caption{font-size:21px;line-height:1.25;color:#58677a;margin:0!important;min-height:52px}
+.provision-focus-story.no-motion .provision-camera,.provision-focus-story.no-motion .provision-node,.provision-focus-story.no-motion .provision-edge,.provision-focus-story.no-motion .provision-focus-detail{transition:none!important}
+@media(prefers-reduced-motion:reduce){.provision-camera,.provision-node,.provision-edge,.provision-focus-detail{transition:none!important}}
