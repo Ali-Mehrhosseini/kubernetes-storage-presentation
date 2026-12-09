@@ -81,3 +81,9 @@
 .cluster-caption{font-size:19px;min-height:30px;line-height:1.25;color:#58677a}
 .cluster-next-concept{position:absolute;right:0;top:5px;font-size:17px;font-weight:650;color:#166534}
 .cluster-next-concept[hidden]{display:none}
+
+/* Two-worker cinematic opening: shared Longhorn geometry and an illustrative data area. */
+.cluster-opening .cluster-body{height:688px}
+.cluster-canvas [data-filled-block]{transition:opacity 160ms ease-out}
+.cluster-canvas [data-shard]{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.cluster-canvas [data-filled-block]{transition:none!important}}
