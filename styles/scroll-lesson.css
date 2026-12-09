@@ -45,3 +45,25 @@
 .file-saved{fill:#12473d;stroke:#48dc9a;stroke-width:1.5}.file-lost{fill:#3b3038;stroke:#ba7781;stroke-width:1.5;stroke-dasharray:5 4}
 .cluster-object:has(.file-saved){color:#a4ffd0;fill:#a4ffd0}.cluster-object:has(.file-lost){color:#ffb5bd;fill:#ffb5bd}
 @media(prefers-reduced-motion:reduce){.cluster-object{transition:none!important}}
+
+/* v5: light Longhorn-style presentation; keep the entire deck light. */
+.scroll-lesson{color-scheme:light;background:#fff;color:#172538;--surface:#fff;--surface-muted:#f1f4f8;--ink:#172538;--muted:#58677a;--border:#dce2eb;--brand:#326ce5;--focus:#326ce5}
+.scroll-toolbar{background:#fff;border-bottom-color:#dce2eb}
+.scroll-lesson[data-scroll-mode=scroll] .scroll-toolbar{border-bottom-color:#dce2eb}
+.scroll-toolbar button,.scroll-toolbar a,.story-actions button,.phase-controls button{background:#fff;color:#24374f;border-color:#d5deeb}
+.scroll-toolbar button:hover:not(:disabled),.scroll-toolbar a:hover,.phase-controls button:hover{background:#edf3ff;border-color:#9bb8f4}
+.scroll-toolbar :focus-visible,.story-actions :focus-visible,.phase-controls button:focus-visible{outline-color:#326ce5}
+.scroll-toolbar .scroll-brand strong::after{background:#326ce5}
+.scroll-viewport .reveal{color:#172538;background:#fff}
+.lesson-scroll-section,.story-title,.cluster-story{color:#172538}
+.story-kicker,.story-caption,.phase-caption,.phase-status,.comparison-note,.cluster-caption{color:#58677a}
+.phase-controls button[aria-pressed=true],.story-actions button[aria-pressed=true]{color:#1d3fae;background:#e9f0ff;border-color:#326ce5}
+.code-window{background:#f8fafc;border-color:#d5deeb}.code-window.focused{border-color:#326ce5}
+.code-title{background:#e8eef5;color:#48586d}.code-dots{color:#8493a7}
+.code-lines,.code-value,.code-field{color:#71389b}.code-key{color:#2559b3}
+.code-field.highlight{color:#1d3fae;background:#e9f0ff;outline-color:#326ce5}
+.resource-node{background:#f8fafc;color:#58677a;border-color:#d5deeb}.resource-node.active{background:#e9f0ff;color:#1d3fae;border-color:#326ce5}
+.story-table td,.story-table th{border-bottom-color:#dce2eb}.story-table th{background:#e9f0ff;color:#1d3fae}.story-table tr:nth-child(even){background:#f4f6f9}
+.cluster-opening .cluster-body{height:680px}.cluster-headline{font-size:38px;line-height:1.15;min-height:50px;color:#172538}
+.cluster-canvas{fill:#172538}.cluster-caption{font-size:22px;line-height:1.35;min-height:62px}
+.cluster-canvas .connector-payload{pointer-events:none}

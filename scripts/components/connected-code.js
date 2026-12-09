@@ -10,13 +10,13 @@ for(const f of fields){if(f.start<p)throw Error("Invalid field "+f.id);syntax(li
 root.setFocus=(focus)=>{links=focus.links||[];const selected=new Set([...(focus.highlight||[]),...links.flatMap(l=>[l.from,l.to])]);for(const [k,t] of targets){t.span.classList.toggle("highlight",selected.has(k))}for(const panel of panels.values()){panel.classList.toggle("focused",Array.from(selected).some(k=>targets.get(k)?.panel===panel))}root.redrawLinks()};
 root.redrawLinks=()=>{if(!root.isConnected||!root.offsetWidth||!root.offsetHeight)return;const r=root.getBoundingClientRect(),sx=r.width/root.offsetWidth,sy=r.height/root.offsetHeight;if(!sx||!sy)return;
 const rect=e=>{const b=e.getBoundingClientRect();return {left:(b.left-r.left)/sx,right:(b.right-r.left)/sx,top:(b.top-r.top)/sy,bottom:(b.bottom-r.top)/sy,cy:(b.top+b.bottom-2*r.top)/(2*sy)}};
-svg.setAttribute("viewBox","0 0 "+root.offsetWidth+" "+root.offsetHeight);svg.innerHTML="<defs>"+window.StorageArchitecture.connector.arrowMarker(id,"#22d3ee")+"</defs>";
+svg.setAttribute("viewBox","0 0 "+root.offsetWidth+" "+root.offsetHeight);svg.innerHTML="<defs>"+window.StorageArchitecture.connector.arrowMarker(id,"#326ce5")+"</defs>";
 for(const [i,l] of links.entries()){const a=targets.get(l.from),b=targets.get(l.to);if(!a||!b)throw Error("Invalid link");const p=rect(a.span),q=rect(b.span),ap=rect(a.panel),bp=rect(b.panel),lane=rect(grid).bottom+12+i*9;let d;
 // Exit after the last visible token; approach the target's right edge.
 // No data-path animation: these connectors represent matching or references.
 if(a.panel===b.panel)d=`M${p.right+5} ${p.cy}H${ap.right+10}V${q.cy}H${q.right+5}`;
 else d=`M${p.right+5} ${p.cy}H${ap.right+10}V${lane}H${bp.right+10}V${q.cy}H${q.right+5}`;
-const path=document.createElementNS(ns,"path");for(const [k,v] of Object.entries({d,fill:"none",stroke:"#22d3ee","stroke-width":"2","stroke-dasharray":"6 5","marker-end":"url(#"+id+")"}))path.setAttribute(k,v);path.dataset.link=l.from+"--"+l.to;svg.append(path)}
+const path=document.createElementNS(ns,"path");for(const [k,v] of Object.entries({d,fill:"none",stroke:"#326ce5","stroke-width":"2","stroke-dasharray":"6 5","marker-end":"url(#"+id+")"}))path.setAttribute(k,v);path.dataset.link=l.from+"--"+l.to;svg.append(path)}
 };root.setFocus(model);return root}
 window.ConnectedCodePanels={create};
 })(window);

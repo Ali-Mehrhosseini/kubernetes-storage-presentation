@@ -51,7 +51,7 @@ const params=new URLSearchParams(location.search),initialView=params.get("view")
 deck=new Reveal(root,{embedded:true,view:initialView,scrollProgress:true,scrollLayout:"full",scrollSnap:false,scrollActivationWidth:0,width:1280,height:720,margin:.025,center:false,controls:false,progress:false,slideNumber:false,hash:false,transition:"fade",keyboard:true,touch:true,fragments:true});
 function sync(){frame=0;const slide=deck.getCurrentSlide(),i=records.findIndex(r=>r.s===slide);if(i>=0)current=i;const rec=records[current];setPhase(rec,getPhase(rec.s));const offset=records.slice(0,current).reduce((n,r)=>n+r.count,0),total=records.reduce((n,r)=>n+r.count,0),step=offset+rec.phase+1;
  counter.textContent=step+" / "+total;header.querySelector("[data-nav=prev]").disabled=step===1;header.querySelector("[data-nav=next]").disabled=step===total;toggle.textContent=deck.isScrollView()?"Slide view":"Scroll view";toggle.setAttribute("aria-pressed",String(deck.isScrollView()));document.body.dataset.scrollMode=deck.isScrollView()?"scroll":"slide";
- records.forEach(r=>{if(r!==rec)r.s.querySelector(".cluster-story")?.stopMotion();const svg=r.s.querySelector(".story-diagram svg");if(svg?.pauseAnimations){if(r===rec&&!reduce())svg.unpauseAnimations();else svg.pauseAnimations()}});
+ records.forEach(r=>{r.s.querySelector(".cluster-story")?.setActive(r===rec);const svg=r.s.querySelector(".story-diagram svg");if(svg?.pauseAnimations){if(r===rec&&!reduce())svg.unpauseAnimations();else svg.pauseAnimations()}});
  rec.s.querySelector(".linked-code")?.redrawLinks();
 }
 function queueSync(){if(!frame)frame=requestAnimationFrame(sync)}
