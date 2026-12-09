@@ -4,7 +4,7 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 const records=[];let deck=null,frame=0,current=0,ready=false;
 const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const button=(txt,fn)=>{const b=el("button","",txt);b.type="button";b.addEventListener("click",e=>{e.stopPropagation();fn()});return b};
-const phaseCount=p=>p.id==="why"?window.ClusterOpeningStory.phases.length:p.kind==="code"?p.stages.length:p.kind==="table"?2:p.indices.length>1?p.indices.length:({0:2,1:3,10:3,11:2,12:2}[p.indices[0]]||1);
+const phaseCount=p=>p.id==="why"?window.ClusterOpeningStory.phases.length:p.kind==="progressive-static"?story.staticPhases.length:p.kind==="code"?p.stages.length:p.kind==="table"?2:p.indices.length>1?p.indices.length:({0:2,1:3,10:3,11:2,12:2}[p.indices[0]]||1);
 function section(p,topic,title,body,count,apply){
  const s=el("section","lesson-scroll-section");s.dataset.stage=p.id;s.dataset.phase="0";s.dataset.phases=String(count);s.append(el("div","story-kicker",topic));if(title)s.append(el("h2","story-title",title));else s.classList.add("diagram-section");s.append(body);
  // Native Reveal scroll fragments create sticky scroll intervals; they are semantic
@@ -45,14 +45,47 @@ function code(p){const models=p.stages.map(id=>stages.get(id)),body=el("div","st
  const nodes=models[0].nodes.map(([title,sub])=>{const n=el("div","resource-node");n.append(el("strong","",title),el("span","",sub));lane.append(n);return n});
  rec=section(p,p.group==="static"?"Static provisioning · existing disk · historical example":"Dynamic provisioning · Longhorn",p.title,body,models.length,i=>{const s=models[i];controls.update(i);nodes.forEach((n,j)=>{n.classList.toggle("active",s.active.includes(j));n.querySelector("span").textContent=s.nodes[j][1];n.classList.toggle("pending",p.group==="static"?(j===2&&i===0||j===3&&i<3):(j===2&&i===0||j===3&&i<2))});caption.textContent=s.caption;panel.setFocus(s);requestAnimationFrame(()=>panel.redrawLinks())});setPhase(rec,0);
 }
+function progressiveStatic(p){
+ const models=story.staticPhases,body=el("div","story-body progressive-body"),codeHost=el("div","progressive-code-host"),architecture=el("div","static-architecture"),note=el("div","phase-caption"),status=el("div","static-source-note","Historical GCE example · assumes compatible storage classes and an existing disk");
+ body.append(codeHost,architecture,note,status);
+ let rec,panel=null,previousFiles="",previousPhase=-1;
+ const esc=A.escape,blue="#326ce5",green="#16a34a",gray="#94a3b8",ink="#20252c";
+ function arch(m,animate){
+  const nodes=[["longhorn.disk","Existing disk","pd-disk"],["k8s.pv","PV · pv-vol1",m.bound?"Bound":"Available"],["k8s.pvc","PVC · myclaim",m.bound?"Bound":"Pending"],["k8s.pod","Pod",m.mounted?"Mounted · /opt":"Created"]],xs=[12,316,620,924],w=260;
+  let markup='<svg viewBox="0 0 1200 128" role="img" aria-label="Static provisioning resource lifecycle"><defs>'+A.connector.arrowMarker("static-arch-blue",blue)+A.connector.arrowMarker("static-arch-green",green)+'</defs>';
+  for(let i=0;i<m.created;i++){
+   const [type,title,sub]=nodes[i],x=xs[i],bound=m.bound&&(i===1||i===2),color=bound?green:i===0?gray:blue,fill=bound?"#d7fae4":i===0?"#e2e6ec":"#dbe7fb";
+   markup+='<g data-static-resource="'+i+'"><rect x="'+x+'" y="19" width="'+w+'" height="94" rx="12" fill="'+fill+'" stroke="'+color+'" stroke-width="2.5"/>'+A.labelBlock({x,y:19,w,h:94,padX:12,padY:6,gap:12,iconSize:34,icon:(ix,iy,z)=>A.image(type,ix,iy,z,"../../"),rows:[{text:title,size:23,min:19,color:ink,weight:700},{text:sub,size:20,min:17,color:bound?"#166534":ink,weight:500}]})+'</g>';
+  }
+  for(const [i,on,isBinding] of [[0,m.created>=2,false],[1,m.bound,true],[2,m.created>=4,false]]){
+   if(!on)continue;const color=isBinding?green:blue,path="M"+(xs[i]+w)+" 66H"+xs[i+1];
+   // A link here represents a resource association, not data traffic.
+   markup+='<path data-resource-link="'+i+'" d="'+path+'" stroke="'+color+'" stroke-width="3.2" fill="none"'+A.connector.wireAttrs(path)+' marker-end="url(#static-arch-'+(isBinding?"green":"blue")+')"/>';
+  }
+  markup+="</svg>";architecture.innerHTML=markup;
+  const svg=architecture.querySelector("svg");A.layoutLabels(svg);
+  if(animate){const before=previousPhase>=0?models[previousPhase]:null;for(const e of svg.querySelectorAll("[data-static-resource]"))if(!before||Number(e.dataset.staticResource)>=before.created)e.animate([{opacity:0,translate:"0 10px"},{opacity:1,translate:"0 0"}],{duration:420,easing:"ease-out"});
+   if(m.bound&&!before?.bound){for(const e of svg.querySelectorAll('[data-static-resource="1"],[data-static-resource="2"],[data-resource-link="1"]'))e.animate([{opacity:.25},{opacity:1}],{duration:500,easing:"ease-out"})}}
+ }
+ function render(i){const m=models[i],animate=previousPhase>=0&&!reduce()&&deck?.getCurrentSlide()===rec.s;
+  const files=story.files.static.filter(f=>m.files.includes(f.id)).map(f=>({...f,weight:f.id==="pod"?1.5:1})),key=m.files.join(",");
+  rec.s.querySelector(".story-title").textContent=m.title;
+  if(key!==previousFiles){const old=previousFiles.split(",");panel=window.ConnectedCodePanels.create({...m,files});panel.classList.add("progressive-code");panel.dataset.fileCount=String(files.length);codeHost.replaceChildren(panel);previousFiles=key;
+   panel.fitCode();panel.redrawLinks();
+   if(animate)for(const e of panel.querySelectorAll(".code-window"))if(!old.includes(e.dataset.file))e.animate([{opacity:0,translate:"0 12px"},{opacity:1,translate:"0 0"}],{duration:420,easing:"ease-out"});
+  }else{panel.fitCode();panel.setFocus(m)}
+  note.textContent=m.caption;arch(m,animate);previousPhase=i;rec.s.dataset.bound=String(m.bound);rec.s.dataset.mounted=String(m.mounted);requestAnimationFrame(()=>{panel.fitCode();panel.redrawLinks()});
+ }
+ rec=section(p,"Static provisioning",models[0].title,body,models.length,render);rec.s.classList.add("progressive-static");setPhase(rec,0);
+}
 function table(p){const s=stages.get(p.stage),body=el("div","story-body comparison"),t=el("table","story-table"),head=el("thead"),tr=el("tr");s.headers.forEach(h=>tr.append(el("th","",h)));head.append(tr);t.append(head);const tbody=el("tbody"),rows=s.rows.map(row=>{const r=el("tr");row.forEach(c=>r.append(el("td","",c)));tbody.append(r);return r});t.append(tbody);const note=el("p","comparison-note",s.caption);let rec;const controls=phasebar(["What changes","What stays the same"],i=>moveTo(rec,i));body.append(controls.bar,t,note);rec=section(p,s.topic,s.title,body,2,n=>{controls.update(n);rows.forEach((r,i)=>r.classList.toggle("row-quiet",n===0?i>=2:i<2))});setPhase(rec,0)}
-for(const p of story.designPlan){if(p.id==="why")opening(p);else if(p.kind==="original")original(p);else if(p.kind==="code")code(p);else table(p)}
+for(const p of story.designPlan){if(p.id==="why")opening(p);else if(p.kind==="original")original(p);else if(p.kind==="progressive-static")progressiveStatic(p);else if(p.kind==="code")code(p);else table(p)}
 const params=new URLSearchParams(location.search),initialView=params.get("view")==="slide"?"slide":"scroll";
 deck=new Reveal(root,{embedded:true,view:initialView,scrollProgress:true,scrollLayout:"full",scrollSnap:false,scrollActivationWidth:0,width:1280,height:720,margin:.025,center:false,controls:false,progress:false,slideNumber:false,hash:false,transition:"fade",keyboard:true,touch:true,fragments:true});
 function sync(){frame=0;const slide=deck.getCurrentSlide(),i=records.findIndex(r=>r.s===slide);if(i>=0)current=i;const rec=records[current];setPhase(rec,getPhase(rec.s));const offset=records.slice(0,current).reduce((n,r)=>n+r.count,0),total=records.reduce((n,r)=>n+r.count,0),step=offset+rec.phase+1;
  counter.textContent=step+" / "+total;header.querySelector("[data-nav=prev]").disabled=step===1;header.querySelector("[data-nav=next]").disabled=step===total;toggle.textContent=deck.isScrollView()?"Slide view":"Scroll view";toggle.setAttribute("aria-pressed",String(deck.isScrollView()));document.body.dataset.scrollMode=deck.isScrollView()?"scroll":"slide";
  records.forEach(r=>{r.s.querySelector(".cluster-story")?.setActive(r===rec);const svg=r.s.querySelector(".story-diagram svg");if(svg?.pauseAnimations){if(r===rec&&!reduce())svg.unpauseAnimations();else svg.pauseAnimations()}});
- rec.s.querySelector(".linked-code")?.redrawLinks();
+ const linked=rec.s.querySelector(".linked-code");linked?.fitCode();linked?.redrawLinks();const architecture=rec.s.querySelector(".static-architecture svg");if(architecture)A.layoutLabels(architecture);
  rec.s.querySelector(".cluster-story")?.refreshLayout();
 }
 function queueSync(){if(!frame)frame=requestAnimationFrame(sync)}

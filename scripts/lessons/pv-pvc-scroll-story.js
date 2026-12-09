@@ -676,3 +676,273 @@ window.PVScrollStory.designPlan=[
     ]
   }
 ];
+
+window.PVScrollStory.files.static=[
+  {
+    "id": "pv",
+    "name": "pv-definition.yaml",
+    "weight": 1,
+    "lines": [
+      "apiVersion: v1",
+      "kind: PersistentVolume",
+      "metadata:",
+      "  name: pv-vol1",
+      "spec:",
+      "  accessModes:",
+      "    - ReadWriteOnce",
+      "  capacity:",
+      "    storage: 500Mi",
+      "  gcePersistentDisk:",
+      "    pdName: pd-disk",
+      "    fsType: ext4"
+    ],
+    "fields": [
+      {
+        "id": "pv-mode",
+        "line": 6,
+        "token": "ReadWriteOnce"
+      },
+      {
+        "id": "pv-size",
+        "line": 8,
+        "token": "500Mi"
+      },
+      {
+        "id": "disk",
+        "line": 10,
+        "token": "pd-disk"
+      },
+      {
+        "id": "pv-name",
+        "line": 3,
+        "token": "pv-vol1"
+      },
+      {
+        "id": "fs-type",
+        "line": 11,
+        "token": "ext4"
+      }
+    ]
+  },
+  {
+    "id": "pvc",
+    "name": "pvc-definition.yaml",
+    "weight": 1,
+    "lines": [
+      "apiVersion: v1",
+      "kind: PersistentVolumeClaim",
+      "metadata:",
+      "  name: myclaim",
+      "spec:",
+      "  accessModes:",
+      "    - ReadWriteOnce",
+      "  resources:",
+      "    requests:",
+      "      storage: 500Mi"
+    ],
+    "fields": [
+      {
+        "id": "claim",
+        "line": 3,
+        "token": "myclaim"
+      },
+      {
+        "id": "claim-mode",
+        "line": 6,
+        "token": "ReadWriteOnce"
+      },
+      {
+        "id": "claim-size",
+        "line": 9,
+        "token": "500Mi"
+      }
+    ]
+  },
+  {
+    "id": "pod",
+    "name": "pod-definition.yaml",
+    "weight": 1.55,
+    "lines": [
+      "apiVersion: v1",
+      "kind: Pod",
+      "metadata:",
+      "  name: random-number-generator",
+      "spec:",
+      "  containers:",
+      "    - image: alpine",
+      "      name: alpine",
+      "      command: [\"/bin/sh\",\"-c\"]",
+      "      args: [\"shuf -i 0-100 -n 1 >> /opt/number.out;\"]",
+      "      volumeMounts:",
+      "        - mountPath: /opt",
+      "          name: data-volume",
+      "  volumes:",
+      "    - name: data-volume",
+      "      persistentVolumeClaim:",
+      "        claimName: myclaim"
+    ],
+    "fields": [
+      {
+        "id": "pod-claim",
+        "line": 16,
+        "token": "myclaim"
+      },
+      {
+        "id": "mount",
+        "line": 11,
+        "token": "/opt"
+      },
+      {
+        "id": "static-mount-name",
+        "line": 12,
+        "token": "data-volume"
+      },
+      {
+        "id": "static-volume-name",
+        "line": 14,
+        "token": "data-volume"
+      }
+    ]
+  }
+];
+window.PVScrollStory.staticPhases=[
+  {
+    "title": "Register an existing disk as a PersistentVolume",
+    "files": [
+      "pv"
+    ],
+    "highlight": [
+      "pv-name",
+      "disk",
+      "pv-size",
+      "fs-type"
+    ],
+    "links": [],
+    "created": 2,
+    "bound": false,
+    "mounted": false,
+    "caption": "The administrator creates the PV for an existing 500Mi disk."
+  },
+  {
+    "title": "Create a PersistentVolumeClaim",
+    "files": [
+      "pv",
+      "pvc"
+    ],
+    "highlight": [
+      "claim",
+      "claim-mode",
+      "claim-size"
+    ],
+    "links": [],
+    "created": 3,
+    "bound": false,
+    "mounted": false,
+    "caption": "The claim requests 500Mi and ReadWriteOnce; it is Pending until bound."
+  },
+  {
+    "title": "Match the access mode",
+    "files": [
+      "pv",
+      "pvc"
+    ],
+    "highlight": [],
+    "links": [
+      {
+        "from": "pv-mode",
+        "to": "claim-mode",
+        "kind": "match"
+      }
+    ],
+    "created": 3,
+    "bound": false,
+    "mounted": false,
+    "caption": "The volume must support the requested access mode."
+  },
+  {
+    "title": "Match the requested capacity",
+    "files": [
+      "pv",
+      "pvc"
+    ],
+    "highlight": [],
+    "links": [
+      {
+        "from": "pv-size",
+        "to": "claim-size",
+        "kind": "match"
+      }
+    ],
+    "created": 3,
+    "bound": false,
+    "mounted": false,
+    "caption": "Available capacity must be at least the requested capacity."
+  },
+  {
+    "title": "Kubernetes binds the PV and PVC",
+    "files": [
+      "pv",
+      "pvc"
+    ],
+    "highlight": [
+      "pv-name",
+      "claim"
+    ],
+    "links": [
+      {
+        "from": "pv-mode",
+        "to": "claim-mode",
+        "kind": "match"
+      },
+      {
+        "from": "pv-size",
+        "to": "claim-size",
+        "kind": "match"
+      }
+    ],
+    "created": 3,
+    "bound": true,
+    "mounted": false,
+    "caption": "With compatible class and other requirements satisfied, both resources become Bound."
+  },
+  {
+    "title": "Create a Pod that references the bound claim",
+    "files": [
+      "pvc",
+      "pod"
+    ],
+    "highlight": [],
+    "links": [
+      {
+        "from": "claim",
+        "to": "pod-claim",
+        "kind": "reference"
+      }
+    ],
+    "created": 4,
+    "bound": true,
+    "mounted": false,
+    "caption": "The Pod references myclaim, not the physical disk directly."
+  },
+  {
+    "title": "Mount the volume at /opt",
+    "files": [
+      "pod"
+    ],
+    "highlight": [
+      "mount"
+    ],
+    "links": [
+      {
+        "from": "static-volume-name",
+        "to": "static-mount-name",
+        "kind": "reference"
+      }
+    ],
+    "created": 4,
+    "bound": true,
+    "mounted": true,
+    "caption": "The container can write to the mounted storage at /opt."
+  }
+];
+window.PVScrollStory.designPlan.find(p=>p.id==='static-yaml').kind='progressive-static';
