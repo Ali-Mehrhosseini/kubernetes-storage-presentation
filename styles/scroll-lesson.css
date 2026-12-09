@@ -67,3 +67,9 @@
 .cluster-opening .cluster-body{height:680px}.cluster-headline{font-size:38px;line-height:1.15;min-height:50px;color:#172538}
 .cluster-canvas{fill:#172538}.cluster-caption{font-size:22px;line-height:1.35;min-height:62px}
 .cluster-canvas .connector-payload{pointer-events:none}
+
+/* Proportional opening scene: full-height stable workers, substantial disk cards. */
+.cluster-opening .cluster-body{height:688px}
+.cluster-story{gap:7px}.cluster-headline{font-size:37px;min-height:48px;margin:2px 0 0!important}
+.cluster-caption{font-size:22px;min-height:54px;margin:0!important}
+.cluster-canvas{--scene-ink:#172538;--scene-muted:#58677a;--scene-surface:#fff}
