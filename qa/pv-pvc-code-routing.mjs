@@ -15,7 +15,7 @@ try{for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
  await page.goto(origin+"/slides/kubernetes/pv-pvc-scroll.html");
  await page.waitForFunction(()=>document.body.dataset.ready==="true");
  const plan=await page.evaluate(()=>[...document.querySelectorAll("section[data-stage]")].map(s=>({id:s.dataset.stage,count:Number(s.dataset.phases)})));
- assert.equal(plan.length,9);assert.equal(plan.reduce((n,p)=>n+p.count,0),35);
+ assert.equal(plan.length,10);assert.equal(plan.reduce((n,p)=>n+p.count,0),41);
  const go=async(id,phase)=>{
   await page.evaluate(({id,phase})=>{const sections=[...document.querySelectorAll("section[data-stage]")],index=sections.findIndex(s=>s.dataset.stage===id),v=StorageScrollDeck.getViewportElement(),total=sections.reduce((n,s)=>n+Number(s.dataset.phases),0),offset=sections.slice(0,index).reduce((n,s)=>n+Number(s.dataset.phases),0);v.scrollTop=Math.max(0,Math.min(v.scrollHeight-v.clientHeight,(offset+phase+.5)/total*v.scrollHeight-v.clientHeight/2))},{id,phase});
   await page.waitForFunction(({id,phase})=>StorageScrollDeck.getCurrentSlide()?.dataset.stage===id&&StorageScrollDeck.getCurrentSlide()?.dataset.phase===String(phase),{id,phase});
