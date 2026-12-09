@@ -15,7 +15,7 @@ try{for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
  await page.goto(origin+"/slides/kubernetes/pv-pvc-scroll.html");
  await page.waitForFunction(()=>document.body.dataset.ready==="true");
  const plan=await page.evaluate(()=>[...document.querySelectorAll("section[data-stage]")].map(s=>({id:s.dataset.stage,count:Number(s.dataset.phases)})));
- assert.equal(plan.length,9);assert.equal(plan.reduce((n,p)=>n+p.count,0),34);
+ assert.equal(plan.length,9);assert.equal(plan.reduce((n,p)=>n+p.count,0),35);
  const go=async(id,phase)=>{
   await page.evaluate(({id,phase})=>{const sections=[...document.querySelectorAll("section[data-stage]")],index=sections.findIndex(s=>s.dataset.stage===id),v=StorageScrollDeck.getViewportElement(),total=sections.reduce((n,s)=>n+Number(s.dataset.phases),0),offset=sections.slice(0,index).reduce((n,s)=>n+Number(s.dataset.phases),0);v.scrollTop=Math.max(0,Math.min(v.scrollHeight-v.clientHeight,(offset+phase+.5)/total*v.scrollHeight-v.clientHeight/2))},{id,phase});
   await page.waitForFunction(({id,phase})=>StorageScrollDeck.getCurrentSlide()?.dataset.stage===id&&StorageScrollDeck.getCurrentSlide()?.dataset.phase===String(phase),{id,phase});
@@ -37,10 +37,10 @@ try{for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
  await go("why",0);assert.equal(await page.locator(".cluster-story").getAttribute("data-write-running"),"true");
  await page.mouse.move(viewport.width/2,viewport.height/2);const delta=await page.evaluate(()=>StorageScrollDeck.getViewportElement().clientHeight);await page.mouse.wheel(0,delta);await page.waitForFunction(()=>StorageScrollDeck.getCurrentSlide()?.dataset.stage==="why"&&StorageScrollDeck.getCurrentSlide()?.dataset.phase==="1");
  for(const p of plan){for(let i=0;i<p.count;i++){await go(p.id,i);const section=page.locator('section[data-stage="'+p.id+'"]');if(p.id==="why"){assert.equal(await section.locator("[data-worker]").count(),2);const shown=async id=>await section.locator('[data-cluster-object="'+id+'"]').getAttribute("data-shown");assert.equal(await shown("original-pod"),String(i<2));assert.equal(await section.locator("[data-existing-data]").count(),8);assert.equal(await section.locator("[data-order-id]").count(),6);assert.equal(await section.locator("[data-order-id=\"1042\"] text").textContent(),"1042");assert.equal(await shown("replacement-pod"),String(i>=3));assert.match(await section.locator('[data-cluster-object="original-pod"]').textContent(),/Database Pod/);assert.equal(await shown("maintenance"),String(i>=2));assert.equal(await shown("read"),String(i>=4));assert.doesNotMatch(await section.textContent(),/Pod-local data \(illustrative\)|Local data area|Local data on Worker/);}if(p.id==="static-yaml"){
-const expected=[["pv"],["pv","pvc"],["pv","pvc"],["pv","pvc"],["pv","pvc"],["pvc","pod"],["pod"]][i];
+const expected=[["pv"],["pv","pvc"],["pv","pvc"],["pv","pvc"],["pv","pvc"],["pvc","pod"],["pod"],["pv","pvc","pod"]][i];
 assert.deepEqual(await section.locator(".code-window").evaluateAll(els=>els.map(e=>e.dataset.file)),expected);
 assert.equal(await section.locator("[data-static-resource]").count(),i===0?2:i<5?3:4);
-assert.equal(await section.getAttribute("data-bound"),String(i>=4));assert.equal(await section.getAttribute("data-mounted"),String(i===6));
+assert.equal(await section.getAttribute("data-bound"),String(i>=4));assert.equal(await section.getAttribute("data-mounted"),String(i>=6));
 if(i===2)assert.equal(await section.locator('[data-link="pv-mode--claim-mode"]').count(),1);
 if(i===4)assert.equal(await section.locator('[data-resource-link="1"]').count(),1);
 if(i===5)assert.equal(await section.locator('[data-link="claim--pod-claim"]').count(),1);
@@ -49,6 +49,9 @@ await page.waitForTimeout(500);
 const visible=await section.locator(".code-window").evaluateAll(els=>els.map(e=>{const b=e.getBoundingClientRect(),lines=[...e.querySelectorAll(".code-line")],last=lines.at(-1).getBoundingClientRect();return {file:e.dataset.file,fit:e.dataset.codeFits,last:lines.at(-1).textContent,within:last.bottom<=b.bottom+1&&last.right<=b.right+1}}));
 assert.ok(visible.every(x=>x.fit==="true"&&x.within),"All YAML lines must be visible: "+JSON.stringify(visible));
 if(i>=5)assert.ok(visible.some(x=>x.file==="pod"&&x.last.includes("claimName: myclaim")));
+if(i===7){assert.equal(await section.locator("[data-link]").count(),4);assert.equal(await section.locator(".linked-code").getAttribute("data-route-fallback"),"false");}
+if(i===6){const len=Number(await section.locator("[data-link]").getAttribute("data-route-length"));assert.ok(len<220,"Same-file route must be local: "+len);}
+if(i>=2){const routes=await section.locator("[data-link]").evaluateAll(els=>els.map(e=>({id:e.dataset.link,length:Number(e.dataset.routeLength)})));console.log("Code routes",i,routes);}
 }if(p.id==="dynamic-yaml"&&i===3)assert.equal(await section.locator('[data-link="volume-name--mount-name"]').count(),1);if(p.id==="persistence"&&i===1)assert.match(await section.textContent(),/Deleted/);if(p.id==="persistence"&&i===2)assert.match(await section.textContent(),/Replacement Pod/);await page.waitForTimeout(p.id==="why"?1900:500);await page.screenshot({path:resolve(out,viewport.width+"-"+p.id+"-"+i+".png")})}}
  await go("why",5);await go("why",1);await page.waitForFunction(()=>document.querySelector(".cluster-story").dataset.filledBlocks==="6");assert.equal(await page.locator('[data-order-id="1042"]').getAttribute("data-order-state"),"available");await go("static-yaml",3);await go("static-yaml",0);assert.equal(await page.locator('section[data-stage="static-yaml"] [data-link]').count(),0);
  await go("static-yaml",2);await page.locator("[data-mode]").click();await page.waitForFunction(()=>!StorageScrollDeck.isScrollView()&&StorageScrollDeck.getCurrentSlide()?.dataset.phase==="2");

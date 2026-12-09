@@ -946,3 +946,5 @@ window.PVScrollStory.staticPhases=[
   }
 ];
 window.PVScrollStory.designPlan.find(p=>p.id==='static-yaml').kind='progressive-static';
+
+window.PVScrollStory.staticPhases.push({"title":"Static provisioning: the complete configuration","files":["pv","pvc","pod"],"highlight":["mount"],"links":[{"from":"pv-mode","to":"claim-mode","kind":"match"},{"from":"pv-size","to":"claim-size","kind":"match"},{"from":"claim","to":"pod-claim","kind":"reference"},{"from":"static-volume-name","to":"static-mount-name","kind":"reference"}],"created":4,"bound":true,"mounted":true,"caption":"The PV represents the disk, the PVC claims it, and the Pod mounts the claim at /opt."});
