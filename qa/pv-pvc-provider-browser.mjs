@@ -32,6 +32,13 @@ try{for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
   assert.equal(await scene.getAttribute("data-selected-provider"),i===5?"longhorn":"");
   const rows=await scene.locator("[data-provider-driver]").evaluateAll(els=>els.map(e=>e.dataset.providerDriver));
   assert.deepEqual(rows,["ebs.csi.aws.com","pd.csi.storage.gke.io","cinder.csi.openstack.org","rbd.csi.ceph.com","driver.longhorn.io"]);
+  const geometry=await scene.evaluate(root=>[...root.querySelectorAll('[data-provider-row][data-shown="true"]')].map(row=>{
+   const cards=[...row.children].filter(e=>e.tagName==="rect"),paths=[...row.querySelectorAll("[data-provider-link]")],labels=[...row.querySelectorAll("[data-label-block]")];
+   const arrows=paths.map((p,j)=>{const a=p.getPointAtLength(0),b=p.getPointAtLength(p.getTotalLength()),left=cards[j].getBBox(),right=cards[j+1].getBBox();return {length:p.getTotalLength(),startGap:a.x-left.x-left.width,endGap:right.x-b.x,centered:Math.abs(a.y-(left.y+left.height/2))<.1&&Math.abs(b.y-a.y)<.1,trim:p.style.strokeDasharray!==""}});
+   const textFits=labels.every((g,j)=>{const c=cards[j].getBBox(),icon=g.querySelector("[data-label-icon]").getBBox();return [...g.querySelectorAll("text")].every(t=>{const b=t.getBBox();return b.x>=icon.x+icon.width+8&&b.x+b.width<=c.x+c.width-6&&b.y>=c.y&&b.y+b.height<=c.y+c.height})});
+   return {arrows,textFits};
+  }));
+  assert.ok(geometry.every(g=>g.textFits&&g.arrows.length===2&&g.arrows.every(a=>a.centered&&a.trim&&a.startGap>=9&&a.endGap>=7&&a.length>=50)),JSON.stringify(geometry));
   await page.screenshot({path:resolve(out,viewport.width+"-providers-"+i+".png")});
  }
  await go("storage-providers",1);assert.equal(await page.locator('.provider-story [data-shown="true"]').count(),2);assert.equal(await page.locator('.provider-story [data-selected="true"]').count(),0);

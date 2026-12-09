@@ -94,7 +94,7 @@ function sync(){frame=0;const slide=deck.getCurrentSlide(),i=records.findIndex(r
  counter.textContent=step+" / "+total;header.querySelector("[data-nav=prev]").disabled=step===1;header.querySelector("[data-nav=next]").disabled=step===total;toggle.textContent=deck.isScrollView()?"Slide view":"Scroll view";toggle.setAttribute("aria-pressed",String(deck.isScrollView()));document.body.dataset.scrollMode=deck.isScrollView()?"scroll":"slide";
  records.forEach(r=>{r.s.querySelector(".cluster-story")?.setActive(r===rec);r.s.querySelector(".provider-story")?.setActive(r===rec);r.s.querySelector(".provision-focus-story")?.setActive(r===rec);const svg=r.s.querySelector(".story-diagram svg");if(svg?.pauseAnimations){if(r===rec&&!reduce())svg.unpauseAnimations();else svg.pauseAnimations()}});
  const linked=rec.s.querySelector(".linked-code");linked?.fitCode();linked?.redrawLinks();const architecture=rec.s.querySelector(".static-architecture svg");if(architecture)A.layoutLabels(architecture);
- rec.s.querySelector(".cluster-story")?.refreshLayout();rec.s.querySelector(".provision-focus-story")?.refreshLayout();
+ rec.s.querySelector(".cluster-story")?.refreshLayout();rec.s.querySelector(".provider-story")?.refreshLayout();rec.s.querySelector(".provision-focus-story")?.refreshLayout();
 }
 function queueSync(){if(!frame)frame=requestAnimationFrame(sync)}
 header.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!ready)return;if(b.dataset.nav)moveGlobal(b.dataset.nav==="next"?1:-1);if(b===toggle){const rec=records[current],n=rec.phase;deck.toggleScrollView();requestAnimationFrame(()=>{deck.layout();moveTo(rec,n)})}});
