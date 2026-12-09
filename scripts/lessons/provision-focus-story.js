@@ -14,20 +14,20 @@ const phases=[
  {title:"Dynamic provisioning — the complete architecture",focus:null,step:4,caption:"PVC requests → StorageClass configures → CSI provisions → PV binds → Pod mounts."}
 ];
 const nodes=[
- {id:"pvc",x:30,y:68,w:340,h:114,title:"PVC",sub:"shop-pvc · 10 GiB",icon:"k8s.pvc",color:blue,fill:"#dbe7fb",step:0},
- {id:"sc",x:430,y:68,w:340,h:114,title:"StorageClass",sub:"longhorn",icon:"k8s.storageclass",color:purple,fill:"#eee6fa",step:0},
- {id:"csi",x:830,y:68,w:340,h:114,title:"Longhorn CSI",sub:"Provisioner / driver",icon:"k8s.csi",color:purple,fill:"#eee6fa",step:2},
- {id:"pod",x:30,y:340,w:340,h:114,title:"Application Pod",sub:"shop · /data",icon:"k8s.pod",color:blue,fill:"#dbe7fb",step:4},
- {id:"pv",x:430,y:340,w:340,h:114,title:"PersistentVolume",sub:"10 GiB · Bound",icon:"k8s.pv",color:green,fill:"#d7fae4",step:3},
- {id:"volume",x:830,y:340,w:340,h:114,title:"Longhorn volume",sub:"10 GiB · 3 replicas",icon:"longhorn.volume",color:green,fill:"#d7fae4",step:2}
+ {id:"pvc",x:30,y:68,w:320,h:114,title:"PVC",sub:"shop-pvc · 10 GiB",icon:"k8s.pvc",color:blue,fill:"#dbe7fb",step:0},
+ {id:"sc",x:440,y:68,w:320,h:114,title:"StorageClass",sub:"longhorn",icon:"k8s.storageclass",color:purple,fill:"#eee6fa",step:0},
+ {id:"csi",x:850,y:68,w:320,h:114,title:"Longhorn CSI",sub:"Provisioner / driver",icon:"k8s.csi",color:purple,fill:"#eee6fa",step:2},
+ {id:"pod",x:30,y:340,w:320,h:114,title:"Application Pod",sub:"shop · /data",icon:"k8s.pod",color:blue,fill:"#dbe7fb",step:4},
+ {id:"pv",x:440,y:340,w:320,h:114,title:"PersistentVolume",sub:"10 GiB · Bound",icon:"k8s.pv",color:green,fill:"#d7fae4",step:3},
+ {id:"volume",x:850,y:340,w:320,h:114,title:"Longhorn volume",sub:"10 GiB · 3 replicas",icon:"longhorn.volume",color:green,fill:"#d7fae4",step:2}
 ];
 const edges=[
- {id:"select",d:"M370 125H426",label:"Selects",x:400,y:104,step:1},
- {id:"provisioner",d:"M770 125H826",label:"Driver",x:800,y:104,step:2},
- {id:"create",d:"M1000 182V336",label:"Creates",x:1000,y:252,step:2,vertical:true},
- {id:"bind",d:"M600 340V258H200V186",label:"Bound to claim",x:400,y:248,step:3,green:true},
- {id:"represents",d:"M770 397H826",label:"Represents",x:800,y:376,step:3,green:true},
- {id:"uses",d:"M200 340V186",label:"Uses PVC",x:200,y:300,step:4,vertical:true}
+ {id:"select",d:"M350 125H436",label:"Selects",x:395,y:104,step:1},
+ {id:"provisioner",d:"M760 125H846",label:"Driver",x:805,y:104,step:2},
+ {id:"create",d:"M1010 182V336",label:"Creates",x:1010,y:252,step:2,vertical:true},
+ {id:"bind",d:"M600 340V258H300V186",label:"Bound to claim",x:450,y:248,step:3,green:true},
+ {id:"represents",d:"M760 397H846",label:"Volume",x:805,y:376,step:3,green:true},
+ {id:"uses",d:"M145 340V186",label:"Uses PVC",x:145,y:300,step:4,vertical:true}
 ];
 let serial=0;
 function create(files){
