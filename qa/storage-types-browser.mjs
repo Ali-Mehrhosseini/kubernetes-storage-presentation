@@ -39,6 +39,7 @@ try{
    assert.equal(audit.footerInside,true,"footer clipped");
    assert.equal(audit.buttonHit,true,"next step blocked");
    if([2,4,6,9].includes(i))assert.ok(audit.motion>0,"Expected real operational motion");
+   if([2,4,6,9].includes(i)){const sample=()=>page.evaluate(()=>{const s=document.querySelector(".labdiagram svg.diagram");return {time:s.getCurrentTime(),positions:[...s.querySelectorAll(".connector-payload")].map(e=>{const m=e.getCTM();return [m.e,m.f]})}});const a=await sample();await page.waitForTimeout(260);const b=await sample();assert.ok(b.time>a.time&&JSON.stringify(a.positions)!==JSON.stringify(b.positions),"Actual packet motion stage "+i);}
    if(i===2){
     await page.getByRole("button",{name:"Reset",exact:true}).click();
     assert.equal(await page.locator('[data-block="3"][data-updated="true"]').count(),0);
@@ -59,7 +60,7 @@ try{
     for(const mode of ["Block","File","Object"]){
      await page.getByRole("button",{name:mode,exact:true}).click();
      await page.getByRole("button",{name:"Update data",exact:true}).click();
-     assert.equal(await page.locator('[data-updated="true"]').count(),mode==="Object"?8:1);
+     assert.equal(await page.locator('[data-updated="true"]').count(),mode==="Object"?8:1);assert.equal(await page.locator('[data-block="3"][data-value="D′"]').count(),1);await page.screenshot({path:resolve(out,theme+"-comparison-"+mode+".png")});
     }
    }
    await page.screenshot({path:resolve(out,theme+"-stage-"+i+".png")});

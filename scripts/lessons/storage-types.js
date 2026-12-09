@@ -50,15 +50,48 @@ function cells(x,y,w,h,values,c,updated=false,whole=false){
 function folder(x,y,w,h,name,active=false){return '<path d="M'+x+' '+(y+12)+' V'+y+' H'+(x+w*.38)+' L'+(x+w*.48)+' '+(y+12)+' H'+(x+w)+' V'+(y+h)+' H'+x+' Z" fill="'+tint(active?ok:gold)+'" stroke="'+(active?ok:gold)+'" stroke-width="'+(active?3.2:2.5)+'"/>'+T(x+w/2,y+h*.68,name,23,ink,650)}
 function obj(x,y,w,h,name,size,active=false){const c=active?ok:green;return R(x,y,w,h,c,tint(c),active?3.2:2.5)+iconGlyph("file",x+w/2-22,y+17,44,c)+T(x+w/2,y+97,name,23,ink,650)+T(x+w/2,y+126,size,20,muted)+T(x+w/2,y+154,"Metadata",18,c,650)}
 
-function overview(){let q="";const xs=[20,420,820];["Block","File","Object"].forEach((t,i)=>{q+=R(xs[i],20,360,440,[blue,gold,green][i])+T(xs[i]+180,64,t,34,ink,700)});
- for(let i=0;i<16;i++){const x=60+i%4*72,y=102+Math.floor(i/4)*70;q+=R(x,y,59,57,blue)+T(x+29.5,y+35,i,22,ink,600)}
- q+=T(200,414,"Numbered blocks",23,muted)+folder(545,100,110,70,"Root")+folder(445,235,135,80,"Docs")+folder(660,235,135,80,"Photos")+T(600,414,"Directory hierarchy",23,muted);
- q+=R(850,103,145,85,green)+T(922,136,"Object A",23)+T(922,166,"Key + data",18,green)+R(1018,187,145,85,green)+T(1090,220,"Object B",23)+T(1090,250,"Key + data",18,green)+R(860,290,145,85,green)+T(932,323,"Object C",23)+T(932,353,"Key + data",18,green)+T(1000,414,"Independent objects",23,muted);
- return svg(steps[0],q,[F("root-docs","M600 174V200H512V230",gold),F("root-photos","M600 174V200H727V230",gold)]);}
-function block(a){const live=a.blockLive!==false;let q=B(340,12,520,70,"PostgreSQL database","Application",blue,"database",live)+B(340,116,520,70,"ext4 / XFS","Filesystem",gold,"folder")+B(340,220,520,70,"Virtual disk /dev/sdb","Block device",blue,"hard-drive")+R(120,342,960,126,live?ok:blue,tint(blue))+cells(150,366,900,77,Array.from({length:8},(_,i)=>String(i)),blue,live);const dest=150+3*( (900-9*7)/8+9)+(900-9*7)/16;return svg(steps[1],q,[F("b1","M600 82V111",blue,live,live),F("b2","M600 186V215",blue,live,live),F("b3","M600 290V317H"+dest+"V360",blue,live,live)]);}
-function file(a){const app=a.fileApp??0;let q="";[45,435,825].forEach((x,i)=>q+=B(x,20,330,75,"Application "+(i+1),"Worker "+(i+1),blue,"box",i===app));q+=B(390,172,420,80,"NFS server","Shared filesystem",gold,"server",true)+folder(500,295,200,70,"/shared",true);["report.pdf","photo.jpg","data.csv"].forEach((t,i)=>q+=B(45+i*390,420,330,60,t,"",gold,"file",i===0));const ports=[465,600,735];return svg(steps[3],q,[...Array.from({length:3},(_,i)=>F("nfs"+i,"M"+(210+390*i)+" 95V"+(i===1?150:130)+"H"+ports[i]+"V167",gold,i===app,i===app)),F("folder","M600 252V290",gold,true),...Array.from({length:3},(_,i)=>F("file"+i,"M"+(i===0?550:i===1?600:650)+" 365V"+(i===1?402:390)+"H"+(210+390*i)+"V415",gold,i===0,i===0))]);}
-function object(a){const put=a.objectOp!=="get";let q=B(380,15,440,70,"Web application","",blue,"globe",true)+T(540,125,"PUT",24,put?ok:muted,650,"end")+T(660,125,"GET",24,!put?ok:muted,650,"start")+R(60,175,1080,305,green)+T(600,214,"S3 bucket: my-storage",28,ink,650)+obj(100,245,310,195,"photo.jpg","2 MB",true)+obj(445,245,310,195,"video.mp4","800 MB")+obj(790,245,310,195,"backup.zip","5 GB");return svg(steps[5],q,[F("put","M565 85V170",green,put,put),F("get","M635 175V90",green,!put,!put)]);}
-
+function overview(){
+  let q="";const columns=[{x:20,c:blue,name:"Block storage",sub:"Block address"},{x:420,c:gold,name:"File storage",sub:"File path"},{x:820,c:green,name:"Object storage",sub:"Object key"}];
+  columns.forEach(({x,c,name,sub})=>{q+=R(x,16,360,470,c,tint(c),2)+T(x+180,56,name,30,ink,700)+T(x+180,86,sub,22,c,650)});
+  q+=R(48,126,304,294,blue,surface,2.4)+iconGlyph("hard-drive",67,141,42,blue)+T(221,172,"Virtual disk",26,ink,700);
+  for(let i=0;i<16;i++){const x=69+i%4*67,y=201+Math.floor(i/4)*49;q+=R(x,y,58,40,i===3?ok:blue,i===3?tint(ok):tint(blue),1.7)+T(x+29,y+27,i,21,ink,650)}
+  q+=T(200,458,"Numbered blocks",23,ink,650);
+  q+=folder(537,125,126,74,"Root")+folder(448,278,132,88,"Docs")+folder(620,278,132,88,"Photos")+T(600,458,"Directory hierarchy",23,ink,650);
+  q+=R(848,126,304,294,green,surface,2.4);
+  for(let i=0;i<3;i++){const y=144+i*87;q+=R(865,y,270,71,green,tint(green),1.6)+iconGlyph("file",880,y+16,35,green)+T(930,y+29,"Object "+"ABC"[i],23,ink,650,"start")+T(930,y+53,"Key + data",18,muted,500,"start")}
+  q+=T(1000,458,"Independent objects",23,ink,650);
+  return svg(steps[0],q,[F("root-docs","M600 199V234H514V272",gold),F("root-photos","M600 199V234H686V272",gold)]);
+ }
+function block(a){
+  const live=a.blockLive!==false;
+  let q=B(24,166,286,114,"PostgreSQL","Database",blue,"database",live)+B(370,166,278,114,"ext4 / XFS","Filesystem",gold,"folder");
+  q+=R(720,42,460,420,blue,tint(blue),2.5)+iconGlyph("hard-drive",740,59,39,blue)+T(798,87,"Virtual disk",29,ink,700,"start")+T(798,114,"/dev/sdb",21,muted,500,"start");
+  q+=T(950,151,"Numbered blocks",22,blue,650);
+  for(let i=0;i<8;i++){const x=748+i%4*104,y=180+Math.floor(i/4)*105,active=live&&i===3;
+   q+='<g data-block="'+i+'" data-value="'+i+'" data-updated="'+active+'">'+R(x,y,91,84,active?ok:blue,active?tint(ok):surface,active?3:1.8)+T(x+45.5,y+50,i,30,ink,700)+'</g>';
+  }
+  q+=T(950,422,live?"Block 3 updated":"Ready to write",24,live?ok:muted,650);
+  return svg(steps[1],q,[F("b1","M310 223H364",blue,live,live),F("b2","M648 223H714",blue,live,live)]);
+ }
+function file(a){
+  const app=a.fileApp??0;let q="";
+  [0,1,2].forEach(i=>{const y=48+i*149;q+=B(24,y,310,104,"Application "+(i+1),"Worker "+(i+1),blue,"box",i===app)});
+  q+=R(545,28,635,450,gold,tint(gold),2.5)+B(566,45,593,80,"NFS server","Shared filesystem",gold,"server");
+  q+=folder(768,158,190,67,"/shared",true);
+  const items=["report.pdf","photo.jpg","data.csv"];
+  items.forEach((v,i)=>{const y=257+i*65;q+=B(648,y,430,54,v,"",gold,"file",i===0)});
+  // Three independent client routes terminate at distinct server ports.
+  const paths=[0,1,2].map(i=>F("nfs"+i,"M334 "+(100+i*149)+"H"+(386+i*49)+"V"+(75+i*17)+"H560",gold,i===app,i===app));
+  paths.push(F("folder","M863 125V152",gold,true),F("file0","M863 225V251",gold,true));
+  return svg(steps[3],q,paths);
+ }
+function object(a){
+  const put=a.objectOp!=="get";let q=B(24,175,310,116,"Web application","HTTP API",blue,"globe",true);
+  q+=R(510,26,670,454,green,tint(green),2.5)+iconGlyph("cloud",530,43,43,green)+T(589,73,"S3 bucket: my-storage",28,ink,700,"start");
+  [["photo.jpg","2 MB"],["video.mp4","800 MB"],["backup.zip","5 GB"]].forEach(([name,size],i)=>{const y=111+i*112;q+=R(534,y,622,96,i===0?ok:green,i===0?tint(ok):surface,i===0?3:1.8)+iconGlyph("file",553,y+25,43,green)+T(616,y+37,name,27,ink,700,"start")+T(616,y+69,size+" · Metadata",20,muted,500,"start")+T(1135,y+36,"Key",18,green,650,"end")});
+  q+=T(422,168,"PUT",24,put?ok:muted,700)+T(422,326,"GET",24,!put?ok:muted,700);
+  return svg(steps[5],q,[F("put","M334 209H422V159H528",green,put,put),F("get","M534 183H462V257H340",green,!put,!put)]);
+ }
 function table(title,heads,rows,widths,colors=[]){
  let x=[30];widths.forEach((w,i)=>x.push(x[i]+w));
  const rowH=Math.min(62,Math.floor(435/(rows.length+1)));let q="";
@@ -67,13 +100,34 @@ function table(title,heads,rows,widths,colors=[]){
  rows.forEach((row,j)=>{const y=63+j*rowH;q+=R(30,y,1140,rowH-4,border,j%2===0?surface:tint(border),1.2);row.forEach((v,i)=>q+=cell(v,i,y,rowH-4,false))});
  return svg(title,q,[],[0,0,1200,Math.max(260,70+rows.length*rowH)]);
 }
-function demo(a){const mode=a.mode,c={block:blue,file:gold,object:green}[mode],whole=mode==="object",title={block:"Block device",file:"/shared/document.txt",object:"Object: document.txt"}[mode],action={block:"Block write",file:"File write",object:"PUT object"}[mode];
- const vals=Array.from({length:8},(_,i)=>a.updated&&i===3?"D′":String.fromCharCode(65+i));
- let q=B(390,20,420,72,"Application","",blue,"box",a.updated)+T(630,146,action,24,a.updated?ok:muted,650,"start")+R(90,200,1020,220,a.updated&&whole?ok:c)+T(600,240,title,30,ink,700)+cells(120,270,960,105,vals,c,a.updated,whole)+T(600,466,a.updated?{block:"Affected block updated",file:"Selected file content updated",object:"Complete object replaced"}[mode]:"Original data",27,a.updated?ok:ink,650);
- return svg(steps[7],q,[F("demo","M600 92V195",a.updated?ok:c,a.updated,a.updated)]);}
-function shop(a){let q=B(365,20,470,80,"E-commerce website","Online shop",blue,"globe");const data=[["PostgreSQL","Orders & payments","Block storage","AWS EBS",blue],["Shared files","Staff documents","File storage","AWS EFS",gold],["Product media","Images & videos","Object storage","Amazon S3",green]];
- data.forEach((d,i)=>{const x=40+390*i;q+=B(x,188,340,104,d[0],d[1],d[4],["database","folder","file"][i],i===a.shopPath)+B(x,372,340,100,d[2],d[3],d[4],["hard-drive","folder","cloud"][i],i===a.shopPath);});
- return svg(steps[8],q,[...data.map((d,i)=>F("shop"+i,"M"+(i===0?470:i===1?600:730)+" 100V140H"+(210+390*i)+"V183",d[4],i===a.shopPath,i===a.shopPath)),...data.map((d,i)=>F("shop-store"+i,"M"+(210+390*i)+" 292V367",d[4],i===a.shopPath,i===a.shopPath))]);}
+function demo(a){
+  const mode=a.mode,c={block:blue,file:gold,object:green}[mode],whole=mode==="object",title={block:"Block device",file:"/shared/document.txt",object:"Object: document.txt"}[mode],action={block:"Block write · address 3",file:"File write · selected range",object:"PUT · complete object"}[mode];
+  const before=Array.from({length:8},(_,i)=>String.fromCharCode(65+i)),after=before.map((v,i)=>a.updated&&i===3?"D′":v);
+  let q=R(30,14,1140,58,c,tint(c),2)+T(55,51,title,28,ink,700,"start")+T(1140,51,action,23,c,650,"end");
+  const x=120,w=960,h=75,gap=9,cw=(w-gap*7)/8;
+  q+=T(120,113,"Before",24,muted,650,"start");
+  before.forEach((v,i)=>{const bx=x+i*(cw+gap);q+=R(bx,127,cw,h,c,surface,1.8)+T(bx+cw/2,174,v,28,ink,650)});
+  q+=T(120,286,"After",24,muted,650,"start");
+  after.forEach((v,i)=>{const bx=x+i*(cw+gap),updated=a.updated&&(whole||i===3);q+='<g data-block="'+i+'" data-value="'+A.escape(v)+'" data-updated="'+updated+'">'+R(bx,302,cw,h,updated?ok:c,updated?tint(ok):surface,updated?3:1.8)+T(bx+cw/2,349,v,28,ink,700)+(updated?'<rect x="'+(bx+3)+'" y="305" width="'+(cw-6)+'" height="69" rx="8" fill="#16a34a" opacity="0"><animate attributeName="opacity" values=".4;0" dur=".65s" fill="freeze"/></rect>':'')+'</g>'});
+  const mid=x+3*(cw+gap)+cw/2;
+  if(a.updated){
+   if(whole){q+=R(108,290,984,99,ok,"none",3)+T(600,250,"Replace the complete object",27,ok,700)}
+   else q+=T(mid,251,"D → D′",26,ok,700);
+  }else q+=T(600,251,"Update D only",26,muted,650);
+  q+=T(600,441,a.updated?{block:"Affected block updated",file:"Selected file content updated",object:"Complete object replaced"}[mode]:"Original data",27,a.updated?ok:ink,650);
+  // One update is a finite state change; no simulated continuous application I/O.
+  return svg(steps[7],q);
+ }
+function shop(a){
+  let q=B(365,12,470,72,"E-commerce website","Online shop · order #1042",blue,"globe");
+  const data=[["PostgreSQL","Orders & payments","Block storage","AWS EBS",blue,"database","hard-drive"],["Shared files","Staff documents","File storage","AWS EFS",gold,"folder","folder"],["Product media","Images & videos","Object storage","Amazon S3",green,"file","cloud"]];
+  data.forEach((d,i)=>{const x=24+i*398,active=i===a.shopPath;q+=B(x,168,356,94,d[0],d[1],d[4],d[5],active)+R(x,336,356,153,active?ok:d[4],tint(d[4]),active?3:2)+T(x+178,366,d[2],25,ink,700)+T(x+178,391,d[3],20,muted,500);
+   if(i===0){[1040,1041,1042,1043].forEach((v,j)=>{const xx=x+16+j*82;q+=R(xx,410,73,55,active&&v===1042?ok:blue,active&&v===1042?tint(ok):surface,1.7)+T(xx+36.5,443,v,19,ink,650)})}
+   else if(i===1){q+=folder(x+32,411,130,54,"Invoices",active)+iconGlyph("file",x+214,410,40,gold)+T(x+255,460,"PDF",17,muted,650)}
+   else{["photo","video","image"].forEach((v,j)=>{const xx=x+17+j*112;q+=R(xx,409,100,57,green,surface,1.5)+iconGlyph("file",xx+8,419,25,green)+T(xx+61,443,v,15,ink,650)})}
+  });
+  return svg(steps[8],q,[...data.map((d,i)=>F("shop"+i,"M"+(i===0?470:i===1?600:730)+" 84V124H"+(202+398*i)+"V162",d[4],i===a.shopPath,i===a.shopPath)),...data.map((d,i)=>F("shop-store"+i,"M"+(202+398*i)+" 262V330",d[4],i===a.shopPath,i===a.shopPath))]);
+ }
 function quiz(a){const qn=questions[a.qIndex];let q=T(600,33,"Question "+(a.qIndex+1)+" of 3",23,muted,650);qn.lines.forEach((v,i)=>q+=T(600,76+i*33,v,26,ink,650));options.forEach((v,i)=>{const y=184+i*70,selected=a.answer===String(i);q+=R(180,y,840,58,selected?(i===qn.a?ok:gold):border)+T(210,y+36,"ABC"[i]+". "+v,24,ink,selected?700:500,"start")});
  if(a.answer!==""){q+=T(600,420,Number(a.answer)===qn.a?"Correct!":"Not quite.",28,Number(a.answer)===qn.a?ok:gold,700);const parts=qn.why.match(/.{1,76}(?:\s|$)/g)||[qn.why];parts.forEach((v,i)=>q+=T(600,456+i*26,v.trim(),21,ink));}else q+=T(600,450,"Select A, B or C below.",23,muted);
  return svg(steps[11],q);}
