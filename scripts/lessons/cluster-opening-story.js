@@ -19,7 +19,7 @@ const t=(x,y,s,size=22,color=ink,weight=500,anchor="start")=>`<text x="${x}" y="
 const r=(x,y,w,h,fill,stroke,rx=12,sw=1.8)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
 const icon=(type,x,y,s)=>A.image(type,x,y,s,"../../");
 const group=(id,body)=>`<g data-cluster-object="${id}" class="cluster-object" opacity="0">${body}</g>`;
-const workers=[36,428,820],podY=113,podH=88,fsY=337,fsH=64;
+const workers=[36,428,820],podY=113,podH=88,fsY=319,fsH=84;
 function worker(x,i){
  const cx=x+172;
  return `<g data-worker="${i}">${r(x,65,344,373,"#f8fafc","#c5d0df",14,1.6)}
@@ -36,16 +36,16 @@ function pod(x,id,newPod){
 }
 function localFS(x,id,newPod){
  return group(id,`${r(x+20,fsY,304,fsH,"#fff","#9eabc0",9,1.8)}
- ${icon("k8s.container",x+35,fsY+15,30)}
- ${t(x+80,fsY+25,"Container writable layer",17,ink,650)}
- ${t(x+80,fsY+48,newPod?"Empty · no saved order":"Local to this Pod",15,muted)}`);
+ ${icon("k8s.container",x+35,fsY+7,27)}
+ ${t(x+78,fsY+27,"Container writable layer",17,ink,650)}
+ ${newPod?t(x+78,fsY+58,"Empty · no saved order",15,muted):""}`);
 }
 function file(x,y,id,label,lost=false){
  return group(id,`${r(x,y,270,43,lost?"#fff1f1":"#e6f5eb",lost?"#c43b46":"#16804a",7,1.5)}
  <path d="M${x+14} ${y+8}h12l7 7v19h-19z m12 0v7h7" fill="none" stroke="${lost?red:green}" stroke-width="1.7" stroke-linejoin="round"/>
  ${t(x+44,y+27,label,16,lost?red:green,650)}`);
 }
-const path="M208 201V337",mark="opening-write-"+(++serial);
+const path="M208 201V319",mark="opening-write-"+(++serial);
 const write=group("write",`<path data-write-path="true" d="${path}" fill="none" stroke="${blue}" stroke-width="3.2"${A.connector.wireAttrs(path)} marker-end="url(#${mark})"/>
  ${A.connector.packet(path,blue,1.25)}
  ${t(228,253,"WRITE",19,blue,700)}${t(228,277,"order data",16,muted)}`);
@@ -57,7 +57,8 @@ ${workers.map((x,i)=>worker(x,i+1)).join("")}
 ${pod(36,"original-pod",false)}${pod(428,"replacement-pod",true)}
 ${localFS(36,"original-fs",false)}${localFS(428,"replacement-fs",true)}
 ${write}
-${file(73,281,"saved-file","order-1042.txt")}
+${group("empty-original",t(208,376,"Local to this Pod",16,muted,500,"middle"))}
+${file(73,354,"saved-file","order-1042.txt")}
 ${group("deleted-pod",`${r(56,113,304,88,"#fff3f3","#d9848a",12,2)}<path d="M80 137L110 167M110 137L80 167" stroke="${red}" stroke-width="4" stroke-linecap="round"/>${t(135,148,"Pod deleted",23,red,650)}${t(135,176,"Container removed",17,muted)}`)}
 ${file(73,348,"lost-file","Order unavailable",true)}
 ${group("empty-local",t(600,265,"Old order not found",20,red,650,"middle"))}
@@ -72,7 +73,7 @@ function cancel(){for(const a of animations)a.cancel();animations=[]}
 function playback(){const run=active&&current>=0&&current<=1&&!reduced();host.dataset.writeRunning=String(run);if(run)svg.unpauseAnimations?.();else svg.pauseAnimations?.()}
 function visibility(id,visible,animate){const node=objects.get(id),was=node.dataset.shown==="true";node.dataset.shown=String(visible);node.style.opacity=visible?"1":"0";node.setAttribute("aria-hidden",String(!visible));if(animate&&was!==visible&&id!=="write"){const a=node.animate([{opacity:was?1:0},{opacity:visible?1:0}],{duration:visible?450:330,easing:"ease-out"});animations.push(a)}}
 function setPhase(n,{motion=true}={}){n=Math.max(0,Math.min(phases.length-1,n));if(n===current)return;const p=phases[n],animate=current>=0&&active&&motion&&!reduced();cancel();current=n;host.dataset.clusterPhase=String(n);title.textContent=p.title;desc.textContent=p.detail;
-const shown={"original-pod":p.old==="running","original-fs":p.old==="running","deleted-pod":p.old==="deleted","replacement-pod":p.replacement,"replacement-fs":p.replacement,"write":p.old==="running","saved-file":p.file==="saved","lost-file":p.file==="lost","empty-local":p.replacement,"lost-access":n>=4,"persistent":p.storage};
+const shown={"original-pod":p.old==="running","original-fs":p.old==="running","empty-original":p.file==="empty","deleted-pod":p.old==="deleted","replacement-pod":p.replacement,"replacement-fs":p.replacement,"write":p.old==="running","saved-file":p.file==="saved","lost-file":p.file==="lost","empty-local":p.replacement,"lost-access":n>=4,"persistent":p.storage};
 for(const [id,on] of Object.entries(shown))visibility(id,on,animate);
 playback();
 }
