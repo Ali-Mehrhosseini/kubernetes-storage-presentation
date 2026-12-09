@@ -4,7 +4,7 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 const records=[];let deck=null,frame=0,current=0,ready=false;
 const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const button=(txt,fn)=>{const b=el("button","",txt);b.type="button";b.addEventListener("click",e=>{e.stopPropagation();fn()});return b};
-const phaseCount=p=>p.kind==="code"?p.stages.length:p.kind==="table"?2:p.indices.length>1?p.indices.length:({0:2,1:3,10:3,11:2,12:2}[p.indices[0]]||1);
+const phaseCount=p=>p.id==="why"?window.ClusterOpeningStory.phases.length:p.kind==="code"?p.stages.length:p.kind==="table"?2:p.indices.length>1?p.indices.length:({0:2,1:3,10:3,11:2,12:2}[p.indices[0]]||1);
 function section(p,topic,title,body,count,apply){
  const s=el("section","lesson-scroll-section");s.dataset.stage=p.id;s.dataset.phase="0";s.dataset.phases=String(count);s.append(el("div","story-kicker",topic));if(title)s.append(el("h2","story-title",title));else s.classList.add("diagram-section");s.append(body);
  // Native Reveal scroll fragments create sticky scroll intervals; they are semantic
@@ -27,6 +27,11 @@ function moveTo(rec,n){if(!ready||!rec)return;const i=records.indexOf(rec);n=Mat
 function moveGlobal(delta){const rec=records[current],n=rec.phase+delta;if(n>=0&&n<rec.count)moveTo(rec,n);else{const next=records[current+delta];if(next)moveTo(next,delta>0?0:next.count-1)}}
 function phasebar(labels,choose){const bar=el("div","phase-controls");bar.setAttribute("role","group");bar.setAttribute("aria-label","Scroll stages or choose directly");const buttons=labels.map((t,i)=>button(t,()=>choose(i)));bar.append(...buttons);return {bar,update:i=>buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)))}}
 function animateChanges(diagram,previous){if(reduce())return;for(const g of diagram.querySelectorAll("[data-source-node],[data-flow-id],[data-reveal-part]")){const key=g.dataset.sourceNode||g.dataset.flowId||g.dataset.revealPart;const opacity=g.getAttribute("opacity")||"1";if(opacity==="1"&&previous.get(key)!=="1")g.animate([{opacity:0},{opacity:1}],{duration:280,easing:"ease-out"})}}
+function opening(p){
+ const body=el("div","story-body cluster-body"),scene=window.ClusterOpeningStory.create();
+ body.append(scene);const rec=section(p,"Persistent storage · Kubernetes cluster",null,body,window.ClusterOpeningStory.phases.length,n=>scene.setPhase(n,{motion:!reduce()}));
+ rec.s.classList.add("cluster-opening");setPhase(rec,0);
+}
 function original(p){const body=el("div","story-body"),diagram=el("div","story-diagram"),actions=el("div","story-actions"),state={...lesson.initial(),step:p.indices[0]},count=phaseCount(p),idx=p.indices[0];let rec;
  const labels=p.indices.length>1?["Request","Class","Volume","Bind PV","Mount"]:({0:["Original Pod","Replace Pod"],1:["PVC","StorageClass","PV"],10:["Saved order","Delete Pod","Replacement Pod"],11:["Storage resources","Nodes & scope"],12:["Question","Choose answer"]}[idx]||["Overview"]);
  const controls=phasebar(labels,i=>moveTo(rec,i));body.append(controls.bar,diagram,actions);
@@ -41,12 +46,12 @@ function code(p){const models=p.stages.map(id=>stages.get(id)),body=el("div","st
  rec=section(p,p.group==="static"?"Static provisioning · existing disk · historical example":"Dynamic provisioning · Longhorn",p.title,body,models.length,i=>{const s=models[i];controls.update(i);nodes.forEach((n,j)=>{n.classList.toggle("active",s.active.includes(j));n.querySelector("span").textContent=s.nodes[j][1];n.classList.toggle("pending",p.group==="static"?(j===2&&i===0||j===3&&i<3):(j===2&&i===0||j===3&&i<2))});caption.textContent=s.caption;panel.setFocus(s);requestAnimationFrame(()=>panel.redrawLinks())});setPhase(rec,0);
 }
 function table(p){const s=stages.get(p.stage),body=el("div","story-body comparison"),t=el("table","story-table"),head=el("thead"),tr=el("tr");s.headers.forEach(h=>tr.append(el("th","",h)));head.append(tr);t.append(head);const tbody=el("tbody"),rows=s.rows.map(row=>{const r=el("tr");row.forEach(c=>r.append(el("td","",c)));tbody.append(r);return r});t.append(tbody);const note=el("p","comparison-note",s.caption);let rec;const controls=phasebar(["What changes","What stays the same"],i=>moveTo(rec,i));body.append(controls.bar,t,note);rec=section(p,s.topic,s.title,body,2,n=>{controls.update(n);rows.forEach((r,i)=>r.classList.toggle("row-quiet",n===0?i>=2:i<2))});setPhase(rec,0)}
-for(const p of story.designPlan){if(p.kind==="original")original(p);else if(p.kind==="code")code(p);else table(p)}
+for(const p of story.designPlan){if(p.id==="why")opening(p);else if(p.kind==="original")original(p);else if(p.kind==="code")code(p);else table(p)}
 const params=new URLSearchParams(location.search),initialView=params.get("view")==="slide"?"slide":"scroll";
 deck=new Reveal(root,{embedded:true,view:initialView,scrollProgress:true,scrollLayout:"full",scrollSnap:false,scrollActivationWidth:0,width:1280,height:720,margin:.025,center:false,controls:false,progress:false,slideNumber:false,hash:false,transition:"fade",keyboard:true,touch:true,fragments:true});
 function sync(){frame=0;const slide=deck.getCurrentSlide(),i=records.findIndex(r=>r.s===slide);if(i>=0)current=i;const rec=records[current];setPhase(rec,getPhase(rec.s));const offset=records.slice(0,current).reduce((n,r)=>n+r.count,0),total=records.reduce((n,r)=>n+r.count,0),step=offset+rec.phase+1;
  counter.textContent=step+" / "+total;header.querySelector("[data-nav=prev]").disabled=step===1;header.querySelector("[data-nav=next]").disabled=step===total;toggle.textContent=deck.isScrollView()?"Slide view":"Scroll view";toggle.setAttribute("aria-pressed",String(deck.isScrollView()));document.body.dataset.scrollMode=deck.isScrollView()?"scroll":"slide";
- records.forEach(r=>{const svg=r.s.querySelector(".story-diagram svg");if(svg?.pauseAnimations){if(r===rec&&!reduce())svg.unpauseAnimations();else svg.pauseAnimations()}});
+ records.forEach(r=>{if(r!==rec)r.s.querySelector(".cluster-story")?.stopMotion();const svg=r.s.querySelector(".story-diagram svg");if(svg?.pauseAnimations){if(r===rec&&!reduce())svg.unpauseAnimations();else svg.pauseAnimations()}});
  rec.s.querySelector(".linked-code")?.redrawLinks();
 }
 function queueSync(){if(!frame)frame=requestAnimationFrame(sync)}

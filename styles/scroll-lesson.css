@@ -32,3 +32,16 @@
 .scroll-lesson[data-scroll-mode=scroll] .scroll-toolbar{border-bottom-color:#2b576b}
 .scroll-brand strong::after{content:"";display:inline-block;width:6px;height:6px;margin-left:10px;border-radius:50%;background:#22d3ee;vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.phase-controls button,.code-field,.code-window,.resource-node,.story-table tr{transition:none!important}}
+
+/* Opening narrative: stable geometry, independent objects, no audience prompt. */
+.cluster-opening .story-kicker{display:none}.cluster-opening .cluster-body{height:680px;gap:0}
+.cluster-story{display:flex;flex-direction:column;height:100%;gap:12px;color:#f1f5f9}
+.cluster-headline{font-size:38px;line-height:1.13;font-weight:650;letter-spacing:-.025em;margin:8px 0 0!important;min-height:48px}
+.cluster-visual{flex:1;min-height:0}.cluster-canvas{display:block;width:100%;height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#edf5fa}
+.cluster-caption{font-size:22px;line-height:1.35;color:#bdd2de;margin:0!important;min-height:60px;max-width:1180px}
+.cluster-boundary{fill:#0a2332;stroke:#3e6e8d;stroke-width:2;stroke-dasharray:8 6}.worker-frame{fill:#0b2939;stroke:#416174;stroke-width:1.8}
+.pod-frame{fill:#153c67;stroke:#75a7ff;stroke-width:2}.pod-name{font-weight:650}.pod-identity{fill:#9dbddd}.quiet-text{fill:#aac3d2}
+.cluster-object{opacity:0}.cluster-object[data-shown=true]{opacity:1}
+.file-saved{fill:#12473d;stroke:#48dc9a;stroke-width:1.5}.file-lost{fill:#3b3038;stroke:#ba7781;stroke-width:1.5;stroke-dasharray:5 4}
+.cluster-object:has(.file-saved){color:#a4ffd0;fill:#a4ffd0}.cluster-object:has(.file-lost){color:#ffb5bd;fill:#ffb5bd}
+@media(prefers-reduced-motion:reduce){.cluster-object{transition:none!important}}
