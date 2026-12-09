@@ -1,0 +1,7 @@
+# Scroll-driven lesson — correction of the static-scroll defect
+
+The previous nine-section design had no native fragments, so scrolling only moved between scenes; code highlights and architecture steps required manual clicks. The new implementation adds native Reveal.js 5.1 fragment triggers to every section, with a single canonical phase state driven by data-fragment. Native full-height sticky intervals ensure the visual stays in place while scrolling advances the teaching state. Native segmented progress remains enabled. Manual phase controls and navigation target the same scroll intervals; slide mode advances native fragments. No custom wheel interception or automatic timed advance.
+
+Phases: 2 local-data states, 4 static YAML matches, 3 role reveals, 4 dynamic YAML relationships, 5 provision stages, 2 comparison emphasis states, 3 persistence states, 2 command groups, 2 quiz states (question then answer options; the learner still answers). Total 27 phases. The original source and study page remain available. No unsupported automatic answer or animated configuration traffic. Motion is finite emphasis for newly appearing diagram elements; real source-defined data path animations remain scoped to the current slide. Reduced-motion support retained.
+
+Validation: code changes and source phase inventory checked; dedicated GitHub Actions browser regression exercises native scrolling and backward scrolling, phase controls, mode switch and quiz. Actual browser results and screenshots must be checked before release; not merged or deployed.

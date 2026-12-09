@@ -48,16 +48,16 @@ function svg(title,body,flows=[],viewBox=[0,0,1200,510]){
  return A().render({sceneId:id,title,viewBox,nodes:[],flows:[]}).replace("</svg>",body+flows.map(f=>A().flow(f)).join("")+"</svg>");
 }
 function heading(s,sub=""){return T(600,39,s,31,ink,700)+(sub?T(600,69,sub,19,muted):"")}
-function intro(){let q=heading("A Pod can disappear — its local data can be lost");
- q+=R(285,91,630,330,border,subtle,'stroke-dasharray="7 6"')+T(315,126,"Kubernetes Pod",22,muted,650,"start");
+function intro(a={}){const lost=a.scrollPhase===1;let q=heading(lost?"Replacement Pod: container-local order is gone":"A Pod can disappear — its local data can be lost");
+ q+=R(285,91,630,330,border,subtle,'stroke-dasharray="7 6"')+T(315,126,lost?"Replacement Kubernetes Pod":"Kubernetes Pod",22,muted,650,"start");
  q+=B(400,151,400,72,"Shop application","","#326CE5",false,"shop-app");
- q+=B(400,287,400,105,"Container storage","order-1042.txt",gold,false,"container-storage");
+ q+=B(400,287,400,105,"Container storage",lost?"Empty — order not recovered":"order-1042.txt",lost?red:gold,false,"container-storage");
  q+=T(600,472,"Persistent storage must exist independently of the Pod.",25,ink,650);
  return svg(steps[0],q,[F("app-local","M600 223V284","",0,0)]);
 }
-function roles(){let q=heading("Request · provision · allocate");
+function roles(a={}){let q=heading("Request · provision · allocate");
  const cards=[["PVC","Persistent Volume Claim","A request for storage.","“I need 10 GB of storage.”",blue],["SC","StorageClass","Defines how storage is provided.","“Use Longhorn with three replicas.”",purple],["PV","Persistent Volume","Represents an actual storage volume.","“Here is your allocated 10 GB volume.”",green]];
- cards.forEach((v,i)=>{const x=28+i*391;q+=R(x,98,362,322,v[4],surface)+T(x+181,158,v[0],48,v[4],700)+T(x+181,202,v[1],22,ink,650)+A().labelBlock({x:x+16,y:225,w:330,h:76,rows:[{text:v[2],size:21,min:18,color:ink}]})+A().labelBlock({x:x+12,y:315,w:338,h:88,rows:[{text:v[3],size:21,min:18,color:muted}]});});
+ cards.forEach((v,i)=>{const x=28+i*391;q+='<g data-reveal-part="role-'+i+'" opacity="'+(a.scrollPhase===undefined||i<=a.scrollPhase?1:.13)+'">'+R(x,98,362,322,v[4],surface)+T(x+181,158,v[0],48,v[4],700)+T(x+181,202,v[1],22,ink,650)+A().labelBlock({x:x+16,y:225,w:330,h:76,rows:[{text:v[2],size:21,min:18,color:ink}]})+A().labelBlock({x:x+12,y:315,w:338,h:88,rows:[{text:v[3],size:21,min:18,color:muted}]})+'</g>';});
  return svg(steps[1],q);
 }
 function provision(i){
@@ -84,25 +84,25 @@ function codePage(i){
 function persistence(a){
  let q=heading(a.deleted?"The Pod is gone. The saved order remains.":"A replacement Pod can access the same storage");
  const x=[38,341,644,947],w=[240,240,240,220],y=195,h=108;
- const labels=[["Shop Pod",""],["shop-pvc",""],["PV","10 GiB"],["Longhorn storage","order-1042.txt"]];
+ const labels=[[a.replaced?"Replacement Pod":"Shop Pod",""],["shop-pvc",""],["PV","10 GiB"],["Longhorn storage","order-1042.txt"]];
  const colors=[blue,blue,green,green];labels.forEach((v,i)=>{q+='<g '+(i===0&&a.deleted?'opacity=".2"':"")+'>'+B(x[i],y,w[i],h,v[0],v[1],colors[i],false,["pod","pvc","pv","volume"][i])+'</g>'});
  if(a.deleted)q+='<path d="M75 215L241 284M241 215L75 284" stroke="'+red+'" stroke-width="5"/>'+T(158,340,"Deleted",24,red,650);
  q+=T(1057,340,"✓ Saved order",23,green,650)+T(600,425,a.deleted?"PVC, PV and saved order still exist.":"The Pod accesses the saved order through its PVC.",25,ink,650);
  const f=[F("persist-binding","M581 249H641","",0,0),F("persist-volume","M884 249H944","",0,0)];if(!a.deleted)f.unshift(F("persist-use","M278 249H338","",0,0));
  return svg(steps[10],q,f);
 }
-function inspect(){let q=heading("Inspect storage and resource scope");
+function inspect(a={}){let q=heading("Inspect storage and resource scope");
  q+=R(35,73,1130,350,border,surface)+T(63,114,"Command",23,muted,650,"start")+T(560,114,"What it shows",23,muted,650,"start");
- commands.forEach(([c,d],i)=>{const y=152+i*68;q+='<path d="M55 '+(y-20)+'H1145" stroke="'+border+'"/><g font-family="ui-monospace,SFMono-Regular,Consolas,monospace">'+T(63,y+15,c,23,blue,600,"start")+'</g>'+T(560,y+15,d,24,ink,500,"start")});
+ commands.forEach(([c,d],i)=>{const y=152+i*68;q+='<g data-reveal-part="command-'+i+'" opacity="'+(a.scrollPhase===undefined||i<2||a.scrollPhase>=1?1:.13)+'"><path d="M55 '+(y-20)+'H1145" stroke="'+border+'"/><g font-family="ui-monospace,SFMono-Regular,Consolas,monospace">'+T(63,y+15,c,23,blue,600,"start")+'</g>'+T(560,y+15,d,24,ink,500,"start")+'</g>'});
  q+=T(600,465,"PVC: namespace  ·  PV and StorageClass: cluster-wide",25,ink,650);return svg(steps[11],q);
 }
 function quiz(a){
  let q=heading("Request 20 GiB of Ceph storage","Longhorn and Ceph are installed. Which resource should you create?");
- answers.forEach((s,i)=>{const k="ABCD"[i],selected=a.answer===k;q+=R(45,99+i*76,1110,62,selected?(k==="B"?green:gold):border,selected?subtle:surface)+T(66,138+i*76,s,24,ink,selected?650:500,"start")});
- q+=A().labelBlock({x:45,y:408,w:1110,h:83,rows:[{text:a.answer?(a.answer==="B"?"Correct! "+good:bad):"Select A, B, C or D.",size:23,min:19,color:a.answer==="B"?green:ink,weight:650}]});
+ answers.forEach((s,i)=>{const k="ABCD"[i],selected=a.answer===k;q+='<g data-reveal-part="answer-'+i+'" opacity="'+(a.scrollPhase===undefined||a.scrollPhase>=1?1:0)+'">'+R(45,99+i*76,1110,62,selected?(k==="B"?green:gold):border,selected?subtle:surface)+T(66,138+i*76,s,24,ink,selected?650:500,"start")+'</g>'});
+ q+=A().labelBlock({x:45,y:408,w:1110,h:83,rows:[{text:a.answer?(a.answer==="B"?"Correct! "+good:bad):a.scrollPhase===0?"Think of the resource that requests storage.":"Select A, B, C or D.",size:23,min:19,color:a.answer==="B"?green:ink,weight:650}]});
  return svg(steps[12],q);
 }
-function render(a){if(a.step===0)return intro();if(a.step===1)return roles();if(a.step<=6)return provision(a.step-2);if(a.step<=9)return codePage(a.step-7);if(a.step===10)return persistence(a);if(a.step===11)return inspect();return quiz(a)}
+function render(a){if(a.step===0)return intro(a);if(a.step===1)return roles(a);if(a.step<=6)return provision(a.step-2);if(a.step<=9)return codePage(a.step-7);if(a.step===10)return persistence(a);if(a.step===11)return inspect(a);return quiz(a)}
 const btn=(action,value,label,selected=false)=>'<button type="button" data-lesson-action="'+action+'" data-value="'+value+'" aria-pressed="'+selected+'">'+label+'</button>';
 function controls(a){if(a.step===10)return '<div class="labctl" role="group" aria-label="Pod deletion simulation">'+btn("delete","toggle",a.deleted?"Create replacement Pod":"Simulate Pod deletion",a.deleted)+'</div>';if(a.step===12)return '<div class="labctl" role="group" aria-label="Choose quiz answer">'+["A","B","C","D"].map(k=>btn("answer",k,k,a.answer===k)).join("")+'</div>';return ""}
 function onAction(a,action,value){if(action==="delete"&&a.step===10)a.deleted=!a.deleted;if(action==="answer"&&a.step===12&&"ABCD".includes(value))a.answer=value}
