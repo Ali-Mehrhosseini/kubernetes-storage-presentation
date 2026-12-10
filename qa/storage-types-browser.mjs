@@ -23,7 +23,7 @@ try{
  await page.goto(origin+"/slides/storage/types.html?embed=1");
  await page.waitForFunction(()=>!document.body.classList.contains("fallback"));
  const ids=await page.evaluate(()=>StorageLessons["storage-types"].sceneIds);
- assert.deepEqual(ids,["overview","basics","block-intro","ssd","rw","format-mount","files","allocation","stack","remote","block-apps","file-intro","local","conflict","server","shared","ownership","k8s","file-apps","shop-start","growth","object-intro","object","bucket","interface","api","distributed","object-apps","update","compare","shop","tech","quiz","rule"]);
+ assert.deepEqual(ids,["overview","basics","block-intro","ssd","rw","format-mount","files","allocation","stack","remote","block-apps","file-basics","file-intro","local","conflict","server","shared","ownership","k8s","file-apps","shop-start","growth","object-intro","object","bucket","interface","api","distributed","object-apps","update","compare","shop","tech","quiz","rule"]);
  const click=async(action,value)=>page.locator('[data-lesson-action="'+action+'"][data-value="'+value+'"]').click();
  for(let i=0;i<ids.length;i++){
   await expectText(page.locator(".counter"),"Step "+(i+1)+" of "+ids.length);
