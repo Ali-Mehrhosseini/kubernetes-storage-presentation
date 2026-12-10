@@ -13,7 +13,7 @@ const scenes=[
 ["file-intro","File storage",["File storage exposes named files and directories rather than raw block addresses. In our NFS example the storage server manages the backing filesystem. Multiple clients can mount the same shared directory with appropriate permissions. Next, discover why sharing a disk is different from sharing files."]],
 ["local","Two computers have independent filesystems",["Computer 1 creates report.pdf on its own SSD. Computer 2 cannot immediately access it, because each has its own disk and filesystem. Both employees need to share documents."]],
 ["conflict","Sharing an ordinary ext4 disk can corrupt data",["Two hosts independently mounting the same ordinary ext4 filesystem read-write can have stale metadata and caches. Both see block 3 as free. Computer 1 allocates it for invoice.pdf; Computer 2 may still believe it is free and allocate it for photo.jpg. The second write can overwrite data and corrupt metadata. This is a simplified possible conflict, not a guaranteed event. Cluster filesystems such as GFS2 use distributed coordination."]],
-["server","Move filesystem management to the storage server",["Instead of sharing direct access to a disk, clients ask the storage server to create files. The server's filesystem allocates blocks and maintains metadata. The clients no longer independently manage allocation on the shared disk."]],
+["server","Move filesystem management to the storage server",["Instead of sharing direct access to a disk, clients ask the storage server to create files. The server's filesystem allocates blocks and maintains metadata. The clients no longer independently manage allocation on the shared disk. In this illustrative allocation, the server assigns invoice.pdf to block 3 and photo.jpg to block 5, using two colors to show the separate requests. Actual files may occupy multiple blocks."]],
 ["nfs","File storage: how it works",["NFS means Network File System. Clients mount a remote directory using NFS client software. In this example ext4 runs on the storage server and manages /shared. Clients can still have local ext4 filesystems for their own operating systems. They do not independently mount the shared backing block device."]],
 ["shared","Two clients read and write the same file",["Both computers mount /shared and access orders.txt. Write Paid from either computer, then read from the other. The file is shared, not copied. This assumes completed writes and subsequent fresh reads; NFS caches and concurrent edits still require appropriate synchronization."]],
 ["ownership","Block versus NFS: where the filesystem lives",["Block storage exposes a virtual disk; the client filesystem manages block allocation. NFS exposes shared files and directories; the server filesystem manages backing allocation. The client does not format the NFS share. Both may use SSDs underneath. AWS EBS is a block example and AWS EFS a file example."]],
@@ -180,7 +180,34 @@ case "conflict":
  if(a.conflict===2)q+=line("photo","M898 132V211H550V238",red,true,true);
  q+=disk(40,245,1120,222,Array.from({length:8},(_,i)=>i===3?(a.conflict===0?"Free":a.conflict===1?"Invoice":"Photo"):"—"),8,i=>i===3&&a.conflict>0,"Same shared block device",i=>i===3&&a.conflict===2?red:i===3&&a.conflict===1?blue:gray);
  q+=T(600,501,["Both see block 3 as free","Computer 2 has stale allocation information","Possible overwritten data / corrupted metadata"][a.conflict],23,a.conflict===2?red:muted,700);break;
-case "server":
+case "server":{
+ const phase=a.serverPhase,stored=phase==="stored",started=phase!=="idle",allocated=["allocate","write","stored"].includes(phase),colors=[blue,purple],names=["invoice.pdf","photo.jpg"],targets=[3,5],shortNames=["PDF","JPG"],centers=[829,967];
+ const requestPaths=["M384 106H438V91H568","M384 351H496V125H568"];
+ const fsPaths=centers.map(x=>`M${x} 156V185`),diskPaths=centers.map(x=>`M${x} 282V370`);
+ // Use shared arrow geometry and finite, linear first-arrival packets.
+ const flow=(name,path,i,stage,duration)=>{const c=colors[i],active=phase===stage;
+  let m=line(name,path,started?c:gray,stored);
+  if(active)m+=`<g data-server-packet="${stage}-${i}" aria-hidden="true"><circle r="12" fill="${c}" opacity=".18"/><circle r="8" fill="#fff" stroke="${c}" stroke-width="2.8"/><circle r="3" fill="${c}"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.04;.96;1" dur="${duration}s" fill="freeze"/><animateMotion path="${path}" dur="${duration}s" calcMode="linear" repeatCount="1" fill="freeze"/></g>`;
+  return m;
+ };
+ [0,1].forEach(i=>{const y=25+i*245,c=colors[i];
+  q+=R(20,y,376,216,c,tint(c),2.3)+T(208,y+35,"Computer "+(i+1),26,ink,700);
+  q+=B(38,y+49,340,65,"Application","",c,"box");
+  q+=R(45,y+130,326,64,c,surface,1.8)+I("file",62,y+145,32,c)+T(109,y+156,"Create",17,muted,600,"start")+T(109,y+179,names[i],23,c,700,"start");
+ });
+ q+=R(554,12,626,480,gray,tint(gray))+T(867,45,"Storage server",28,ink,700);
+ q+=R(574,60,586,90,purple,tint(purple),2.2)+T(867,89,"File requests",26,ink,700);
+ q+=T(721,126,started?names[0]:"Client 1",20,blue,700)+T(1013,126,started?names[1]:"Client 2",20,purple,700);
+ q+=R(574,191,586,85,gold,tint(gold),2.5)+T(867,219,"ext4 filesystem · /shared",24,ink,700);
+ q+=T(718,253,allocated?"invoice.pdf → #3":"Allocate free blocks",19,blue,650)+T(1015,253,allocated?"photo.jpg → #5":"Allocate free blocks",19,purple,650);
+ q+=R(574,317,586,154,gray,tint(gray))+T(592,345,"Backing disk",23,ink,700,"start");
+ for(let i=0;i<8;i++){const owner=targets.indexOf(i),filled=stored&&owner>=0,c=filled?colors[owner]:gray,x=592+i*69;
+  q+=`<g data-server-block="${i}" data-owner="${filled?owner:-1}" data-updated="${filled}">`+R(x,376,60,76,c,filled?c:surface,filled?3:1.6)+T(x+30,398,String(i),19,filled?"#fff":muted,650)+T(x+30,433,filled?shortNames[owner]:"—",20,filled?"#fff":muted,700)+"</g>";
+ }
+ [0,1].forEach(i=>{q+=flow("server-request-"+i,requestPaths[i],i,"request",1.3);q+=flow("server-allocate-"+i,fsPaths[i],i,"allocate",.65);q+=flow("server-write-"+i,diskPaths[i],i,"write",.9)});
+ q+=`<g data-server-phase="${phase}"></g>`;
+ q+=T(867,489,stored?"Both files stored in separate blocks":phase==="request"?"Receiving two file requests":phase==="allocate"?"Server assigns different free blocks":phase==="write"?"Writing data to assigned blocks":"Ready for two file requests",19,stored?green:ink,650);
+ break}
 case "nfs":{
  const n=id==="nfs";
  [0,1].forEach(i=>{let y=25+i*245;q+=R(20,y,376,216,gray,tint(gray))+T(208,y+35,"Computer "+(i+1),26,ink,700)+B(38,y+49,340,65,"Application","",blue,"box");if(n)q+=B(38,y+130,340,64,"NFS client","",purple);else q+=T(208,y+168,"Create "+(i?"photo.jpg":"invoice.pdf"),22,muted,650);q+=line("request-"+i,`M396 ${y+162}H${445+i*45}V${94+i*42}H548`,n?purple:blue,n);});
@@ -245,6 +272,7 @@ return svg(id,q)}
 const btn=(action,value,label,selected=false,disabled=false)=>`<button type="button" data-lesson-action="${action}" data-value="${value}" aria-pressed="${selected}" ${disabled?"disabled":""}>${A.escape(label)}</button>`;
 function controls(a){let b=[],id=ids[a.step];switch(id){
 case "rw":{const busy=a.blockPhase==="request"||a.blockPhase==="response";b=[btn("block","read","Read block 3",a.blockOp==="read",busy),btn("block","write","Write block 3",a.blockOp==="write",busy),btn("block","stop","Stop",false,a.blockOp==="idle"),btn("block","reset","Reset disk")];break;}
+case "server":b=[btn("serverFlow","replay","Replay both writes"),btn("serverFlow","reset","Reset disk")];break;
 case "remote":b=[btn("remoteMode","local","Read from local SSD",a.remoteMode==="local"),btn("remoteMode","remote","Read from remote volume",a.remoteMode==="remote")];break;
 case "allocation":b=["report.pdf","photo.jpg","database.db"].map((n,i)=>btn("fileSelect",i,n,a.fileSelect===i));break;
 case "conflict":b=[btn("conflict","advance",["Computer 1 saves invoice.pdf","Computer 2 saves photo.jpg","Write conflict demonstrated"][a.conflict],false,a.conflict===2),btn("conflict","reset","Reset example")];break;
@@ -256,9 +284,10 @@ case "shop":b=["Orders & payments","Staff documents","Product images"].map((n,i)
 case "quiz":b=quizData[a.quiz].opts.map((_,i)=>btn("answer",i,"ABCD"[i],a.answer===i)).concat(btn("quiz","next",a.quiz===2?"Restart quiz":"Next question",false,a.answer===null));break;
 }
 return b.length?'<div class="labctl" role="group" aria-label="Lesson interaction">'+b.join("")+"</div>":""}
-function initial(){return {step:0,blockOp:"idle",blockPhase:"done",blockValue:45,remoteMode:"local",fileSelect:0,conflict:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
+function initial(){return {step:0,blockOp:"idle",blockPhase:"done",blockValue:45,remoteMode:"local",serverPhase:"idle",fileSelect:0,conflict:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
 function onAction(a,k,v){switch(k){
 case "block":a.blockPhase="done";a.blockOp=v==="reset"||v==="stop"?"idle":v;if(v==="reset")a.blockValue=45;if(v==="write")a.blockValue=78;break;
+case "serverFlow":a.serverPhase=v==="reset"?"idle":"stored";break;
 case "remoteMode":a.remoteMode=v==="remote"?"remote":"local";break;
 case "fileSelect":a.fileSelect=Number(v);break;
 case "conflict":a.conflict=v==="reset"?0:Math.min(2,a.conflict+1);break;
