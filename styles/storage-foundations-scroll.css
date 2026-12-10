@@ -77,3 +77,10 @@
 .fn-story .fragment.fade-up{transition:opacity 350ms var(--fn-ease),transform 350ms var(--fn-ease),visibility 350ms var(--fn-ease)}
 .fn-story .fn-marker{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){.fn-story *{transition:none!important;animation:none!important}}
+
+/* Remote block volume: complete cinematic stage, no duplicate deck chrome. */
+.fs-scene[data-remote-camera=true]{padding:0!important;background:radial-gradient(circle at 50% 0%,#fff,#f5f5f7);color:#17243a}
+.fs-scene[data-remote-camera=true] .fs-scene-inner{display:block;position:relative;width:1280px;height:720px;overflow:hidden}
+.fs-scene[data-remote-camera=true] .fs-kicker,.fs-scene[data-remote-camera=true] .fs-title,.fs-scene[data-remote-camera=true] .fs-cues,.fs-scene[data-remote-camera=true] .fs-actions{display:none!important}
+.fs-scene[data-remote-camera=true] .fs-diagram{position:absolute;inset:0;display:block;width:1280px;height:720px;overflow:hidden}
+.fs-scene[data-remote-camera=true] .rv-slide{margin:0!important;max-width:none!important;max-height:none!important}

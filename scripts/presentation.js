@@ -194,13 +194,23 @@ function presenterURL(id){return P?P.presenterURL(base,id,profile):base+"present
 function topicSelect(selected){return '<label class="topic-select"><span class="sr-only">Choose topic</span><select aria-label="Choose presentation topic" data-topic-select>'+pages.map((p,i)=>'<option value="'+pageURL(p)+'" '+(i===selected?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>'}
 function infra(name,x,y,size,color){if(window.StorageArchitecture&&name==="box")return window.StorageArchitecture.image("k8s.pod",x,y,size,base);if(window.StorageArchitecture&&name==="server")return window.StorageArchitecture.image("k8s.node",x,y,size,base);return icon(name,'x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" style="color:'+color+';width:'+size+'px;height:'+size+'px"')}
 function buttonIcon(el,name,label){if(!el)return;el.innerHTML=icon(name)+(label?'<span>'+label+'</span>':'');}
-function resetTopic(id){if(window.StorageLessons?.[id])state[id]=window.StorageLessons[id].initial();if(id==="thin")state.thin={step:0,used:0};if(id==="engine")state.engine={step:0};if(id==="read")state.read={step:0,rep:0};if(id==="latency")state.latency={step:0,ms:[1,2,5]};if(id==="failure")state.failure={step:0,off:[false,false,false]};if(profile)setTopicStep(id,stageSequence(id)[0]);else {renderTopic(id);syncFragment(id)}}
-function setTopicStep(id,n){let a=state[id],t=topics.find(x=>x.id===id);if(!stageAllowed(id,n))return;a.step=Math.max(0,Math.min(t.steps.length-1,n));if(id==="thin")a.used=[0,1,5,10][a.step];if(id==="failure")a.off=[0,1,2].map(i=>i<a.step);if(window.StorageLessons?.[id]?.onStep)window.StorageLessons[id].onStep(a,a.step);renderTopic(id);syncFragment(id)}
+function resetTopic(id){if(isFilesystemScene(id)){setFilesystemShot(id,0);return}if(window.StorageLessons?.[id])state[id]=window.StorageLessons[id].initial();if(id==="thin")state.thin={step:0,used:0};if(id==="engine")state.engine={step:0};if(id==="read")state.read={step:0,rep:0};if(id==="latency")state.latency={step:0,ms:[1,2,5]};if(id==="failure")state.failure={step:0,off:[false,false,false]};if(profile)setTopicStep(id,stageSequence(id)[0]);else {renderTopic(id);syncFragment(id)}}
+function setTopicStep(id,n){let a=state[id],t=topics.find(x=>x.id===id);if(!stageAllowed(id,n))return;if(!isFilesystemScene(id,n))a.filesCamera=0;a.step=Math.max(0,Math.min(t.steps.length-1,n));if(id==="thin")a.used=[0,1,5,10][a.step];if(id==="failure")a.off=[0,1,2].map(i=>i<a.step);if(window.StorageLessons?.[id]?.onStep)window.StorageLessons[id].onStep(a,a.step);renderTopic(id);syncFragment(id)}
 
-function moveTopicStep(id,d){setTopicStep(id,stageMove(id,state[id].step,d))}
+// Camera frames are subordinate to the concept; the catalog and Builder indices stay unchanged.
+function isFilesystemScene(id,n=state[id]?.step){return !!window.StorageFilesystemCamera&&id==="storage-types"&&window.StorageLessons?.[id]?.sceneIds?.[n]==="files"}
+function filesystemShot(id){return Math.max(0,Math.min(6,Number(state[id]?.filesCamera)||0))}
+function setFilesystemShot(id,n){if(!isFilesystemScene(id))return;state[id].filesCamera=Math.max(0,Math.min(6,Number(n)||0));renderTopic(id);syncFragment(id)}
+function fragmentFrames(id){const l=window.StorageLessons?.[id];return (l?.steps||[]).flatMap((_,step)=>Array.from({length:isFilesystemScene(id,step)?7:1},(_,shot)=>({step,shot})))}
+function moveTopicStep(id,d){
+ if(isFilesystemScene(id)){const shot=filesystemShot(id);if(shot+d>=0&&shot+d<=6){setFilesystemShot(id,shot+d);return}}
+ const n=stageMove(id,state[id].step,d);if(n===state[id].step)return;
+ if(isFilesystemScene(id,n))state[id].filesCamera=d<0?6:0;
+ setTopicStep(id,n)
+}
 function restoreHiddenStage(id,before){if(!stageAllowed(id,state[id].step)){state[id]=before;return true}return false}
 let fragmentSync=false;
-function syncFragment(id){if(profile||!deck||!window.StorageLessons?.[id]||fragmentSync)return;fragmentSync=true;try{deck.slide(0,0,state[id].step-1)}finally{fragmentSync=false}}
+function syncFragment(id){if(profile||!deck||!window.StorageLessons?.[id]||fragmentSync)return;const shot=isFilesystemScene(id)?filesystemShot(id):0;const i=fragmentFrames(id).findIndex(f=>f.step===state[id].step&&f.shot===shot);if(i<0)return;fragmentSync=true;try{deck.slide(0,0,i-1)}finally{fragmentSync=false}}
 // Optional structured learning content: talk mode is concise; E opens the
 // complete source-grounded study explanation for the same teaching stage.
 function teachingMarkup(entry,a){
@@ -224,14 +234,20 @@ function renderTopic(id,keepControls=false){
  el.addEventListener("input",e=>{const x=e.target,a=state[id];if(x.hasAttribute("data-lesson-input")&&window.StorageLessons?.[id]?.onInput){const before=JSON.parse(JSON.stringify(a));window.StorageLessons[id].onInput(a,x.dataset.lessonInput,x.type==="checkbox"?x.checked:x.value);const reverted=restoreHiddenStage(id,before);renderTopic(id,!reverted);syncFragment(id)}if(x.dataset.input==="thin"){const before={...a};a.used=Number(x.value);a.step=a.used===0?0:a.used<5?1:a.used<10?2:3;const reverted=restoreHiddenStage(id,before);if(!reverted)x.parentElement.querySelector("output").value=a.used+" GB";renderTopic(id,!reverted)}if(x.hasAttribute("data-lat")){a.ms[Number(x.dataset.lat)]=Number(x.value);x.parentElement.querySelector("output").value=x.value+" ms";renderTopic(id,true)}if(x.hasAttribute("data-fail")){const before={...a,off:a.off.slice()};a.off[Number(x.dataset.fail)]=x.checked;a.step=a.off.filter(Boolean).length;renderTopic(id,!restoreHiddenStage(id,before))}});
  }
  const seq=stageSequence(id),pos=seq.indexOf(s);el.querySelector(".counter").textContent="Step "+(pos+1)+" of "+seq.length;
- window.StorageArchitecture.mountScene(el.querySelector(".labdiagram"),drawers[id](a));
+ const diagram=el.querySelector(".labdiagram"),camera=window.StorageFilesystemCamera,cinematic=isFilesystemScene(id);
+ if(cinematic){
+  if(!diagram.querySelector(".fs-cinematic"))window.StorageArchitecture.mountScene(diagram,"");
+  camera.mount(diagram,filesystemShot(id),n=>setFilesystemShot(id,n));
+ }else{camera?.unmount(diagram);window.StorageArchitecture.mountScene(diagram,drawers[id](a))}
+ let speaker=el.querySelector("aside.fs-speaker-notes");
+ if(cinematic){if(!speaker){speaker=document.createElement("aside");speaker.className="notes fs-speaker-notes";el.append(speaker)}speaker.textContent=camera.cues[filesystemShot(id)]}else speaker?.remove();
  if(!keepControls)el.querySelector(".labcontrols").innerHTML=topicControls(id,a);
  const entry=window.StorageLessons?.[id]?.teaching?.[s];
  const note=el.querySelector(".note");note.classList.toggle("has-teaching",!!entry);
  note.innerHTML="<strong>"+(pos+1)+". "+heading+"</strong>"+(entry?teachingMarkup(entry,a):describe(id,a));
  el.querySelector(".progress").innerHTML=t.steps.map((_,j)=>'<span class="'+(j<=s?'done':'')+'"></span>').join("");
- el.querySelector('[data-act="prev"]').disabled=pos===0;
- const next=el.querySelector('[data-act="next"]');next.disabled=pos===seq.length-1;buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Animation complete":"Next step");
+ el.querySelector('[data-act="prev"]').disabled=pos===0&&(!cinematic||filesystemShot(id)===0);
+ const next=el.querySelector('[data-act="next"]');next.disabled=pos===seq.length-1&&(!cinematic||filesystemShot(id)===6);buttonIcon(next,next.disabled?"check":"arrow-right",next.disabled?"Animation complete":"Next step");
 
 }
 
@@ -286,7 +302,7 @@ if(window.StorageLayout)window.StorageLayout.attach(stage);
 const tools=stage.querySelector(".arch-tools");if(tools)settings.append(tools);
 const stepCounter=headerBar.querySelector(".counter");if(stepCounter)animationNav.insertBefore(stepCounter,animationNav.querySelector(".next"));
 if(window.StorageChrome)window.StorageChrome.attach(stage);
-if(custom[page]&&!profile){const f=document.createElement("div");f.className="arch-fragments";f.setAttribute("aria-hidden","true");f.innerHTML=custom[page].steps.slice(1).map((_,i)=>'<span class="fragment" data-fragment-index="'+i+'"></span>').join("");stage.append(f)}
+if(custom[page]&&!profile){const f=document.createElement("div");f.className="arch-fragments";f.setAttribute("aria-hidden","true");f.innerHTML=fragmentFrames(page).slice(1).map((_,i)=>'<span class="fragment" data-fragment-index="'+i+'"></span>').join("");stage.append(f)}
 document.body.dataset.chapter=activePage.chapter.id;
 const key=page==="write"?"data-write":"data-act";
 buttonIcon(animationNav.querySelector('['+key+'="prev"]'),"chevron-left","Previous step");buttonIcon(animationNav.querySelector('['+key+'="restart"]'),"rotate-ccw","");
@@ -309,6 +325,6 @@ addEventListener("keydown",e=>{
  else if(e.key.toLowerCase()==="f"&&embedded)full();
  else if(e.key.toLowerCase()==="d")toggleTheme();
 });
-async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{embedded:true,width:1280,height:720,margin:.015,controls:false,progress:false,slideNumber:false,hash:false,transition:"none",center:false,keyboard:false,touch:false,overview:false});await d.initialize();deck=d;document.body.classList.remove("fallback");if(custom[page]&&!profile){const changed=()=>{if(fragmentSync)return;const f=d.getIndices().f;const n=Number.isInteger(f)?f+1:0;if(state[page].step!==n){fragmentSync=true;try{setTopicStep(page,n)}finally{fragmentSync=false}}};d.on("fragmentshown",changed);d.on("fragmenthidden",changed);syncFragment(page)}scale()}catch(e){document.body.classList.add("fallback");deck=null;scale()}}
+async function startReveal(){try{const d=new Reveal(document.querySelector(".reveal"),{embedded:true,width:1280,height:720,margin:.015,controls:false,progress:false,slideNumber:false,hash:false,transition:"none",center:false,keyboard:false,touch:false,overview:false,plugins:[window.RevealNotes,window.RevealZoom].filter(Boolean)});await d.initialize();deck=d;document.body.classList.remove("fallback");if(custom[page]&&!profile){const changed=()=>{if(fragmentSync)return;const f=d.getIndices().f;const frame=fragmentFrames(page)[Number.isInteger(f)?f+1:0];if(!frame)return;const a=state[page];if(a.step!==frame.step||(isFilesystemScene(page,frame.step)&&filesystemShot(page)!==frame.shot)){fragmentSync=true;try{a.filesCamera=frame.shot;setTopicStep(page,frame.step)}finally{fragmentSync=false}}};d.on("fragmentshown",changed);d.on("fragmenthidden",changed);d.on("slidechanged",changed);syncFragment(page)}scale()}catch(e){document.body.classList.add("fallback");deck=null;scale()}}
 if(typeof Reveal!=="undefined")startReveal();
 })();
