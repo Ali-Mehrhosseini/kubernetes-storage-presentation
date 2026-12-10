@@ -55,10 +55,20 @@ switch(id){
 case "ssd":
  q=R(35,100,340,300,"#475569","#26364a",2.5)+R(49,114,312,272,"#64748b","#182535",2)+T(205,163,"SOLID STATE DRIVE",21,"#a8c0dc",700)+T(205,220,"1 TB",52,"#fff",750)+T(205,257,"SSD",25,"#c9ddf8",700)+R(86,287,238,60,"#64748b","#334155",1.3)+T(205,324,"Physical storage",21,"#e6edf7",600)+[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+(111+i*24)+'" y="376" width="16" height="22" rx="2" fill="#d2a84a"/>').join("")+line("exposes","M375 245H442",blue)+disk(450,28,720,450,Array.from({length:24},(_,i)=>String(i)),8,()=>false,"Logical blocks",()=>blue);break;
 case "rw":{
- const read=a.blockOp==="read",write=a.blockOp==="write",active=read||write;
- q=B(330,18,540,95,"Operating system",read?"Received: "+(a.paid?"Paid":"Unpaid"):write?"Write completed":"Ready",blue,"cpu");
- if(active){q+=line("block-io",read?"M600 221V121":"M600 113V213",read?blue:green,true,true)+T(625,174,(read?"READ":"WRITE")+" block 3",24,read?blue:green,700,"start")}
- q+=disk(30,225,1140,242,v.map((x,i)=>i===3?(a.paid?"Paid":"Unpaid"):x),8,i=>active&&i===3,"Block device",i=>i===3&&active?(write?green:blue):gray);break}
+ const read=a.blockOp==="read",write=a.blockOp==="write",active=read||write,phase=a.blockPhase||"done",pending=active&&phase!=="done",returning=phase==="response"||phase==="done",c=write?green:blue;
+ const status=!active?"Ready":phase==="request"?(read?"Reading block 3…":"Sending Paid…"):phase==="response"?(read?"Returning stored bytes…":"Waiting for acknowledgement…"):read?"Received: "+(a.paid?"Paid":"Unpaid"):"Write completed";
+ q=B(330,18,540,95,"Operating system",status,blue,"cpu");
+ q+=R(30,265,1140,220,gray,tint(gray))+T(59,298,"Block device",26,ink,700,"start");
+ const cw=129.25,gap=10;
+ for(let i=0;i<8;i++){const x=48+i*(cw+gap),v0=i===3?(a.paid?"Paid":"Unpaid"):v[i],on=i===3&&active,col=on?c:gray;q+=`<g data-block="${i}" data-value="${v0}" data-updated="${on}">`+R(x,324,cw,140,col,on?col:surface,on?3:1.6)+T(x+cw/2,354,"Block "+i,19,on?"#fff":muted,600)+T(x+cw/2,410,v0,27,on?"#fff":ink,700)+"</g>"}
+ if(active){
+  const down="M508 121V318",up="M554 318V121",outbound=phase==="request",path=outbound?down:up;
+  q+=`<g data-rw-phase="${phase}" data-rw-operation="${a.blockOp}">`+line("rw-request",down,c,false)+T(486,202,read?"READ block 3":"WRITE Paid",23,c,700,"end");
+  if(returning)q+=line("rw-response",up,c,false)+T(578,202,read?"Return "+(a.paid?"Paid":"Unpaid"):"ACK",23,c,700,"start");
+  if(pending){q+=`<g data-rw-packet="true" aria-hidden="true"><circle r="13" fill="${c}" opacity=".17"/><circle r="8" fill="#fff" stroke="${c}" stroke-width="3"/><circle r="3" fill="${c}"/><animateMotion data-rw-motion="true" dur="0.9s" begin="0s" repeatCount="1" fill="freeze" path="${path}"/></g>`}
+  q+="</g>";
+ }
+ break}
 case "files":
  q=R(55,30,1090,450,gray,surface)+R(55,30,1090,72,gray,tint(gray))+I("folder",83,47,37,gold)+T(140,76,"Documents",30,ink,700,"start");
  [["report.pdf","2 MB","PDF"],["photo.jpg","5 MB","JPG"],["database.db","500 MB","DB"]].forEach((f,i)=>{let x=96+i*350,c=[blue,green,purple][i];q+=R(x,136,300,300,c,tint(c))+R(x+82,157,136,162,c,surface)+I(i===2?"database":i===1?"image":"file",x+115,177,70,c)+T(x+150,291,f[2],28,c,750)+T(x+150,364,f[0],26,ink,700)+T(x+150,401,f[1],21,muted,600)});break;
@@ -167,7 +177,7 @@ default:{const legacy={"overview":0,"block-apps":2,"file-apps":4,"object-apps":6
 return svg(id,q)}
 const btn=(action,value,label,selected=false,disabled=false)=>`<button type="button" data-lesson-action="${action}" data-value="${value}" aria-pressed="${selected}" ${disabled?"disabled":""}>${A.escape(label)}</button>`;
 function controls(a){let b=[],id=ids[a.step];switch(id){
-case "rw":b=[btn("block","read","Read block 3",a.blockOp==="read"),btn("block","write","Write block 3",a.blockOp==="write"),btn("block","reset","Reset disk")];break;
+case "rw":{const busy=a.blockPhase==="request"||a.blockPhase==="response";b=[btn("block","read","Read block 3",a.blockOp==="read",busy),btn("block","write","Write block 3",a.blockOp==="write",busy),btn("block","reset","Reset disk")];break;}
 case "allocation":b=["report.pdf","photo.jpg","database.db"].map((n,i)=>btn("fileSelect",i,n,a.fileSelect===i));break;
 case "conflict":b=[btn("conflict","advance",["Computer 1 saves invoice.pdf","Computer 2 saves photo.jpg","Write conflict demonstrated"][a.conflict],false,a.conflict===2),btn("conflict","reset","Reset example")];break;
 case "shared":b=[btn("access","write0",'Computer 1: Write "Paid"'),btn("access","read0","Computer 1: Read"),btn("access","write1",'Computer 2: Write "Paid"'),btn("access","read1","Computer 2: Read"),btn("access","reset","Reset")];break;
@@ -178,9 +188,9 @@ case "shop":b=["Orders & payments","Staff documents","Product images"].map((n,i)
 case "quiz":b=quizData[a.quiz].opts.map((_,i)=>btn("answer",i,"ABCD"[i],a.answer===i)).concat(btn("quiz","next",a.quiz===2?"Restart quiz":"Next question",false,a.answer===null));break;
 }
 return b.length?'<div class="labctl" role="group" aria-label="Lesson interaction">'+b.join("")+"</div>":""}
-function initial(){return {step:0,blockOp:"idle",paid:false,fileSelect:0,conflict:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
+function initial(){return {step:0,blockOp:"idle",blockPhase:"done",paid:false,fileSelect:0,conflict:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
 function onAction(a,k,v){switch(k){
-case "block":a.blockOp=v==="reset"?"idle":v;if(v==="reset")a.paid=false;if(v==="write")a.paid=true;break;
+case "block":a.blockPhase="done";a.blockOp=v==="reset"?"idle":v;if(v==="reset")a.paid=false;if(v==="write")a.paid=true;break;
 case "fileSelect":a.fileSelect=Number(v);break;
 case "conflict":a.conflict=v==="reset"?0:Math.min(2,a.conflict+1);break;
 case "access":if(v==="reset"){a.access="idle";a.content="Unpaid";a.received=["—","—"]}else{a.access=v;if(v.startsWith("write"))a.content="Paid";else a.received[Number(v.slice(-1))]=a.content}break;
@@ -220,7 +230,7 @@ rule:[["Block","Give me a disk"],["File","Give me access to files"],["Object","G
 };
 function speakingCues(a){
 const id=ids[a.step];let c=cues[id];switch(id){
-case "rw":c=[["Block 3","Addressed independently"],[a.blockOp==="write"?"WRITE":a.blockOp==="read"?"READ":"Block I/O",a.blockOp==="write"?"Unpaid → Paid":a.blockOp==="read"?"Returns "+(a.paid?"Paid":"Unpaid"):"Read or update the bytes"],["Other blocks","Remain unchanged in this example"]];break;
+case "rw":c=[["Block 3","Addressed independently"],[a.blockOp==="write"?"WRITE":a.blockOp==="read"?"READ":"Block I/O",a.blockOp==="write"?(a.blockPhase==="request"?"Sending Paid to block 3":a.blockPhase==="response"?"Stored · acknowledgement returning":"Paid is stored in block 3"):a.blockOp==="read"?(a.blockPhase==="request"?"Request block 3":a.blockPhase==="response"?"Returning stored bytes":"Returns "+(a.paid?"Paid":"Unpaid")):"Read or update the bytes"],["Other blocks","Remain unchanged in this example"]];break;
 case "allocation":{const map=[[1,2,9],[4,5,6],[11,12,14,15]],n=["report.pdf","photo.jpg","database.db"][a.fileSelect];c=[["File name",n],["Filesystem metadata","Maps to blocks "+map[a.fileSelect].join(", ")],["Allocation",a.fileSelect===1?"Adjacent blocks in this example":"Blocks need not be adjacent"]];break}
 case "conflict":c=[["Independent ext4 instances","Separate metadata and caches"],[["Free block","Allocation","Stale metadata"][a.conflict],["Both see block 3 as free","Computer 1 stores invoice.pdf","Computer 2 allocates the same block"][a.conflict]],["Risk",a.conflict===2?"Overwritten data / corruption":"Uncoordinated read-write access"]];break;
 case "shared":c=[["Shared file","/shared/orders.txt"],["NFS operation",a.access==="idle"?"Both mount the same share":a.access.startsWith("write")?"Write Paid on the server":"Read current file contents"],["One file","Not two independent copies"]];break;
