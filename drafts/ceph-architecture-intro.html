@@ -163,7 +163,7 @@
 .c2-pool span{font-size:12px;color:#64748b;font-weight:550}
 .c2-status,.c2-map-label,.c2-map-badge,.c2-io-badge,.c2-direct-label,.c2-rep-label{position:absolute;z-index:5;font-size:13px;font-weight:700;text-align:center;border-radius:8px;padding:5px 8px;background:#fff;color:#64748b}
 .c2-map-label{left:318px;top:127px;color:#92400e;background:#fffbeb}
-.c2-map-badge{left:416px;top:234px;color:#92400e;background:#fffbeb;border:1px solid #fde68a}
+.c2-map-badge{left:38px;top:285px;color:#92400e;background:#fffbeb;border:1px solid #fde68a}
 .c2-io-badge{left:397px;top:139px;width:374px;color:#475569;background:#f1f5f9}
 .c2-direct-label{left:204px;top:284px;color:#2563eb}
 .c2-rep-label{left:492px;top:274px;color:#047857}
@@ -172,8 +172,11 @@
 .c2-route path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--wire)}
 .c2-rail{stroke-width:1.8;opacity:.65}.c2-trail,.c2-packet{opacity:0;stroke-dasharray:1.6 2 1.6 2 1.6 91.2;stroke-dashoffset:11}.c2-trail{stroke-width:9;stroke-opacity:.18}.c2-packet{stroke-width:4}
 .c2-lookup .c2-rail{stroke-dasharray:5 6}
-[data-ceph-tour].present .c2-setup :is(.c2-trail,.c2-packet),[data-ceph-tour].present .c2-direct :is(.c2-trail,.c2-packet){animation:lesson-stream 5s linear infinite}
-[data-ceph-tour].present .c2-replicate :is(.c2-trail,.c2-packet){animation:lesson-stream 5s linear .9s infinite}
+[data-ceph-tour].present .c2-setup :is(.c2-trail,.c2-packet){animation:lesson-stream 5s linear infinite}
+[data-ceph-tour].present .c2-direct :is(.c2-trail,.c2-packet){animation:c2-write-cycle 5s linear infinite}
+[data-ceph-tour].present .c2-replicate :is(.c2-trail,.c2-packet){animation:c2-rep-cycle 5s linear infinite}
+@keyframes c2-write-cycle{0%{opacity:0;stroke-dashoffset:11}3%{opacity:1;stroke-dashoffset:8}22%{opacity:1;stroke-dashoffset:-99}25%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes c2-rep-cycle{0%,25%{opacity:0;stroke-dashoffset:11}28%{opacity:1;stroke-dashoffset:8}65%{opacity:1;stroke-dashoffset:-99}68%,100%{opacity:0;stroke-dashoffset:-103}}
 [data-ceph-tour].present .c2-request :is(.c2-trail,.c2-packet){animation:lesson-stream 1.2s linear 1 both}
 [data-ceph-tour].present .c2-response :is(.c2-trail,.c2-packet){animation:lesson-stream 1.2s linear 1.2s 1 both}
 [data-ceph-tour].present .c2-map-badge{animation:c2-map-in 2.5s ease both}
@@ -182,7 +185,7 @@
 [data-ceph-tour][data-live="false"] *{animation-play-state:paused!important}
 @keyframes c2-heartbeat{0%,100%{box-shadow:0 0 0 0 #05966900}50%{box-shadow:0 0 0 4px #05966916}}
 @keyframes c2-map-in{0%,75%{opacity:0;transform:translateY(-4px)}100%{opacity:1;transform:none}}
-@keyframes c2-saved{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+@keyframes c2-saved{0%,68%{opacity:0}72%,94%{opacity:1}100%{opacity:0}}
 [data-ceph-tour] .wide-bottom{position:static;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:7px}
 [data-ceph-tour] .wide-caption{font-size:24px;line-height:1.2;font-weight:720;letter-spacing:-.025em;text-align:center;max-width:1120px;margin:0;text-wrap:balance}
 [data-ceph-tour] .wide-caption strong{color:#2563eb;font-weight:780}
