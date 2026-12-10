@@ -27,6 +27,20 @@ try{
   await s.locator(".focus-world").evaluate(e=>e.dataset.identity="persistent");
   let previous=null;for(const p of [0,.125,.25,.5,.75,1,.75,.5,.25,0]){await scroll(p);const a=await s.evaluate(e=>{const v=e.querySelector(".focus-world"),h=e.querySelector(".fs-focus-host"),r=e.querySelector(".focus-narrative").getBoundingClientRect(),d=e.querySelector(".focus-visual").getBoundingClientRect();return {box:v.getAttribute("viewBox"),id:v.dataset.identity,phase:h.dataset.focusPhase,title:e.querySelector(".focus-narrative h3").textContent,clear:d.right<=r.left+1,clip:["x","y","width","height"].map(k=>v.querySelector("[data-focus-clip]").getAttribute(k)).join(" ")}});assert.equal(a.id,"persistent");assert.ok(a.clear);assert.equal(a.clip,a.box);if(previous!==null)assert.notEqual(a.box,previous);previous=a.box;assert.equal(Number(a.phase),Math.round(p*4));if(p===.25)assert.match(a.title,/path/i);if(p===.75)assert.match(a.title,/object/i);await page.screenshot({path:resolve(out,viewport.width+"-focus-"+p+".png")})}
   await scroll(.25);await page.locator("[data-mode]").click();await page.waitForFunction(()=>document.body.dataset.view==="slide");await page.waitForFunction(()=>document.querySelector(".fs-focus-host").dataset.focusPhase==="1");await page.locator("[data-mode]").click();await page.waitForFunction(()=>document.body.dataset.view==="scroll");await page.waitForFunction(()=>document.querySelector(".fs-focus-host").dataset.focusPhase==="1");
+  // A second concept uses the same pinned camera without duplicating sections.
+  const object=page.locator('section[data-stage="object"]');assert.equal(await object.count(),1);
+  const objectIndex=Number(await object.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),objectIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),objectIndex);
+  assert.equal(await object.locator(".fs-focus-marker").count(),4);await object.locator(".focus-world").evaluate(e=>e.dataset.identity="object-persistent");
+  const expected=["What is an object?","Identify the object","The actual content","Describe the data","Three parts, one object"];
+  const objectScroll=async p=>{await object.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector('section[data-stage="object"] .fs-focus-host').dataset.focusProgress)-p)<.035,p)};
+  for(const p of [0,.25,.5,.75,1,.75,.5,.25,0]){
+   await objectScroll(p);const phase=Math.round(p*4);
+   const audit=await object.evaluate(e=>{const svg=e.querySelector(".focus-world"),h=e.querySelector(".fs-focus-host"),r=e.querySelector(".focus-narrative").getBoundingClientRect(),d=e.querySelector(".focus-visual").getBoundingClientRect();return {identity:svg.dataset.identity,phase:h.dataset.focusPhase,title:e.querySelector("h3").textContent,description:e.querySelector(".focus-narrative p").textContent,box:svg.getAttribute("viewBox"),clip:["x","y","width","height"].map(k=>svg.querySelector("[data-focus-clip]").getAttribute(k)).join(" "),parts:[...svg.querySelectorAll("[data-object-part]")].map(x=>Number(x.getAttribute("opacity"))),clear:d.right<=r.left+1,narrativeFits:r.bottom<=e.getBoundingClientRect().bottom+1}});
+   assert.equal(audit.identity,"object-persistent");assert.equal(Number(audit.phase),phase);assert.equal(audit.title,expected[phase]);assert.ok(audit.description.length>0&&audit.clear&&audit.narrativeFits);assert.equal(audit.box,audit.clip);
+   if(phase>=1&&phase<=3){assert.ok(audit.parts[phase-1]>.95);assert.ok(audit.parts.filter((_,i)=>i!==phase-1).every(v=>v<.2))}
+   await page.screenshot({path:resolve(out,viewport.width+"-object-focus-"+phase+".png")});
+  }
+
  }
  assert.deepEqual(errors,[]);console.log("FOCUS SCROLL QA PASS");
 }finally{await browser.close();server.close()}

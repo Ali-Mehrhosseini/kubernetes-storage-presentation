@@ -1,18 +1,27 @@
 (function focusStory(window){
 "use strict";
-const frames=[
+const comparisonFrames=[
 {box:[5,28,590,550],color:"#b7791f",tag:"01 · FILE STORAGE",title:"Read a named file",terms:["Mounted directory","File path","NFS"],code:"/shared/products/shirt.jpg",sub:"The application opens a file in a shared filesystem."},
 {box:[25,239,550,308],color:"#b7791f",tag:"02 · THE PATH",title:"Follow the path",terms:["/shared","products","shirt.jpg"],code:"/shared/products/shirt.jpg",sub:"Directories locate the named file."},
 {box:[605,28,590,550],color:"#16804a",tag:"03 · OBJECT STORAGE",title:"Request an object",terms:["HTTP API","GET","Bucket"],code:"GET /products/shirt.jpg",sub:"No native filesystem mount is required."},
 {box:[625,239,550,308],color:"#16804a",tag:"04 · THE KEY",title:"Identify the object",terms:["Bucket","Object key","Data"],code:"products/shirt.jpg",sub:"The slash is part of the full key in a conventional S3 bucket."},
 {box:[0,0,1200,610],color:"#326ce5",tag:"05 · COMPARE",title:"Same image. Different access.",terms:["File path","Object key","Access interface"],code:"",sub:"File storage follows a path; object storage requests a key."}
 ];
+const objectFrames=[
+{box:[0,0,900,570],color:"#16804a",tag:"01 · OBJECT OVERVIEW",title:"What is an object?",terms:["Key","Data","Metadata"],code:"",sub:"An object combines the actual data, a key that identifies it, and information that describes it.",focus:"all"},
+{box:[150,-80,600,410],color:"#16804a",tag:"02 · KEY",title:"Identify the object",terms:["Unique key","Bucket"],code:"products/shirt.jpg",sub:"The key identifies this object inside its bucket. The application uses it to request the object.",focus:"key"},
+{box:[12,180,440,360],color:"#326ce5",tag:"03 · DATA",title:"The actual content",terms:["Bytes","Image content"],code:"",sub:"Data is the actual content stored in the object. Here, it is the bytes of the shirt photograph.",focus:"data"},
+{box:[420,180,470,360],color:"#16804a",tag:"04 · METADATA",title:"Describe the data",terms:["Content type","Size","Custom metadata"],code:"",sub:"Metadata tells us about the object. This image is a JPEG, has a size of 2 MB, and has the category clothing.",focus:"metadata"},
+{box:[0,0,900,570],color:"#16804a",tag:"05 · RECAP",title:"Three parts, one object",terms:["Identify","Store","Describe"],code:"",sub:"The key identifies the object, the data contains its content, and metadata describes it.",focus:"all"}
+];
+const stories={interface:comparisonFrames,object:objectFrames};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rect=(x,y,w,h,stroke,fill,r=12)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
 const t=(x,y,s,size=24,color="var(--ink)",weight=650,anchor="middle")=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}" font-weight="${weight}">${esc(s)}</text>`;
 const folder=(x,y,c)=>`<path d="M${x} ${y+12}V${y}h34l13 12h62v65h-109z" fill="#f3d9a1" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
 const shirt=(x,y,z)=>`<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox="0 0 64 64"><path d="M21 7L7 15L2 30L15 36L20 27V59H44V27L49 36L62 30L57 15L43 7Q32 24 21 7Z" fill="#60a5fa" stroke="#326ce5" stroke-width="1.5"/></svg>`;
-function create(host,id){
+function create(host,id,stage="interface"){
+ const frames=stories[stage];if(!frames)throw Error("Unknown focus story: "+stage);
  const g="#16804a",o="#b7791f",b="#326ce5",sf="var(--surface)",ink="var(--ink)";
  const wire=(d,c,k)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${id}-${k})"/>`;
  const marker=(c,k)=>`<marker id="${id}-${k}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10Z" fill="${c}"/></marker>`;
@@ -28,13 +37,22 @@ function create(host,id){
  object+=rect(664,302,152,119,g,"#e2f5e9",9)+shirt(706,310,68)+t(740,402,"Data",20,"#166534",700);
  object+=rect(833,302,303,119,g,"#e2f5e9",9)+t(852,332,"Metadata",21,"#166534",750,"start")+t(852,365,"Content-Type: image/jpeg",18,"#334155",550,"start")+t(852,395,"Size: 2 MB",18,"#334155",550,"start");
  object+=rect(657,439,486,74,g,"#e2f5e9",9)+t(900,465,"Object key",18,"#166534",650)+t(900,494,"products/shirt.jpg",24,"#166534",750);
- host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="File and object access comparison"><defs>${marker(o,"file")}${marker(g,"object")}<clipPath id="${id}-camera-clip" clipPathUnits="userSpaceOnUse"><rect data-focus-clip x="0" y="0" width="1200" height="610"/></clipPath></defs><g clip-path="url(#${id}-camera-clip)"><g data-focus-file>${file}</g><g data-focus-object>${object}</g></g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
+ let world='<g data-focus-file>'+file+'</g><g data-focus-object>'+object+'</g>';
+ if(stage==="object"){
+  const panel=rect(22,18,856,534,g,"color-mix(in srgb,#16804a 20%,var(--surface))",18)+t(450,54,"Object",30,ink,750);
+  const key=rect(175,76,550,100,g,sf)+t(450,111,"Key",25,g,750)+t(450,148,"products/shirt.jpg",32,ink,700);
+  const data=rect(48,205,365,320,g,sf)+t(230.5,248,"Data",31,g,750)+shirt(108,271,245);
+  const meta=rect(437,205,415,320,g,sf)+t(644.5,248,"Metadata",31,g,750)+t(460,302,"Content-Type: image/jpeg",24,ink,650,"start")+t(460,370,"Size: 2 MB",26,ink,650,"start")+t(460,438,"Category: clothing",26,ink,650,"start");
+  world=panel+[['key',key],['data',data],['metadata',meta]].map(([k,v])=>'<g data-object-part="'+k+'">'+v+'</g>').join('');
+ }
+ host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="${stage==="object"?"Object key, data and metadata":"File and object access comparison"}"><defs>${marker(o,"file")}${marker(g,"object")}<clipPath id="${id}-camera-clip" clipPathUnits="userSpaceOnUse"><rect data-focus-clip x="0" y="0" width="1200" height="610"/></clipPath></defs><g clip-path="url(#${id}-camera-clip)">${world}</g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
  const svg=host.querySelector("svg"),note=host.querySelector("aside");let last=-1;
  const clamp=v=>Math.max(0,Math.min(1,v));
  function setProgress(p,{reduced=false}={}){
   p=clamp(Number(p)||0);const raw=p*(frames.length-1),lo=Math.floor(raw),hi=Math.min(lo+1,frames.length-1),local=raw-lo,phase=Math.min(frames.length-1,Math.round(raw)),f=frames[phase],ease=local*local*(3-2*local);
   const a=frames[lo].box,z=frames[hi].box,box=reduced?f.box:a.map((x,i)=>x+(z[i]-x)*ease);
   svg.setAttribute("viewBox",box.map(n=>n.toFixed(3)).join(" "));const clip=svg.querySelector("[data-focus-clip]");["x","y","width","height"].forEach((key,i)=>clip.setAttribute(key,box[i].toFixed(3)));host.dataset.focusProgress=p.toFixed(4);host.dataset.focusPhase=String(phase);
+  if(stage==="object"){const emphasis=(f,k)=>f.focus==="all"||f.focus===k?1:.13;svg.querySelectorAll("[data-object-part]").forEach(el=>{const k=el.dataset.objectPart;el.setAttribute("opacity",String(reduced?emphasis(f,k):emphasis(frames[lo],k)+(emphasis(frames[hi],k)-emphasis(frames[lo],k))*ease))})}
   if(last!==phase){last=phase;note.style.setProperty("--focus-color",f.color);note.querySelector(".focus-stage").textContent=f.tag;note.querySelector("h3").textContent=f.title;const terms=note.querySelector(".focus-terms");terms.replaceChildren(...f.terms.map(term=>{const el=document.createElement("span");el.textContent=term;return el}));const code=note.querySelector("code");code.textContent=f.code;code.hidden=!f.code;note.querySelector("p").textContent=f.sub;note.querySelectorAll("i").forEach((e,i)=>e.classList.toggle("active",i===phase));}
   const opacity=reduced?1:clamp(Math.abs(local-.5)*5);
   note.style.opacity=String(opacity);note.style.transform=reduced?"none":`translateY(${(1-opacity)*(local<.5?-9:9)}px)`;
@@ -43,5 +61,5 @@ function create(host,id){
  }
  setProgress(0);return {setProgress,count:frames.length,svg,frames};
 }
-window.StorageFocusStory={create,count:frames.length};
+window.StorageFocusStory={create,has:stage=>Boolean(stories[stage]),countFor:stage=>stories[stage]?.length||1};
 })(window);
