@@ -10,7 +10,7 @@ const scenes=[
 ["format-mount","From an empty disk to a usable directory",["An empty block device is not yet a folder. On a new empty volume, create a filesystem such as ext4 (formatting destroys existing contents), then mount that filesystem at a directory such as /data. The application saves /data/profile.txt; the filesystem allocates blocks and maintains file metadata. Existing filesystems should be mounted, not reformatted. NFS later mounts a server-exported directory rather than formatting its backing disk."]],
 ["files","Files give data meaningful names",["The SSD exposes numbered blocks, but applications want names such as report.pdf. The filesystem translates between names, file offsets and allocated blocks. Examples include ext4, XFS, APFS and NTFS."]],
 ["allocation","A filesystem maps files to blocks",["A filesystem finds suitable free blocks, stores file contents and maintains metadata. report.pdf maps to 1, 2, 9; photo.jpg to 4, 5, 6; database.db to 11, 12, 14, 15. Blocks need not be adjacent. Select a file to see its illustrative allocation."]],
-["stack","Block storage: how it works",["Return to the customer's address. PostgreSQL, a database application, may store the profile in a database file; ext4 maps file offsets to logical blocks on /dev/sdb. The block device receives addresses and bytes, not a city or filename. A real transaction may also write logs, metadata and additional blocks."]],
+["stack","From files to blocks: two kinds of I/O",["One computer saves profile.txt, invoice.pdf and photo.jpg. File I/O operates on a named file (opened file handle, offset and bytes). ext4 maps file offsets to logical blocks. Block I/O operates on numbered logical addresses and bytes. Illustrative allocations: profile 1,2; invoice 4,5; photo 7,8,9. The SSD sees block addresses, not filenames. Real writes also involve caching, metadata and potentially other blocks."]],
 ["remote","A remote volume can look like a local disk",["Local SSD and remote block storage expose a block-device interface. AWS EBS, Longhorn and Ceph RBD can provide virtual disks. A new empty EBS volume exposes a block device; a filesystem can be created and mounted on it. Block storage describes an interface, not the physical location of the disk."]],
 ["block-apps","Block storage: applications",old.teaching[2].summary],
 ["file-intro","File storage",["File storage exposes named files and directories rather than raw block addresses. In our NFS example the storage server manages the backing filesystem. Multiple clients can mount the same shared directory with appropriate permissions. Next, discover why sharing a disk is different from sharing files. Workload fit: shared documents and application directories benefit from familiar file APIs, centralized access permissions and multiple clients. Network round trips, metadata operations, caching and concurrent-write coordination can add overhead. Examples: NFS, Amazon EFS and CephFS."]],
@@ -167,8 +167,16 @@ case "allocation":{
   q+=`<g data-block="${i}" data-value="${i}" data-updated="${selected}" data-file-owner="${owner}">`+C(x,y,cw,52,String(i),owner>=0?cs[owner]:gray,selected)+"</g>";
  }
  q+=packets;break}
-case "stack":
- q=B(28,154,260,116,"PostgreSQL","Save city: Turin",blue,"database")+B(368,154,260,116,"ext4","File offsets",gold,"folder")+disk(710,43,460,414,Array.from({length:8},(_,i)=>i===3?"Turin":"—"),4,i=>i===3,"/dev/sdb",()=>blue)+line("file-io","M288 212H362",blue,true)+line("block-io","M628 212H704",blue,true)+T(325,142,"File I/O",20,blue,650)+T(669,142,"Block I/O",20,blue,650);break;
+case "stack":{
+ const colors=[blue,gold,green],names=["profile.txt","invoice.pdf","photo.jpg"],mapping=[[1,2],[4,5],[7,8,9]];
+ q+=R(24,7,1152,491,gray,surface,1.8)+T(600,37,"One computer",25,ink,750);
+ [0,1,2].forEach(i=>{const x=66+i*385;q+=B(x,53,298,80,names[i],["City: Turin","Order #1042","Product image"][i],colors[i],"file")+line("file-io-"+i,`M${x+149} 137V198`,colors[i],true)});
+ q+=T(52,173,"File I/O",20,blue,700,"start")+R(65,204,1070,98,gold,tint(gold))+T(600,231,"ext4 filesystem",26,ink,750);
+ [0,1,2].forEach(i=>q+=T(215+i*385,272,names[i]+" → "+mapping[i].join(", "),20,colors[i],700));
+ q+=T(52,338,"Block I/O",20,purple,700,"start")+R(65,361,1070,119,gray,tint(gray))+T(600,473,"SSD · /dev/sdb",18,ink,700);
+ [0,1,2].forEach(i=>mapping[i].forEach(n=>{const x=108+n*82;q+=line("block-io-"+n,`M${215+i*385} 307V${316+i*12}H${x+38}V389`,colors[i],true)}));
+ for(let n=0;n<12;n++){const i=mapping.findIndex(a=>a.includes(n));q+=R(108+n*82,395,76,58,i>=0?colors[i]:gray,i>=0?tint(colors[i]):surface,1.6)+T(146+n*82,417,String(n),17,ink,650)+T(146+n*82,439,i>=0?["Profile","Invoice","Photo"][i]:"—",15,ink,650)}
+ break}
 case "remote":{
  const remote=a.remoteMode==="remote",c=remote?purple:blue;
  // Physical boundaries, identical client-visible interface, two alternative backing locations.
