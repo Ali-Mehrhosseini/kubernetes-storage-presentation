@@ -1,10 +1,10 @@
 (function focusStory(window){
 "use strict";
 const frames=[
-{box:[0,28,630,550],color:"#b7791f",tag:"01 · FILE STORAGE",title:"Read a named file",terms:["Mounted directory","File path","NFS"],code:"/shared/products/shirt.jpg",sub:"The application opens a file in a shared filesystem."},
-{box:[25,245,565,290],color:"#b7791f",tag:"02 · THE PATH",title:"Follow the path",terms:["/shared","products","shirt.jpg"],code:"/shared/products/shirt.jpg",sub:"Directories locate the named file."},
-{box:[575,28,630,550],color:"#16804a",tag:"03 · OBJECT STORAGE",title:"Request an object",terms:["HTTP API","GET","Bucket"],code:"GET /products/shirt.jpg",sub:"No native filesystem mount is required."},
-{box:[615,245,565,290],color:"#16804a",tag:"04 · THE KEY",title:"Identify the object",terms:["Bucket","Object key","Data"],code:"products/shirt.jpg",sub:"The slash is part of the full key in a conventional S3 bucket."},
+{box:[5,28,590,550],color:"#b7791f",tag:"01 · FILE STORAGE",title:"Read a named file",terms:["Mounted directory","File path","NFS"],code:"/shared/products/shirt.jpg",sub:"The application opens a file in a shared filesystem."},
+{box:[25,239,550,308],color:"#b7791f",tag:"02 · THE PATH",title:"Follow the path",terms:["/shared","products","shirt.jpg"],code:"/shared/products/shirt.jpg",sub:"Directories locate the named file."},
+{box:[605,28,590,550],color:"#16804a",tag:"03 · OBJECT STORAGE",title:"Request an object",terms:["HTTP API","GET","Bucket"],code:"GET /products/shirt.jpg",sub:"No native filesystem mount is required."},
+{box:[625,239,550,308],color:"#16804a",tag:"04 · THE KEY",title:"Identify the object",terms:["Bucket","Object key","Data"],code:"products/shirt.jpg",sub:"The slash is part of the full key in a conventional S3 bucket."},
 {box:[0,0,1200,610],color:"#326ce5",tag:"05 · COMPARE",title:"Same image. Different access.",terms:["File path","Object key","Access interface"],code:"",sub:"File storage follows a path; object storage requests a key."}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -28,13 +28,13 @@ function create(host,id){
  object+=rect(664,302,152,119,g,"#e2f5e9",9)+shirt(706,310,68)+t(740,402,"Data",20,"#166534",700);
  object+=rect(833,302,303,119,g,"#e2f5e9",9)+t(852,332,"Metadata",21,"#166534",750,"start")+t(852,365,"Content-Type: image/jpeg",18,"#334155",550,"start")+t(852,395,"Size: 2 MB",18,"#334155",550,"start");
  object+=rect(657,439,486,74,g,"#e2f5e9",9)+t(900,465,"Object key",18,"#166534",650)+t(900,494,"products/shirt.jpg",24,"#166534",750);
- host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="File and object access comparison"><defs>${marker(o,"file")}${marker(g,"object")}</defs><g data-focus-file>${file}</g><g data-focus-object>${object}</g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
+ host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="File and object access comparison"><defs>${marker(o,"file")}${marker(g,"object")}<clipPath id="${id}-camera-clip" clipPathUnits="userSpaceOnUse"><rect data-focus-clip x="0" y="0" width="1200" height="610"/></clipPath></defs><g clip-path="url(#${id}-camera-clip)"><g data-focus-file>${file}</g><g data-focus-object>${object}</g></g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
  const svg=host.querySelector("svg"),note=host.querySelector("aside");let last=-1;
  const clamp=v=>Math.max(0,Math.min(1,v));
  function setProgress(p,{reduced=false}={}){
   p=clamp(Number(p)||0);const raw=p*(frames.length-1),lo=Math.floor(raw),hi=Math.min(lo+1,frames.length-1),local=raw-lo,phase=Math.min(frames.length-1,Math.round(raw)),f=frames[phase],ease=local*local*(3-2*local);
   const a=frames[lo].box,z=frames[hi].box,box=reduced?f.box:a.map((x,i)=>x+(z[i]-x)*ease);
-  svg.setAttribute("viewBox",box.map(n=>n.toFixed(3)).join(" "));host.dataset.focusProgress=p.toFixed(4);host.dataset.focusPhase=String(phase);
+  svg.setAttribute("viewBox",box.map(n=>n.toFixed(3)).join(" "));const clip=svg.querySelector("[data-focus-clip]");["x","y","width","height"].forEach((key,i)=>clip.setAttribute(key,box[i].toFixed(3)));host.dataset.focusProgress=p.toFixed(4);host.dataset.focusPhase=String(phase);
   if(last!==phase){last=phase;note.style.setProperty("--focus-color",f.color);note.querySelector(".focus-stage").textContent=f.tag;note.querySelector("h3").textContent=f.title;const terms=note.querySelector(".focus-terms");terms.replaceChildren(...f.terms.map(term=>{const el=document.createElement("span");el.textContent=term;return el}));const code=note.querySelector("code");code.textContent=f.code;code.hidden=!f.code;note.querySelector("p").textContent=f.sub;note.querySelectorAll("i").forEach((e,i)=>e.classList.toggle("active",i===phase));}
   const opacity=reduced?1:clamp(Math.abs(local-.5)*5);
   note.style.opacity=String(opacity);note.style.transform=reduced?"none":`translateY(${(1-opacity)*(local<.5?-9:9)}px)`;
