@@ -137,3 +137,6 @@ Canonical sequence: overview → basics → block-intro → ssd → rw → forma
 
 ## Kubernetes shared invoice story
 Replace generic worker-to-NFS traffic with one persistent six-phase camera scene: wide view, billing Pod creates invoice.pdf, zoom into the one server-side file, accounting Pod reads, support Pod reads, recap RWX. Labeled moving data and read-request packets use independent clock; state changes on arrival, backward navigation deterministic. Keep three worker nodes, realistic rack and one file; avoid adding PV/PVC mechanics prematurely. RWX means multi-node read-write mounts with a supporting volume, not guaranteed safe simultaneous edits. Study workspace has a corresponding overview. Add dedicated motion and state browser QA at both viewport sizes. Section count unchanged.
+
+## Simpler update comparison and file/block I/O walkthrough
+Update comparison replaces dense three-column form with a single city edit, visible moving payload, and native storage representation below. Same mode buttons and state semantics; one block vs file range vs complete object. Stack scene now has five camera phases, one PC saving three named files, distinct file I/O and block I/O boundaries, color-coded illustrative allocations and independent motion even at stationary scroll. No section count change. Browser assertions added; physical I/O not measured.
