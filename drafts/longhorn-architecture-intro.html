@@ -322,6 +322,28 @@
 #lh-intro-camera[data-state="3"] .intro-pod-original{opacity:0;visibility:hidden}
 }
 
+
+/* Slide 01: complete worker focus, unscaled explanation, explicit deletion marker. */
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"]){--cam-scale:1.10;--cam-x:-30px;--cam-y:-28px}
+#lh-intro-camera[data-state="4"]{--cam-scale:1.10;--cam-x:-642px;--cam-y:-28px}
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"],[data-state="4"]) .lh-camera-mask{clip-path:inset(0 45% 0 0)!important}
+#lh-intro-camera:is([data-state="0"],[data-state="5"]) .lh-camera-mask{clip-path:inset(0)!important}
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"],[data-state="4"]) .intro-cluster{opacity:0}
+#lh-intro-camera .intro-cluster{transition:opacity 350ms}
+#lh-intro-camera .intro-explanation{position:absolute;left:655px;right:28px;top:66px;bottom:48px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;padding:24px 18px 24px 32px;background:#fff;border-left:1px solid #e2e8f0;opacity:0;visibility:hidden;transform:translateX(12px);transition:opacity 350ms,transform 550ms,visibility 350ms}
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"],[data-state="4"]) .intro-explanation{opacity:1;visibility:visible;transform:none}
+#lh-intro-camera .intro-explain-label{font-size:15px;line-height:1.2;font-weight:700;letter-spacing:1.1px;color:#2563eb;text-transform:uppercase}
+#lh-intro-camera .intro-explanation h3{margin:0;font-size:34px;line-height:1.16;letter-spacing:-.7px;color:#0f172a;text-align:left}
+#lh-intro-camera .intro-explanation p{margin:0;font-size:25px;line-height:1.42;color:#475569;text-align:left}
+#lh-intro-camera[data-state="3"] .intro-explain-label{color:#b91c1c}
+#lh-intro-camera .intro-deleted{position:absolute;top:127px;left:116px;width:400px;height:277px;border:2px dashed #dc2626;border-radius:11px;background:#fff5f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#b91c1c;opacity:0;visibility:hidden}
+#lh-intro-camera .intro-deleted svg{width:76px;height:76px;flex:none}
+#lh-intro-camera .intro-deleted b{font-size:25px;line-height:1.15}
+#lh-intro-camera .intro-deleted span{font-size:20px;color:#991b1b}
+#lh-intro-camera:is([data-state="3"],[data-state="4"],[data-state="5"]) .intro-deleted{opacity:1;visibility:visible}
+#lh-intro-camera[data-state="3"] .intro-deleted{animation:intro-deleted-marker .35s ease 1.25s both}
+@keyframes intro-deleted-marker{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+@media(prefers-reduced-motion:reduce){#lh-intro-camera[data-state="3"] .intro-deleted{animation:none!important;opacity:1;visibility:visible}}
 </style></head><body><svg style="position:absolute;width:0;height:0;overflow:hidden" class="lh-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>
 <symbol id="icon-k8s" viewBox="0 0 24 24"><path d="M12 2 21 7 22 17 12 22 2 17 3 7Z" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6m0 4v6M5 8l5 3m4 2 5 3M5 16l5-3m4-2 5-3"/></symbol>
 <symbol id="icon-database" viewBox="0 0 24 24"><path d="M3 6v12c0 5 18 5 18 0V6" fill="currentColor" fill-opacity=".08"/><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 12c0 4 18 4 18 0"/><circle cx="18" cy="17" r="1.5" fill="#2563eb" stroke="none"/></symbol>
@@ -338,12 +360,14 @@
 <div class="intro-machine intro-machine-2"><div class="intro-worker-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span><b>Worker 2</b></div></div>
 <div class="intro-pod intro-pod-original"><div class="intro-pod-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><b>MySQL Pod</b></div><div class="intro-db"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><b>MySQL</b></div><div class="intro-storage"><div class="intro-storage-head"><b>Pod storage</b><span class="intro-count"><span class="intro-count-empty">0 records</span><span class="intro-count-filled">1 record</span></span></div><div class="intro-slots"><div class="intro-slot">Empty</div><div class="intro-slot intro-target"><span class="intro-slot-empty">Empty</span><strong class="intro-slot-dog">dog</strong></div><div class="intro-slot">Empty</div></div></div>
 <svg class="intro-write-wire" viewBox="0 0 32 91" aria-hidden="true"><path d="M16 0V82M10 75L16 84L22 75" fill="none" stroke="#326ce5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="intro-travel-record" aria-hidden="true">dog</span></div>
+<div class="intro-deleted" role="img" aria-label="MySQL Pod deleted; its temporary data is gone"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><path d="M20 20L44 44M44 20L20 44" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/></svg><b>MySQL Pod deleted</b><span>“dog” is lost</span></div>
 <div class="intro-pod intro-pod-new"><div class="intro-pod-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><b>MySQL Pod</b></div><div class="intro-db"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><b>MySQL</b></div><div class="intro-storage"><div class="intro-storage-head"><b>Pod storage</b><span class="intro-count"><span class="intro-count-empty">0 records</span></span></div><div class="intro-slots"><div class="intro-slot">Empty</div><div class="intro-slot"><span class="intro-slot-empty">Empty</span></div><div class="intro-slot">Empty</div></div></div></div>
 </div></div>
+<aside class="intro-explanation" aria-live="polite"><div class="intro-explain-label" id="intro-explain-label"></div><h3 id="intro-explain-title"></h3><p id="intro-explain-copy"></p></aside>
 <div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div><div class="fragment" data-fragment-index="5" data-lh-step="5"></div></div>
 </div>
 <footer class="lh-footer"><span>LONGHORN · WHY PERSISTENT STORAGE?</span><button type="button" id="lh-replay" disabled><span class="replay-label">Replay</span></button><span>Architecture · teaching illustration</span></footer>
-</div><aside class="notes">0: Two empty workers. 1: Create MySQL on Worker 1. Its example table has no user records. Cells represent illustrative record slots, not physical disk blocks; MySQL itself has initialization files. 2: Insert dog; follow the value to its cell. Assume a successful committed write to temporary storage inside the Pod, without a persistent volume. 3: Delete the Pod; the record disappears with its temporary storage. A simple container restart is not the same as Pod replacement. 4: A replacement MySQL Pod starts on Worker 2 in this example. Its user data is empty. 5: Ask how the record could survive Pod replacement. Later slides use an online-shop order as a separate example of the same persistence problem.</aside></section>
+</div><aside class="notes">0: Two empty workers. 1: Create MySQL on Worker 1. Its example table has no user records. Cells represent illustrative record slots, not physical disk blocks; MySQL itself has initialization files. 2: Insert dog; follow the value to its cell. Assume a successful committed write to temporary storage inside the Pod, without a persistent volume. 3: Delete the Pod; the record disappears with its temporary storage. A red crossed-out outline marks the former Pod location, not a running Pod or retained storage. A simple container restart is not the same as Pod replacement. 4: A replacement MySQL Pod starts on Worker 2 in this example. Its user data is empty. 5: Ask how the record could survive Pod replacement. Later slides use an online-shop order as a separate example of the same persistence problem.</aside></section>
 <section id="lh-local-camera" data-camera-slide="local" data-state="0"><div class="page lh-page">
 <header><span class="eyebrow">01 / WHY LONGHORN</span><div class="lh-telemetry"><span class="camera-shot">WIDE SHOT</span><span class="num">02 / 18</span></div></header>
 <h2>A local disk ties data to one machine</h2>
@@ -385,12 +409,12 @@
 (function(){
 if(!window.Reveal)return;
 const intro=[
-['WIDE SHOT','A Kubernetes cluster with two workers.'],
-['CREATE POD','We create a MySQL Pod. No user data yet.'],
-['WRITE DATA','MySQL writes “dog” into its Pod storage.'],
-['DELETE POD','The Pod is deleted. Its data disappears.'],
-['NEW POD','A new MySQL Pod starts. Where is “dog”?'],
-['WIDE SHOT','How can we keep data when the Pod disappears?']];
+['WIDE SHOT','A Kubernetes cluster with two workers.','','',''],
+['CREATE POD','We create a MySQL Pod. No user data yet.','01 · Create the Pod','Storage starts empty','MySQL runs inside Worker 1. There are no user records in its Pod storage.'],
+['WRITE DATA','MySQL writes “dog” into its Pod storage.','02 · Save data','“dog” is stored','Watch the value enter the middle cell. It is now saved inside the Pod, not on a separate persistent volume.'],
+['DELETE POD','The Pod is deleted. Its data disappears.','03 · Delete the Pod','The data is gone','Deleting this Pod also removes its temporary storage. The red cross marks where the Pod used to be.'],
+['NEW POD','A new MySQL Pod starts. Where is “dog”?','04 · Replace the Pod','An empty database','A replacement Pod starts on Worker 2. It has no copy of “dog”.'],
+['WIDE SHOT','How can we keep data when the Pod disappears?','','','']];
 const local=[
 ['WIDE SHOT','','','','node',[]],
 ['1. SAVE THE ORDER','LOCAL STORAGE','The order belongs to this disk','The database saves Order 1042 on a disk physically attached to Worker 1. Replacing the Pod on the same worker need not erase that disk.','volume',['Order saved','Disk on Worker 1']],
@@ -424,6 +448,7 @@ function animateGeometry(s){geometryUntil=performance.now()+900;if(geometryFrame
 function render(s,n){if(!s)return;s.dataset.state=n;const isIntro=s.dataset.cameraSlide==='intro',d=(isIntro?intro:local)[n];if(!d)return;
  if(isIntro){
   put(s,'#lh-shot',d[0]);
+  put(s,'#intro-explain-label',d[2]);put(s,'#intro-explain-title',d[3]);put(s,'#intro-explain-copy',d[4]);
   const heading=query(s,'.intro-story-title');
   if(heading.textContent!==d[1]){
    heading.textContent=d[1];
