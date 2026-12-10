@@ -198,22 +198,22 @@ function create(host,id,stage="interface"){
   const service=rect(510,26,460,166,g,"#e8f4dc",14)+t(740,59,"Object storage service",26,"#31551b",750)+
    rect(528,77,424,100,g,"#fff",9)+t(548,105,"Bucket: shop-storage",21,"#31551b",700,"start")+t(548,134,"products/shirt.jpg",24,"#172538",750,"start")+
    `<text x="548" y="160" data-placement-status text-anchor="start" fill="#16804a" font-size="18" font-weight="650">Ready to receive</text>`;
-  const route=(name,d,c,m)=>`<g data-placement-route="${name}" opacity=".18">${wire(d,c,m)}<g data-placement-packet opacity="0"><rect x="-19" y="-19" width="38" height="38" rx="8" fill="#fff" stroke="${c}" stroke-width="2.5"/>${shirt(-14,-14,28)}</g></g>`;
+  const route=(name,d,c,m)=>`<g data-placement-route="${name}" opacity=".18">${wire(d,c,m)}<g data-placement-packet opacity="0"><rect x="-19" y="-19" width="38" height="38" rx="8" fill="#fff" stroke="${c}" stroke-width="2.5"/>${name==="get"?t(0,5,"GET",13,c,750):shirt(-14,-14,28)}</g></g>`;
   const nodes=[35,355,675].map((x,i)=>`<g data-placement-node="${i}" data-copy="false" data-online="true">`+
    rect(x,345,290,216,gray,"#f1f5f9",12)+rect(x,345,290,47,dark,dark,10)+t(x+145,376,"Storage node "+(i+1),23,"#fff",750)+
    rect(x+18,403,254,123,g,"#fff",9)+
    `<g data-placement-copy opacity=".12">${shirt(x+34,416,75)}${t(x+125,451,"shirt.jpg",22,"#172538",750,"start")}${t(x+125,482,"2 MB",19,"#475569",650,"start")}</g><text data-placement-node-status x="${x+145}" y="548" text-anchor="middle" fill="#64748b" font-size="19" font-weight="700">Empty</text>`+
    `<g data-placement-offline opacity="0">${rect(x+13,396,264,135,"#dc2626","#fff",9)}${t(x+145,452,"Unavailable",27,"#b91c1c",750)}${t(x+145,484,"Copy inaccessible",20,"#b91c1c",600)}</g></g>`).join("");
   world=client+service+
-   route("upload","M396 110H504",b,"write")+
+   route("upload","M396 110H504",b,"write")+route("get","M396 110H504",p,"read")+
    route("copy1","M570 198V246H180V339",g,"object")+
    route("copy2","M740 198V283H500V339",g,"object")+
    route("copy3","M910 198V246H820V339",g,"object")+
    route("read","M500 339V283H740V198",p,"read")+
-   route("return","M504 110H396",p,"read")+
+   route("return","M504 153H396",g,"object")+
    nodes+
    `<text data-placement-method x="450" y="91" text-anchor="middle" fill="#326ce5" font-size="23" font-weight="750">PUT</text>`+
-   `<text data-placement-label x="500" y="600" text-anchor="middle" fill="#16804a" font-size="22" font-weight="700">Service chooses placement</text>`;
+   `<text data-placement-return-label x="450" y="184" text-anchor="middle" fill="#16804a" font-size="18" font-weight="700" opacity="0">Image</text><text data-placement-label x="500" y="600" text-anchor="middle" fill="#16804a" font-size="22" font-weight="700">Service chooses placement</text>`;
  }
  host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="${stage==="distributed"?"One object replicated across three storage nodes":stage==="block-intro"?"Database using a block device":stage==="file-intro"?"Two clients accessing a shared invoice":stage==="api"?"Object storage API requests and responses for watch.jpg":stage==="object-intro"?"Online shop uploading and retrieving an object through HTTPS":stage==="ownership"?"Client filesystem versus server filesystem: block and NFS I/O":stage==="conflict"?"Two independent ext4 instances writing to the same shared disk":stage==="bucket"?"Amazon S3 style logical bucket containing four independent objects":stage==="shared"?"Two NFS clients accessing one shared file":stage==="object"?"Object key, data and metadata":"File and object access comparison"}"><defs>${marker(o,"file")}${marker(g,"object")}${marker(b,"write")}${marker("#8053c6","read")}${["#326ce5","#16804a","#8053c6","#dc2626"].map(c=>marker(c,"api-"+c.slice(1))).join("")}<clipPath id="${id}-camera-clip" clipPathUnits="userSpaceOnUse"><rect data-focus-clip x="0" y="0" width="1200" height="610"/></clipPath></defs><g clip-path="url(#${id}-camera-clip)">${world}</g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
  const svg=host.querySelector("svg"),note=host.querySelector("aside");let last=-1;
@@ -293,9 +293,9 @@ function create(host,id,stage="interface"){
 
  let placementRAF=0,placementActive=false,placementPhase=-1,placementReduced=false,placementStart=0;
  function placementRender(elapsed){
-  const phase=placementPhase,lap=elapsed%3800,arrived=ms=>placementReduced||elapsed>=ms;
+  const phase=placementPhase,lap=elapsed%4600,arrived=ms=>placementReduced||elapsed>=ms;
   const copied=[0,1,2].map(i=>phase>=3||phase===2&&arrived(1200+i*200));
-  const offline=phase>=3,readDone=phase>=4||phase===3&&arrived(2500);
+  const offline=phase>=3,readDone=phase>=4||phase===3&&arrived(3300);
   svg.querySelectorAll("[data-placement-node]").forEach((node,i)=>{
    const failed=offline&&i===0;node.dataset.copy=String(copied[i]);node.dataset.online=String(!failed);
    node.querySelector("[data-placement-copy]").setAttribute("opacity",copied[i]?"1":".12");
@@ -305,13 +305,13 @@ function create(host,id,stage="interface"){
   const copies=copied.filter(Boolean).length;
   svg.querySelector("[data-placement-status]").textContent=phase===0?"Ready to receive":phase===1?(arrived(1200)?"Upload received":"Receiving bytes…"):phase===2?(copies===3?"Object stored · 3 copies":"Creating copies…"):readDone?"Image retrieved from node 2":"Reading from node 2…";
   svg.querySelector("[data-placement-method]").textContent=phase>=3?"GET":"PUT";
-  svg.querySelector("[data-placement-method]").setAttribute("fill",phase>=3?"#8053c6":b);
+  svg.querySelector("[data-placement-method]").setAttribute("fill",phase>=3?"#8053c6":b);svg.querySelector("[data-placement-return-label]").setAttribute("opacity",phase>=3?"1":"0");
   svg.querySelector("[data-placement-label]").textContent=offline?"Node 1 offline · use node 2":"Service chooses placement";
   // A quiet network when explaining the overview, live flow only in active steps.
-  for(const [name,start,duration] of [["upload",0,1200],["copy1",0,1200],["copy2",200,1200],["copy3",400,1200],["read",0,1300],["return",1300,1200]]){
+  for(const [name,start,duration] of [["upload",0,1200],["copy1",0,1200],["copy2",200,1200],["copy3",400,1200],["get",0,900],["read",900,1200],["return",2100,1200]]){
    const group=svg.querySelector('[data-placement-route="'+name+'"]'),path=group.querySelector(":scope > path"),packet=group.querySelector("[data-placement-packet]");
-   const active=phase===1&&name==="upload"||phase===2&&name.startsWith("copy")||phase===3&&["read","return"].includes(name);
-   const reverse=name==="read"||name==="return";
+   const active=phase===1&&name==="upload"||phase===2&&name.startsWith("copy")||phase===3&&["get","read","return"].includes(name);
+   const reverse=["get","read","return"].includes(name);
    const duplicate=offline&&(name==="copy2"||name==="upload")||!offline&&reverse;
    group.setAttribute("opacity",active?"1":duplicate?"0":".18");
    const f=(lap-start)/duration,pt=path.getPointAtLength(path.getTotalLength()*clamp(f));
