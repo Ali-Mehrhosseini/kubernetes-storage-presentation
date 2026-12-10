@@ -105,6 +105,21 @@ try{
    await page.screenshot({path:resolve(out,viewport.width+"-ownership-focus-"+p+".png")});
   }
 
+  const api=page.locator('section[data-stage="api"]');assert.equal(await api.count(),1);assert.equal(await api.locator(".fs-focus-marker").count(),5);
+  const apiIndex=Number(await api.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),apiIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),apiIndex);
+  await api.locator(".focus-world").evaluate(e=>e.dataset.identity="api-persistent");
+  const apiScroll=async p=>{await api.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector('section[data-stage="api"] .fs-focus-host').dataset.focusProgress)-p)<.012,p)};
+  const apiHost=api.locator(".fs-focus-host");
+  for(const [p,method,before,after,reply] of [[.2,"GET",false,false,"404 Not Found"],[.4,"PUT",false,true,"200 OK"],[.6,"GET",true,true,"200 OK · bytes"],[.8,"DELETE",true,false,"204 No Content"]]){
+   await apiScroll(p);assert.equal(await apiHost.getAttribute("data-api-operation"),method);assert.equal(await apiHost.getAttribute("data-api-present"),String(before));
+   const packet=api.locator('[data-api-route="request"] [data-api-packet="0"]'),start=await packet.getAttribute("transform");await page.waitForTimeout(300);assert.notEqual(await packet.getAttribute("transform"),start,"flow moves while scroll is stationary");
+   await api.locator('.fs-focus-host[data-api-complete="true"]').waitFor({timeout:5000});assert.equal(await apiHost.getAttribute("data-api-present"),String(after));assert.equal(await api.locator("[data-api-response]").textContent(),reply);
+   assert.equal(await api.locator('[data-api-card="shirt.jpg"]').getAttribute("data-api-present"),"true");assert.equal(await api.locator('[data-api-card="shoe.jpg"]').getAttribute("data-api-present"),"true");
+   assert.equal(await api.locator(".focus-world").getAttribute("data-identity"),"api-persistent");await page.screenshot({path:resolve(out,viewport.width+"-api-"+p+".png")});
+   if(p===.4){await page.waitForTimeout(850);const a=await packet.getAttribute("transform");await page.waitForTimeout(300);assert.notEqual(await packet.getAttribute("transform"),a,"request flow repeats after completion");}
+  }
+  await apiScroll(1);assert.equal(await apiHost.getAttribute("data-api-present"),"false");await apiScroll(.6);assert.equal(await apiHost.getAttribute("data-api-present"),"true");await apiScroll(0);assert.equal(await apiHost.getAttribute("data-api-present"),"false");
+
  }
  assert.deepEqual(errors,[]);console.log("FOCUS SCROLL QA PASS");
 }finally{await browser.close();server.close()}
