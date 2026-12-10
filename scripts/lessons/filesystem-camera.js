@@ -17,7 +17,7 @@ const css=String.raw`
 .fs-cinematic .camera-viewport{position:absolute;inset:0;overflow:hidden}
 .fs-cinematic .camera-world{position:absolute;width:1180px;height:480px;left:0;top:0;transform-origin:0 0;transform:translate3d(var(--cam-x,0px),var(--cam-y,0px),0) scale(var(--cam-scale,1));transition:transform 850ms cubic-bezier(.22,1,.36,1);will-change:transform}
 .fs-cinematic .camera-world.no-motion{transition:none}
-.fs-cinematic .fs-tier{position:absolute;left:22px;width:1136px;border:1px solid #d5d8df;border-radius:20px;transition:opacity .5s,filter .5s;pointer-events:none}
+.fs-cinematic .fs-tier{position:absolute;left:22px;width:1136px;border:1px solid #d5d8df;border-radius:20px;transition:opacity .5s,filter .5s;pointer-events:auto}
 .fs-cinematic .fs-human{top:48px;height:112px;background:linear-gradient(180deg,#fff,#edf0f5);box-shadow:0 8px 24px #172b4d09}
 .fs-cinematic .fs-engine{top:201px;height:100px;background:linear-gradient(160deg,#36363b,#1d1d1f);border-color:#46464c;color:white;box-shadow:0 9px 22px #20202021}
 .fs-cinematic .fs-disk{top:342px;height:103px;background:linear-gradient(180deg,#eef0f4,#e2e5eb);box-shadow:0 8px 24px #172b4d09}
