@@ -307,23 +307,12 @@
 #lh-intro-camera .wide-deleted b{font-size:18px;line-height:1.2}
 #lh-intro-camera .wide-deleted small{font-size:15px;color:#be123c}
 #lh-intro-camera .wide-wires{position:absolute;inset:0;width:1168px;height:480px;z-index:2;pointer-events:none;overflow:visible}
-#lh-intro-camera :is(.wide-link,.wide-break){fill:none;stroke:#94a3b8;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity 750ms var(--wide-ease)}
-#lh-intro-camera .wide-break{stroke:#f87171}
-#lh-intro-camera .wide-packet{opacity:0;offset-anchor:center;offset-rotate:0deg;offset-distance:0%}
-#lh-intro-camera :is(.wide-heartbeat,.wide-write){offset-path:path("M250 255H352")}
-#lh-intro-camera .wide-read{offset-path:path("M352 255H250")}
-#lh-intro-camera .wide-request{offset-path:path("M250 255H278V153H940V213")}
-#lh-intro-camera .wide-error{offset-path:path("M940 213V153H278V255H250")}
 #lh-intro-camera :is(.wide-creation,.wide-wave){opacity:0}
-#lh-intro-camera:is([data-state="0"],[data-state="1"]) .wide-link-a,#lh-intro-camera[data-state="4"] .wide-link-b,#lh-intro-camera[data-state="2"] .wide-break{opacity:1}
-#lh-intro-camera[data-state="0"] .wide-heartbeat{animation:wide-heartbeat 3s linear infinite}
 #lh-intro-camera[data-state="0"] .wide-pod-a .wide-running{animation:wide-running 3s ease-in-out infinite}
 #lh-intro-camera[data-state="1"] .wide-worker-b{opacity:.35}
-#lh-intro-camera[data-state="1"] .wide-write{animation:wide-write-flow 3s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-read{animation:wide-read-flow 3s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-saved{animation:wide-saved-in .24s var(--wide-ease) .95s both,wide-stored-glow 3s ease-in-out infinite}
-#lh-intro-camera[data-state="1"] .wide-pod-a .wide-empty{animation:wide-empty-out .2s ease .95s both}
-#lh-intro-camera[data-state="1"] .wide-client-ok{animation:wide-status-in .25s ease 2.2s both,wide-result-pulse 3s ease-in-out infinite}
+#lh-intro-camera[data-state="1"] .wide-saved{animation:wide-saved-in .24s var(--wide-ease) 1.05s both,wide-stored-glow 3s ease-in-out infinite}
+#lh-intro-camera[data-state="1"] .wide-pod-a .wide-empty{animation:wide-empty-out .2s ease 1.05s both}
+#lh-intro-camera[data-state="1"] .wide-client-ok{animation:wide-status-in .25s ease 2.35s both,wide-result-pulse 3s ease-in-out infinite}
 #lh-intro-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .wide-pod-a{opacity:0;visibility:hidden}
 #lh-intro-camera[data-state="2"] .wide-pod-a{animation:wide-delete .75s var(--wide-ease) both}
 #lh-intro-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .wide-deleted{opacity:1;visibility:visible}
@@ -336,9 +325,7 @@
 #lh-intro-camera[data-state="3"] .wide-wave{animation:wide-wave-flow 3s linear infinite}
 #lh-intro-camera:is([data-state="3"],[data-state="4"]) .wide-pod-b{opacity:1;visibility:visible}
 #lh-intro-camera[data-state="3"] .wide-pod-b{animation:wide-create .75s var(--wide-ease) .65s both}
-#lh-intro-camera[data-state="4"] .wide-request{animation:wide-write-flow 3.2s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-error{animation:wide-read-flow 3.2s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-client-lost{animation:wide-status-in .25s ease 2.35s both,wide-result-pulse 3.2s ease-in-out infinite}
+#lh-intro-camera[data-state="4"] .wide-client-lost{animation:wide-status-in .25s ease 2.62s both,wide-result-pulse 3.2s ease-in-out infinite}
 #lh-intro-camera[data-state="4"] .wide-deleted{animation:wide-ghost-pulse 3.2s ease-in-out infinite}
 #lh-intro-camera[data-state="4"] .wide-pod-b .wide-slot{animation:wide-empty-pulse 3.2s ease-in-out infinite}
 #lh-intro-camera .wide-bottom{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;padding-top:10px}
@@ -355,10 +342,7 @@
 #lh-intro-camera .lh-fragments{position:absolute;left:0;top:0;width:1px;height:4px;opacity:0;pointer-events:none}
 #lh-intro-camera .lh-fragments .fragment{position:absolute;width:1px;height:1px;opacity:0!important;pointer-events:none}
 #lh-intro-camera[data-live="false"] *{animation-play-state:paused!important}
-@keyframes wide-heartbeat{0%,100%{opacity:0;offset-distance:0%}10%{opacity:.7}85%{opacity:.7}90%{opacity:0;offset-distance:100%}}
 @keyframes wide-running{0%,100%{box-shadow:0 0 0 0 #16a34a33}50%{box-shadow:0 0 0 5px #16a34a00}}
-@keyframes wide-write-flow{0%{opacity:0;offset-distance:0%}5%{opacity:1}32%{opacity:1;offset-distance:100%}36%,100%{opacity:0;offset-distance:100%}}
-@keyframes wide-read-flow{0%,43%{opacity:0;offset-distance:0%}48%{opacity:1}74%{opacity:1;offset-distance:100%}79%,100%{opacity:0;offset-distance:100%}}
 @keyframes wide-saved-in{from{opacity:0;visibility:hidden;transform:scale(.94)}to{opacity:1;visibility:visible;transform:none}}
 @keyframes wide-empty-out{to{opacity:0}}
 @keyframes wide-stored-glow{0%,100%{box-shadow:none}32%{box-shadow:0 0 0 3px #10b98126}50%{box-shadow:none}}
@@ -386,7 +370,6 @@
 #lh-intro-camera[data-state="3"] .wide-client-lost{opacity:1;visibility:visible}
 #lh-intro-camera .wide-creation{transition:opacity 750ms var(--wide-ease)}
 #lh-intro-camera[data-state="4"] .wide-k8s{opacity:1}
-#lh-intro-camera .wide-packet{offset-position:0 0}
 #lh-intro-camera[data-state="4"] .wide-pod-b .wide-slot{animation:wide-empty-pulse 3.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){#lh-intro-camera .wide-creation{transition:none!important}}
 
@@ -394,6 +377,34 @@
 #lh-intro-camera .wide-wave{transform-box:view-box}
 #lh-intro-camera[data-state="4"] .wide-pod-b .wide-empty{animation:wide-missing-text 3.2s ease-in-out infinite}
 @keyframes wide-missing-text{0%,30%,70%,100%{color:#64748b}42%,58%{color:#b91c1c}}
+
+
+/* Continuous path-locked stream. Stroke dashes are drawn on the actual SVG route:
+   no offset-path coordinate ambiguity, floating labels, or moving stage. */
+#lh-intro-camera .wide-flow-layer{position:absolute;inset:0;width:1168px;height:480px;z-index:5;pointer-events:none;overflow:hidden}
+#lh-intro-camera .wide-flow-layer path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#lh-intro-camera .wide-flow-rail{stroke:#94a3b8;stroke-width:1.6;opacity:0;transition:opacity 350ms}
+#lh-intro-camera .wide-flow-break{stroke:#f87171;stroke-width:1.6;stroke-dasharray:4 5;opacity:0}
+#lh-intro-camera:is([data-state="0"],[data-state="1"]) .wide-rail-a,#lh-intro-camera[data-state="4"] .wide-rail-b{opacity:1}
+#lh-intro-camera[data-state="1"] .wide-rail-inner-a,#lh-intro-camera[data-state="4"] .wide-rail-inner-b{opacity:.55}
+#lh-intro-camera[data-state="2"] .wide-flow-break{opacity:1}
+#lh-intro-camera .wide-stream{--flow:#2563eb;opacity:0}
+#lh-intro-camera .wide-stream-heart{--flow:#60a5fa}
+#lh-intro-camera .wide-stream-read{--flow:#059669}
+#lh-intro-camera .wide-stream-error{--flow:#dc2626}
+#lh-intro-camera .wide-stream path{stroke:var(--flow);stroke-dashoffset:11;opacity:0}
+#lh-intro-camera .wide-stream-trail{stroke-width:9;stroke-dasharray:2 2 2 2 2 90;stroke-opacity:.18}
+#lh-intro-camera .wide-stream-core{stroke-width:3.6;stroke-dasharray:1.5 2.5 1.5 2.5 1.5 90.5}
+#lh-intro-camera[data-state="0"] .wide-stream-heart,#lh-intro-camera[data-state="1"] :is(.wide-stream-write,.wide-stream-read),#lh-intro-camera[data-state="4"] :is(.wide-stream-request,.wide-stream-error){opacity:1}
+#lh-intro-camera[data-state="0"] .wide-stream-heart path{animation:wide-stream-heartbeat 3s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-stream-write path{animation:wide-stream-outbound 3s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-stream-read path{animation:wide-stream-return 3s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-stream-request path{animation:wide-stream-outbound 3.2s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-stream-error path{animation:wide-stream-return 3.2s linear infinite}
+@keyframes wide-stream-heartbeat{0%{opacity:0;stroke-dashoffset:11}6%{opacity:1}50%{opacity:1;stroke-dashoffset:-99}54%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes wide-stream-outbound{0%{opacity:0;stroke-dashoffset:11}4%{opacity:1;stroke-dashoffset:9}34%{opacity:1;stroke-dashoffset:-99}36%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes wide-stream-return{0%,43%{opacity:0;stroke-dashoffset:11}46%{opacity:1;stroke-dashoffset:9}77%{opacity:1;stroke-dashoffset:-99}79%,100%{opacity:0;stroke-dashoffset:-103}}
+@media(prefers-reduced-motion:reduce){#lh-intro-camera .wide-stream path{animation:none!important;opacity:0}}
 
 /* Slide 02 — full-width minimalist composition. No HUD, cluster frame or telemetry. */
 #lh-local-camera{--mini-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
@@ -502,13 +513,19 @@
 <div class="wide-worker wide-worker-a"><div class="wide-worker-title"><img class="wide-icon" src="../icons/official/kubernetes/node.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"><b>Worker 1</b></div></div><div class="wide-worker wide-worker-b"><div class="wide-worker-title"><img class="wide-icon" src="../icons/official/kubernetes/node.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"><b>Worker 2</b></div></div>
 <svg class="wide-wires" viewBox="0 0 1168 480" aria-hidden="true">
 <defs><linearGradient id="wide-creation-light" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#2563eb" stop-opacity=".24"/><stop offset="1" stop-color="#2563eb" stop-opacity=".015"/></linearGradient><linearGradient id="wide-wave-gradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#60a5fa" stop-opacity="0"/><stop offset=".5" stop-color="#60a5fa" stop-opacity=".5"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></linearGradient><clipPath id="wide-beam-clip"><path d="M922 67H958L1085 242H795Z"/></clipPath></defs>
-<path class="wide-link wide-link-a" d="M250 255H352"/>
-<path class="wide-link wide-link-b" d="M250 255H278V153H940V213"/>
-<path class="wide-break" d="M250 255H270M300 255H321" stroke-dasharray="4 5"/>
 <path class="wide-creation" d="M922 67H958L1085 242H795Z" fill="url(#wide-creation-light)"/>
 <g clip-path="url(#wide-beam-clip)"><rect class="wide-wave" x="790" y="56" width="300" height="46" fill="url(#wide-wave-gradient)"/></g>
-<circle class="wide-packet wide-heartbeat" r="4" fill="#60a5fa"/>
-<g class="wide-packet wide-write"><rect x="-30" y="-11" width="60" height="22" rx="6" fill="#2563eb"/><text y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">WRITE</text></g><g class="wide-packet wide-read"><rect x="-33" y="-11" width="66" height="22" rx="6" fill="#059669"/><text y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">READ ✓</text></g><g class="wide-packet wide-request"><rect x="-27" y="-11" width="54" height="22" rx="6" fill="#2563eb"/><text y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">READ</text></g><g class="wide-packet wide-error"><rect x="-44" y="-11" width="88" height="22" rx="6" fill="#dc2626"/><text y="4" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">NOT FOUND</text></g>
+</svg><svg class="wide-flow-layer" viewBox="0 0 1168 480" aria-hidden="true">
+<path class="wide-flow-rail wide-rail-a" d="M250 255H352"/>
+<path class="wide-flow-rail wide-rail-b" d="M250 255H278V153H1116V255H1100"/>
+<path class="wide-flow-rail wide-rail-inner-a" d="M352 255H360V349H379"/>
+<path class="wide-flow-rail wide-rail-inner-b" d="M1100 255H1092V349H1073"/>
+<path class="wide-flow-break" d="M250 255H270M300 255H321"/>
+<g class="wide-stream wide-stream-heart"><path class="wide-stream-trail" pathLength="100" d="M250 255H352"/><path class="wide-stream-core" pathLength="100" d="M250 255H352"/></g>
+<g class="wide-stream wide-stream-write"><path class="wide-stream-trail" pathLength="100" d="M250 255H352H360V349H379"/><path class="wide-stream-core" pathLength="100" d="M250 255H352H360V349H379"/></g>
+<g class="wide-stream wide-stream-read"><path class="wide-stream-trail" pathLength="100" d="M379 349H360V255H352H250"/><path class="wide-stream-core" pathLength="100" d="M379 349H360V255H352H250"/></g>
+<g class="wide-stream wide-stream-request"><path class="wide-stream-trail" pathLength="100" d="M250 255H278V153H1116V255H1100H1092V349H1073"/><path class="wide-stream-core" pathLength="100" d="M250 255H278V153H1116V255H1100H1092V349H1073"/></g>
+<g class="wide-stream wide-stream-error"><path class="wide-stream-trail" pathLength="100" d="M1073 349H1092V255H1100H1116V153H278V255H250"/><path class="wide-stream-core" pathLength="100" d="M1073 349H1092V255H1100H1116V153H278V255H250"/></g>
 </svg>
 <div class="wide-client"><div class="wide-client-card"><img class="wide-icon" src="../icons/official/lucide/app-window.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/lucide/app-window.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@bc9b8f6130f01d4200df2fe795a65ca908a44e77/icons/official/lucide/app-window.svg'}"><b>Online Shop</b></div><div class="wide-client-status" aria-hidden="true"><span class="wide-client-ok">Read: Order #1042 ✓</span><span class="wide-client-lost">Order #1042 lost ✕</span></div></div>
 <div class="wide-k8s"><span class="wide-k8s-halo"></span><img class="wide-icon" src="../icons/official/kubernetes/control-plane.svg" alt="Kubernetes" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"><b>Kubernetes</b></div>
