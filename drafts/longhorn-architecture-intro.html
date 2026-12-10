@@ -209,39 +209,83 @@
 #lh-local-camera .camera-replay:disabled{opacity:.42;cursor:default}
 @media(prefers-reduced-motion:reduce){#lh-local-camera *,#lh-local-camera *::before,#lh-local-camera *::after{transition:none!important;animation:none!important}}
 
+
+#lh-intro-camera{--cam-scale:1;--cam-x:0px;--cam-y:0px}
+#lh-intro-camera[data-state="1"]{--cam-scale:1.45;--cam-x:-535px;--cam-y:-95px}
+#lh-intro-camera[data-state="2"]{--cam-scale:1.45;--cam-x:-535px;--cam-y:-132px}
+#lh-intro-camera:is([data-state="0"],[data-state="3"],[data-state="5"],[data-state="6"]){--cam-scale:1;--cam-x:0px;--cam-y:0px}
+#lh-intro-camera:is([data-state="0"],[data-state="3"],[data-state="5"],[data-state="6"]) .lh-camera-mask{clip-path:inset(0)}
+#lh-intro-camera:is([data-state="0"],[data-state="3"],[data-state="5"],[data-state="6"]) .teacher-hud{opacity:0;transform:translateX(24px)}
+#lh-intro-camera:is([data-state="0"],[data-state="3"],[data-state="5"],[data-state="6"]) .lh-hint{opacity:1}
+#lh-intro-camera .simple-cluster{position:absolute;inset:15px 72px 43px;border:1.5px solid #d5dee9;border-radius:26px;background:#f1f5f9}
+#lh-intro-camera .simple-cluster-title{position:absolute;top:15px;left:20px;display:flex;align-items:center;gap:12px;color:#475569;font-size:19px;font-weight:650}
+#lh-intro-camera :is(.simple-pod,.simple-storage,.simple-order){position:absolute;left:394px;width:400px;border:1.5px solid #bfdbfe;border-radius:18px;background:white;box-shadow:0 6px 20px #0f172a08;transition:top 650ms cubic-bezier(.22,1,.36,1),height 650ms cubic-bezier(.22,1,.36,1),opacity 400ms,border-color 400ms,background 400ms,transform 450ms}
+#lh-intro-camera .simple-pod{top:94px;height:92px;padding:17px 18px;overflow:hidden}
+#lh-intro-camera .simple-card-head{display:flex;align-items:center;gap:13px;width:100%}
+#lh-intro-camera .simple-card-copy{min-width:0;flex:1}
+#lh-intro-camera .simple-card-copy b{display:block;font-size:22px;line-height:1.13;font-weight:720;letter-spacing:-.4px;color:#0f172a}
+#lh-intro-camera .simple-card-copy small{display:block;margin-top:5px;font-size:14px;line-height:1.2;color:#64748b;font-weight:500;white-space:nowrap}
+#lh-intro-camera .simple-pod-badge{margin-left:auto}
+#lh-intro-camera .simple-order{top:257px;height:75px;display:flex;align-items:center;gap:13px;padding:12px 16px;z-index:2;background:#eff6ff}
+#lh-intro-camera .simple-order .simple-card-copy b{color:#2563eb;font-size:24px}
+#lh-intro-camera .simple-order .lh-icon{color:#2563eb}
+#lh-intro-camera .simple-storage{top:247px;height:143px;padding:12px 18px;background:#f5f3ff;border-color:#c4b5fd;opacity:0;visibility:hidden;transform:translateY(12px)}
+#lh-intro-camera .simple-inside-label{position:absolute;left:18px;top:82px;font-size:12px;color:#b91c1c;letter-spacing:.7px;font-weight:700;opacity:0}
+#lh-intro-camera .simple-wires .simple-arrow{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:opacity 350ms}
+#lh-intro-camera .simple-wires .simple-order-arrow{stroke:#2563eb;opacity:1}
+#lh-intro-camera .simple-wires .simple-storage-arrow{stroke:#16a34a;opacity:0}
+#lh-intro-camera[data-state="1"] .simple-pod{height:205px;border-style:dashed;border-color:#fca5a5;background:#fff1f2;animation:simple-pod-lost 650ms ease both}
+#lh-intro-camera[data-state="1"] .simple-inside-label{opacity:1}
+#lh-intro-camera[data-state="1"] .simple-order{left:409px;width:370px;top:209px;height:70px;border-color:#fca5a5;background:#fee2e2;animation:simple-order-lost 700ms ease both}
+#lh-intro-camera[data-state="1"] .simple-order :is(.lh-icon,b){color:#b91c1c}
+#lh-intro-camera:not([data-state="0"]) .simple-order-arrow{opacity:0}
+#lh-intro-camera:is([data-state="2"],[data-state="3"],[data-state="5"],[data-state="6"]) .simple-storage{visibility:visible;opacity:1;transform:none}
+#lh-intro-camera:is([data-state="2"],[data-state="3"],[data-state="5"],[data-state="6"]) .simple-order{left:409px;width:370px;top:311px;height:65px;background:#ecfdf5;border-color:#86efac}
+#lh-intro-camera:is([data-state="2"],[data-state="3"],[data-state="5"],[data-state="6"]) .simple-order :is(.lh-icon,b){color:#15803d}
+#lh-intro-camera:is([data-state="2"],[data-state="3"],[data-state="5"]) .simple-storage-arrow{opacity:1}
+#lh-intro-camera[data-state="2"] .simple-order{animation:simple-save 850ms cubic-bezier(.22,1,.36,1) both}
+#lh-intro-camera[data-state="3"] .simple-pod{border-color:#86efac;background:#f0fdf4;animation:simple-replace 850ms ease both}
+#lh-intro-camera[data-state="6"] .simple-pod{border-style:dashed;background:#fff1f2;border-color:#fca5a5;opacity:.65}
+#lh-intro-camera[data-state="1"] .lh-hud-head{color:#b91c1c}
+#lh-intro-camera[data-state="1"] .lh-hud-pills span{background:#fff1f2;color:#b91c1c}
+#lh-intro-camera[data-state="2"] .lh-hud-head{color:#6d28d9}
+#lh-intro-camera[data-state="2"] .lh-hud-pills span{background:#f5f3ff;color:#6d28d9}
+#lh-intro-camera .lh-hud-icon.glass-icon{width:44px;height:44px;background:white}
+#lh-intro-camera .teacher-hud h3{font-size:35px;line-height:1.13}
+#lh-intro-camera .teacher-hud p{font-size:22px;line-height:1.42}
+#lh-intro-camera .lh-hint{bottom:8px;font-size:15px;padding:8px 17px}
+#lh-intro-camera[data-state="3"] .lh-hint{background:#ecfdf5;border-color:#bbf7d0;color:#15803d;font-weight:700}
+@keyframes simple-pod-lost{0%{border-color:#93b4fb;background:#fff}65%,100%{border-color:#fca5a5;background:#fff1f2}}
+@keyframes simple-order-lost{0%{opacity:1;background:#eff6ff}100%{opacity:.83;background:#fee2e2}}
+@keyframes simple-save{0%{transform:translateY(-102px);background:#eff6ff}100%{transform:translateY(0);background:#ecfdf5}}
+@keyframes simple-replace{0%{opacity:.05;transform:translateY(-8px)}40%{opacity:.05}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#lh-intro-camera *,#lh-intro-camera *::before,#lh-intro-camera *::after{transition:none!important;animation:none!important}}
+
 </style></head><body><svg style="position:absolute;width:0;height:0;overflow:hidden" class="lh-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>
 <symbol id="icon-k8s" viewBox="0 0 24 24"><path d="M12 2 21 7 22 17 12 22 2 17 3 7Z" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6m0 4v6M5 8l5 3m4 2 5 3M5 16l5-3m4-2 5-3"/></symbol>
 <symbol id="icon-database" viewBox="0 0 24 24"><path d="M3 6v12c0 5 18 5 18 0V6" fill="currentColor" fill-opacity=".08"/><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 12c0 4 18 4 18 0"/><circle cx="18" cy="17" r="1.5" fill="#2563eb" stroke="none"/></symbol>
 <symbol id="icon-order-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2Z" fill="currentColor" fill-opacity=".09"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
 <symbol id="icon-longhorn" viewBox="0 0 24 24"><path d="M2 4c2 5 5 5 8 6l2 8 2-8c3-1 6-1 8-6M5 7l2 6 5 5 5-5 2-6" fill="currentColor" fill-opacity=".1"/><path d="M9 13h6"/></symbol>
 <symbol id="icon-replica-disk" viewBox="0 0 24 24"><path d="M3 6v12c0 4 16 4 16 0V6" fill="currentColor" fill-opacity=".09"/><ellipse cx="11" cy="6" rx="8" ry="3"/><path d="M3 12c0 4 16 4 16 0M15 17l2 2 4-5"/></symbol>
-<symbol id="icon-crash-alert" viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0-1 9M20 3v6h-6"/><path d="M12 7v5m0 3v.5"/></symbol></defs></svg><div class="reveal"><div class="slides"><section id="lh-intro-camera" data-camera-slide="intro" data-state="0"><div class="page lh-page">
+<symbol id="icon-crash-alert" viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0-1 9M20 3v6h-6"/><path d="M12 7v5m0 3v.5"/></symbol></defs></svg><div class="reveal"><div class="slides"><section id="lh-intro-camera" data-camera-slide="intro" data-state="0" data-final-step="3"><div class="page lh-page">
 <header><span class="eyebrow">01 / WHY LONGHORN</span><div class="lh-telemetry"><span id="lh-shot">WIDE SHOT</span><span class="num">01 / 18</span></div></header>
 <h2>Why does a database need Longhorn?</h2>
-<div class="camera-viewport" aria-label="Interactive database persistence illustration">
+<div class="camera-viewport" aria-label="An order survives replacement of a database Pod">
 <div class="lh-camera-mask"><div class="camera-world">
-<div class="lh-cluster"><div class="lh-cluster-title"><span class="glass-icon inline-icon"><img src="../icons/official/kubernetes/control-plane.svg" alt="" data-official="cluster" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"></span> Kubernetes cluster <small>Two example workers</small></div></div>
-<div class="lh-worker lh-worker-a"><div class="lh-worker-label"><span class="glass-icon inline-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span> Worker 1</div></div>
-<div class="lh-worker lh-worker-b"><div class="lh-worker-label"><span class="glass-icon inline-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span> Worker 2</div></div>
-<svg class="lh-wires" viewBox="0 0 1188 464" aria-hidden="true"><defs><marker id="lh-cam-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#16a34a"/></marker></defs>
-<path class="lh-mount lh-mount-a" d="M514 150H550V258H478V270" marker-end="url(#lh-cam-arrow)"/><path class="lh-mount lh-mount-b" d="M849 180V222H710V270" marker-end="url(#lh-cam-arrow)"/><path class="lh-pulse lh-mount-a" d="M514 150H550V258H478V270"/><path class="lh-pulse lh-mount-b" d="M710 270V222H849V180"/>
-<path class="lh-sync lh-sync-a" d="M478 364V370H339V376" marker-end="url(#lh-cam-arrow)"/><path class="lh-pulse lh-sync lh-sync-a" d="M478 364V370H339V376"/><path class="lh-sync lh-sync-b" d="M710 364V370H849V376" marker-end="url(#lh-cam-arrow)"/><path class="lh-pulse lh-sync lh-sync-b" d="M710 364V370H849V376"/>
-</svg>
-<div class="lh-pod lh-pod-a"><span class="glass-icon "><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><div><div class="lh-pod-title">Online shop database</div><div class="lh-sub">Pod: db-pod-1 · Running here</div></div><i class="lh-live-dot"></i><div class="lh-action">INSERT Order 1042</div></div>
-<div class="lh-pod lh-pod-b"><span class="glass-icon "><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><div><div class="lh-pod-title">Online shop database</div><div class="lh-sub">Pod: db-pod-2</div></div><i class="lh-live-dot"></i><div class="lh-action">READ Order 1042</div></div>
-<div class="lh-empty-worker">Ready for a replacement Pod</div>
-<div class="lh-local-order"><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-order-receipt"/></svg><div><b>Order 1042</b><small>Temporary Pod storage</small></div><span class="lh-local-tag">At risk</span></div>
-<div class="lh-crashed"><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crash-alert"/></svg><div><b>db-pod-1 removed</b><small>Volume remains independent</small></div></div>
-<div class="lh-attach-label lh-attach-a">Block device mount</div><div class="lh-attach-label lh-attach-b">Same volume re-attached</div>
-<div class="lh-volume"><div class="lh-volume-title"><span class="glass-icon "><img src="../icons/official/cncf/longhorn.svg" alt="" data-official="longhorn" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/cncf/longhorn.svg'"></span><div><b>Longhorn V1 storage</b><small>pvc-orders · /var/lib/mysql</small></div><span class="lh-vol-status">Ready</span></div><div class="lh-persisted"><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-order-receipt"/></svg><b>Order 1042</b><span>Saved</span></div><div class="lh-awaiting">Persistent virtual block volume</div></div>
-<div class="lh-replica lh-rep-a"><span class="glass-icon compact-icon"><img src="../icons/official/kubernetes/volume.svg" alt="" data-official="volume" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"></span><div><b>Replica A</b><small>Worker 1 disk</small></div><i></i></div><div class="lh-replica lh-rep-b"><span class="glass-icon compact-icon"><img src="../icons/official/kubernetes/volume.svg" alt="" data-official="volume" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"></span><div><b>Replica B</b><small>Worker 2 disk</small></div><i></i></div>
-<div class="lh-proof"><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-order-receipt"/></svg><b>Order 1042 is still there.</b><span>Same persistent volume</span></div>
+<div class="simple-cluster"><div class="simple-cluster-title"><span class="glass-icon "><img src="../icons/official/kubernetes/control-plane.svg" alt="" data-official="cluster" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"></span> Kubernetes cluster</div></div>
+<svg class="lh-wires simple-wires" viewBox="0 0 1188 464" aria-hidden="true"><defs><marker id="simple-blue-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#2563eb"/></marker><marker id="simple-green-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#16a34a"/></marker></defs><path class="simple-arrow simple-order-arrow" d="M594 186V257" marker-end="url(#simple-blue-tip)"/><path class="simple-arrow simple-storage-arrow" d="M594 185V247" marker-end="url(#simple-green-tip)"/></svg>
+<div class="simple-pod">
+ <div class="simple-card-head"><span class="glass-icon"><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg></span><div class="simple-card-copy"><b class="simple-pod-title">Online shop database</b><small class="simple-pod-sub">Database Pod · Running</small></div><span class="glass-icon simple-pod-badge"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span></div>
+ <div class="simple-inside-label">Inside Pod storage</div>
+</div>
+<div class="simple-storage"><div class="simple-card-head"><span class="glass-icon "><img src="../icons/official/cncf/longhorn.svg" alt="" data-official="longhorn" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/cncf/longhorn.svg'"></span><div class="simple-card-copy"><b>Longhorn Storage</b><small>Safe disk outside the Pod</small></div></div></div>
+<div class="simple-order"><span class="glass-icon"><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-order-receipt"/></svg></span><div class="simple-card-copy"><b class="simple-order-title">Order #1042</b><small class="simple-order-sub">Customer order · Must be saved</small></div></div>
 </div></div>
-<aside class="teacher-hud" aria-live="polite"><div class="lh-hud-head"><span class="lh-hud-icon glass-icon" id="lh-hud-icon"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><span id="lh-hud-kicker">KEY IDEA · EPHEMERAL PODS</span></div><h3 id="lh-hud-title">Pods are temporary—orders are permanent</h3><p id="lh-hud-copy"></p><div id="lh-hud-pills" class="lh-hud-pills"></div></aside>
-<div class="lh-hint" id="lh-hint">Imagine an online shop. Order 1042 arrives. What happens if Kubernetes replaces the database Pod?</div>
-<div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div></div></div>
-<footer class="lh-footer"><span><span class="glass-icon micro-icon"><img src="../icons/official/cncf/longhorn.svg" alt="" data-official="longhorn" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/cncf/longhorn.svg'"></span> LONGHORN · V1 replicated block storage</span><button type="button" id="lh-replay" disabled> <svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crash-alert"/></svg> Simulate Pod Replacement</button><span>Architecture · teaching illustration</span></footer>
-</div><aside class="notes">0: A customer submits order 1042. Ask where the data should live.<br>1: If the order is stored only in the Pod's writable layer, deleting the Pod removes that copy. A container restart and a Pod replacement are not identical.<br>2: Compare with a different scenario: the order was committed to a Longhorn-backed volume before deletion. Two replicas are illustrated; later slides use three. The logical volume is not an extra physical replica.<br>3: Kubernetes replaces the Pod on another worker. After safe detachment and attachment, the replacement reads the same volume. Recovery is not instant or guaranteed for every failure.<br>4: Replay the protected case. This is a conceptual demonstration, not a measured zero-loss or recovery-time guarantee.</aside></section>
+<aside class="teacher-hud" aria-live="polite"><div class="lh-hud-head"><span class="lh-hud-icon glass-icon" id="lh-hud-icon"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><span id="lh-hud-kicker"></span></div><h3 id="lh-hud-title"></h3><p id="lh-hud-copy"></p><div id="lh-hud-pills" class="lh-hud-pills"></div></aside>
+<div class="lh-hint" id="lh-hint">A customer just placed Order #1042. What happens if Kubernetes replaces this Pod?</div>
+<div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div></div></div>
+<footer class="lh-footer"><span><span class="glass-icon micro-icon"><img src="../icons/official/cncf/longhorn.svg" alt="" data-official="longhorn" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/cncf/longhorn.svg'"></span> LONGHORN · V1 replicated block storage</span><button type="button" id="lh-replay" disabled><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crash-alert"/></svg> <span class="replay-label">Replay Pod Replacement</span></button><span>Architecture · teaching illustration</span></footer>
+</div><aside class="notes">0: A customer places an order. What happens if Kubernetes replaces the database Pod?<br>1: If data was saved only in temporary Pod storage, deleting the Pod removes that copy. A simple container restart is not the same as replacing the Pod. Other persistent storage solutions exist; Longhorn is the example here.<br>2: Start the example again with Longhorn. Save the order to a separate persistent disk before replacing the Pod. The motion represents a new write, not recovery of already-lost data.<br>3: After safe reattachment, the replacement database reads the previously saved order. This example does not guarantee immediate recovery or protection against every possible failure. The following slides introduce the physical machines and replicas.</aside></section>
 <section id="lh-local-camera" data-camera-slide="local" data-state="0"><div class="page lh-page">
 <header><span class="eyebrow">01 / WHY LONGHORN</span><div class="lh-telemetry"><span class="camera-shot">WIDE SHOT</span><span class="num">02 / 18</span></div></header>
 <h2>A local disk ties data to one machine</h2>
@@ -283,12 +327,13 @@
 (function(){
 if(!window.Reveal)return;
 const intro=[
-['WIDE SHOT','','','','',[]],
-['1. THE CUSTOMER ORDER','KEY IDEA · EPHEMERAL PODS','Pods are temporary—orders are permanent','If Order 1042 is saved only inside the Pod, replacing that Pod removes the temporary copy. We need storage that outlives it.','order-receipt',['Order 1042: at risk','Temporary Pod storage']],
-['2. IF POD DISAPPEARS','LONGHORN V1 BLOCK STORAGE','Data lives outside the Pod','Now imagine we saved the order to Longhorn before the Pod disappeared. The virtual volume and its replicas still hold the data.','longhorn',['Persistent volume','Copies on two workers']],
-['3. LONGHORN V1 STORAGE','SAFE RE-ATTACHMENT','New Pod, same order','Kubernetes starts a replacement Pod. After the volume is safely re-attached, the database reads Order 1042 from the same persistent storage.','replica-disk',['Same volume','Order still available']],
-['4. POD REPLACED · SAVED','','','','',[]],
-['REPLAY · ORDER COMMITTED','','','','',[]]];
+['WIDE SHOT','','','','pod',[]],
+['1. THE PROBLEM','1. THE PROBLEM','Pods are temporary','If you save an order only inside a temporary Pod, replacing that Pod deletes its copy.','pod',['Temporary storage · Order lost']],
+['2. THE SOLUTION','2. THE SOLUTION','Longhorn stores data outside the Pod','Try again with Longhorn: save the order on a separate disk. It stays there even when the Pod is replaced.','longhorn',['Separate disk · Order saved']],
+['3. ORDER SAVED','','','','longhorn',[]],
+null,
+['REPLAY · ORDER SAVED','','','','longhorn',[]],
+['REPLAY · POD REMOVED','','','','longhorn',[]]];
 const local=[
 ['WIDE SHOT','','','','node',[]],
 ['1. SAVE THE ORDER','LOCAL STORAGE','The order belongs to this disk','The database saves Order 1042 on a disk physically attached to Worker 1. Replacing the Pod on the same worker need not erase that disk.','volume',['Order saved','Disk on Worker 1']],
@@ -306,18 +351,14 @@ function geometry(el){return {l:el.offsetLeft,t:el.offsetTop,r:el.offsetLeft+el.
 function paths(s,sel,d){s.querySelectorAll(sel).forEach(p=>{if(p.getAttribute('d')!==d)p.setAttribute('d',d)})}
 function connectors(s){
  if(!s?.isConnected)return;const world=query(s,'.camera-world');if(!world||!world.offsetWidth)return;
- const b=sel=>geometry(query(s,sel));const a=b('.lh-pod-a'),z=b('.lh-pod-b');
+ const b=sel=>geometry(query(s,sel));
  const wire=query(s,'.lh-wires');wire.setAttribute('viewBox','0 0 '+world.offsetWidth+' '+world.offsetHeight);
  if(s.dataset.cameraSlide==='intro'){
-  const v=b('.lh-volume'),ra=b('.lh-rep-a'),rb=b('.lh-rep-b');
-  const p1=v.x-116,p2=v.x+116,ya=a.t+58,yz=z.t+58;
-  paths(s,'.lh-mount-a','M'+a.r+' '+ya+'H'+(a.r+36)+'V'+(v.t-12)+'H'+p1+'V'+v.t);
-  paths(s,'.lh-mount-b:not(.lh-pulse)','M'+z.l+' '+yz+'H'+(z.l-30)+'V'+(v.t-12)+'H'+p2+'V'+v.t);
-  paths(s,'.lh-mount-b.lh-pulse','M'+p2+' '+v.t+'V'+(v.t-12)+'H'+(z.l-30)+'V'+yz+'H'+z.l);
-  const mid=(v.b+Math.min(ra.t,rb.t))/2;
-  paths(s,'.lh-sync-a','M'+p1+' '+v.b+'V'+mid+'H'+ra.x+'V'+ra.t);
-  paths(s,'.lh-sync-b','M'+p2+' '+v.b+'V'+mid+'H'+rb.x+'V'+rb.t);
+  const pod=b('.simple-pod'),order=b('.simple-order'),storage=b('.simple-storage');
+  paths(s,'.simple-order-arrow','M'+pod.x+' '+pod.b+'V'+order.t);
+  paths(s,'.simple-storage-arrow','M'+pod.x+' '+pod.b+'V'+storage.t);
  }else{
+  const a=b('.lh-pod-a'),z=b('.lh-pod-b');
   const d=b('.local-disk'),nd=b('.local-no-disk'),removed=b('.local-removed');
   paths(s,'.local-write','M'+a.x+' '+a.b+'V'+d.t);
   paths(s,'.local-move','M'+removed.r+' '+removed.y+'H'+(z.l-34)+'V'+z.y+'H'+z.l);
@@ -330,14 +371,21 @@ function animateGeometry(s){geometryUntil=performance.now()+900;if(geometryFrame
 function render(s,n){if(!s)return;s.dataset.state=n;const isIntro=s.dataset.cameraSlide==='intro',d=(isIntro?intro:local)[n];if(!d)return;
  put(s,'#lh-shot,.camera-shot',d[0]);put(s,'#lh-hud-kicker,.camera-kicker',d[1]);put(s,'#lh-hud-title,.camera-title',d[2]);put(s,'#lh-hud-copy,.camera-copy',d[3]);setIcon(query(s,'#lh-hud-icon,.lh-hud-icon'),d[4]);
  const pills=query(s,'#lh-hud-pills,.camera-pills');pills.replaceChildren(...d[5].map(x=>{const el=document.createElement('span');el.textContent=x;return el}));
- if(isIntro)put(s,'.lh-vol-status',n>=2?'Replicated':'Ready');
- put(s,'#lh-hint,.camera-hint',isIntro?(n===4?'Proof: the replacement database reads the order from the same volume.':n===5?'Protected case: the order is committed before the Pod is replaced.':'Imagine an online shop. Order 1042 arrives. What happens if Kubernetes replaces the database Pod?'):(n===4?'The Pod moved. Its local disk did not.':n===5?'Replay: the order is already saved on Worker 1.':'The database and its disk start on the same worker.'));
- const button=query(s,'#lh-replay,.camera-replay');button.disabled=n!==4||playing;
+ if(isIntro){
+ const titles={0:'Online shop database',1:'Online shop database',2:'Online shop database',3:'New Database Pod',5:'Online shop database',6:'Old Pod removed'};
+ const subtitles={0:'Database Pod · Running',1:'Pod replaced!',2:'Database Pod · Running',3:'Same saved order · Running',5:'Database Pod · Running',6:'Waiting for replacement'};
+ const orderTitles={0:'Order #1042',1:'Order #1042 lost!',2:'Order #1042',3:'Order #1042',5:'Order #1042',6:'Order #1042'};
+ const orderSubs={0:'Customer order · Must be saved',1:'Temporary copy deleted',2:'Saved safely',3:'Still saved!',5:'Saved safely',6:'Still saved!'};
+ put(s,'.simple-pod-title',titles[n]);put(s,'.simple-pod-sub',subtitles[n]);put(s,'.simple-order-title',orderTitles[n]);put(s,'.simple-order-sub',orderSubs[n]);
+ }
+ put(s,'#lh-hint,.camera-hint',isIntro?(n===3?'Pods come and go. Longhorn keeps Order #1042 safe.':n===5?'Order #1042 has been saved on Longhorn.':n===6?'The old Pod is gone. The order is still saved.':'A customer just placed Order #1042. What happens if Kubernetes replaces this Pod?'):(n===4?'The Pod moved. Its local disk did not.':n===5?'Replay: the order is already saved on Worker 1.':'The database and its disk start on the same worker.'));
+ const button=query(s,'#lh-replay,.camera-replay');button.disabled=n!==finalStep(s)||playing;
  if(!button.querySelector('.replay-label')){const label=document.createElement('span');label.className='replay-label';Array.from(button.childNodes).filter(x=>x.nodeType===3).forEach(x=>x.remove());button.append(label)}
- put(s,'.replay-label',playing?'Replaying…':isIntro?'Simulate Pod Replacement':'Replay Pod Reschedule');animateGeometry(s);
+ put(s,'.replay-label',playing?'Replaying…':isIntro?'Replay Pod Replacement':'Replay Pod Reschedule');animateGeometry(s);
 }
 function cancel(){timers.forEach(clearTimeout);timers=[];playing=false}
-function currentStep(){const f=Reveal.getIndices().f;return Number.isFinite(f)&&f>=0?Math.min(4,f+1):0}
+function finalStep(s){return Number(s?.dataset.finalStep||4)}
+function currentStep(){const f=Reveal.getIndices().f;return Number.isFinite(f)&&f>=0?Math.min(finalStep(scene()),f+1):0}
 function syncFragment(){const s=scene();if(!s||resetting)return;if(s!==active){cancel();active=s;watch(s)}const n=currentStep();if(playing&&n===lastStep)return;cancel();lastStep=n;render(s,n)}
 function resetEntry(s){cancel();lastStep=0;render(s,0);resetting=true;Reveal.navigateFragment(-1);resetting=false}
 function enter(force=false){const s=scene();if(!s){cancel();active=null;watch(null);if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=0;return}if(!force&&active===s){syncFragment();return}
@@ -345,7 +393,7 @@ function enter(force=false){const s=scene();if(!s){cancel();active=null;watch(nu
  if(Reveal.isScrollView()){if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=requestAnimationFrame(()=>{entryFrame=0;if(scene()!==s||!Reveal.isScrollView())return;const {h,v}=Reveal.getIndices();Reveal.slide(h,v);resetEntry(s)})}
 }
 Reveal.on('ready',()=>enter(true));Reveal.on('slidechanged',()=>enter(false));Reveal.on('fragmentshown',syncFragment);Reveal.on('fragmenthidden',syncFragment);
-document.addEventListener('click',e=>{const button=e.target.closest?.('#lh-replay,.camera-replay'),s=scene();if(!button||!s||!s.contains(button)||button.disabled||currentStep()!==4)return;e.stopPropagation();button.blur();cancel();lastStep=4;playing=true;render(s,5);const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?300:1500;const still=()=>scene()===s&&playing&&currentStep()===4;timers.push(setTimeout(()=>{if(still())render(s,2)},delay),setTimeout(()=>{if(still())render(s,3)},delay*2),setTimeout(()=>{if(still()){playing=false;render(s,4);timers=[]}},delay*3))});
+document.addEventListener('click',e=>{const button=e.target.closest?.('#lh-replay,.camera-replay'),s=scene();if(!button||!s||!s.contains(button)||button.disabled||currentStep()!==finalStep(s))return;e.stopPropagation();button.blur();cancel();const final=finalStep(s);lastStep=final;playing=true;render(s,5);const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?300:1500;const still=()=>scene()===s&&playing&&currentStep()===final;const finish=()=>{if(still()){playing=false;render(s,final);timers=[]}};if(final===3){timers.push(setTimeout(()=>{if(still())render(s,6)},delay),setTimeout(finish,delay*2))}else{timers.push(setTimeout(()=>{if(still())render(s,2)},delay),setTimeout(()=>{if(still())render(s,3)},delay*2),setTimeout(finish,delay*3))}});
 let lastWheelAt=-Infinity,lastGestureAt=-Infinity,gestureDirection=0;
 document.addEventListener('wheel',e=>{
   if(!Reveal.isReady())return;
