@@ -1329,6 +1329,66 @@ section[data-plane-frame]:not(.present) *{animation-play-state:paused!important}
 #lh-page-nav button:focus-visible,#lh-page-nav .lh-page-picker:focus-within{outline:2px solid #2563eb;outline-offset:2px}
 #lh-page-nav .lh-nav-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media print{#lh-page-nav{display:none!important}}
+
+/* Native Reveal 5.2.1 scroll progress — glass capsule, no replacement scrub logic. */
+.reveal-viewport.reveal-scroll .scrollbar{
+  --r-scrollbar-width:6px;--r-scrollbar-trigger-size:20px;
+  opacity:1!important;transition:none;z-index:40;pointer-events:none
+}
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-inner{
+  right:20px;transform:translateY(-50%);transform-origin:center center;
+  transition:transform 240ms cubic-bezier(.22,1,.36,1);pointer-events:auto;
+  cursor:ns-resize;isolation:isolate
+}
+/* The native outer wrapper is zero-height and sticky. Draw the padded glass
+   around the measured inner track without changing the scrub coordinate system. */
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-inner::before{
+  content:"";position:absolute;inset:-6px -5px;z-index:-1;
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(15,23,42,.08);border-radius:999px;
+  box-shadow:0 8px 24px rgba(15,23,42,.08);pointer-events:auto
+}
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-inner:hover,
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-inner:active{
+  transform:translateY(-50%) scaleX(1.35)
+}
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-slide{
+  background:rgba(15,23,42,.12);border-radius:999px;box-shadow:none
+}
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-slide:hover,
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-slide.active,
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-slide.active.has-triggers{
+  background:rgba(37,99,235,.22)
+}
+.reveal-viewport.reveal-scroll .scrollbar :is(.scrollbar-playhead,.scrollbar-thumb){
+  background:linear-gradient(180deg,#3b82f6 0%,#2563eb 100%);
+  border-radius:999px;box-shadow:0 0 10px rgba(37,99,235,.45);z-index:12
+}
+/* Keep the requested 20px trigger target, but use a small visual dot so
+   dozens of adjacent fragment markers cannot cover the glass track. */
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-slide.active .scrollbar-trigger:after,
+.reveal-viewport.reveal-scroll .scrollbar .scrollbar-slide.active .scrollbar-trigger ~ .scrollbar-trigger.active:after{
+  width:var(--r-scrollbar-trigger-size);height:var(--r-scrollbar-trigger-size);
+  background:radial-gradient(circle,#2563eb 0 2px,transparent 2.5px);
+  transform:translate(-50%,-50%);pointer-events:none
+}
+.modern-scroll-pill{
+  position:fixed;right:36px;top:50%;z-index:10001;display:flex;align-items:center;
+  gap:10px;padding:10px 15px;max-width:min(400px,calc(100vw - 56px));
+  background:rgba(15,23,42,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:999px;
+  box-shadow:0 8px 26px rgba(15,23,42,.18);font:600 13px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;
+  opacity:0;visibility:hidden;transform:translate(6px,-50%);
+  transition:opacity 220ms ease,transform 260ms cubic-bezier(.22,1,.36,1),visibility 220ms;
+  pointer-events:none
+}
+.modern-scroll-pill.is-visible{opacity:1;visibility:visible;transform:translate(0,-50%)}
+.modern-scroll-pill .modern-scroll-number{font-variant-numeric:tabular-nums;font-weight:750;color:#bfdbfe;white-space:nowrap;flex:none}
+.modern-scroll-pill .modern-scroll-divider{height:16px;width:1px;background:rgba(255,255,255,.24);flex:none}
+.modern-scroll-pill .modern-scroll-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:480px){.modern-scroll-pill{font-size:12px;padding:8px 11px;gap:7px;max-width:calc(100vw - 54px)}}
+@media(prefers-reduced-motion:reduce){.modern-scroll-pill,.reveal-viewport.reveal-scroll .scrollbar .scrollbar-inner{transition:none}}
+@media print{.modern-scroll-pill,.reveal-viewport.reveal-scroll .scrollbar{display:none!important}}
 </style></head><body><svg style="position:absolute;width:0;height:0;overflow:hidden" class="lh-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>
 <symbol id="icon-k8s" viewBox="0 0 24 24"><path d="M12 2 21 7 22 17 12 22 2 17 3 7Z" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6m0 4v6M5 8l5 3m4 2 5 3M5 16l5-3m4-2 5-3"/></symbol>
 <symbol id="icon-database" viewBox="0 0 24 24"><path d="M3 6v12c0 5 18 5 18 0V6" fill="currentColor" fill-opacity=".08"/><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 12c0 4 18 4 18 0"/><circle cx="18" cy="17" r="1.5" fill="#2563eb" stroke="none"/></symbol>
@@ -1427,6 +1487,7 @@ section[data-plane-frame]:not(.present) *{animation-play-state:paused!important}
 <section id="lh-lesson-16" data-camera-slide="lesson-16" data-state="0" data-live="false" data-final-step="4"><div class="wide-page"><header class="wide-header"><span>05 / FEATURES & RESEARCH</span><span>18 / 20</span></header><h2>Protection and administration</h2><div class="wide-stage lesson-stage" aria-label="Protection and administration"><div class="camera-world"><svg class="lesson-wires" viewBox="0 0 1168 438" aria-hidden="true"></svg><div class="lesson-card lesson-green lesson-on" style="left:64px;top:80px;width:284px;height:116px" data-show="*" data-dim="2,3"><img src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><div><b>Replicas</b><small>Live copies · hardware failure</small></div></div><div class="lesson-card lesson-blue lesson-on" style="left:442px;top:80px;width:284px;height:116px" data-show="*" data-dim="1,3"><img src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><div><b>Snapshots</b><small>Point-in-time volume state</small></div></div><div class="lesson-card lesson-soft lesson-on" style="left:820px;top:80px;width:284px;height:116px" data-show="*" data-dim="1,2"><img src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><div><b>External backups</b><small>Separate S3 / NFS target</small></div></div><div class="lesson-card lesson-white" style="left:284px;top:312px;width:600px;height:78px" data-show="4"><img src="../icons/official/cncf/longhorn.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/cncf/longhorn.svg'"><div><b>Longhorn dashboard</b><small>Nodes · disks · volumes · replicas · health</small></div></div></div><div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div></div></div><div class="wide-bottom"><p class="wide-caption" aria-live="polite">Replication, snapshots and backups address different recovery needs.</p><div class="wide-controls"><button type="button" class="wide-auto" aria-pressed="false">Auto-Loop Story: Off</button><button type="button" class="camera-replay">Replay</button></div></div></div><aside class="notes">Show the dashboard live after the architecture chapters, not as a substitute for the explanation.<br>Source: https://longhorn.io/docs/1.13.0/concepts/ · https://longhorn.io/docs/1.13.0/terminology/<br><br><span class="label">KEY IDEA</span><h3>Replication handles many hardware failures; snapshots and external backups address different recovery needs.</h3><p>Snapshots preserve a point-in-time volume state; backups copy recoverable data to a separate configured backup target. The Longhorn UI helps inspect nodes, disks, volumes and replicas.</p></aside></section>
 <section id="lh-lesson-17" data-camera-slide="lesson-17" data-state="0" data-live="false" data-final-step="2"><div class="wide-page"><header class="wide-header"><span>05 / FEATURES & RESEARCH</span><span>19 / 20</span></header><h2>The trade-off: resilience has a cost</h2><div class="wide-stage lesson-stage" aria-label="The trade-off: resilience has a cost"><div class="camera-world"><svg class="lesson-wires" viewBox="0 0 1168 438" aria-hidden="true"></svg><div class="lesson-label lesson-text-green lesson-on" style="left:68px;top:18px;width:492px;font-size:23px" data-show="*">What we gain</div><div class="lesson-label lesson-text-amber lesson-on" style="left:608px;top:18px;width:492px;font-size:23px" data-show="*">What we pay</div><div class="lesson-card lesson-green lesson-on" style="left:68px;top:60px;width:492px;height:65px" data-show="*" data-dim="2"><div><b>Persistent volumes</b></div></div><div class="lesson-card lesson-green lesson-on" style="left:68px;top:143px;width:492px;height:65px" data-show="*" data-dim="2"><div><b>Independent copies</b></div></div><div class="lesson-card lesson-green lesson-on" style="left:68px;top:226px;width:492px;height:65px" data-show="*" data-dim="1"><div><b>Automatic recovery tools</b></div></div><div class="lesson-card lesson-green lesson-on" style="left:68px;top:309px;width:492px;height:65px" data-show="*" data-dim="1"><div><b>Kubernetes integration</b></div></div><div class="lesson-card lesson-amber lesson-on" style="left:608px;top:60px;width:492px;height:65px" data-show="*" data-dim="1"><div><b>Extra disk capacity</b></div></div><div class="lesson-card lesson-amber lesson-on" style="left:608px;top:143px;width:492px;height:65px" data-show="*" data-dim="1"><div><b>Network replication</b></div></div><div class="lesson-card lesson-amber lesson-on" style="left:608px;top:226px;width:492px;height:65px" data-show="*" data-dim="2"><div><b>Write coordination</b></div></div><div class="lesson-card lesson-amber lesson-on" style="left:608px;top:309px;width:492px;height:65px" data-show="*" data-dim="2"><div><b>Rebuild resources</b></div></div></div><div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div></div></div><div class="wide-bottom"><p class="wide-caption" aria-live="polite">Resilience brings benefits, but it also consumes resources.</p><div class="wide-controls"><button type="button" class="wide-auto" aria-pressed="false">Auto-Loop Story: Off</button><button type="button" class="camera-replay">Replay</button></div></div></div><aside class="notes">No universal performance conclusion is implied.<br>Source: https://longhorn.io/docs/1.13.0/concepts/ · https://longhorn.io/docs/1.13.0/terminology/<br><br><span class="label">KEY IDEA</span><h3>More replicas improve redundancy across independent failure domains, but consume storage, network and processing resources.</h3><p>Performance depends on the request pattern, hardware, network and replica placement. Replication is not backup. Ordinary RWO volumes are attached for read-write access on one node at a time; RWX adds a separate sharing layer.</p></aside></section>
 <section id="lh-lesson-18" data-camera-slide="lesson-18" data-state="0" data-live="false" data-final-step="4"><div class="wide-page"><header class="wide-header"><span>05 / FEATURES & RESEARCH</span><span>20 / 20</span></header><h2>From architecture to our experiments</h2><div class="wide-stage lesson-stage" aria-label="From architecture to our experiments"><div class="camera-world"><svg class="lesson-wires" viewBox="0 0 1168 438" aria-hidden="true"></svg><div class="lesson-card lesson-soft lesson-on" style="left:86px;top:46px;width:476px;height:124px" data-show="*" data-dim="2,3,4"><img src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><div><b>3 vs 4 replicas</b><small>CL-11 / CL-12</small></div></div><div class="lesson-card lesson-soft lesson-on" style="left:606px;top:46px;width:476px;height:124px" data-show="*" data-dim="1,3,4"><img src="../icons/official/kubernetes/pod.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"><div><b>Pod moves</b><small>CL-13</small></div></div><div class="lesson-card lesson-soft lesson-on" style="left:86px;top:210px;width:476px;height:124px" data-show="*" data-dim="1,2,4"><img src="../icons/official/kubernetes/node.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"><div><b>Worker reboot</b><small>AWS-24 / 26 / 28</small></div></div><div class="lesson-card lesson-soft lesson-on" style="left:606px;top:210px;width:476px;height:124px" data-show="*" data-dim="1,2,3"><img src="../icons/official/kubernetes/pvc.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pvc.svg'"><div><b>Concurrent PVCs</b><small>AWS-31 / 33 / 35 / 36</small></div></div></div><div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div></div></div><div class="wide-bottom"><p class="wide-caption" aria-live="polite">Architecture gives us questions we can investigate with experiments.</p><div class="wide-controls"><button type="button" class="wide-auto" aria-pressed="false">Auto-Loop Story: Off</button><button type="button" class="camera-replay">Replay</button></div></div></div><aside class="notes">Introduce Ceph architecture next. Save measured results for the comparison section.<br>Source: https://longhorn.io/docs/1.13.0/concepts/ · https://longhorn.io/docs/1.13.0/terminology/<br><br><span class="label">KEY IDEA</span><h3>Now we know what the engine, replicas and volume do. We can ask how their design behaves in practice.</h3><p>In the research section we will test replica count, cross-node persistence, worker reboot behavior, concurrent volumes, and compare performance with Rook/Ceph. Evidence status differs by experiment; use the actual records.</p><p>Evidence status differs by experiment. No measured result is asserted here.</p></aside></section></div></div><script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script><script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/notes/notes.js"></script><nav id="lh-page-nav" aria-label="Jump between presentation pages" hidden><button type="button" id="lh-page-prev" title="Previous page (Shift + Left arrow)" aria-label="Previous page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><div class="lh-page-picker"><label for="lh-page-select" class="lh-nav-sr">Jump to a page</label><select id="lh-page-select" title="Choose any page"><option value="0">01 · What happens to data when a Pod is replaced?</option><option value="1">02 · A local disk stays behind when a Pod moves</option><option value="2">03 · What if storage could survive a node failure?</option><option value="3">04 · How does Longhorn look like a local disk?</option><option value="4">05 · How does Kubernetes request a Longhorn volume?</option><option value="5">06 · How does Longhorn save and read an order?</option><option value="6">07 · What is the Longhorn Instance Manager?</option><option value="7">08 · Every attached volume has its own engine</option><option value="8">09 · Three replicas mean three copies, not three volumes</option><option value="9">10 · Meet the six main Longhorn components</option><option value="10">11 · Who monitors Longhorn when a replica fails?</option><option value="11">12 · Who manages storage—and who moves data?</option><option value="12">13 · Write: one request, three copies</option><option value="13">14 · Read: the engine can use a healthy replica</option><option value="14">15 · A Pod can move without losing its volume</option><option value="15">16 · What if a replica's worker fails?</option><option value="16">17 · Who detects and repairs a failed replica?</option><option value="17">18 · Protection and administration</option><option value="18">19 · The trade-off: resilience has a cost</option><option value="19">20 · From architecture to our experiments</option></select><span id="lh-page-position" aria-hidden="true">01 / 20</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></div><button type="button" id="lh-page-next" title="Next page (Shift + Right arrow)" aria-label="Next page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></nav>
+<div id="lh-modern-scroll-pill" class="modern-scroll-pill" role="status" aria-live="polite" aria-atomic="true"><span class="modern-scroll-number"></span><span class="modern-scroll-divider" aria-hidden="true"></span><span class="modern-scroll-title"></span></div>
 <script>
 (function(){
 if(!window.Reveal)return;
@@ -1541,6 +1602,46 @@ pageSelect.addEventListener('change',()=>jumpPage(Number(pageSelect.value)));
 document.addEventListener('keydown',e=>{if(!e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key)||e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;if(!Reveal.isReady()||Reveal.isOverview())return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)jumpPage(pageIndex()+(e.key==='ArrowRight'?1:-1))},true);
 Reveal.on('ready',paintPageNav);Reveal.on('slidechanged',paintPageNav);
 
+
+/* Live chapter location. Observes native navigation; never writes scrollTop or intercepts scrolling. */
+const scrollPill=document.getElementById('lh-modern-scroll-pill');
+const scrollPillNumber=scrollPill.querySelector('.modern-scroll-number');
+const scrollPillTitle=scrollPill.querySelector('.modern-scroll-title');
+let scrollPillTimer=null;
+function hideScrollPill(){
+  if(scrollPillTimer!==null){clearTimeout(scrollPillTimer);scrollPillTimer=null}
+  scrollPill.classList.remove('is-visible')
+}
+function showScrollPill(){
+  if(!Reveal.isReady()||!Reveal.isScrollView()||document.hidden){hideScrollPill();return}
+  const slide=Reveal.getCurrentSlide(),{h,v}=Reveal.getIndices();
+  if(!slide||!Number.isInteger(h))return;
+  const nested=slide.hasAttribute('data-tour-frame')||slide.hasAttribute('data-plane-frame')||(Number.isInteger(v)&&v>0);
+  const number=String(h+1).padStart(2,'0')+(nested?'.'+((Number.isInteger(v)?v:0)+1):'');
+  const headline=slide.querySelector('h2')?.textContent?.trim().replace(/\s+/g,' ')||pageSelect.options[h]?.textContent?.replace(/^\d+\s*·\s*/,'').trim()||'';
+  if(scrollPillNumber.textContent!==number)scrollPillNumber.textContent=number;
+  if(scrollPillTitle.textContent!==headline){scrollPillTitle.textContent=headline;scrollPillTitle.title=headline}
+  scrollPill.classList.add('is-visible');
+  if(scrollPillTimer!==null)clearTimeout(scrollPillTimer);
+  scrollPillTimer=setTimeout(()=>{scrollPillTimer=null;scrollPill.classList.remove('is-visible')},1400);
+}
+function scrollPillFromScroll(e){
+  if(e.target===document||e.target===document.scrollingElement||e.target?.matches?.('.reveal-viewport.reveal-scroll'))showScrollPill()
+}
+function scrollPillFromTrack(e){
+  if(e.target?.closest?.('.reveal-viewport.reveal-scroll .scrollbar'))showScrollPill()
+}
+Reveal.on('ready',showScrollPill);
+Reveal.on('slidechanged',showScrollPill);
+Reveal.on('fragmentshown',showScrollPill);
+Reveal.on('fragmenthidden',showScrollPill);
+document.addEventListener('scroll',scrollPillFromScroll,{capture:true,passive:true});
+document.addEventListener('pointerover',scrollPillFromTrack,{passive:true});
+document.addEventListener('pointermove',scrollPillFromTrack,{passive:true});
+document.addEventListener('pointerdown',scrollPillFromTrack,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hideScrollPill()});
+window.addEventListener('pagehide',hideScrollPill);
+
 let lastWheelAt=-Infinity,lastGestureAt=-Infinity,gestureDirection=0;
 document.addEventListener('wheel',e=>{
   stopStory();
@@ -1564,4 +1665,4 @@ document.addEventListener('wheel',e=>{
 
 
 })();
-</script><script>if(window.Reveal){Reveal.initialize({width:1280,height:720,margin:0.03,center:false,hash:true,controls:true,progress:true,slideNumber:'h.v',view:'scroll',scrollLayout:'full',scrollSnap:'mandatory',transition:'slide',backgroundTransition:'fade',keyboard:true,mouseWheel:false,navigationMode:'linear',autoAnimateDuration:0.75,autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)',autoAnimateUnmatched:true,fragmentInURL:false,plugins:window.RevealNotes?[RevealNotes]:[]});}else{document.body.insertAdjacentHTML('afterbegin','<p class="nojs">Reveal.js could not load. Connect to the internet to run the interactive deck.</p>');}</script></body></html>
+</script><script>if(window.Reveal){Reveal.initialize({width:1280,height:720,margin:0.03,center:false,hash:true,controls:true,progress:true,slideNumber:'h.v',view:'scroll',scrollProgress:true,scrollLayout:'full',scrollSnap:'mandatory',transition:'slide',backgroundTransition:'fade',keyboard:true,mouseWheel:false,navigationMode:'linear',autoAnimateDuration:0.75,autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)',autoAnimateUnmatched:true,fragmentInURL:false,plugins:window.RevealNotes?[RevealNotes]:[]});}else{document.body.insertAdjacentHTML('afterbegin','<p class="nojs">Reveal.js could not load. Connect to the internet to run the interactive deck.</p>');}</script></body></html>
