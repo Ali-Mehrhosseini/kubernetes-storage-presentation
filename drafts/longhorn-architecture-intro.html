@@ -406,6 +406,54 @@
 @keyframes wide-stream-return{0%,43%{opacity:0;stroke-dashoffset:11}46%{opacity:1;stroke-dashoffset:9}77%{opacity:1;stroke-dashoffset:-99}79%,100%{opacity:0;stroke-dashoffset:-103}}
 @media(prefers-reduced-motion:reduce){#lh-intro-camera .wide-stream path{animation:none!important;opacity:0}}
 
+
+/* Slow semantic query choreography. Each stage has its own travel, storage and result phase. */
+#lh-intro-camera .wide-client-status span{font-size:14px;letter-spacing:-.02em}
+#lh-intro-camera :is(.wide-client-writing,.wide-client-reading,.wide-client-checking){background:#eff6ff;color:#1d4ed8}
+#lh-intro-camera .wide-client-saved{background:#ecfdf5;color:#047857}
+#lh-intro-camera .wide-client-disconnected{background:#fff1f2;color:#be123c}
+#lh-intro-camera:is([data-state="2"],[data-state="3"]) .wide-client-lost{animation:none;opacity:0;visibility:hidden}
+#lh-intro-camera:is([data-state="2"],[data-state="3"]) .wide-client-disconnected{opacity:1;visibility:visible}
+#lh-intro-camera[data-state="1"] .wide-client-writing{animation:wide-phase-write 12s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-client-saved{animation:wide-phase-saved 12s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-client-reading{animation:wide-phase-read 12s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-client-ok{animation:wide-phase-ok 12s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-saved{animation:wide-saved-in .3s var(--wide-ease) 2.6s both,wide-order-confirm 12s ease-in-out infinite}
+#lh-intro-camera[data-state="1"] .wide-pod-a .wide-empty{animation:wide-empty-out .2s ease 2.6s both}
+#lh-intro-camera[data-state="1"] .wide-stream-query{opacity:1}
+#lh-intro-camera .wide-stream-query{--flow:#2563eb}
+#lh-intro-camera .wide-stream-core{stroke-width:4.2;stroke-dasharray:1.6 2 1.6 2 1.6 91.2}
+#lh-intro-camera .wide-stream-trail{stroke-width:9;stroke-dasharray:1.6 2 1.6 2 1.6 91.2}
+#lh-intro-camera[data-state="1"] .wide-stream-write path{animation:wide-slow-write 12s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-stream-query path{animation:wide-slow-query 12s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-stream-read path{animation:wide-slow-read 12s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-stream-request path{animation:wide-slow-request 11s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-stream-error path{animation:wide-slow-error 11s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-client-reading{animation:wide-phase-fail-read 11s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-client-checking{animation:wide-phase-fail-check 11s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-client-lost{animation:wide-phase-fail-result 11s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-pod-b .wide-slot{animation:wide-slow-empty 11s ease-in-out infinite}
+#lh-intro-camera[data-state="4"] .wide-pod-b .wide-empty{animation:wide-slow-missing 11s ease-in-out infinite}
+@keyframes wide-slow-write{0%{opacity:0;stroke-dashoffset:11}2%{opacity:1;stroke-dashoffset:8}21%{opacity:1;stroke-dashoffset:-99}23%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes wide-slow-query{0%,34%{opacity:0;stroke-dashoffset:11}36%{opacity:1;stroke-dashoffset:8}55%{opacity:1;stroke-dashoffset:-99}57%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes wide-slow-read{0%,61%{opacity:0;stroke-dashoffset:11}63%{opacity:1;stroke-dashoffset:8}82%{opacity:1;stroke-dashoffset:-99}84%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes wide-phase-write{0%,20%{opacity:1;visibility:visible}23%,100%{opacity:0;visibility:hidden}}
+@keyframes wide-phase-saved{0%,23%{opacity:0;visibility:hidden}25%,32%{opacity:1;visibility:visible}34%,100%{opacity:0;visibility:hidden}}
+@keyframes wide-phase-read{0%,34%{opacity:0;visibility:hidden}36%,82%{opacity:1;visibility:visible}84%,100%{opacity:0;visibility:hidden}}
+@keyframes wide-phase-ok{0%,84%{opacity:0;visibility:hidden}86%,98%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes wide-order-confirm{0%,18%,34%,54%,67%,100%{box-shadow:none}23%,59%{box-shadow:0 0 0 4px #10b98126}}
+@keyframes wide-slow-request{0%{opacity:0;stroke-dashoffset:11}2%{opacity:1;stroke-dashoffset:8}35%{opacity:1;stroke-dashoffset:-99}37%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes wide-slow-error{0%,49%{opacity:0;stroke-dashoffset:11}51%{opacity:1;stroke-dashoffset:8}84%{opacity:1;stroke-dashoffset:-99}86%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes wide-phase-fail-read{0%,35%{opacity:1;visibility:visible}37%,100%{opacity:0;visibility:hidden}}
+@keyframes wide-phase-fail-check{0%,37%{opacity:0;visibility:hidden}39%,84%{opacity:1;visibility:visible}86%,100%{opacity:0;visibility:hidden}}
+@keyframes wide-phase-fail-result{0%,86%{opacity:0;visibility:hidden}88%,98%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes wide-slow-empty{0%,34%,53%,100%{box-shadow:none}40%,48%{box-shadow:0 0 0 4px #f8717133}}
+@keyframes wide-slow-missing{0%,34%,53%,100%{color:#64748b}40%,48%{color:#b91c1c}}
+@media(prefers-reduced-motion:reduce){
+#lh-intro-camera[data-state="1"] .wide-client-ok,#lh-intro-camera[data-state="4"] .wide-client-lost{animation:none!important;opacity:1;visibility:visible}
+#lh-intro-camera :is(.wide-client-writing,.wide-client-saved,.wide-client-reading,.wide-client-checking){animation:none!important;opacity:0;visibility:hidden}
+}
+
 /* Slide 02 — full-width minimalist composition. No HUD, cluster frame or telemetry. */
 #lh-local-camera{--mini-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
 #lh-local-camera .mini-page{width:1280px;height:720px;padding:40px 56px 30px;display:grid;grid-template-rows:20px 46px 1fr 54px;gap:8px;background:#fff}
@@ -505,8 +553,8 @@
 <symbol id="icon-replica-disk" viewBox="0 0 24 24"><path d="M3 6v12c0 4 16 4 16 0V6" fill="currentColor" fill-opacity=".09"/><ellipse cx="11" cy="6" rx="8" ry="3"/><path d="M3 12c0 4 16 4 16 0M15 17l2 2 4-5"/></symbol>
 <symbol id="icon-crash-alert" viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0-1 9M20 3v6h-6"/><path d="M12 7v5m0 3v.5"/></symbol></defs></svg><div class="reveal"><div class="slides"><section id="lh-intro-camera" data-camera-slide="intro" data-state="0" data-final-step="4" data-live="false">
 <div class="wide-page">
-<header class="wide-header"><span>01 / WHY LONGHORN</span><span>01 / 18</span></header>
-<h2>Why does a database need Longhorn?</h2>
+<header class="wide-header"><span>01 / THE STORAGE PROBLEM</span><span>01 / 18</span></header>
+<h2>What happens to data when a Pod is replaced?</h2>
 <div class="wide-stage" aria-label="Online shop writes an order into temporary Pod storage, then loses the order when Kubernetes replaces the Pod">
 <div class="camera-world">
 <div class="wide-cluster"><b>Kubernetes Cluster</b></div>
@@ -523,11 +571,11 @@
 <path class="wide-flow-break" d="M250 255H270M300 255H321"/>
 <g class="wide-stream wide-stream-heart"><path class="wide-stream-trail" pathLength="100" d="M250 255H352"/><path class="wide-stream-core" pathLength="100" d="M250 255H352"/></g>
 <g class="wide-stream wide-stream-write"><path class="wide-stream-trail" pathLength="100" d="M250 255H352H360V349H379"/><path class="wide-stream-core" pathLength="100" d="M250 255H352H360V349H379"/></g>
-<g class="wide-stream wide-stream-read"><path class="wide-stream-trail" pathLength="100" d="M379 349H360V255H352H250"/><path class="wide-stream-core" pathLength="100" d="M379 349H360V255H352H250"/></g>
+<g class="wide-stream wide-stream-query"><path class="wide-stream-trail" pathLength="100" d="M250 255H352H360V349H379"/><path class="wide-stream-core" pathLength="100" d="M250 255H352H360V349H379"/></g><g class="wide-stream wide-stream-read"><path class="wide-stream-trail" pathLength="100" d="M379 349H360V255H352H250"/><path class="wide-stream-core" pathLength="100" d="M379 349H360V255H352H250"/></g>
 <g class="wide-stream wide-stream-request"><path class="wide-stream-trail" pathLength="100" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100H1092V349H1073"/><path class="wide-stream-core" pathLength="100" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100H1092V349H1073"/></g>
 <g class="wide-stream wide-stream-error"><path class="wide-stream-trail" pathLength="100" d="M1073 349H1092V255H1100H1110Q1120 255 1120 245V100Q1120 90 1110 90H288Q278 90 278 100V245Q278 255 268 255H250"/><path class="wide-stream-core" pathLength="100" d="M1073 349H1092V255H1100H1110Q1120 255 1120 245V100Q1120 90 1110 90H288Q278 90 278 100V245Q278 255 268 255H250"/></g>
 </svg>
-<div class="wide-client"><div class="wide-client-card"><img class="wide-icon" src="../icons/official/lucide/app-window.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/lucide/app-window.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@bc9b8f6130f01d4200df2fe795a65ca908a44e77/icons/official/lucide/app-window.svg'}"><b>Online Shop</b></div><div class="wide-client-status" aria-hidden="true"><span class="wide-client-ok">Read: Order #1042 ✓</span><span class="wide-client-lost">Order #1042 lost ✕</span></div></div>
+<div class="wide-client"><div class="wide-client-card"><img class="wide-icon" src="../icons/official/lucide/app-window.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/lucide/app-window.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@bc9b8f6130f01d4200df2fe795a65ca908a44e77/icons/official/lucide/app-window.svg'}"><b>Online Shop</b></div><div class="wide-client-status" aria-hidden="true"><span class="wide-client-writing">Saving Order #1042</span><span class="wide-client-saved">Order #1042 saved ✓</span><span class="wide-client-reading">Reading Order #1042</span><span class="wide-client-checking">Checking storage…</span><span class="wide-client-ok">Read: Order #1042 ✓</span><span class="wide-client-lost">Order #1042 not found ✕</span><span class="wide-client-disconnected">Connection lost</span></div></div>
 <div class="wide-k8s"><span class="wide-k8s-halo"></span><img class="wide-icon" src="../icons/official/kubernetes/control-plane.svg" alt="Kubernetes" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"><b>Kubernetes</b></div>
 <div class="wide-pod wide-pod-a"><div class="wide-pod-head"><img class="wide-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@6564ae28f095fe762a2fbb767b6da37224f6d4af/icons/official/devicon/mysql-original.svg'}"><div><b>Database Pod</b><small>MySQL</small></div><img class="wide-icon" src="../icons/official/kubernetes/pod.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"><span class="wide-running" aria-label="Running"></span></div><div class="wide-storage"><b>Temporary Pod Storage</b><div class="wide-slot"><span class="wide-empty">Empty</span><span class="wide-saved"><b>Order #1042</b></span></div></div></div><div class="wide-pod wide-pod-b"><div class="wide-pod-head"><img class="wide-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@6564ae28f095fe762a2fbb767b6da37224f6d4af/icons/official/devicon/mysql-original.svg'}"><div><b>Database Pod</b><small>MySQL</small></div><img class="wide-icon" src="../icons/official/kubernetes/pod.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"><span class="wide-running" aria-label="Running"></span></div><div class="wide-storage"><b>Temporary Pod Storage</b><div class="wide-slot"><span class="wide-empty">Empty</span></div></div></div>
 <div class="wide-deleted" role="img" aria-label="Database Pod deleted, Order 1042 lost"><span class="wide-cross">×</span><b>Database Pod deleted</b><small>Order #1042 lost</small></div>
@@ -535,7 +583,7 @@
 <div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div></div>
 </div>
 <div class="wide-bottom"><p class="wide-caption" aria-live="polite"><span class="wide-caption-line">Our Online Shop saves customer orders </span><span class="wide-caption-line">to a <strong class="wide-caption-blue">Database Pod running on Worker 1</strong>.</span></p><div class="wide-controls"><button type="button" class="wide-auto" aria-pressed="false">Auto-Loop Story: Off</button><button type="button" id="lh-replay">Replay</button></div></div>
-</div><aside class="notes">0: The client connects to MySQL with no user orders in its temporary storage. 1: Order 1042 is committed to ephemeral storage and then read back; looping packets illustrate the same write/read exchange, not multiple duplicate orders. 2: Deleting the Pod loses its temporary data. The ghost marks its former location only. 3: A workload controller creates a replacement Pod, the scheduler chooses Worker 2, and the kubelet starts it. The light beam is a metaphor, not a physical data path. 4: Assume a stable Service or a client retry after the new Pod is ready and the empty table is initialized. The query returns no matching order, not a network or SQL error. Persistent storage such as Longhorn can keep data independently of Pod replacement; Longhorn is not the only persistence solution.</aside></section>
+</div><aside class="notes">0: The client connects to MySQL with no user orders in its temporary storage. 1: Order 1042 is committed to ephemeral storage and then read back; looping packets illustrate the same write/read exchange, not multiple duplicate orders. 2: Deleting the Pod loses its temporary data. The ghost marks its former location only. 3: A workload controller creates a replacement Pod, the scheduler chooses Worker 2, and the kubelet starts it. The light beam is a metaphor, not a physical data path. 4: Assume a stable Service or a client retry after the new Pod is ready and the empty table is initialized. The query returns no matching order, not a network or SQL error. End with the problem: how can data survive Pod replacement? The next slide explores the limitations of a node-local disk before introducing a storage solution.</aside></section>
 <section id="lh-local-camera" data-camera-slide="local" data-state="0" data-final-step="4">
 <div class="mini-page">
 <div class="mini-eyebrow">WHY PERSISTENT STORAGE</div>
@@ -589,8 +637,8 @@
 <section><div class="page"><header><span class="eyebrow">05 / FEATURES & RESEARCH</span><span class="num">18 / 18</span></header><h2>From architecture to our experiments</h2><div class="body"><div class="visual"><svg viewBox="0 0 760 420" role="img" aria-label="Longhorn teaching diagram" xmlns="http://www.w3.org/2000/svg"><defs><marker id="s18-blue" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker><marker id="s18-green" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#0f766e"/></marker><marker id="s18-red" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#dc2626"/></marker><marker id="s18-gray" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs><rect x="35" y="40" width="330" height="122" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="59" y="70" fill="#2563eb" font-size="15" font-weight="700" text-anchor="start">01</text><text x="59" y="104" fill="#0f172a" font-size="23" font-weight="700" text-anchor="start">3 vs 4 replicas</text><text x="59" y="134" fill="#64748b" font-size="14" font-weight="600" text-anchor="start">CL-11 / CL-12</text><rect x="395" y="40" width="330" height="122" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="419" y="70" fill="#2563eb" font-size="15" font-weight="700" text-anchor="start">02</text><text x="419" y="104" fill="#0f172a" font-size="23" font-weight="700" text-anchor="start">Pod moves</text><text x="419" y="134" fill="#64748b" font-size="14" font-weight="600" text-anchor="start">CL-13</text><rect x="35" y="185" width="330" height="122" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="59" y="215" fill="#2563eb" font-size="15" font-weight="700" text-anchor="start">03</text><text x="59" y="249" fill="#0f172a" font-size="23" font-weight="700" text-anchor="start">Worker reboot</text><text x="59" y="279" fill="#64748b" font-size="14" font-weight="600" text-anchor="start">AWS-24 / 26 / 28</text><rect x="395" y="185" width="330" height="122" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="419" y="215" fill="#2563eb" font-size="15" font-weight="700" text-anchor="start">04</text><text x="419" y="249" fill="#0f172a" font-size="23" font-weight="700" text-anchor="start">Concurrent PVCs</text><text x="419" y="279" fill="#64748b" font-size="14" font-weight="600" text-anchor="start">AWS-31 / 33 / 35 / 36</text><text x="380" y="380" fill="#2563eb" font-size="19" font-weight="700" text-anchor="middle">Next: understand Ceph, then compare the evidence.</text></svg></div><article><span class="label">KEY IDEA</span><h3>Now we know what the engine, replicas and volume do. We can ask how their design behaves in practice.</h3><p>In the research section we will test replica count, cross-node persistence, worker reboot behavior, concurrent volumes, and compare performance with Rook/Ceph. Evidence status differs by experiment; use the actual records.</p></article></div><footer><span>LONGHORN · V1 replicated block storage</span><span>Architecture · teaching illustration</span></footer></div><aside class="notes">Introduce Ceph architecture next. Save measured results for the comparison section.<br>Source: https://longhorn.io/docs/1.13.0/concepts/ · https://longhorn.io/docs/1.13.0/terminology/</aside></section></div></div><script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script><script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/notes/notes.js"></script><script>
 (function(){
 if(!window.Reveal)return;
-const intro=["Our Online Shop saves customer orders to a Database Pod running on Worker 1.","A customer submits Order #1042. It lives inside the Pod’s temporary storage without persistent storage.","When Kubernetes removes or replaces that Pod, everything inside its temporary storage disappears.","Kubernetes notices from above and launches a brand-new Database Pod on Worker 2.","The new Pod wakes up empty. That is why a database needs Longhorn persistent storage."];
-const introCaptionLines=[["Our Online Shop saves customer orders","to a Database Pod running on Worker 1.","Database Pod running on Worker 1","blue"],["A customer submits Order #1042. It lives inside","the Pod’s temporary storage without persistent storage.","Order #1042","green"],["When Kubernetes removes or replaces that Pod,","everything inside its temporary storage disappears.","temporary storage disappears","red"],["Kubernetes notices from above and launches","a brand-new Database Pod on Worker 2.","brand-new Database Pod on Worker 2","blue"],["The new Pod wakes up empty.","That is why a database needs Longhorn persistent storage.","Longhorn persistent storage","blue"]];
+const intro=["Our Online Shop saves customer orders to a Database Pod running on Worker 1.","The database saves Order #1042 in temporary storage and reads the saved order back.","Kubernetes deletes the Pod. Its temporary storage disappears with it.","Kubernetes creates a new Database Pod on Worker 2, with empty storage.","The database is running again, but the order is gone. How can we keep data when Pods are replaced?"];
+const introCaptionLines=[["Our Online Shop saves customer orders","to a Database Pod running on Worker 1.","Database Pod running on Worker 1","blue"],["The database saves Order #1042 in temporary storage","and reads the saved order back.","Order #1042","green"],["Kubernetes deletes the Pod.","Its temporary storage disappears with it.","temporary storage disappears","red"],["Kubernetes creates a new Database Pod","on Worker 2, with empty storage.","empty storage","blue"],["The database is running again, but the order is gone.","How can we keep data when Pods are replaced?","How can we keep data","blue"]];
 function styleIntroCaption(caption,n){const [first,second,emphasis,tone]=introCaptionLines[n];const make=(value)=>{const line=document.createElement('span');line.className='wide-caption-line';const i=value.indexOf(emphasis);if(i<0){line.textContent=value;return line}const strong=document.createElement('strong');strong.className='wide-caption-'+tone;strong.textContent=emphasis;line.append(document.createTextNode(value.slice(0,i)),strong,document.createTextNode(value.slice(i+emphasis.length)));return line};caption.replaceChildren(make(first+' '),make(second));}
 const local=["Our Client connects to MySQL running on Worker 1.","The client saves “dog” to Worker 1’s local disk and reads it back.","The Pod is deleted, but “dog” stays on Worker 1’s disk.","Kubernetes launches a brand-new MySQL Pod on Worker 2.","The client cannot read “dog”: it is still on Worker 1."];
 const iconFiles={"pod":"kubernetes/pod.svg","node":"kubernetes/node.svg","cluster":"kubernetes/control-plane.svg","volume":"kubernetes/volume.svg","pvc":"kubernetes/pvc.svg","longhorn":"cncf/longhorn.svg"};
@@ -632,18 +680,23 @@ function render(s,n){if(!s)return;s.dataset.state=n;const isIntro=s.dataset.came
 
 let storyTimer=null,storySlide=null;
 function stopStory(){
- if(storyTimer!==null){clearInterval(storyTimer);storyTimer=null}
+ if(storyTimer!==null){clearTimeout(storyTimer);storyTimer=null}
  if(storySlide){const button=query(storySlide,'.wide-auto');if(button){button.textContent='Auto-Loop Story: Off';button.setAttribute('aria-pressed','false')}storySlide=null}
 }
 function toggleStory(s){
  if(storySlide===s){stopStory();return}
  stopStory();storySlide=s;const button=query(s,'.wide-auto');button.textContent='Auto-Loop Story: On';button.setAttribute('aria-pressed','true');
- storyTimer=setInterval(()=>{
-  if(scene()!==s||document.hidden){stopStory();return}
-  const n=(Number(s.dataset.state)+1)%(finalStep(s)+1);
-  resetting=true;try{Reveal.navigateFragment(n-1)}finally{resetting=false}
-  lastStep=n;render(s,n);
- },4000);
+ const dwell=[4000,12500,4000,4000,11500];
+ const schedule=()=>{
+  if(storySlide!==s)return;
+  storyTimer=setTimeout(()=>{
+   if(scene()!==s||document.hidden){stopStory();return}
+   const n=(Number(s.dataset.state)+1)%(finalStep(s)+1);
+   resetting=true;try{Reveal.navigateFragment(n-1)}finally{resetting=false}
+   lastStep=n;render(s,n);schedule();
+  },dwell[Number(s.dataset.state)]||4000);
+ };
+ replayIntro(s);schedule();
 }
 function replayIntro(s){
  // Recreate even completed one-shot CSS animations, then start the same state together.
