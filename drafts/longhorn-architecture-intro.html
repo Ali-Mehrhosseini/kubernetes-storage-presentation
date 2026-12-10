@@ -454,6 +454,38 @@
 #lh-intro-camera :is(.wide-client-writing,.wide-client-saved,.wide-client-reading,.wide-client-checking){animation:none!important;opacity:0;visibility:hidden}
 }
 
+
+/* Semantic labels share the stream's exact cycle; explicit SVG translations
+   avoid the former offset-path coordinate bug. Long-route labels travel only
+   along the unobstructed horizontal rail, and short-route labels sit above
+   the client, where there is room for the complete order identifier. */
+#lh-intro-camera .wide-query-label{opacity:0;pointer-events:none;transform-box:view-box;transform-origin:0 0}
+#lh-intro-camera .wide-query-label text{font-family:inherit;font-size:15px;font-weight:700;letter-spacing:-.02em;fill:#1d4ed8;stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke fill}
+#lh-intro-camera .wide-query-read text{fill:#047857}
+#lh-intro-camera .wide-query-error text{fill:#b91c1c}
+#lh-intro-camera :is(.wide-query-write,.wide-query-query,.wide-query-read){transform:translate(134px,198px)}
+#lh-intro-camera[data-state="1"] .wide-query-write{animation:wide-label-write 12s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-query-query{animation:wide-label-query 12s linear infinite}
+#lh-intro-camera[data-state="1"] .wide-query-read{animation:wide-label-read 12s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-query-request{animation:wide-label-request 11s linear infinite}
+#lh-intro-camera[data-state="4"] .wide-query-error{animation:wide-label-error 11s linear infinite}
+@keyframes wide-label-write{0%{opacity:0}2%,21%{opacity:1}23%,100%{opacity:0}}
+@keyframes wide-label-query{0%,34%{opacity:0}36%,55%{opacity:1}57%,100%{opacity:0}}
+@keyframes wide-label-read{0%,61%{opacity:0}63%,82%{opacity:1}84%,100%{opacity:0}}
+@keyframes wide-label-request{
+ 0%,8%{opacity:0;transform:translate(385px,77px)}
+ 10%{opacity:1;transform:translate(425px,77px)}
+ 25%{opacity:1;transform:translate(970px,77px)}
+ 27%,100%{opacity:0;transform:translate(1020px,77px)}
+}
+@keyframes wide-label-error{
+ 0%,57%{opacity:0;transform:translate(1020px,77px)}
+ 59%{opacity:1;transform:translate(970px,77px)}
+ 74%{opacity:1;transform:translate(425px,77px)}
+ 76%,100%{opacity:0;transform:translate(385px,77px)}
+}
+@media(prefers-reduced-motion:reduce){#lh-intro-camera .wide-query-label{animation:none!important;opacity:0}}
+
 /* Slide 02 — full-width minimalist composition. No HUD, cluster frame or telemetry. */
 #lh-local-camera{--mini-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
 #lh-local-camera .mini-page{width:1280px;height:720px;padding:40px 56px 30px;display:grid;grid-template-rows:20px 46px 1fr 54px;gap:8px;background:#fff}
@@ -574,6 +606,11 @@
 <g class="wide-stream wide-stream-query"><path class="wide-stream-trail" pathLength="100" d="M250 255H352H360V349H379"/><path class="wide-stream-core" pathLength="100" d="M250 255H352H360V349H379"/></g><g class="wide-stream wide-stream-read"><path class="wide-stream-trail" pathLength="100" d="M379 349H360V255H352H250"/><path class="wide-stream-core" pathLength="100" d="M379 349H360V255H352H250"/></g>
 <g class="wide-stream wide-stream-request"><path class="wide-stream-trail" pathLength="100" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100H1092V349H1073"/><path class="wide-stream-core" pathLength="100" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100H1092V349H1073"/></g>
 <g class="wide-stream wide-stream-error"><path class="wide-stream-trail" pathLength="100" d="M1073 349H1092V255H1100H1110Q1120 255 1120 245V100Q1120 90 1110 90H288Q278 90 278 100V245Q278 255 268 255H250"/><path class="wide-stream-core" pathLength="100" d="M1073 349H1092V255H1100H1110Q1120 255 1120 245V100Q1120 90 1110 90H288Q278 90 278 100V245Q278 255 268 255H250"/></g>
+<g class="wide-query-label wide-query-write" aria-hidden="true"><text x="0" y="0" text-anchor="middle">Save Order #1042 →</text></g>
+<g class="wide-query-label wide-query-query" aria-hidden="true"><text x="0" y="0" text-anchor="middle">Read Order #1042 →</text></g>
+<g class="wide-query-label wide-query-read" aria-hidden="true"><text x="0" y="0" text-anchor="middle">← Order #1042 returned</text></g>
+<g class="wide-query-label wide-query-request" aria-hidden="true"><text x="0" y="0" text-anchor="middle">Read Order #1042 →</text></g>
+<g class="wide-query-label wide-query-error" aria-hidden="true"><text x="0" y="0" text-anchor="middle">← Order #1042 not found</text></g>
 </svg>
 <div class="wide-client"><div class="wide-client-card"><img class="wide-icon" src="../icons/official/lucide/app-window.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/lucide/app-window.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@bc9b8f6130f01d4200df2fe795a65ca908a44e77/icons/official/lucide/app-window.svg'}"><b>Online Shop</b></div><div class="wide-client-status" aria-hidden="true"><span class="wide-client-writing">Saving Order #1042</span><span class="wide-client-saved">Order #1042 saved ✓</span><span class="wide-client-reading">Reading Order #1042</span><span class="wide-client-checking">Checking storage…</span><span class="wide-client-ok">Read: Order #1042 ✓</span><span class="wide-client-lost">Order #1042 not found ✕</span><span class="wide-client-disconnected">Connection lost</span></div></div>
 <div class="wide-k8s"><span class="wide-k8s-halo"></span><img class="wide-icon" src="../icons/official/kubernetes/control-plane.svg" alt="Kubernetes" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"><b>Kubernetes</b></div>
