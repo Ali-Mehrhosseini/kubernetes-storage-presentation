@@ -337,7 +337,7 @@
 :is(#lh-intro-camera,#lh-local-camera) .wide-caption-red{color:#be123c}
 :is(#lh-intro-camera,#lh-local-camera) .wide-controls{align-self:flex-end;display:flex;gap:20px;align-items:center}
 :is(#lh-intro-camera,#lh-local-camera) .wide-controls button,:is(#lh-intro-camera,#lh-local-camera) .wide-controls #lh-replay,:is(#lh-intro-camera,#lh-local-camera) .wide-controls .camera-replay{font:500 13px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;color:#64748b;background:none;border:0;box-shadow:none;padding:5px 0;border-radius:0;cursor:pointer;display:block}
-:is(#lh-intro-camera,#lh-local-camera) .wide-controls button:hover,:is(#lh-intro-camera,#lh-local-camera) .wide-controls #lh-replay,:is(#lh-intro-camera,#lh-local-camera) .wide-controls .camera-replay:hover{color:#0f172a}
+:is(#lh-intro-camera,#lh-local-camera) .wide-controls button:hover{color:#0f172a}
 :is(#lh-intro-camera,#lh-local-camera) .wide-controls button:focus-visible{outline:2px solid #2563eb;outline-offset:4px}
 :is(#lh-intro-camera,#lh-local-camera) .lh-fragments{position:absolute;left:0;top:0;width:1px;height:4px;opacity:0;pointer-events:none}
 :is(#lh-intro-camera,#lh-local-camera) .lh-fragments .fragment{position:absolute;width:1px;height:1px;opacity:0!important;pointer-events:none}
@@ -488,6 +488,9 @@
 
 
 /* Slide 02 shares the exact Slide 01 visual system; disk is outside the Pod. */
+#lh-local-camera .wide-stage{overflow:hidden}
+#lh-local-camera .wide-local-disk{box-sizing:border-box}
+#lh-local-camera .wide-disk-title small{font-weight:500}
 #lh-local-camera .wide-pod,#lh-local-camera .wide-deleted{height:72px;top:222px}
 #lh-local-camera .wide-pod{padding:10px 15px}
 #lh-local-camera .wide-pod-head{height:52px}
