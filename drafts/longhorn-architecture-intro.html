@@ -278,47 +278,48 @@
 #lh-intro-camera .intro-machine-2{left:610px}
 #lh-intro-camera .intro-worker-heading{position:absolute;top:10px;left:15px;right:15px;display:flex;align-items:center;justify-content:center;height:40px;font-size:24px;color:#0f172a}
 #lh-intro-camera .intro-worker-heading .intro-icon{position:absolute;left:0}
-#lh-intro-camera .intro-pod{position:absolute;top:127px;left:116px;width:400px;height:277px;border:2px solid #326ce5;border-radius:11px;background:#e8f0ff;transform-origin:50% 50%;transition:opacity 260ms,transform 260ms}
-#lh-intro-camera .intro-pod-new{left:672px;opacity:0;visibility:hidden;transform:scale(.94)}
+
+#lh-intro-camera .intro-pod{position:absolute;top:127px;left:116px;width:400px;height:277px;border:2px solid #326ce5;border-radius:11px;background:#e8f0ff;transform-origin:50% 50%;opacity:0;visibility:hidden}
+#lh-intro-camera .intro-pod-new{left:672px}
 #lh-intro-camera .intro-pod-heading{position:absolute;left:13px;right:13px;top:10px;display:flex;align-items:center;gap:12px;color:#1e40af;font-size:22px}
-#lh-intro-camera .intro-db{position:absolute;left:0;right:0;top:65px;display:flex;justify-content:center;align-items:center;gap:9px;color:#1e40af;font-size:19px}
+#lh-intro-camera .intro-db{position:absolute;left:0;right:0;top:62px;display:flex;justify-content:center;align-items:center;gap:9px;color:#1e40af;font-size:20px}
 #lh-intro-camera .intro-db svg{width:30px;height:30px;color:#326ce5;stroke:currentColor;fill:none;stroke-width:1.6}
-#lh-intro-camera .intro-storage{position:absolute;left:24px;right:24px;top:153px;bottom:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1.5px solid #94b5ef;border-radius:8px;background:#fff}
-#lh-intro-camera .intro-storage-title{position:absolute;top:7px;left:12px;color:#475569;font-size:14px;font-weight:650}
-#lh-intro-camera .intro-empty{position:absolute;top:50%;left:0;right:0;text-align:center;color:#64748b;font-size:16px;transition:opacity .2s}
-#lh-intro-camera .intro-file{position:absolute;display:flex;align-items:center;gap:10px;left:50%;top:32px;width:190px;height:64px;padding:8px 11px;border:1px solid #9cc4aa;border-radius:8px;background:#dcfce7;color:#166534;opacity:0;transform:translateX(-50%) scale(.9)}
-#lh-intro-camera .intro-file svg{width:31px;height:31px;flex:none}
-#lh-intro-camera .intro-file b{display:block;font-size:19px;line-height:1.1}
-#lh-intro-camera .intro-file small{display:block;font-size:13px;margin-top:3px}
-#lh-intro-camera .intro-write-wire{position:absolute;top:96px;left:calc(50% - 22px);width:44px;height:58px;opacity:0;pointer-events:none}
-#lh-intro-camera .intro-write-dot{opacity:0}
-#lh-intro-camera[data-state="0"],#lh-intro-camera[data-state="4"]{--cam-scale:1;--cam-x:0px;--cam-y:0px}
-#lh-intro-camera[data-state="1"],#lh-intro-camera[data-state="2"]{--cam-scale:1.45;--cam-x:136px;--cam-y:-140px}
-#lh-intro-camera[data-state="3"]{--cam-scale:1.45;--cam-x:-670px;--cam-y:-140px}
-#lh-intro-camera:is([data-state="1"],[data-state="2"]) .intro-machine-2,#lh-intro-camera[data-state="3"] .intro-machine-1{opacity:.25;filter:blur(1.5px)}
-#lh-intro-camera[data-state="1"] .intro-write-wire{opacity:1}
-#lh-intro-camera[data-state="1"] .intro-write-dot{animation:intro-write 1s linear 650ms 1 both}
-#lh-intro-camera[data-state="1"] .dot-b{animation-delay:850ms}
-#lh-intro-camera[data-state="1"] .dot-c{animation-delay:1050ms}
-#lh-intro-camera[data-state="1"] .intro-file{animation:intro-file-in .35s ease 1850ms both}
-#lh-intro-camera[data-state="1"] .intro-pod-original .intro-empty{animation:intro-empty-out .15s ease 1750ms both}
-#lh-intro-camera[data-state="2"] .intro-file{opacity:1;transform:translateX(-50%)}
-#lh-intro-camera[data-state="2"] .intro-pod-original .intro-empty{opacity:0}
-#lh-intro-camera[data-state="2"] .intro-pod-original{animation:intro-delete .9s cubic-bezier(.4,0,.2,1) .25s both}
-#lh-intro-camera:is([data-state="3"],[data-state="4"]) .intro-pod-original{opacity:0;visibility:hidden;transform:scale(.92)}
-#lh-intro-camera:is([data-state="3"],[data-state="4"]) .intro-pod-new{opacity:1;visibility:visible;transform:none}
-#lh-intro-camera[data-state="3"] .intro-pod-new{animation:intro-create .5s ease .7s both}
+#lh-intro-camera .intro-storage{position:absolute;left:20px;right:20px;top:147px;bottom:15px;border:1.5px solid #94b5ef;border-radius:8px;background:#fff;padding:9px 12px}
+#lh-intro-camera .intro-storage-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;line-height:20px;color:#334155}
+#lh-intro-camera .intro-count{position:relative;width:82px;height:20px;text-align:right;font-size:13px;color:#64748b;font-weight:650}
+#lh-intro-camera .intro-count-filled{position:absolute;right:0;top:0;opacity:0;color:#166534}
+#lh-intro-camera .intro-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+#lh-intro-camera .intro-slot{position:relative;display:grid;place-items:center;height:56px;border:1.5px dashed #b6c3d6;border-radius:6px;background:#f8fafc;color:#64748b;font-size:15px}
+#lh-intro-camera .intro-slot-dog{position:absolute;inset:0;display:grid;place-items:center;background:#dcfce7;border:1.5px solid #16a34a;border-radius:5px;color:#166534;font-size:23px;font-weight:750;opacity:0}
+#lh-intro-camera .intro-write-wire{position:absolute;top:96px;left:calc(50% - 16px);width:32px;height:91px;opacity:0;pointer-events:none;z-index:2}
+#lh-intro-camera .intro-travel-record{position:absolute;left:50%;top:94px;width:74px;height:32px;display:grid;place-items:center;transform:translateX(-50%);border:1.5px solid #16a34a;border-radius:6px;background:#dcfce7;color:#166534;font-size:21px;font-weight:750;opacity:0;z-index:3;pointer-events:none}
+#lh-intro-camera:is([data-state="0"],[data-state="5"]){--cam-scale:1;--cam-x:0px;--cam-y:0px}
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"]){--cam-scale:1.45;--cam-x:136px;--cam-y:-140px}
+#lh-intro-camera[data-state="4"]{--cam-scale:1.45;--cam-x:-670px;--cam-y:-140px}
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"]) .intro-machine-2,#lh-intro-camera[data-state="4"] .intro-machine-1{opacity:.25;filter:blur(1.5px)}
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"]) .intro-pod-original{opacity:1;visibility:visible}
+#lh-intro-camera[data-state="1"] .intro-pod-original{animation:intro-create .5s ease .65s both}
+#lh-intro-camera[data-state="2"] .intro-write-wire{animation:intro-arrow 1.9s ease .45s both}
+#lh-intro-camera[data-state="2"] .intro-travel-record{animation:intro-travel 1.25s cubic-bezier(.35,.03,.35,1) .8s both}
+#lh-intro-camera[data-state="2"] :is(.intro-slot-dog,.intro-count-filled){animation:intro-reveal .25s ease 1.92s both}
+#lh-intro-camera[data-state="2"] :is(.intro-target .intro-slot-empty,.intro-pod-original .intro-count-empty){animation:intro-hide .15s ease 1.92s both}
+#lh-intro-camera[data-state="3"] :is(.intro-slot-dog,.intro-count-filled){opacity:1}
+#lh-intro-camera[data-state="3"] :is(.intro-target .intro-slot-empty,.intro-pod-original .intro-count-empty){opacity:0}
+#lh-intro-camera[data-state="3"] .intro-pod-original{animation:intro-delete .9s cubic-bezier(.4,0,.2,1) .35s both}
+#lh-intro-camera:is([data-state="4"],[data-state="5"]) .intro-pod-new{opacity:1;visibility:visible}
+#lh-intro-camera[data-state="4"] .intro-pod-new{animation:intro-create .5s ease .7s both}
 #lh-intro-camera .lh-footer>span:first-child{font-size:13px}
-@keyframes intro-write{0%{opacity:0;transform:translateY(0)}12%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translateY(45px)}}
-@keyframes intro-file-in{from{opacity:0;transform:translateX(-50%) scale(.88)}to{opacity:1;transform:translateX(-50%) scale(1)}}
-@keyframes intro-empty-out{to{opacity:0}}
+@keyframes intro-arrow{0%,100%{opacity:0}12%,85%{opacity:1}}
+@keyframes intro-travel{0%{opacity:0;transform:translate(-50%,0)}12%{opacity:1}90%{opacity:1;transform:translate(-50%,105px)}100%{opacity:0;transform:translate(-50%,105px)}}
+@keyframes intro-reveal{from{opacity:0}to{opacity:1}}
+@keyframes intro-hide{to{opacity:0}}
 @keyframes intro-delete{0%{opacity:1;transform:none}30%{border-color:#dc2626;background:#fee2e2}100%{opacity:0;transform:scale(.88);filter:blur(5px);visibility:hidden}}
 @keyframes intro-create{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){
 #lh-intro-camera *,#lh-intro-camera *::before,#lh-intro-camera *::after{transition:none!important;animation:none!important}
-#lh-intro-camera[data-state="1"] .intro-file{opacity:1;transform:translateX(-50%)}
-#lh-intro-camera[data-state="1"] .intro-pod-original .intro-empty{opacity:0}
-#lh-intro-camera[data-state="2"] .intro-pod-original{opacity:0;visibility:hidden}
+#lh-intro-camera[data-state="2"] :is(.intro-slot-dog,.intro-count-filled){opacity:1}
+#lh-intro-camera[data-state="2"] :is(.intro-target .intro-slot-empty,.intro-pod-original .intro-count-empty){opacity:0}
+#lh-intro-camera[data-state="3"] .intro-pod-original{opacity:0;visibility:hidden}
 }
 
 </style></head><body><svg style="position:absolute;width:0;height:0;overflow:hidden" class="lh-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>
@@ -327,28 +328,22 @@
 <symbol id="icon-order-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2Z" fill="currentColor" fill-opacity=".09"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
 <symbol id="icon-longhorn" viewBox="0 0 24 24"><path d="M2 4c2 5 5 5 8 6l2 8 2-8c3-1 6-1 8-6M5 7l2 6 5 5 5-5 2-6" fill="currentColor" fill-opacity=".1"/><path d="M9 13h6"/></symbol>
 <symbol id="icon-replica-disk" viewBox="0 0 24 24"><path d="M3 6v12c0 4 16 4 16 0V6" fill="currentColor" fill-opacity=".09"/><ellipse cx="11" cy="6" rx="8" ry="3"/><path d="M3 12c0 4 16 4 16 0M15 17l2 2 4-5"/></symbol>
-<symbol id="icon-crash-alert" viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0-1 9M20 3v6h-6"/><path d="M12 7v5m0 3v.5"/></symbol></defs></svg><div class="reveal"><div class="slides"><section id="lh-intro-camera" data-camera-slide="intro" data-state="0" data-final-step="4"><div class="page lh-page">
+<symbol id="icon-crash-alert" viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0-1 9M20 3v6h-6"/><path d="M12 7v5m0 3v.5"/></symbol></defs></svg><div class="reveal"><div class="slides"><section id="lh-intro-camera" data-camera-slide="intro" data-state="0" data-final-step="5"><div class="page lh-page">
 <header><span class="eyebrow">01 / WHY LONGHORN</span><div class="lh-telemetry"><span id="lh-shot">WIDE SHOT</span><span class="num">01 / 18</span></div></header>
-<h2 class="intro-story-title" aria-live="polite">A database runs inside a Kubernetes Pod.</h2>
-<div class="camera-viewport" aria-label="Two workers, a database Pod and its temporary file">
+<h2 class="intro-story-title" aria-live="polite">A Kubernetes cluster with two workers.</h2>
+<div class="camera-viewport" aria-label="MySQL writes a user record into temporary Pod storage">
 <div class="lh-camera-mask"><div class="camera-world">
 <div class="intro-cluster"><div class="intro-cluster-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/control-plane.svg" alt="" data-official="cluster" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"></span><b>Kubernetes cluster</b></div></div>
 <div class="intro-machine intro-machine-1"><div class="intro-worker-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span><b>Worker 1</b></div></div>
 <div class="intro-machine intro-machine-2"><div class="intro-worker-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span><b>Worker 2</b></div></div>
-<div class="intro-pod intro-pod-original">
-<div class="intro-pod-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><b>Database Pod</b></div><div class="intro-db"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><b>Database</b></div>
-<svg class="intro-write-wire" viewBox="0 0 44 58" aria-hidden="true"><path d="M22 1V49" fill="none" stroke="#326ce5" stroke-width="2.5"/><path d="M16 43L22 52L28 43" fill="none" stroke="#326ce5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="intro-write-dot dot-a" cx="22" cy="3" r="4" fill="#326ce5"/><circle class="intro-write-dot dot-b" cx="22" cy="3" r="4" fill="#326ce5"/><circle class="intro-write-dot dot-c" cx="22" cy="3" r="4" fill="#326ce5"/></svg>
-<div class="intro-storage"><span class="intro-storage-title">Pod storage</span><span class="intro-empty">Empty</span><div class="intro-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13h8M8 17h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><div><b>orders.db</b><small>Order #1042</small></div></div></div>
-</div>
-<div class="intro-pod intro-pod-new">
-<div class="intro-pod-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><b>Database Pod</b></div><div class="intro-db"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><b>Database</b></div>
-<div class="intro-storage"><span class="intro-storage-title">Pod storage</span><span class="intro-empty">Empty</span></div>
-</div>
+<div class="intro-pod intro-pod-original"><div class="intro-pod-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><b>MySQL Pod</b></div><div class="intro-db"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><b>MySQL</b></div><div class="intro-storage"><div class="intro-storage-head"><b>Pod storage</b><span class="intro-count"><span class="intro-count-empty">0 records</span><span class="intro-count-filled">1 record</span></span></div><div class="intro-slots"><div class="intro-slot">Empty</div><div class="intro-slot intro-target"><span class="intro-slot-empty">Empty</span><strong class="intro-slot-dog">dog</strong></div><div class="intro-slot">Empty</div></div></div>
+<svg class="intro-write-wire" viewBox="0 0 32 91" aria-hidden="true"><path d="M16 0V82M10 75L16 84L22 75" fill="none" stroke="#326ce5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="intro-travel-record" aria-hidden="true">dog</span></div>
+<div class="intro-pod intro-pod-new"><div class="intro-pod-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><b>MySQL Pod</b></div><div class="intro-db"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><b>MySQL</b></div><div class="intro-storage"><div class="intro-storage-head"><b>Pod storage</b><span class="intro-count"><span class="intro-count-empty">0 records</span></span></div><div class="intro-slots"><div class="intro-slot">Empty</div><div class="intro-slot"><span class="intro-slot-empty">Empty</span></div><div class="intro-slot">Empty</div></div></div></div>
 </div></div>
-<div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div></div>
+<div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div><div class="fragment" data-fragment-index="5" data-lh-step="5"></div></div>
 </div>
 <footer class="lh-footer"><span>LONGHORN · WHY PERSISTENT STORAGE?</span><button type="button" id="lh-replay" disabled><span class="replay-label">Replay</span></button><span>Architecture · teaching illustration</span></footer>
-</div><aside class="notes">0: Show only the two workers and the database Pod on Worker 1. The Pod starts with empty temporary storage.<br>1: Imagine an online shop receiving Order 1042. The database writes an illustrative file, orders.db, to storage inside its Pod. Follow the moving dots and the file appearing at the destination.<br>2: Kubernetes deletes the Pod. Assume the file was stored only in ephemeral Pod storage, not a persistent volume. Both the Pod and the file disappear. This is Pod deletion, not simply restarting a container.<br>3: A replacement Pod starts on Worker 2 in this example. Its temporary storage is empty; it has no copy of the old file.<br>4: Ask how we can keep a file independently of the Pod. The next slides introduce local disks and persistent storage, then Longhorn.</aside></section>
+</div><aside class="notes">0: Two empty workers. 1: Create MySQL on Worker 1. Its example table has no user records. Cells represent illustrative record slots, not physical disk blocks; MySQL itself has initialization files. 2: Insert dog; follow the value to its cell. Assume a successful committed write to temporary storage inside the Pod, without a persistent volume. 3: Delete the Pod; the record disappears with its temporary storage. A simple container restart is not the same as Pod replacement. 4: A replacement MySQL Pod starts on Worker 2 in this example. Its user data is empty. 5: Ask how the record could survive Pod replacement. Later slides use an online-shop order as a separate example of the same persistence problem.</aside></section>
 <section id="lh-local-camera" data-camera-slide="local" data-state="0"><div class="page lh-page">
 <header><span class="eyebrow">01 / WHY LONGHORN</span><div class="lh-telemetry"><span class="camera-shot">WIDE SHOT</span><span class="num">02 / 18</span></div></header>
 <h2>A local disk ties data to one machine</h2>
@@ -390,11 +385,12 @@
 (function(){
 if(!window.Reveal)return;
 const intro=[
-['WIDE SHOT','A database runs inside a Kubernetes Pod.'],
-['WRITING A FILE','The database saves a file inside the Pod.'],
-['POD REMOVAL','What happens when Kubernetes removes the Pod?'],
-['REPLACEMENT POD','A new Pod starts. But where is the file?'],
-['WIDE SHOT','How can we keep the file when the Pod disappears?']];
+['WIDE SHOT','A Kubernetes cluster with two workers.'],
+['CREATE POD','We create a MySQL Pod. No user data yet.'],
+['WRITE DATA','MySQL writes “dog” into its Pod storage.'],
+['DELETE POD','The Pod is deleted. Its data disappears.'],
+['NEW POD','A new MySQL Pod starts. Where is “dog”?'],
+['WIDE SHOT','How can we keep data when the Pod disappears?']];
 const local=[
 ['WIDE SHOT','','','','node',[]],
 ['1. SAVE THE ORDER','LOCAL STORAGE','The order belongs to this disk','The database saves Order 1042 on a disk physically attached to Worker 1. Replacing the Pod on the same worker need not erase that disk.','volume',['Order saved','Disk on Worker 1']],
@@ -457,7 +453,7 @@ function enter(force=false){const s=scene();if(!s){cancel();active=null;watch(nu
  if(Reveal.isScrollView()){if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=requestAnimationFrame(()=>{entryFrame=0;if(scene()!==s||!Reveal.isScrollView())return;const {h,v}=Reveal.getIndices();Reveal.slide(h,v);resetEntry(s)})}
 }
 Reveal.on('ready',()=>enter(true));Reveal.on('slidechanged',()=>enter(false));Reveal.on('fragmentshown',syncFragment);Reveal.on('fragmenthidden',syncFragment);
-document.addEventListener('click',e=>{const button=e.target.closest?.('#lh-replay,.camera-replay'),s=scene();if(!button||!s||!s.contains(button)||button.disabled||currentStep()!==finalStep(s))return;e.stopPropagation();button.blur();cancel();const final=finalStep(s);lastStep=final;playing=true;const isIntro=s.dataset.cameraSlide==='intro';render(s,isIntro?0:5);const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?300:1500;const still=()=>scene()===s&&playing&&currentStep()===final;const finish=()=>{if(still()){playing=false;render(s,final);timers=[]}};if(isIntro){const beat=matchMedia('(prefers-reduced-motion: reduce)').matches?350:2400;timers.push(setTimeout(()=>{if(still())render(s,1)},delay),setTimeout(()=>{if(still())render(s,2)},delay+beat),setTimeout(()=>{if(still())render(s,3)},delay+beat*2),setTimeout(finish,delay+beat*3))}else{timers.push(setTimeout(()=>{if(still())render(s,2)},delay),setTimeout(()=>{if(still())render(s,3)},delay*2),setTimeout(finish,delay*3))}});
+document.addEventListener('click',e=>{const button=e.target.closest?.('#lh-replay,.camera-replay'),s=scene();if(!button||!s||!s.contains(button)||button.disabled||currentStep()!==finalStep(s))return;e.stopPropagation();button.blur();cancel();const final=finalStep(s);lastStep=final;playing=true;const isIntro=s.dataset.cameraSlide==='intro';render(s,isIntro?0:5);const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?300:1500;const still=()=>scene()===s&&playing&&currentStep()===final;const finish=()=>{if(still()){playing=false;render(s,final);timers=[]}};if(isIntro){const beat=matchMedia('(prefers-reduced-motion: reduce)').matches?350:2800;timers.push(setTimeout(()=>{if(still())render(s,1)},delay),setTimeout(()=>{if(still())render(s,2)},delay+beat),setTimeout(()=>{if(still())render(s,3)},delay+beat*2),setTimeout(()=>{if(still())render(s,4)},delay+beat*3),setTimeout(finish,delay+beat*4))}else{timers.push(setTimeout(()=>{if(still())render(s,2)},delay),setTimeout(()=>{if(still())render(s,3)},delay*2),setTimeout(finish,delay*3))}});
 let lastWheelAt=-Infinity,lastGestureAt=-Infinity,gestureDirection=0;
 document.addEventListener('wheel',e=>{
   if(!Reveal.isReady())return;
