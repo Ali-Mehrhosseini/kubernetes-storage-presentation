@@ -266,7 +266,7 @@ function create(host,id,stage="interface"){
   const text=(x,y,key,initial,size=20,color=ink)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}" font-weight="650" data-mount-${key}>${initial}</text>`;
   world=rect(22,35,470,506,gray,"#f1f5f9",20)+rect(35,49,444,444,dark,"#fff",12)+rect(35,49,444,49,dark,dark,10)+t(257,81,"Linux computer",27,"#fff",750)+
    rect(56,115,402,83,b,"#eaf2ff",9)+t(257,142,"New storage device",22,b,750)+text(257,174,"device","No disk connected",23,b)+
-   rect(56,212,402,107,o,"#fff4dc",9)+t(257,240,"Filesystem",22,"#92400e",750)+text(257,273,"fs","Not available",25,"#92400e")+text(257,300,"mountpoint","Not mounted",18,"#92400e")+
+   rect(56,212,402,107,o,"#fff4dc",9)+t(257,240,"Filesystem",22,"#92400e",750)+text(257,273,"fs","Not available",25,"#92400e")+text(257,300,"mountpoint","Not mounted",18,"#92400e")+`<g data-mount-folder opacity="0"><path d="M75 279v-8h14l8 8h20v24H75z" fill="#dcfce7" stroke="#16804a" stroke-width="2.5"/><path d="M405 290h28" stroke="#16804a" stroke-width="3" stroke-linecap="round"/><circle cx="439" cy="290" r="6" fill="#16804a"/></g>`+
    rect(56,333,402,139,gray,"#f8fafc",9)+fileIcon(74,350)+t(125,370,"profile.txt",25,ink,750,"start")+t(125,399,"City: Turin",22,b,650,"start")+
    text(257,445,"app","Waiting for storage",21,"#64748b")+
    rect(198,541,118,30,gray,"#cbd5e1",5)+rect(139,572,236,16,gray,"#cbd5e1",6)+
@@ -432,21 +432,21 @@ function create(host,id,stage="interface"){
  function mountRender(elapsed){
   const phase=mountPhase,arrived=ms=>mountReduced||elapsed>=ms,attach=phase===0?0:phase===1&&!mountReduced?clamp(elapsed/1100):1,connected=phase>=2||phase===1&&arrived(1100),formatted=phase>=5||phase===4&&arrived(1250),mounted=phase>=6||phase===5&&arrived(1000),stored=phase>=7||phase===6&&arrived(1450),received=phase===7&&arrived(1450);
   const el=k=>svg.querySelector("[data-mount-"+k+"]"),set=(k,value,color)=>{const node=el(k);node.textContent=value;if(color)node.setAttribute("fill",color)};
-  el("disk").setAttribute("transform","translate("+((1-attach)*24)+" "+((1-attach)*65)+")");el("cable").setAttribute("opacity",connected?"1":"0");el("failed").setAttribute("opacity",phase===2?"1":"0");
+  el("disk").setAttribute("transform","translate("+((1-attach)*24)+" "+((1-attach)*65)+")");el("cable").setAttribute("opacity",phase===1?String(attach):connected?"1":"0");el("cable").querySelector("path").setAttribute("stroke-dasharray",(phase===1?148*attach:148)+" 148");el("failed").setAttribute("opacity",phase===2?"1":"0");
   set("device",connected?"/dev/sdb":phase===1?"Connecting…":"No disk connected",b);
   set("fs",formatted?mountFS:phase===4?"Creating "+mountFS+"…":phase===3?mountFS+" selected":"No filesystem",o);
-  set("mountpoint",mounted?"Mounted at /data":phase===5?"Mounting at /data…":"Not mounted",mounted?g:o);
+  set("mountpoint",mounted?"Mounted at /data":phase===5?"Mounting at /data…":"Not mounted",mounted?g:o);const folder=el("folder"),mountProgress=phase===5&&!mountReduced?clamp(elapsed/1000):mounted?1:0;folder.setAttribute("opacity",String(mountProgress));folder.setAttribute("transform","translate("+((1-mountProgress)*40)+" 0)");
   set("app",received?"Received: City: Turin":phase===7?"Reading file…":stored?"Saved /data/profile.txt":phase===6?"Writing file…":mounted?"Ready to save a file":"Waiting for storage",stored||mounted?g:"#64748b");
   set("diskstate",connected?"Connected · /dev/sdb":phase===1?"Connecting…":"Disconnected",connected?g:"#64748b");
   set("diskfs",formatted?mountFS+" filesystem":phase===4?"Initializing metadata…":"Raw logical blocks",formatted?o:"#64748b");
-  svg.querySelectorAll("[data-mount-block]").forEach((cell,i)=>{const meta=formatted&&[0,1].includes(i),data=stored&&i===3,fill=data?g:meta?"#b7791f":"#fff",r=cell.querySelector("rect"),v=cell.querySelector("[data-mount-cell]");r.setAttribute("fill",fill);r.setAttribute("stroke",data?g:meta?o:"#94a3b8");v.textContent=data?"Turin":meta?"Meta":"—";v.setAttribute("fill",data||meta?"#fff":"#64748b")});
+  svg.querySelectorAll("[data-mount-block]").forEach((cell,i)=>{const meta=[0,1].includes(i)&&(formatted||phase===4&&arrived(500+i*550)),data=stored&&i===3,fill=data?g:meta?"#b7791f":"#fff",r=cell.querySelector("rect"),v=cell.querySelector("[data-mount-cell]");r.setAttribute("fill",fill);r.setAttribute("stroke",data?g:meta?o:"#94a3b8");v.textContent=data?"Turin":meta?"Meta":"—";v.setAttribute("fill",data||meta?"#fff":"#64748b")});
   for(const [name,step] of [["write",6],["read",7]]){const route=svg.querySelector('[data-mount-route="'+name+'"]'),packet=route.querySelector("[data-mount-packet]"),path=route.querySelector(":scope > path"),active=phase===step,frac=clamp((elapsed%3000)/1450),pt=path.getPointAtLength(path.getTotalLength()*frac);
    route.setAttribute("opacity",active?"1":"0");packet.setAttribute("transform","translate("+pt.x+" "+pt.y+")");packet.setAttribute("opacity",active&&!mountReduced&&frac>0&&frac<1?String(Math.min(1,frac*12,(1-frac)*12)):"0");
   }
   if(mountChoices){mountChoices.hidden=phase!==3;mountChoices.style.display=phase===3?"flex":"none"}
   host.dataset.mountConnected=String(connected);host.dataset.mountFormatted=String(formatted);host.dataset.mountMounted=String(mounted);host.dataset.mountStored=String(stored);host.dataset.mountReceived=String(received);host.dataset.mountFs=mountFS;
  }
- function mountTick(now){mountRAF=0;if(!mountActive||mountReduced||!host.isConnected)return;mountRender(now-mountStart);mountRAF=requestAnimationFrame(mountTick)}
+ function mountTick(now){mountRAF=0;if(!mountActive||mountReduced||!host.isConnected)return;const elapsed=now-mountStart;mountRender(elapsed);if([6,7].includes(mountPhase)||elapsed<1500)mountRAF=requestAnimationFrame(mountTick)}
  function mountSetPhase(phase,reduced){if(mountPhase===phase&&mountReduced===reduced)return;mountPhase=phase;mountReduced=reduced;mountStart=performance.now();mountRender(0);if(mountRAF){cancelAnimationFrame(mountRAF);mountRAF=0}if(mountActive&&!reduced&&[1,4,5,6,7].includes(phase))mountRAF=requestAnimationFrame(mountTick)}
  function mountActivate(on){mountActive=on;if(mountRAF){cancelAnimationFrame(mountRAF);mountRAF=0}if(on){mountStart=performance.now();mountRender(0);if(!mountReduced&&[1,4,5,6,7].includes(mountPhase))mountRAF=requestAnimationFrame(mountTick)}}
  function setActive(on){if(stage==="format-mount"){mountActivate(on);return}if(stage==="stack"){stackActivate(on);return}if(stage==="k8s"){k8sActivate(on);return}if(stage==="distributed"){placementActivate(on);return}if(isWorkload){workloadActivate(on);return}if(stage!=="api")return;apiActive=on;if(apiRAF){cancelAnimationFrame(apiRAF);apiRAF=0}if(on){apiStart=performance.now();apiRender(0);if(!apiReduced&&apiOps[apiPhase])apiRAF=requestAnimationFrame(apiTick)}}
