@@ -325,13 +325,13 @@
 
 /* Slide 01: complete worker focus, unscaled explanation, explicit deletion marker. */
 #lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"]){--cam-scale:1.10;--cam-x:-30px;--cam-y:-28px}
-#lh-intro-camera[data-state="4"]{--cam-scale:1.10;--cam-x:-642px;--cam-y:-28px}
-#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"],[data-state="4"]) .lh-camera-mask{clip-path:inset(0 45% 0 0)!important}
-#lh-intro-camera:is([data-state="0"],[data-state="5"]) .lh-camera-mask{clip-path:inset(0)!important}
-#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"],[data-state="4"]) .intro-cluster{opacity:0}
+#lh-intro-camera[data-state="4"]{--cam-scale:1;--cam-x:0px;--cam-y:0px}
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"]) .lh-camera-mask{clip-path:inset(0 45% 0 0)!important}
+#lh-intro-camera:is([data-state="0"],[data-state="4"],[data-state="5"]) .lh-camera-mask{clip-path:inset(0)!important}
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"]) .intro-cluster{opacity:0}
 #lh-intro-camera .intro-cluster{transition:opacity 350ms}
 #lh-intro-camera .intro-explanation{position:absolute;left:655px;right:28px;top:66px;bottom:48px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;padding:24px 18px 24px 32px;background:#fff;border-left:1px solid #e2e8f0;opacity:0;visibility:hidden;transform:translateX(12px);transition:opacity 350ms,transform 550ms,visibility 350ms}
-#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"],[data-state="4"]) .intro-explanation{opacity:1;visibility:visible;transform:none}
+#lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"]) .intro-explanation{opacity:1;visibility:visible;transform:none}
 #lh-intro-camera .intro-explain-label{font-size:15px;line-height:1.2;font-weight:700;letter-spacing:1.1px;color:#2563eb;text-transform:uppercase}
 #lh-intro-camera .intro-explanation h3{margin:0;font-size:34px;line-height:1.16;letter-spacing:-.7px;color:#0f172a;text-align:left}
 #lh-intro-camera .intro-explanation p{margin:0;font-size:25px;line-height:1.42;color:#475569;text-align:left}
@@ -344,6 +344,13 @@
 #lh-intro-camera[data-state="3"] .intro-deleted{animation:intro-deleted-marker .35s ease 1.25s both}
 @keyframes intro-deleted-marker{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 @media(prefers-reduced-motion:reduce){#lh-intro-camera[data-state="3"] .intro-deleted{animation:none!important;opacity:1;visibility:visible}}
+
+/* Replacement: both workers are visible at the original scale. Keep the deletion marker legible. */
+#lh-intro-camera[data-state="4"] .intro-machine-1{opacity:1;filter:none}
+#lh-intro-camera[data-state="4"] .intro-deleted svg{animation:intro-deletion-emphasis .65s ease-out .85s both;transform-origin:center}
+#lh-intro-camera[data-state="4"] .intro-pod-new{animation:intro-create .55s ease 1.55s both}
+@keyframes intro-deletion-emphasis{0%{transform:scale(1)}45%{transform:scale(1.20)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#lh-intro-camera[data-state="4"] :is(.intro-deleted svg,.intro-pod-new){animation:none!important}}
 </style></head><body><svg style="position:absolute;width:0;height:0;overflow:hidden" class="lh-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>
 <symbol id="icon-k8s" viewBox="0 0 24 24"><path d="M12 2 21 7 22 17 12 22 2 17 3 7Z" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6m0 4v6M5 8l5 3m4 2 5 3M5 16l5-3m4-2 5-3"/></symbol>
 <symbol id="icon-database" viewBox="0 0 24 24"><path d="M3 6v12c0 5 18 5 18 0V6" fill="currentColor" fill-opacity=".08"/><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 12c0 4 18 4 18 0"/><circle cx="18" cy="17" r="1.5" fill="#2563eb" stroke="none"/></symbol>
@@ -367,7 +374,7 @@
 <div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div><div class="fragment" data-fragment-index="5" data-lh-step="5"></div></div>
 </div>
 <footer class="lh-footer"><span>LONGHORN · WHY PERSISTENT STORAGE?</span><button type="button" id="lh-replay" disabled><span class="replay-label">Replay</span></button><span>Architecture · teaching illustration</span></footer>
-</div><aside class="notes">0: Two empty workers. 1: Create MySQL on Worker 1. Its example table has no user records. Cells represent illustrative record slots, not physical disk blocks; MySQL itself has initialization files. 2: Insert dog; follow the value to its cell. Assume a successful committed write to temporary storage inside the Pod, without a persistent volume. 3: Delete the Pod; the record disappears with its temporary storage. A red crossed-out outline marks the former Pod location, not a running Pod or retained storage. A simple container restart is not the same as Pod replacement. 4: A replacement MySQL Pod starts on Worker 2 in this example. Its user data is empty. 5: Ask how the record could survive Pod replacement. Later slides use an online-shop order as a separate example of the same persistence problem.</aside></section>
+</div><aside class="notes">0: Two empty workers. 1: Create MySQL on Worker 1. Its example table has no user records. Cells represent illustrative record slots, not physical disk blocks; MySQL itself has initialization files. 2: Insert dog; follow the value to its cell. Assume a successful committed write to temporary storage inside the Pod, without a persistent volume. 3: Delete the Pod; the record disappears with its temporary storage. A red crossed-out outline marks the former Pod location, not a running Pod or retained storage. A simple container restart is not the same as Pod replacement. 4: Pull back to both workers. The deleted Pod marker remains in Worker 1 and its red cross pulses. Then a replacement MySQL Pod appears on Worker 2 with zero user records. The marker is a historical annotation, not a live Pod. 5: Ask how the record could survive Pod replacement. Later slides use an online-shop order as a separate example of the same persistence problem.</aside></section>
 <section id="lh-local-camera" data-camera-slide="local" data-state="0"><div class="page lh-page">
 <header><span class="eyebrow">01 / WHY LONGHORN</span><div class="lh-telemetry"><span class="camera-shot">WIDE SHOT</span><span class="num">02 / 18</span></div></header>
 <h2>A local disk ties data to one machine</h2>
@@ -413,7 +420,7 @@ const intro=[
 ['CREATE POD','We create a MySQL Pod. No user data yet.','01 · Create the Pod','Storage starts empty','MySQL runs inside Worker 1. There are no user records in its Pod storage.'],
 ['WRITE DATA','MySQL writes “dog” into its Pod storage.','02 · Save data','“dog” is stored','Watch the value enter the middle cell. It is now saved inside the Pod, not on a separate persistent volume.'],
 ['DELETE POD','The Pod is deleted. Its data disappears.','03 · Delete the Pod','The data is gone','Deleting this Pod also removes its temporary storage. The red cross marks where the Pod used to be.'],
-['NEW POD','A new MySQL Pod starts. Where is “dog”?','04 · Replace the Pod','An empty database','A replacement Pod starts on Worker 2. It has no copy of “dog”.'],
+['NEW POD · BOTH WORKERS','Worker 1 lost “dog”. Worker 2 starts empty.','','',''],
 ['WIDE SHOT','How can we keep data when the Pod disappears?','','','']];
 const local=[
 ['WIDE SHOT','','','','node',[]],
