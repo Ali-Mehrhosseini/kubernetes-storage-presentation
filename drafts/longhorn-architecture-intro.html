@@ -295,8 +295,8 @@
 #lh-intro-camera .intro-client-result{position:relative;flex:1;min-width:0;height:40px}
 #lh-intro-camera .intro-client-result span{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:3px 4px;background:#eff6ff;border-radius:7px;font-size:12px;line-height:1.15;font-weight:700;color:#1d4ed8;opacity:0}
 #lh-intro-camera .intro-client-result :is(.client-success){background:#dcfce7;color:#166534}
-#lh-intro-camera .intro-client-result :is(.client-offline,.client-notfound){background:#fee2e2;color:#b91c1c}
-#lh-intro-camera[data-state="0"] .client-connected,#lh-intro-camera[data-state="2"] .client-offline,#lh-intro-camera[data-state="4"] .client-notfound{opacity:1}
+#lh-intro-camera .intro-client-result :is(.client-offline,.client-notfound,.client-summary){background:#fee2e2;color:#b91c1c}
+#lh-intro-camera[data-state="0"] .client-connected,#lh-intro-camera[data-state="2"] .client-offline,#lh-intro-camera[data-state="4"] .client-summary{opacity:1}
 #lh-intro-camera[data-state="1"] .client-writing{animation:intro-status 1.75s linear .65s both}
 #lh-intro-camera[data-state="1"] .client-reading{animation:intro-status 1.7s linear 2.4s both}
 #lh-intro-camera[data-state="1"] .client-success{animation:intro-reveal .25s ease 4.1s both}
@@ -378,6 +378,20 @@
 #lh-intro-camera[data-state="2"] .intro-pod-original{visibility:hidden}
 }
 
+
+/* SQL labels sit in the dedicated top routing gutter, never over worker or storage labels. */
+#lh-intro-camera .intro-query-label{opacity:0;pointer-events:none}
+#lh-intro-camera .intro-query-label rect{fill:#fff;stroke:#bfdbfe;stroke-width:.7}
+#lh-intro-camera .intro-query-label text{fill:#1d4ed8;font-size:10px;font-weight:700;text-anchor:middle;font-family:inherit}
+#lh-intro-camera .intro-label-success rect{stroke:#86efac}
+#lh-intro-camera .intro-label-success text{fill:#166534}
+#lh-intro-camera .intro-label-error rect{stroke:#fecaca}
+#lh-intro-camera .intro-label-error text{fill:#b91c1c}
+#lh-intro-camera[data-state="1"] .intro-label-insert{animation:intro-status .85s linear .65s both}
+#lh-intro-camera[data-state="1"] .intro-label-select{animation:intro-status .8s linear 2.45s both}
+#lh-intro-camera[data-state="1"] .intro-label-success{animation:intro-status .85s linear 3.25s both}
+#lh-intro-camera[data-state="3"] .intro-label-select{animation:intro-status .85s linear 1.45s both}
+#lh-intro-camera[data-state="3"] .intro-label-error{animation:intro-status .9s linear 2.3s both}
 </style></head><body><svg style="position:absolute;width:0;height:0;overflow:hidden" class="lh-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>
 <symbol id="icon-k8s" viewBox="0 0 24 24"><path d="M12 2 21 7 22 17 12 22 2 17 3 7Z" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6m0 4v6M5 8l5 3m4 2 5 3M5 16l5-3m4-2 5-3"/></symbol>
 <symbol id="icon-database" viewBox="0 0 24 24"><path d="M3 6v12c0 5 18 5 18 0V6" fill="currentColor" fill-opacity=".08"/><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 12c0 4 18 4 18 0"/><circle cx="18" cy="17" r="1.5" fill="#2563eb" stroke="none"/></symbol>
@@ -397,8 +411,9 @@
 <path class="intro-query-down intro-select-beam" pathLength="100" marker-end="url(#intro-client-blue)"/>
 <path class="intro-query-up intro-success-beam" pathLength="100" marker-end="url(#intro-client-green)"/>
 <path class="intro-query-up intro-error-beam" pathLength="100" marker-end="url(#intro-client-red)"/>
+<g class="intro-query-label intro-label-insert"><rect width="88" height="18" rx="4"/><text x="44" y="12.5">INSERT “dog”</text></g><g class="intro-query-label intro-label-select"><rect width="88" height="18" rx="4"/><text x="44" y="12.5">SELECT “dog”</text></g><g class="intro-query-label intro-label-success"><rect width="88" height="18" rx="4"/><text x="44" y="12.5">“dog” ✓</text></g><g class="intro-query-label intro-label-error"><rect width="88" height="18" rx="4"/><text x="44" y="12.5">Not found ✕</text></g>
 </svg>
-<div class="intro-client"><span class="intro-icon"><img src="../icons/official/lucide/app-window.svg" alt="" data-official="client" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@review/longhorn-intro-18-slides/icons/official/lucide/app-window.svg'"></span><div class="intro-client-name"><b>Client App</b><small>User / App Client</small></div><div class="intro-client-result" aria-hidden="true"><span class="client-connected">Connected</span><span class="client-writing">WRITE “dog”</span><span class="client-reading">READ “dog”</span><span class="client-success">Read: “dog” ✓</span><span class="client-offline">Connection lost</span><span class="client-notfound">Read failed:<br>“dog” not found ✕</span></div></div>
+<div class="intro-client"><span class="intro-icon"><img src="../icons/official/lucide/app-window.svg" alt="" data-official="client" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@review/longhorn-intro-18-slides/icons/official/lucide/app-window.svg'"></span><div class="intro-client-name"><b>Client App</b><small>User / App Client</small></div><div class="intro-client-result" aria-hidden="true"><span class="client-connected">Connected</span><span class="client-writing">WRITE “dog”</span><span class="client-reading">READ “dog”</span><span class="client-success">Read: “dog” ✓</span><span class="client-offline">Connection lost</span><span class="client-notfound">Read failed:<br>“dog” not found ✕</span><span class="client-summary">Cannot read “dog” ✕</span></div></div>
 <div class="intro-machine intro-machine-1"><div class="intro-worker-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span><b>Worker 1</b></div></div>
 <div class="intro-machine intro-machine-2"><div class="intro-worker-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span><b>Worker 2</b></div></div>
 <div class="intro-pod intro-pod-original"><div class="intro-pod-heading"><span class="intro-icon"><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><b>MySQL Pod</b></div><div class="intro-db"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><b>MySQL</b></div><div class="intro-storage"><div class="intro-storage-head"><b>Pod storage</b><span class="intro-count"><span class="intro-count-empty">0 records</span><span class="intro-count-filled">1 record</span></span></div><div class="intro-slots"><div class="intro-slot">Empty</div><div class="intro-slot intro-target"><span class="intro-slot-empty">Empty</span><strong class="intro-slot-dog">dog</strong></div><div class="intro-slot">Empty</div></div></div>
@@ -481,6 +496,7 @@ function connectors(s){
   const forward='M'+x+' '+y+'V'+railY+'H'+railX+'V'+endY+'H'+endX;
   const reverse='M'+endX+' '+endY+'H'+railX+'V'+railY+'H'+x+'V'+y;
   paths(s,'.intro-query-base,.intro-query-down',forward);paths(s,'.intro-query-up',reverse);
+  s.querySelectorAll('.intro-query-label').forEach(el=>el.setAttribute('transform','translate('+(railX+18)+' '+(railY-9)+')'));
   return;
  }const world=query(s,'.camera-world');if(!world||!world.offsetWidth)return;
  const b=sel=>geometry(query(s,sel));
