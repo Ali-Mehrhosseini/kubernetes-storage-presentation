@@ -1,0 +1,78 @@
+/* Scoped, fixed design-coordinate camera and independently rendered teaching HUD. */
+.fs-scene[data-growth-camera=true]{padding:0!important;background:radial-gradient(circle at 50% 0%,#fff,#f5f5f7);color:#1d1d1f}
+.fs-scene[data-growth-camera=true] .fs-scene-inner{display:block;position:relative;width:1280px;height:720px;overflow:hidden}
+.fs-scene[data-growth-camera=true] .fs-kicker,.fs-scene[data-growth-camera=true] .fs-title,.fs-scene[data-growth-camera=true] .fs-cues,.fs-scene[data-growth-camera=true] .fs-actions{display:none!important}
+.fs-scene[data-growth-camera=true] .fs-diagram{position:absolute;inset:0;display:block;width:1280px;height:720px;overflow:hidden}
+.growth-cinematic{position:relative;width:1280px;height:720px;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 50% 0%,#fff,#f5f5f7);color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:left;line-height:1.2}
+.growth-cinematic *{box-sizing:border-box}
+.growth-cinematic .gc-head{position:absolute;left:40px;right:40px;top:24px;height:90px}
+.growth-cinematic .gc-eyebrow{display:flex;align-items:center;gap:12px;color:#15803d;font-size:17px;font-weight:750;letter-spacing:.065em}
+.growth-cinematic .gc-eyebrow:before{content:"";height:24px;width:6px;border-radius:6px;background:#15803d}
+.growth-cinematic h2{margin:13px 0 0!important;font:750 40px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:-.045em!important;color:#1d1d1f!important}
+.growth-cinematic .gc-badge{position:absolute;right:0;top:0;padding:7px 12px;border:1px solid #d5ded8;border-radius:999px;background:#fff;color:#15803d;font-size:13px;font-weight:750;letter-spacing:.045em}
+.growth-cinematic .camera-viewport{position:absolute;top:120px;left:40px;width:1200px;height:500px;overflow:hidden;border-radius:16px}
+.growth-cinematic .camera-world{position:absolute;width:1200px;height:500px;left:0;top:0;transform-origin:0 0;transform:translate3d(var(--cam-x,0px),var(--cam-y,0px),0) scale(var(--cam-scale,1));will-change:transform;transition:transform 850ms cubic-bezier(.22,1,.36,1)}
+.growth-cinematic .gc-panel{position:absolute;border-radius:19px;border:1px solid #d5dce5;box-shadow:0 7px 24px #172b4d0b;transition:opacity .45s,filter .45s}
+.growth-cinematic .gc-dim{opacity:.25;filter:blur(1.5px)}
+.growth-cinematic .gc-shop{left:36px;top:22px;width:440px;height:157px;background:#eff6ff;border-color:#a9c7f5;padding:20px 24px}
+.growth-cinematic .gc-shop-top{display:flex;align-items:center;gap:18px}
+.growth-cinematic .gc-shop-top svg{width:49px;height:49px;flex:none;color:#2563eb}
+.growth-cinematic .gc-shop strong{font-size:27px;font-weight:750;letter-spacing:-.03em}
+.growth-cinematic .gc-count{font:650 21px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#345171;font-variant-numeric:tabular-nums;margin-top:3px;white-space:nowrap}
+.growth-cinematic .gc-http{margin-top:13px;display:flex;align-items:center;gap:10px;padding:8px 11px;background:white;border:1px solid #cbdcf5;border-radius:9px;color:#24519a;font:650 15px/1.2 ui-monospace,monospace;white-space:nowrap}
+.growth-cinematic .gc-http small{font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#526174}
+.growth-cinematic .gc-cap{left:747px;top:20px;width:380px;height:166px;background:#fff;padding:15px 20px}
+.growth-cinematic .gc-footprint{font-size:46px;font-weight:780;line-height:1;letter-spacing:-.05em;color:var(--load);font-variant-numeric:tabular-nums;white-space:nowrap}
+.growth-cinematic .gc-cap-label{font-size:15px;color:#606975;margin:4px 0 12px}
+.growth-cinematic .gc-meter-label{display:flex;justify-content:space-between;font-size:13px;color:#62676e;font-weight:650;gap:8px;white-space:nowrap}
+.growth-cinematic .gc-meter{height:9px;border-radius:999px;background:#e4e6ea;overflow:hidden;margin:6px 0}
+.growth-cinematic .gc-meter i{display:block;height:100%;width:0;border-radius:999px;background:var(--load);transition:width 850ms cubic-bezier(.22,1,.36,1),background .45s}
+.growth-cinematic .gc-cap small{font-size:12px;color:#62676e}
+.growth-cinematic .gc-server{left:26px;top:223px;width:1148px;height:263px;background:#fff5e0;border-color:#e4be7e;padding:15px 20px}
+.growth-cinematic .gc-server h3{margin:0!important;font:750 25px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;color:#8a450b!important;letter-spacing:-.02em}
+.growth-cinematic .gc-index{position:absolute;left:20px;top:50px;width:427px;height:66px;background:#fff;border:1px solid #e6c997;border-radius:11px;padding:9px 13px;transition:background .35s,border-color .35s}
+.growth-cinematic .gc-index strong{font-size:15px;display:block;color:#73400c}
+.growth-cinematic .gc-index .gc-meter-label{font-size:13px;margin-top:3px}
+.growth-cinematic .gc-index .gc-meter{height:6px;margin:5px 0 0}
+.growth-cinematic .gc-index .gc-meter i{background:var(--pressure)}
+.growth-cinematic .gc-status{position:absolute;right:20px;top:51px;max-width:560px;background:#fff;border:1px solid #e6c997;border-radius:11px;padding:12px 15px;font-size:16px;font-weight:650;color:var(--pressure);white-space:nowrap}
+.growth-cinematic .gc-files{position:absolute;left:20px;right:20px;top:127px;bottom:15px}
+.growth-cinematic .gc-products,.growth-cinematic .gc-grid{position:absolute;inset:0;display:grid;gap:10px;transition:opacity .35s,transform .6s cubic-bezier(.22,1,.36,1)}
+.growth-cinematic .gc-products{grid-template-columns:repeat(5,1fr)}
+.growth-cinematic .gc-product{border:1px solid #dfbf8c;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:17px;font-weight:700;color:#354359}
+.growth-cinematic .gc-product svg{width:62px;height:62px}
+.growth-cinematic .gc-grid{grid-template-columns:repeat(28,1fr);grid-template-rows:repeat(3,1fr);gap:4px;opacity:0;transform:scale(.97)}
+.growth-cinematic .gc-mini{min-width:0;min-height:0;border:1px solid #e7c89a;border-radius:5px;background:#fff;display:grid;place-items:center;opacity:0;transition:opacity .4s,background .4s}
+.growth-cinematic .gc-mini svg{width:20px;height:20px;color:#b45309}
+.growth-cinematic[data-scale="1"] .gc-products,.growth-cinematic[data-scale="2"] .gc-products{opacity:0;transform:scale(.98);pointer-events:none}
+.growth-cinematic[data-scale="1"] .gc-grid,.growth-cinematic[data-scale="2"] .gc-grid{opacity:1;transform:none}
+.growth-cinematic[data-scale="1"] .gc-mini:nth-child(-n+56),.growth-cinematic[data-scale="2"] .gc-mini{opacity:1}
+.growth-cinematic[data-scale="2"] .gc-mini{background:#fffbf6}
+.growth-cinematic .gc-wire{position:absolute;inset:0;pointer-events:none;width:1200px;height:500px;overflow:visible;transition:opacity .45s,filter .45s}
+.growth-cinematic .gc-link-label{position:absolute;left:510px;top:46px;font-size:16px;font-weight:750;color:#2563eb;background:#fff;border:1px solid #ceddf5;border-radius:999px;padding:5px 10px}
+.growth-cinematic .gc-queue-label{position:absolute;left:584px;top:157px;width:92px;text-align:right;font-size:12px;font-weight:700;color:#b45309;opacity:0;transition:opacity .3s}
+.growth-cinematic[data-scale="2"] .gc-queue-label{opacity:1}
+.growth-cinematic[data-scale="2"][data-active="true"] .gc-index{animation:gc-heat 2.2s ease-in-out infinite}
+@keyframes gc-heat{50%{box-shadow:0 0 0 3px #dc262622;border-color:#dc2626}}
+.growth-cinematic .teacher-hud{position:absolute;top:26px;right:12px;width:42%;height:445px;padding:28px 29px;display:flex;flex-direction:column;gap:15px;z-index:5;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .45s,transform .65s cubic-bezier(.22,1,.36,1);background:rgba(255,255,255,.9);backdrop-filter:blur(20px);border:1px solid rgba(29,29,31,.08);border-radius:23px;box-shadow:0 15px 44px #172b4d18}
+.growth-cinematic .teacher-hud.open{opacity:1;transform:none;pointer-events:auto}
+.growth-cinematic .gc-hud-tag{font-size:14px;font-weight:800;letter-spacing:.08em;color:var(--hud)}
+.growth-cinematic .gc-hud-title{font-size:38px;line-height:1.04;font-weight:780;letter-spacing:-.045em;color:#1d1d1f}
+.growth-cinematic .gc-hud-body{font-size:21px;line-height:1.35;color:#495260}
+.growth-cinematic .gc-facts{margin-top:auto;display:grid;gap:8px}
+.growth-cinematic .gc-fact{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font-size:15px;color:#616975}
+.growth-cinematic .gc-fact b{font-size:17px;color:var(--hud);font-weight:750}
+.growth-cinematic .gc-hint{position:absolute;left:42px;right:42px;top:602px;text-align:center;z-index:3;font-size:15px;font-weight:650;color:#62676e;background:#f8f8fa;border-radius:12px;padding:5px}
+.growth-cinematic .gc-footer{position:absolute;left:40px;right:40px;bottom:11px;height:82px;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:9px;border-top:1px solid #dfe4e7}
+.growth-cinematic .gc-keywords{font-size:18px;font-weight:700;color:#15803d}
+.growth-cinematic .gc-control{display:flex;gap:4px;border:1px solid #d6dbe0;border-radius:12px;background:#e9ecef;padding:3px}
+.growth-cinematic .gc-control button{min-width:145px;border:0;border-radius:8px;background:transparent;color:#4b5563;font:650 17px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:9px 16px;cursor:pointer;margin:0}
+.growth-cinematic .gc-control button[aria-pressed="true"]{background:white;color:#15803d;box-shadow:0 2px 6px #172b4d15}
+.growth-cinematic button:focus-visible{outline:3px solid #15803d;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.growth-cinematic *{transition:none!important;animation:none!important}}
+
+.growth-cinematic .gc-http-method{color:#15803d;font-weight:800}
+.growth-cinematic[data-step="3"][data-active="true"] .gc-http{animation:gc-http-read 1.8s ease-in-out infinite}
+@keyframes gc-http-read{0%,100%{box-shadow:0 0 0 0 #15803d00}50%{box-shadow:0 0 0 4px #15803d22;border-color:#15803d}}
+.growth-cinematic .gc-queue-label{left:630px;width:48px;line-height:1.2;font-size:11px}
+@media(prefers-reduced-motion:reduce){.growth-cinematic[data-step="3"][data-active="true"] .gc-http{animation:none}}
