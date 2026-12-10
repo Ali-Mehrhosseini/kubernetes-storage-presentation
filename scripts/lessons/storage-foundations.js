@@ -63,10 +63,34 @@ case "files":
  q=R(55,30,1090,450,gray,surface)+R(55,30,1090,72,gray,tint(gray))+I("folder",83,47,37,gold)+T(140,76,"Documents",30,ink,700,"start");
  [["report.pdf","2 MB","PDF"],["photo.jpg","5 MB","JPG"],["database.db","500 MB","DB"]].forEach((f,i)=>{let x=96+i*350,c=[blue,green,purple][i];q+=R(x,136,300,300,c,tint(c))+R(x+82,157,136,162,c,surface)+I(i===2?"database":i===1?"image":"file",x+115,177,70,c)+T(x+150,291,f[2],28,c,750)+T(x+150,364,f[0],26,ink,700)+T(x+150,401,f[1],21,muted,600)});break;
 case "allocation":{
- const map=[[1,2,9],[4,5,6],[11,12,14,15]],names=["report.pdf","photo.jpg","database.db"],cs=[blue,green,purple],j=a.fileSelect;
- names.forEach((n,i)=>q+=fileCard(24+i*398,12,356,80,n,"",cs[i],i===j));
- q+=line("selected-file",`M${202+j*398} 92V120H600V144`,cs[j])+B(315,150,570,88,"Filesystem","Locate blocks "+map[j].join(", "),gold,"folder");
- q+=line("allocation","M600 238V276",cs[j])+disk(42,284,1116,210,Array.from({length:16},(_,i)=>String(i)),8,i=>map[j].includes(i),"Allocated logical blocks",i=>map.findIndex(m=>m.includes(i))>=0?cs[map.findIndex(m=>m.includes(i))]:gray);break}
+ const map=[[1,2,9],[4,5,6],[11,12,14,15]],names=["report.pdf","photo.jpg","database.db"],cs=[blue,green,purple],j=a.fileSelect,c=cs[j],targets=map[j];
+ const cellX=58,cw=126.75,gap=10,center=i=>cellX+(i%8)*(cw+gap)+cw/2;
+ const upper=targets.filter(i=>i<8),lower=targets.filter(i=>i>=8);
+ // Stable file cards and actual address cells. Two dedicated routing lanes prevent
+ // packets or arrows from crossing any unrelated block or its number.
+ names.forEach((n,i)=>q+=`<g data-allocation-file="${i}" opacity="${i===j?1:.57}">`+B(24+i*398,8,356,72,n,"",cs[i],["file","image","database"][i],false)+"</g>");
+ q+=line("selected-file",`M${202+j*398} 86V104H600V128`,c,true);
+ q+=B(315,134,570,80,"Filesystem","Locate blocks "+targets.join(", "),gold,"folder");
+ q+=R(40,272,1120,225,gray,tint(gray))+T(59,298,"Allocated logical blocks",23,ink,700,"start");
+ const shaft=d=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const packetPath=(i,d)=>`<g data-allocation-target="${i}" data-allocation-route="${d}">${A.connector.packet(d,c,Math.max(1.2,A.connector.pathLength(d)/245),{scale:1.28,spacing:200})}</g>`;
+ let routes="",packets="";
+ if(upper.length){
+  const origin=510,busY=318,stopY=332,min=Math.min(origin,...upper.map(center)),max=Math.max(origin,...upper.map(center));
+  routes+=shaft(`M${origin} 214V${busY}`)+shaft(`M${min} ${busY}H${max}`);
+  upper.forEach(i=>{const x=center(i);routes+=line("allocation-block-"+i,`M${x} ${busY}V${stopY}`,c);packets+=packetPath(i,`M${origin} 214V${busY}H${x}V${stopY}`)});
+ }
+ if(lower.length){
+  const origin=690,busY=412,stopY=430,outer=1178,min=Math.min(...lower.map(center));
+  routes+=shaft(`M${origin} 214V242H${outer}V${busY}H${min}`);
+  lower.forEach(i=>{const x=center(i);routes+=line("allocation-block-"+i,`M${x} ${busY}V${stopY}`,c);packets+=packetPath(i,`M${origin} 214V242H${outer}V${busY}H${x}V${stopY}`)});
+ }
+ q+=routes;
+ for(let i=0;i<16;i++){
+  const owner=map.findIndex(m=>m.includes(i)),selected=targets.includes(i),x=cellX+i%8*(cw+gap),y=i<8?338:436;
+  q+=`<g data-block="${i}" data-value="${i}" data-updated="${selected}" data-file-owner="${owner}">`+C(x,y,cw,52,String(i),owner>=0?cs[owner]:gray,selected)+"</g>";
+ }
+ q+=packets;break}
 case "stack":
  q=B(28,154,260,116,"PostgreSQL","Order #1042",blue,"database")+B(368,154,260,116,"ext4","File offsets",gold,"folder")+disk(710,43,460,414,Array.from({length:8},(_,i)=>String(i)),4,i=>i===3,"/dev/sdb",()=>blue)+line("file-io","M288 212H362",blue,true)+line("block-io","M628 212H704",blue,true)+T(325,142,"File I/O",20,blue,650)+T(669,142,"Block I/O",20,blue,650);break;
 case "remote":

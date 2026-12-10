@@ -4,6 +4,7 @@ if(params.has("profile")&&!profile||!selected.length){location.replace("../../bu
 document.documentElement.dataset.theme=StorageTheme.read();
 const el=(tag,cls="",value="")=>{const e=document.createElement(tag);e.className=cls;if(value)e.textContent=value;return e};
 const beats={
+ allocation:[{title:"report.pdf maps to blocks 1, 2 and 9",actions:[["fileSelect","0"]]},{title:"photo.jpg maps to blocks 4, 5 and 6",actions:[["fileSelect","1"]]},{title:"database.db maps to blocks 11, 12, 14 and 15",actions:[["fileSelect","2"]]}],
  rw:[{title:"The OS reads block 3",actions:[["block","read"]]},{title:"A write changes only the addressed block",actions:[["block","write"]]},{title:"Read the updated block",actions:[["block","write"],["block","read"]]}],
  conflict:[{title:"Both computers see the same free block",actions:[]},{title:"Computer 1 allocates block 3",actions:[["conflict","advance"]]},{title:"Computer 2 can overwrite the same block",actions:[["conflict","advance"],["conflict","advance"]]}],
  shared:[{title:"Both clients access the same file",actions:[]},{title:"Computer 1 writes Paid to the shared file",actions:[["access","write0"]]},{title:"Computer 2 reads the updated file",actions:[["access","write0"],["access","read1"]]}],
