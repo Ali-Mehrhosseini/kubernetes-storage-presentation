@@ -56,7 +56,7 @@ function create(host,id){
   files.forEach((f,i)=>{
    const mapped=p>=i+3,active=p===i+3,card=get('[data-fn-file="'+i+'"]'),map=get('[data-fn-map="'+i+'"]'),route=get('[data-fn-route="'+i+'"]');
    card.dataset.active=String(active);card.dataset.dim=String(p>=3&&p<5&&!active);map.dataset.mapped=String(mapped);map.dataset.active=String(active);route.dataset.mapped=String(mapped);route.dataset.active=String(active);
-   map.querySelector(".fn-map-target").textContent=mapped?"→ ["+f.blocks.join(", ")+"]":"Not traced yet";
+   map.querySelector(".fn-map-path").textContent=p>=2?"/Documents/"+f.name:"Directory entry "+(i+1);map.querySelector(".fn-map-target").textContent=mapped?"→ ["+f.blocks.join(", ")+"]":"Not traced yet";
   });
   all("[data-fn-block]").forEach((cell,n)=>{
    const owner=files.findIndex((f,i)=>p>=i+3&&f.blocks.includes(n));cell.dataset.fnOwner=String(owner);
