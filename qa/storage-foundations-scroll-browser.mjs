@@ -1,0 +1,36 @@
+/* Browser regression for non-destructive presentation profiles. */
+import {chromium} from "playwright";
+import {createServer} from "node:http";
+import {readFile,mkdir} from "node:fs/promises";
+import {resolve,extname,sep} from "node:path";
+import assert from "node:assert/strict";
+const root=resolve("."),out=resolve("visual-qa/storage-types");
+await mkdir(out,{recursive:true});
+const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"application/javascript; charset=utf-8",".svg":"image/svg+xml",".png":"image/png"};
+const server=createServer(async(req,res)=>{try{let p=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(p===root)p=resolve(root,"index.html");if(!p.startsWith(root+sep)){res.writeHead(403);res.end();return}const bytes=await readFile(p);res.writeHead(200,{"content-type":mime[extname(p)]||"application/octet-stream"});res.end(bytes)}catch{res.writeHead(404);res.end()}});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const origin="http://127.0.0.1:"+server.address().port;
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+const ctx=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:"reduce"});
+await ctx.route("https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/**",async route=>{const name=new URL(route.request().url()).pathname.split("/dist/").pop();await route.fulfill({path:resolve(root,"node_modules/reveal.js/dist",name),contentType:mime[extname(name)]||"application/octet-stream"})});
+const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(String(e)));
+const expectText=async(locator,text)=>{await locator.filter({hasText:text}).waitFor();assert.ok((await locator.textContent()).includes(text))};
+
+try{
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
+  await page.setViewportSize(viewport);await page.goto(origin+"/slides/storage/types-scroll.html");await page.waitForFunction(()=>document.body.dataset.ready==="true");
+  const count=await page.locator("section.fs-scene").count();assert.equal(count,42);assert.equal(await page.evaluate(()=>StorageFoundationsDeck.isScrollView()),true);
+  const current=()=>page.locator('section.fs-scene[data-active="true"]');
+  const go=async(n)=>{await page.evaluate(n=>{const v=StorageFoundationsDeck.getViewportElement(),count=document.querySelectorAll("section.fs-scene").length;v.scrollTop=(n+.5)/count*(v.scrollHeight-v.offsetHeight)},n);await page.waitForFunction(n=>document.body.dataset.current===String(n),n)};
+  const scenes=await page.locator("section.fs-scene").evaluateAll(els=>els.map(e=>({id:e.dataset.stage,beat:e.dataset.beat})));
+  for(let n=0;n<count;n++){await go(n);const s=current();assert.equal(await s.count(),1);await page.waitForTimeout(70);const model=scenes[n];if(model.id==="conflict"&&model.beat==="2")assert.match(await s.textContent(),/corrupted metadata/);if(model.id==="shared"&&model.beat==="2")assert.match(await s.textContent(),/Last read: Paid/);if(model.id==="api"&&model.beat==="2")assert.match(await s.textContent(),/Image received/);if(model.id==="update")assert.equal(await s.locator('[data-updated=true]').count(),model.beat==="2"?8:1);
+   const audit=await s.evaluate(e=>{const svg=e.querySelector("svg.diagram"),b=svg.viewBox.baseVal;return [...svg.querySelectorAll("text")].filter(t=>{const r=t.getBBox();return r.x<b.x-2||r.y<b.y-2||r.x+r.width>b.x+b.width+2||r.y+r.height>b.y+b.height+2}).map(t=>t.textContent)});assert.deepEqual(audit,[],JSON.stringify(model));
+   if(model.id==="stack"){const sample=()=>s.evaluate(e=>{const svg=e.querySelector("svg.diagram");return {t:svg.getCurrentTime(),p:[...svg.querySelectorAll(".connector-payload")].map(e=>{const m=e.getCTM();return [m.e,m.f]})}});const a=await sample();await page.waitForTimeout(270);const b=await sample();assert.ok(b.t>a.t&&JSON.stringify(a.p)!==JSON.stringify(b.p),"Packets move");}
+   await page.screenshot({path:resolve(out,viewport.width+"-scroll-"+model.id+"-"+model.beat+".png")});
+  }
+  await go(0);await page.locator("[data-next]").click();await page.waitForFunction(()=>document.body.dataset.current==="1");await page.locator("[data-prev]").click();await page.waitForFunction(()=>document.body.dataset.current==="0");
+  await go(8);await page.locator("[data-mode]").click();await page.waitForFunction(()=>document.body.dataset.view==="slide"&&document.body.dataset.current==="8");await page.locator("[data-mode]").click();await page.waitForFunction(()=>document.body.dataset.view==="scroll"&&document.body.dataset.current==="8");
+ }
+ await page.goto(origin+"/present.html?topic=storage-types");await page.frameLocator("#slide-frame").locator("body[data-ready=true]").waitFor();assert.deepEqual(errors,[]);console.log("STORAGE FOUNDATIONS SCROLL QA PASS");
+}finally{await browser.close();server.close()}

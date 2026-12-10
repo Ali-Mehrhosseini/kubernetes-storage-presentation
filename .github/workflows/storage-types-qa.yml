@@ -20,7 +20,9 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@5.1.0
           npx playwright install --with-deps chromium
       - name: Test storage types visual behavior
-        run: node qa/storage-types-browser.mjs
+        run: |
+          node qa/storage-types-browser.mjs
+          node qa/storage-foundations-scroll-browser.mjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:

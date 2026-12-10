@@ -34,12 +34,12 @@ const scenes=[
 ];
 const steps=scenes.map(s=>s[1]),ids=scenes.map(s=>s[0]);
 const T=(x,y,s,size=24,color=ink,weight=600,anchor="middle")=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${A.escape(String(s))}</text>`;
-const tint=c=>`color-mix(in srgb, ${c} 12%, var(--surface))`;
+const tint=c=>`color-mix(in srgb, ${c} ${c===gray?17:24}%, var(--surface))`;
 const R=(x,y,w,h,c=gray,f=tint(c),sw=2.2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`;
-const I=(k,x,y,z,c)=>window.StorageIcons(k,`x="${x}" y="${y}" width="${z}" height="${z}" style="color:${c}"`);
-const B=(x,y,w,h,name,sub="",c=blue,k="",active=false)=>R(x,y,w,h,active?green:c,tint(c),active?3:2.2)+A.labelBlock({x,y,w,h,padX:16,padY:6,gap:14,iconSize:40,icon:k?(ix,iy,z)=>I(k,ix,iy,z,c):undefined,rows:[{text:name,size:27,min:22,weight:700,color:ink},...(sub?[{text:sub,size:20,min:16,color:muted,weight:500}]:[])]});
-const C=(x,y,w,h,v,c=gray,active=false)=>R(x,y,w,h,c,active?tint(c):surface,active?3:1.6)+T(x+w/2,y+h*.63,v,Math.min(26,w*.35),ink,650);
-const line=(key,d,c=blue,motion=false,finite=false)=>{const id="foundation-"+key;let packets=motion?A.connector.packet(d,c,undefined,{scale:1.25,spacing:58}):"";if(finite)packets=packets.replaceAll('repeatCount="indefinite"','repeatCount="1"').replace(/begin="-([0-9.]+)s"/g,(_,n)=>'begin="'+(Number(n)*.35).toFixed(3)+'s"');return `<g data-flow-id="${key}"><defs>${A.connector.arrowMarker(id,c)}</defs><path d="${d}" fill="none" stroke="${c}" stroke-width="3" ${A.connector.wireAttrs(d)} marker-end="url(#${id})"/>${packets}</g>`};
+const I=(k,x,y,z,c)=>window.StorageIcons(k,`x="${x}" y="${y}" width="${z}" height="${z}" style="color:${c};width:${z}px;height:${z}px"`);
+const B=(x,y,w,h,name,sub="",c=blue,k="",active=false)=>R(x,y,w,h,active?green:c,tint(c),active?3.4:2.4)+A.labelBlock({x,y,w,h,padX:16,padY:6,gap:14,iconSize:40,icon:k?(ix,iy,z)=>I(k,ix,iy,z,c):undefined,rows:[{text:name,size:27,min:22,weight:700,color:ink},...(sub?[{text:sub,size:20,min:16,color:muted,weight:500}]:[])]});
+const C=(x,y,w,h,v,c=gray,active=false)=>R(x,y,w,h,c,active?c:c===gray?surface:tint(c),active?3:1.6)+T(x+w/2,y+h*.63,v,Math.min(26,w*.35),active?"#ffffff":ink,700);
+const line=(key,d,c=blue,motion=false,finite=false)=>{const id="foundation-"+key;let packets=motion?A.connector.packet(d,c,undefined,{scale:1.45,spacing:52}):"";if(finite)packets=packets.replaceAll('repeatCount="indefinite"','repeatCount="1"').replace(/begin="-([0-9.]+)s"/g,(_,n)=>'begin="'+(Number(n)*.35).toFixed(3)+'s"');return `<g data-flow-id="${key}"><defs>${A.connector.arrowMarker(id,c)}</defs><path d="${d}" fill="none" stroke="${c}" stroke-width="3.3" ${A.connector.wireAttrs(d)} marker-end="url(#${id})"/>${packets}</g>`};
 const svg=(id,q)=>A.render({sceneId:id,title:steps[ids.indexOf(id)]||id,viewBox:[0,0,1200,510],nodes:[],flows:[]}).replace("</svg>",q+"</svg>");
 const disk=(x,y,w,h,vals,cols,highlight=()=>false,label="Block device",colors=()=>gray)=>{let q=R(x,y,w,h,gray,tint(gray))+T(x+w/2,y+38,label,27,ink,700);let gap=10,cw=(w-36-(cols-1)*gap)/cols,rows=Math.ceil(vals.length/cols),ch=(h-62-(rows-1)*gap)/rows;vals.forEach((v,i)=>{let active=highlight(i),c=colors(i);q+=`<g data-block="${i}" data-value="${A.escape(v)}" data-updated="${active}">`+C(x+18+i%cols*(cw+gap),y+53+Math.floor(i/cols)*(ch+gap),cw,ch,v,c,active)+"</g>"});return q};
 const fileCard=(x,y,w,h,n,s,c=gold,active=false)=>B(x,y,w,h,n,s,c,"file",active);
@@ -53,15 +53,15 @@ function render(a){
 const id=ids[a.step];let q="",v=Array.from({length:8},(_,i)=>String.fromCharCode(65+i));
 switch(id){
 case "ssd":
- q=B(38,155,300,126,"1 TB SSD","Physical storage",gray,"hard-drive")+line("exposes","M338 218H420",blue)+disk(432,42,738,425,Array.from({length:24},(_,i)=>String(i)),8,()=>false,"Logical blocks",()=>blue)+T(188,325,"Logical addresses",24,blue,700);break;
+ q=R(35,100,340,300,"#475569","#26364a",2.5)+R(49,114,312,272,"#64748b","#182535",2)+T(205,163,"SOLID STATE DRIVE",21,"#a8c0dc",700)+T(205,220,"1 TB",52,"#fff",750)+T(205,257,"SSD",25,"#c9ddf8",700)+R(86,287,238,60,"#64748b","#334155",1.3)+T(205,324,"Physical storage",21,"#e6edf7",600)+[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+(111+i*24)+'" y="376" width="16" height="22" rx="2" fill="#d2a84a"/>').join("")+line("exposes","M375 245H442",blue)+disk(450,28,720,450,Array.from({length:24},(_,i)=>String(i)),8,()=>false,"Logical blocks",()=>blue);break;
 case "rw":{
  const read=a.blockOp==="read",write=a.blockOp==="write",active=read||write;
  q=B(330,18,540,95,"Operating system",read?"Received: "+(a.paid?"Paid":"Unpaid"):write?"Write completed":"Ready",blue,"cpu");
  if(active){q+=line("block-io",read?"M600 221V121":"M600 113V213",read?blue:green,true,true)+T(625,174,(read?"READ":"WRITE")+" block 3",24,read?blue:green,700,"start")}
  q+=disk(30,225,1140,242,v.map((x,i)=>i===3?(a.paid?"Paid":"Unpaid"):x),8,i=>active&&i===3,"Block device",i=>i===3&&active?(write?green:blue):gray);break}
 case "files":
- [["report.pdf","2 MB"],["photo.jpg","5 MB"],["database.db","500 MB"]].forEach((f,i)=>{q+=fileCard(80+i*380,100,280,142,f[0],f[1],[blue,green,purple][i])});
- q+=folder(425,310,350,125,"Documents");break;
+ q=R(55,30,1090,450,gray,surface)+R(55,30,1090,72,gray,tint(gray))+I("folder",83,47,37,gold)+T(140,76,"Documents",30,ink,700,"start");
+ [["report.pdf","2 MB","PDF"],["photo.jpg","5 MB","JPG"],["database.db","500 MB","DB"]].forEach((f,i)=>{let x=96+i*350,c=[blue,green,purple][i];q+=R(x,136,300,300,c,tint(c))+R(x+82,157,136,162,c,surface)+I(i===2?"database":i===1?"image":"file",x+115,177,70,c)+T(x+150,291,f[2],28,c,750)+T(x+150,364,f[0],26,ink,700)+T(x+150,401,f[1],21,muted,600)});break;
 case "allocation":{
  const map=[[1,2,9],[4,5,6],[11,12,14,15]],names=["report.pdf","photo.jpg","database.db"],cs=[blue,green,purple],j=a.fileSelect;
  names.forEach((n,i)=>q+=fileCard(24+i*398,12,356,80,n,"",cs[i],i===j));
@@ -82,16 +82,16 @@ case "conflict":
 case "server":
 case "nfs":{
  const n=id==="nfs";
- [0,1].forEach(i=>{let y=25+i*245;q+=R(20,y,376,216,gray,tint(gray))+T(208,y+35,"Computer "+(i+1),26,ink,700)+B(38,y+49,340,65,"Application","",blue,"box");if(n)q+=B(38,y+130,340,64,"NFS client","",purple);else q+=T(208,y+168,"Create "+(i?"photo.jpg":"invoice.pdf"),22,muted,650);q+=line("request-"+i,`M396 ${y+162}H${445+i*45}V${94+i*42}H548`,n?purple:blue);});
+ [0,1].forEach(i=>{let y=25+i*245;q+=R(20,y,376,216,gray,tint(gray))+T(208,y+35,"Computer "+(i+1),26,ink,700)+B(38,y+49,340,65,"Application","",blue,"box");if(n)q+=B(38,y+130,340,64,"NFS client","",purple);else q+=T(208,y+168,"Create "+(i?"photo.jpg":"invoice.pdf"),22,muted,650);q+=line("request-"+i,`M396 ${y+162}H${445+i*45}V${94+i*42}H548`,n?purple:blue,n);});
  q+=R(554,12,626,480,gray,tint(gray))+T(867,45,"Storage server",28,ink,700);
- q+=B(574,60,586,90,n?"NFS server":"File requests","",purple,"server")+line("server-fs","M867 150V185",purple)+B(574,191,586,85,"ext4 filesystem","/shared",gold,"folder")+line("server-disk","M867 276V311",blue)+disk(574,317,586,154,["0","1","2","3","4","5","6","7"],8,()=>false,"Backing block device",()=>blue);break}
+ q+=B(574,60,586,90,n?"NFS server":"File requests","",purple,"server")+line("server-fs","M867 150V185",purple,n)+B(574,191,586,85,"ext4 filesystem","/shared",gold,"folder")+line("server-disk","M867 276V311",blue,n)+disk(574,317,586,154,["0","1","2","3","4","5","6","7"],8,()=>false,"Backing block device",()=>blue);break}
 case "shared":{
  [0,1].forEach(i=>{let x=25+i*760;q+=B(x,12,390,118,"Computer "+(i+1),"/shared/orders.txt",blue,"box",a.access.endsWith(String(i)))+T(x+195,161,"Last read: "+a.received[i],24,muted,600);if(a.access.endsWith(String(i))){const start=x+195,end=i?760:440,down=`M${start} 175V208H${end}V260`,up=`M${end} 260V208H${start}V175`;q+=line("nfs-operation",a.access.startsWith("read")?up:down,purple,true,true)+T(start+(i?-20:20),196,a.access.startsWith("read")?"READ":"WRITE",20,purple,700,i?"end":"start")}});
  q+=R(250,267,700,221,gold,tint(gold))+T(600,303,"NFS server · /shared",28,ink,700)+folder(280,325,640,145,"")+fileCard(315,365,570,80,"orders.txt",a.content,a.content==="Paid"?green:gold,a.content==="Paid");break}
 case "ownership":
  [0,1].forEach(i=>{let x=24+i*598;q+=T(x+276,35,i?"NFS file storage":"Remote block storage",30,ink,700)+R(x,52,552,166,gray,tint(gray))+B(x+22,65,508,62,"Application","",blue,"box")+B(x+22,140,508,63,i?"NFS client":"ext4 filesystem","",i?purple:gold)+line("network-"+i,`M${x+276} 218V286`,i?purple:blue)+T(x+300,258,i?"File I/O":"Block I/O",22,i?purple:blue,700,"start")+R(x,292,552,198,gray,tint(gray));if(i)q+=B(x+22,307,508,57,"Server filesystem","",gold);q+=disk(x+22,i?375:322,508,i?101:154,["0","1","2","3","4","5"],6,()=>false,i?"Backing disk":"Remote block device",()=>blue)});break;
 case "k8s":
- [0,1,2].forEach(i=>{let x=24+i*398;q+=R(x,12,356,155,gray,tint(gray))+T(x+178,44,"Worker "+(i+1),26,ink,700)+B(x+16,57,324,88,"Pod "+(i+1),"/shared",blue,"box")+line("worker-"+i,`M${x+178} 167V210H${420+i*180}V270`,purple)});
+ [0,1,2].forEach(i=>{let x=24+i*398;q+=R(x,12,356,155,gray,tint(gray))+T(x+178,44,"Worker "+(i+1),26,ink,700)+B(x+16,57,324,88,"Pod "+(i+1),"/shared",blue,"box")+line("worker-"+i,`M${x+178} 167V${190+i*19}H${420+i*180}V270`,purple,true)});
  q+=R(180,276,840,214,gold,tint(gold))+T(600,311,"NFS server",29,ink,700)+folder(210,335,780,135,"")+["report.pdf","photo.jpg","data.csv"].map((n,i)=>fileCard(233+i*253,379,228,70,n,"",gold)).join("");break;
 case "growth":{
  const scale=a.scale,n=scale===100?10:scale===1000000?30:60,total=scale===100?"200 MB":scale===1000000?"2 TB":"200 TB";
@@ -116,8 +116,8 @@ case "api":{
  names.forEach((n,i)=>{q+=`<g data-object="${i}" data-present="${a.objects[i]}">`+R(50+i*380,294,340,165,i===j?green:gray,a.objects[i]?surface:tint(gray),i===j?3:1.5)+I("file",195+i*380,312,48,a.objects[i]?green:gray)+T(220+i*380,389,n,26,ink,700)+T(220+i*380,429,a.objects[i]?"Stored":"Not present",22,a.objects[i]?green:muted,650)+"</g>"});
  break}
 case "distributed":
- q=B(330,12,540,80,"Application","PUT object",blue,"globe")+line("put","M600 92V140",blue)+B(245,146,710,89,"Object storage service","Placement and protection",purple,"cloud");
- [0,1,2].forEach(i=>{const x=24+i*398;q+=line("placement-"+i,`M${420+i*180} 235V268H${x+178}V311`,green)+disk(x,318,356,172,["","","",""],4,j=>j===i,"Storage node "+(i+1),()=>green)});break;
+ q=B(330,12,540,80,"Application","PUT object",blue,"globe")+line("put","M600 92V140",blue,true)+B(245,146,710,89,"Object storage service","Placement and protection",purple,"cloud");
+ [0,1,2].forEach(i=>{const x=24+i*398;q+=line("placement-"+i,`M${420+i*180} 235V268H${x+178}V311`,green,true)+disk(x,318,356,172,["","","",""],4,j=>j===i,"Storage node "+(i+1),()=>green)});break;
 case "update":{
  let c={block:blue,file:gold,object:green}[a.mode],whole=a.mode==="object";
  const title={block:"Block device",file:"Named file",object:"Object"}[a.mode];
