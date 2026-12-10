@@ -29,7 +29,7 @@ try{
    assert.deepEqual(await values(),["Alex","Milan","Italy"]);assert.equal(await s.locator("[data-transfer-units]").getAttribute("data-transfer-units"),mode==="object"?"3":"1");
    assert.equal(await s.locator("[data-update-payload]").getAttribute("data-update-payload"),{block:"City: Turin",file:"Turin",object:"Name: Alex · City: Turin · Country: Italy"}[mode]);assert.match(await s.locator("svg.diagram").textContent(),{block:/Block device/,file:/Shared filesystem/,object:/Object storage bucket/}[mode]);
    await click("update","change");await phase("sending").waitFor({state:"attached"});assert.deepEqual(await values(),["Alex","Milan","Italy"]);
-   const packet=s.locator("[data-update-packet]");assert.equal(await packet.textContent(),{block:"Block 1",file:"Turin",object:"Full record"}[mode]);
+   const packet=s.locator("[data-update-packet]");assert.equal(await packet.getAttribute("data-payload"),{block:"City: Turin",file:"Turin",object:"Name: Alex · City: Turin · Country: Italy"}[mode]);assert.match(await packet.textContent(),/Turin/);
    const sample=()=>packet.evaluate(e=>{const m=e.getCTM();return [m.e,m.f]});const a=await sample();await page.waitForTimeout(280);assert.notDeepEqual(await sample(),a);
    await phase("done").waitFor({state:"attached",timeout:4000});assert.deepEqual(await values(),["Alex","Turin","Italy"]);assert.equal(await s.locator('[data-changed="true"]').count(),1);assert.equal(await s.locator('[data-updated="true"]').count(),mode==="object"?3:1);
    await page.screenshot({path:resolve(out,viewport.width+"-address-"+mode+".png")});await click("update","reset");assert.deepEqual(await values(),["Alex","Milan","Italy"]);
