@@ -21,6 +21,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test storage types visual behavior
         run: |
+          node qa/storage-placement-browser.mjs
           node qa/storage-update-browser.mjs
           node qa/storage-focus-scroll-browser.mjs
           node qa/storage-types-browser.mjs

@@ -28,13 +28,13 @@ try{
    await click("mode",mode);assert.equal(await s.locator("[data-update-mode]").getAttribute("data-update-mode"),mode);
    assert.deepEqual(await values(),["Sun","Dog","Fox"]);assert.equal(await s.locator("[data-transfer-units]").getAttribute("data-transfer-units"),mode==="object"?"3":"1");
    assert.match(await s.locator("svg.diagram").textContent(),{block:/Block device/,file:/Shared filesystem/,object:/Object storage bucket/}[mode]);
-   await click("update","change");await phase("sending").waitFor();assert.deepEqual(await values(),["Sun","Dog","Fox"]);
+   await click("update","change");await phase("sending").waitFor({state:"attached"});assert.deepEqual(await values(),["Sun","Dog","Fox"]);
    const packet=s.locator("[data-update-packet]");assert.equal(await packet.textContent(),mode==="object"?"Sun Cat Fox":"Cat");
    const sample=()=>packet.evaluate(e=>{const m=e.getCTM();return [m.e,m.f]});const a=await sample();await page.waitForTimeout(280);assert.notDeepEqual(await sample(),a);
-   await phase("done").waitFor({timeout:4000});assert.deepEqual(await values(),["Sun","Cat","Fox"]);assert.equal(await s.locator('[data-changed="true"]').count(),1);assert.equal(await s.locator('[data-updated="true"]').count(),mode==="object"?3:1);
+   await phase("done").waitFor({state:"attached",timeout:4000});assert.deepEqual(await values(),["Sun","Cat","Fox"]);assert.equal(await s.locator('[data-changed="true"]').count(),1);assert.equal(await s.locator('[data-updated="true"]').count(),mode==="object"?3:1);
    await page.screenshot({path:resolve(out,viewport.width+"-dog-cat-"+mode+".png")});await click("update","reset");assert.deepEqual(await values(),["Sun","Dog","Fox"]);
   }
-  await click("mode","object");await click("update","change");await phase("sending").waitFor();await click("mode","file");await page.waitForTimeout(1500);assert.deepEqual(await values(),["Sun","Dog","Fox"]);assert.equal(await phase("idle").count(),1);
+  await click("mode","object");await click("update","change");await phase("sending").waitFor({state:"attached"});await click("mode","file");await page.waitForTimeout(1500);assert.deepEqual(await values(),["Sun","Dog","Fox"]);assert.equal(await phase("idle").count(),1);
 
  }
  assert.deepEqual(errors,[]);console.log("UPDATE COMPARISON QA PASS");
