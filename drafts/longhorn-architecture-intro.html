@@ -715,7 +715,7 @@
 
 
 /* Three-worker order journey: application request, block write, stored bytes and acknowledgement. */
-#lh-lesson-19{--io-period:12s;font-variant-numeric:tabular-nums}
+#lh-lesson-19{--io-period:14s;font-variant-numeric:tabular-nums}
 #lh-lesson-19[data-state="0"]{--io-period:5s}
 #lh-lesson-19 .wide-page{position:relative}
 #lh-lesson-19 .wide-stage{overflow:hidden}
@@ -738,7 +738,7 @@
 #lh-lesson-19[data-state="0"] .io7-state-0,#lh-lesson-19[data-state="1"] .io7-state-1,#lh-lesson-19[data-state="2"] .io7-state-2{display:inline!important}
 #lh-lesson-19 .io7-confirm{display:none;color:#047857;font-size:14px;font-weight:750;margin-left:auto;white-space:nowrap}
 #lh-lesson-19[data-state="1"] .io7-write-confirm,#lh-lesson-19[data-state="2"] .io7-read-confirm{display:block;animation:io7-confirm var(--io-period) linear infinite}
-@keyframes io7-confirm{0%,93%{opacity:0}95%,99%{opacity:1}100%{opacity:0}}
+@keyframes io7-confirm{0%,85%{opacity:0}87%,99%{opacity:1}100%{opacity:0}}
 #lh-lesson-19 .io7-wires{position:absolute;inset:0;width:1168px;height:438px;overflow:hidden;pointer-events:none;z-index:2}
 #lh-lesson-19 .io7-wires path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #lh-lesson-19 .io7-rail{stroke:#94a3b8;stroke-width:1.6}
@@ -765,10 +765,10 @@
 @keyframes io7-ack{0%,64%{opacity:0;stroke-dashoffset:11}65%{opacity:1;stroke-dashoffset:8}75%{opacity:1;stroke-dashoffset:-98}76%,100%{opacity:0;stroke-dashoffset:-103}}
 #lh-lesson-19[data-state="1"] .io7-write-back-app{opacity:1}
 #lh-lesson-19[data-state="1"] .io7-write-back-app path{animation:io7-write-back-app var(--io-period) linear infinite}
-@keyframes io7-write-back-app{0%,76%{opacity:0;stroke-dashoffset:11}77%{opacity:1;stroke-dashoffset:8}83%{opacity:1;stroke-dashoffset:-98}84%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes io7-write-back-app{0%,76%{opacity:0;stroke-dashoffset:11}77%{opacity:1;stroke-dashoffset:8}80%{opacity:1;stroke-dashoffset:-98}81%,100%{opacity:0;stroke-dashoffset:-103}}
 #lh-lesson-19[data-state="1"] .io7-write-back-client{opacity:1}
 #lh-lesson-19[data-state="1"] .io7-write-back-client path{animation:io7-write-back-client var(--io-period) linear infinite}
-@keyframes io7-write-back-client{0%,84%{opacity:0;stroke-dashoffset:11}85%{opacity:1;stroke-dashoffset:8}93%{opacity:1;stroke-dashoffset:-98}94%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes io7-write-back-client{0%,81%{opacity:0;stroke-dashoffset:11}82%{opacity:1;stroke-dashoffset:8}85%{opacity:1;stroke-dashoffset:-98}86%,100%{opacity:0;stroke-dashoffset:-103}}
 #lh-lesson-19[data-state="2"] .io7-read-client{opacity:1}
 #lh-lesson-19[data-state="2"] .io7-read-client path{animation:io7-read-client var(--io-period) linear infinite}
 @keyframes io7-read-client{0%,0%{opacity:0;stroke-dashoffset:11}1%{opacity:1;stroke-dashoffset:8}12%{opacity:1;stroke-dashoffset:-98}13%,100%{opacity:0;stroke-dashoffset:-103}}
@@ -783,10 +783,10 @@
 @keyframes io7-read-response{0%,52%{opacity:0;stroke-dashoffset:11}53%{opacity:1;stroke-dashoffset:8}72%{opacity:1;stroke-dashoffset:-98}73%,100%{opacity:0;stroke-dashoffset:-103}}
 #lh-lesson-19[data-state="2"] .io7-read-back-app{opacity:1}
 #lh-lesson-19[data-state="2"] .io7-read-back-app path{animation:io7-read-back-app var(--io-period) linear infinite}
-@keyframes io7-read-back-app{0%,74%{opacity:0;stroke-dashoffset:11}75%{opacity:1;stroke-dashoffset:8}83%{opacity:1;stroke-dashoffset:-98}84%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes io7-read-back-app{0%,74%{opacity:0;stroke-dashoffset:11}75%{opacity:1;stroke-dashoffset:8}79%{opacity:1;stroke-dashoffset:-98}80%,100%{opacity:0;stroke-dashoffset:-103}}
 #lh-lesson-19[data-state="2"] .io7-read-back-client{opacity:1}
 #lh-lesson-19[data-state="2"] .io7-read-back-client path{animation:io7-read-back-client var(--io-period) linear infinite}
-@keyframes io7-read-back-client{0%,84%{opacity:0;stroke-dashoffset:11}85%{opacity:1;stroke-dashoffset:8}93%{opacity:1;stroke-dashoffset:-98}94%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes io7-read-back-client{0%,80%{opacity:0;stroke-dashoffset:11}81%{opacity:1;stroke-dashoffset:8}85%{opacity:1;stroke-dashoffset:-98}86%,100%{opacity:0;stroke-dashoffset:-103}}
 #lh-lesson-19 .io7-label{font-size:13px;font-weight:700;line-height:18px;color:#2563eb;white-space:nowrap;pointer-events:none}
 #lh-lesson-19 .io7-network-label{text-align:center;color:#475569}
 #lh-lesson-19 .io7-local-label,#lh-lesson-19 .io7-remote-label{color:#047857}
@@ -799,8 +799,8 @@
 #lh-lesson-19 .io7-disk-name{font-weight:650;color:#475569}
 #lh-lesson-19 .io7-empty{color:#64748b;font-size:12px}
 #lh-lesson-19 .io7-stored{display:none;color:#047857;font-weight:750;white-space:nowrap}
-#lh-lesson-19[data-state="1"] .io7-stored{display:block;animation:io7-store .35s ease 7s both}
-#lh-lesson-19[data-state="1"] .io7-empty{animation:io7-empty .1s linear 7s both}
+#lh-lesson-19[data-state="1"] .io7-stored{display:block;animation:io7-store .35s ease 8.12s both}
+#lh-lesson-19[data-state="1"] .io7-empty{animation:io7-empty .1s linear 8.12s both}
 #lh-lesson-19[data-state="2"] .io7-stored{display:block}
 #lh-lesson-19[data-state="2"] .io7-empty{display:none}
 #lh-lesson-19[data-state="1"] .io7-disk-slot{animation:io7-disk-write var(--io-period) ease infinite}
@@ -816,6 +816,11 @@
 #lh-lesson-19 .wide-controls{position:absolute;bottom:18px;right:32px;z-index:8}
 @media(prefers-reduced-motion:reduce){#lh-lesson-19[data-state="1"] .io7-stored{opacity:1}#lh-lesson-19[data-state="1"] .io7-empty{display:none}#lh-lesson-19 .io7-confirm{opacity:1}}
 
+
+#lh-lesson-19[data-state="1"] .io7-mysql{animation:io7-db-write var(--io-period) ease infinite}
+#lh-lesson-19[data-state="1"] .io7-engine{animation:io7-engine-write var(--io-period) ease infinite}
+@keyframes io7-db-write{0%,11%,100%{box-shadow:0 3px 14px #0f172a0b}13%,17%{box-shadow:0 0 0 3px #93c5fd}}
+@keyframes io7-engine-write{0%,26%,100%{box-shadow:0 3px 14px #0f172a0b}28%,33%{box-shadow:0 0 0 3px #fed7aa}}
 /* Instance Manager across the same four-worker V1 cluster. */
 #lh-lesson-20{--im-period:7s;font-variant-numeric:tabular-nums}
 #lh-lesson-20 .wide-page{position:relative}
@@ -1031,7 +1036,7 @@ function stopStory(){
 function toggleStory(s){
  if(storySlide===s){stopStory();return}
  stopStory();storySlide=s;const button=query(s,'.wide-auto');button.textContent='Auto-Loop Story: On';button.setAttribute('aria-pressed','true');
- const dwell=s.dataset.cameraSlide==='lesson-19'?[5500,12500,12500]:s.dataset.cameraSlide==='lesson-20'?Array(4).fill(7600):s.dataset.cameraSlide==='lesson-6'?[5000,10000,10000,10000,13000]:s.dataset.cameraSlide==='lesson-4'?[4500,7600,7600,8600,5500]:s.dataset.cameraSlide.startsWith('lesson-')?Array(finalStep(s)+1).fill(6000):[4000,12500,4000,4000,11500];
+ const dwell=s.dataset.cameraSlide==='lesson-19'?[5500,14500,14500]:s.dataset.cameraSlide==='lesson-20'?Array(4).fill(7600):s.dataset.cameraSlide==='lesson-6'?[5000,10000,10000,10000,13000]:s.dataset.cameraSlide==='lesson-4'?[4500,7600,7600,8600,5500]:s.dataset.cameraSlide.startsWith('lesson-')?Array(finalStep(s)+1).fill(6000):[4000,12500,4000,4000,11500];
  const schedule=()=>{
   if(storySlide!==s)return;
   storyTimer=setTimeout(()=>{
