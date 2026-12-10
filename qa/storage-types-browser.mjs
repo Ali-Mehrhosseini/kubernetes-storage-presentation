@@ -28,7 +28,20 @@ try{
  for(let i=0;i<ids.length;i++){
   await expectText(page.locator(".counter"),"Step "+(i+1)+" of "+ids.length);
   const scene=ids[i],s=page.locator(".labdiagram svg.diagram");
-  await page.evaluate(async()=>{await document.fonts.ready;StorageArchitecture.layoutLabels(document.querySelector(".labdiagram svg.diagram"))});
+  if(scene==="files"){
+   const camera=page.getByRole("group",{name:"Interactive filesystem camera"});
+   const shots=camera.getByRole("group",{name:"Camera states"}).getByRole("button");
+   await camera.waitFor({state:"visible"});
+   assert.equal(await shots.count(),7);
+   for(let shot=0;shot<7;shot++){
+    assert.equal(await shots.nth(shot).getAttribute("aria-current"),"step");
+    await page.screenshot({path:resolve(out,viewport.width+"-files-camera-"+shot+".png")});
+    await page.getByRole("button",{name:"Next step",exact:true}).click();
+   }
+   continue;
+  }
+  await s.waitFor({state:"visible"});
+  await s.evaluate(async svg=>{await document.fonts.ready;StorageArchitecture.layoutLabels(svg)});
   if(scene==="server"){await click("serverFlow","replay");assert.deepEqual(await s.locator("[data-server-block]").evaluateAll(els=>els.map(e=>Number(e.dataset.owner))),[-1,-1,-1,0,-1,1,-1,-1]);await click("serverFlow","reset");assert.equal(await s.locator('[data-server-block][data-owner="-1"]').count(),8)}
   if(scene==="rw"){await click("block","write1");await click("block","write3");await click("block","read1");assert.match(await s.textContent(),/Received: Dog/);await click("block","read3");assert.match(await s.textContent(),/Received: Cat/);await click("block","reset");assert.equal(await s.locator('[data-block][data-value="—"]').count(),4)}
   if(scene==="allocation"){await click("fileSelect",2);assert.match(await s.textContent(),/11, 12, 14, 15/)}
