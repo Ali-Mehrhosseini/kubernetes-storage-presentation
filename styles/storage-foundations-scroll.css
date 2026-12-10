@@ -9,3 +9,20 @@
 .fs-scene .fs-actions button{padding:7px 13px;font-size:17px}
 [data-theme=dark] .fs-cue strong{color:color-mix(in srgb,var(--accent) 56%,white)}
 @media(prefers-reduced-motion:reduce){.fs-cue{opacity:1!important;transform:none!important}}
+
+/* Native sticky fragment section with continuously scrubbed camera, no duplicate slides. */
+.fs-scene[data-focus-story=true] .fs-scene-inner{grid-template-rows:auto auto minmax(0,1fr);gap:18px}
+.fs-focus-marker{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.fs-focus-host{display:grid!important;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:32px;align-items:center!important;overflow:hidden!important;min-height:0}
+.fs-focus-host .focus-visual{min-width:0;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fs-focus-host .focus-world{width:100%;height:100%;display:block;overflow:hidden;font-family:var(--font)}
+.fs-focus-host .focus-narrative{min-width:0;align-self:center;text-align:left;--focus-color:#b7791f;padding:12px 0 12px 24px;border-left:3px solid var(--focus-color);will-change:opacity,transform}
+.focus-stage{font:750 16px/1.2 var(--font);letter-spacing:.08em;color:var(--focus-color)}
+.fs-focus-host .focus-narrative h3{margin:18px 0 20px!important;font:750 43px/1.05 var(--font)!important;letter-spacing:-.04em;color:var(--ink)!important}
+.focus-terms{display:flex;gap:8px;flex-direction:column;margin-bottom:20px}
+.focus-terms span{font:650 24px/1.25 var(--font);color:var(--focus-color)}
+.focus-code{display:block;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;font:600 19px/1.4 ui-monospace,monospace!important;background:color-mix(in srgb,var(--focus-color) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--focus-color) 45%,var(--border));padding:12px;border-radius:8px;color:var(--ink)}
+.focus-code[hidden]{display:none}
+.fs-focus-host .focus-narrative p{margin:17px 0 0;font:500 21px/1.35 var(--font);color:var(--muted)}
+.focus-progress{display:flex;gap:8px;margin-top:24px}.focus-progress i{width:24px;height:4px;border-radius:4px;background:var(--border)}.focus-progress i.active{background:var(--focus-color)}
+.fs-scene[data-focus-story=true] .fs-cues[hidden],.fs-scene[data-focus-story=true] .fs-actions[hidden]{display:none!important}

@@ -1,0 +1,47 @@
+(function focusStory(window){
+"use strict";
+const frames=[
+{box:[0,28,630,550],color:"#b7791f",tag:"01 · FILE STORAGE",title:"Read a named file",terms:["Mounted directory","File path","NFS"],code:"/shared/products/shirt.jpg",sub:"The application opens a file in a shared filesystem."},
+{box:[25,245,565,290],color:"#b7791f",tag:"02 · THE PATH",title:"Follow the path",terms:["/shared","products","shirt.jpg"],code:"/shared/products/shirt.jpg",sub:"Directories locate the named file."},
+{box:[575,28,630,550],color:"#16804a",tag:"03 · OBJECT STORAGE",title:"Request an object",terms:["HTTP API","GET","Bucket"],code:"GET /products/shirt.jpg",sub:"No native filesystem mount is required."},
+{box:[615,245,565,290],color:"#16804a",tag:"04 · THE KEY",title:"Identify the object",terms:["Bucket","Object key","Data"],code:"products/shirt.jpg",sub:"The slash is part of the full key in a conventional S3 bucket."},
+{box:[0,0,1200,610],color:"#326ce5",tag:"05 · COMPARE",title:"Same image. Different access.",terms:["File path","Object key","Access interface"],code:"",sub:"File storage follows a path; object storage requests a key."}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rect=(x,y,w,h,stroke,fill,r=12)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+const t=(x,y,s,size=24,color="var(--ink)",weight=650,anchor="middle")=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}" font-weight="${weight}">${esc(s)}</text>`;
+const folder=(x,y,c)=>`<path d="M${x} ${y+12}V${y}h34l13 12h62v65h-109z" fill="#f3d9a1" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const shirt=(x,y,z)=>`<svg x="${x}" y="${y}" width="${z}" height="${z}" viewBox="0 0 64 64"><path d="M21 7L7 15L2 30L15 36L20 27V59H44V27L49 36L62 30L57 15L43 7Q32 24 21 7Z" fill="#60a5fa" stroke="#326ce5" stroke-width="1.5"/></svg>`;
+function create(host,id){
+ const g="#16804a",o="#b7791f",b="#326ce5",sf="var(--surface)",ink="var(--ink)";
+ const wire=(d,c,k)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${id}-${k})"/>`;
+ const marker=(c,k)=>`<marker id="${id}-${k}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10Z" fill="${c}"/></marker>`;
+ const pulse=(d,c)=>`<g class="focus-packet"><circle r="8" fill="#fff" stroke="${c}" stroke-width="3"/><circle r="3" fill="${c}"/><animateMotion path="${d}" dur="1.8s" repeatCount="indefinite" calcMode="linear"/></g>`;
+ const panel=(x,c,title)=>rect(x,56,560,510,c,`color-mix(in srgb,${c} 9%,var(--surface))`,22)+t(x+280,94,title,30,c,750);
+ const app=(x)=>rect(x+72,115,416,75,b,"#dbe7fb")+t(x+280,146,"Online shop",26,"#173b92",750)+t(x+280,172,"Customer requests shirt.jpg",18,"#334155",550);
+ let file=panel(20,o,"File storage")+app(20)+wire("M300 190V242",o,"file")+t(325,223,"NFS",21,o,700,"start")+pulse("M300 192V238",o);
+ file+=rect(40,249,520,289,o,sf)+t(300,280,"Shared filesystem",26,o,750);
+ file+=folder(67,308,o)+folder(245,308,o)+shirt(447,302,78)+wire("M184 345H236",o,"file")+wire("M362 345H438",o,"file")+t(121,405,"/shared",22,ink,700)+t(299,405,"products",22,ink,700)+t(486,405,"shirt.jpg",22,ink,700);
+ file+=rect(57,439,486,74,o,"#fff4dc",9)+t(300,465,"File path",18,"#92400e",650)+t(300,494,"/shared/products/shirt.jpg",23,"#78350f",750);
+ let object=panel(620,g,"Object storage")+app(620)+wire("M900 190V242",g,"object")+t(925,223,"HTTP API",21,g,700,"start")+pulse("M900 192V238",g);
+ object+=rect(640,249,520,289,g,sf)+t(900,280,"Bucket: shop-storage",26,g,750);
+ object+=rect(664,302,152,119,g,"#e2f5e9",9)+shirt(706,310,68)+t(740,402,"Data",20,"#166534",700);
+ object+=rect(833,302,303,119,g,"#e2f5e9",9)+t(852,332,"Metadata",21,"#166534",750,"start")+t(852,365,"Content-Type: image/jpeg",18,"#334155",550,"start")+t(852,395,"Size: 2 MB",18,"#334155",550,"start");
+ object+=rect(657,439,486,74,g,"#e2f5e9",9)+t(900,465,"Object key",18,"#166534",650)+t(900,494,"products/shirt.jpg",24,"#166534",750);
+ host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="File and object access comparison"><defs>${marker(o,"file")}${marker(g,"object")}</defs><g data-focus-file>${file}</g><g data-focus-object>${object}</g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
+ const svg=host.querySelector("svg"),note=host.querySelector("aside");let last=-1;
+ const clamp=v=>Math.max(0,Math.min(1,v));
+ function setProgress(p,{reduced=false}={}){
+  p=clamp(Number(p)||0);const raw=p*(frames.length-1),lo=Math.floor(raw),hi=Math.min(lo+1,frames.length-1),local=raw-lo,phase=Math.min(frames.length-1,Math.round(raw)),f=frames[phase],ease=local*local*(3-2*local);
+  const a=frames[lo].box,z=frames[hi].box,box=reduced?f.box:a.map((x,i)=>x+(z[i]-x)*ease);
+  svg.setAttribute("viewBox",box.map(n=>n.toFixed(3)).join(" "));host.dataset.focusProgress=p.toFixed(4);host.dataset.focusPhase=String(phase);
+  if(last!==phase){last=phase;note.style.setProperty("--focus-color",f.color);note.querySelector(".focus-stage").textContent=f.tag;note.querySelector("h3").textContent=f.title;const terms=note.querySelector(".focus-terms");terms.replaceChildren(...f.terms.map(term=>{const el=document.createElement("span");el.textContent=term;return el}));const code=note.querySelector("code");code.textContent=f.code;code.hidden=!f.code;note.querySelector("p").textContent=f.sub;note.querySelectorAll("i").forEach((e,i)=>e.classList.toggle("active",i===phase));}
+  const opacity=reduced?1:clamp(Math.abs(local-.5)*5);
+  note.style.opacity=String(opacity);note.style.transform=reduced?"none":`translateY(${(1-opacity)*(local<.5?-9:9)}px)`;
+  // Scrub request packets as well; no independent time-based animation in this story.
+  svg.querySelectorAll(".focus-packet animateMotion").forEach(m=>m.setAttribute("repeatCount","1"));svg.pauseAnimations?.();svg.setCurrentTime?.(reduced?0.9:(p*7.2)%1.8);
+ }
+ setProgress(0);return {setProgress,count:frames.length,svg,frames};
+}
+window.StorageFocusStory={create,count:frames.length};
+})(window);
