@@ -213,7 +213,7 @@ Reveal.on('fragmenthidden',syncFragment);
 document.addEventListener('click',e=>{
   const button=e.target.closest?.('#lh-replay');
   if(!button||!isIntro()||button.disabled||currentStep()!==4)return;
-  e.stopPropagation();
+  e.stopPropagation();button.blur();
   cancel();lastStep=4;playing=true;set(5);
   const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?300:1500;
   const stillHere=()=>isIntro()&&playing&&currentStep()===4;
@@ -227,12 +227,13 @@ document.addEventListener('click',e=>{
 // slide mode, but preserve native browser scrolling in Scroll View.
 let lastWheelAt=-Infinity,lastGestureAt=-Infinity,gestureDirection=0;
 document.addEventListener('wheel',e=>{
-  if(!Reveal.isReady()||e.ctrlKey||e.metaKey||!e.target.closest?.('.reveal'))return;
-  if(Reveal.isScrollView()){
+  if(!Reveal.isReady())return;
+  if(Reveal.isScrollView()||e.ctrlKey||e.metaKey){
     e.stopPropagation();
-    return; // do not preventDefault: native Scroll View handles the scroll
+    return; // native scrolling / browser zoom, without Reveal's wheel listener
   }
-  if(Reveal.isOverview()||e.target.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+  if(e.target.closest?.('input,textarea,select,[contenteditable="true"]')){e.stopPropagation();return;}
+  if(Reveal.isOverview())return;
   e.preventDefault();e.stopImmediatePropagation();
   const delta=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
   if(!delta)return;
