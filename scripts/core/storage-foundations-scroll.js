@@ -15,13 +15,13 @@ function drawCues(rec,reveal=false){
  const values=lesson.speakingCues(rec.state),key=JSON.stringify(values);if(rec.cueKey===key&&!reveal)return;rec.cueKey=key;rec.cues.replaceChildren(...values.map((term,i)=>{const item=el("div","fs-cue");item.dataset.cue=String(i);item.append(el("strong","",term));return item}));if(reveal&&motion()&&active===rec)rec.cues.querySelectorAll(".fs-cue").forEach((item,i)=>{const a=item.animate([{opacity:0,transform:"translateY(9px)"},{opacity:1,transform:"translateY(0)"}],{duration:380,delay:150+i*220,easing:"cubic-bezier(.2,.8,.2,1)",fill:"both"});a.onfinish=()=>a.cancel()});
 }
 function draw(rec,animate=false){if(StorageFocusStory.has(rec.s.dataset.stage)){if(!rec.story){rec.diagram.replaceChildren();rec.story=StorageFocusStory.create(rec.diagram,"focus-"+rec.index,rec.s.dataset.stage);rec.diagram.classList.add("fs-focus-host");rec.s.dataset.focusStory="true";rec.cues.hidden=true;rec.actions.hidden=true;}return}drawCues(rec,false);rec.diagram.innerHTML=uniqueSvg(lesson.render(rec.state),"fs"+rec.index+"-");rec.actions.innerHTML=lesson.controls(rec.state);const svg=rec.diagram.querySelector("svg.diagram");if(svg){svg.pauseAnimations?.();A.layoutLabels(svg);if(active===rec&&motion()){svg.setCurrentTime?.(0);svg.unpauseAnimations?.()}if(animate&&motion()){const groups=[...svg.querySelectorAll("[data-updated=true],[data-present=true]")];groups.forEach((g,i)=>g.animate([{opacity:.32},{opacity:1}],{duration:420,delay:Math.min(i*45,260),easing:"ease-out"}))}}}
-function stopBlock(rec,finish=false){clearTimeout(rec.blockTimer);rec.blockTimer=null;rec.blockToken=(rec.blockToken||0)+1;if(finish&&rec.state.blockPhase!=="done"){if(rec.state.blockOp==="write")rec.state.blockValue=78;rec.state.blockPhase="done";draw(rec,false)}}
+function stopBlock(rec,finish=false){clearTimeout(rec.blockTimer);rec.blockTimer=null;rec.blockToken=(rec.blockToken||0)+1;if(finish&&rec.state.blockPhase!=="done"){lesson.onAction(rec.state,"block","stop");draw(rec,false)}}
 function blockOperation(rec,op){
- stopBlock(rec);if(op==="reset"||op==="stop"){lesson.onAction(rec.state,"block",op);draw(rec,true);return}
- const a=rec.state;if(!motion()){lesson.onAction(a,"block",op);draw(rec,true);return}
- const token=rec.blockToken;a.blockOp=op;a.blockPhase="request";draw(rec,false);
- const advance=()=>{if(rec.blockToken!==token)return;if(a.blockPhase==="request"){if(op==="write")a.blockValue=78;a.blockPhase="response";draw(rec,false);rec.blockTimer=setTimeout(advance,930)}else{a.blockPhase="done";rec.blockTimer=null;draw(rec,true)}};
- rec.blockTimer=setTimeout(advance,930);
+ stopBlock(rec);
+ if(op==="reset"||op==="stop"||!motion()){lesson.onAction(rec.state,"block",op);draw(rec,true);return}
+ const a=rec.state,token=rec.blockToken;lesson.onAction(a,"block",op,true);draw(rec,false);
+ const advance=()=>{if(rec.blockToken!==token)return;if(a.blockPhase==="request"){lesson.onAction(a,"block",op);a.blockPhase="response";draw(rec,false);rec.blockTimer=setTimeout(advance,1200)}else{a.blockPhase="done";rec.blockTimer=null;draw(rec,true)}};
+ rec.blockTimer=setTimeout(advance,1200);
 }
 function stopServer(rec){clearTimeout(rec.serverTimer);rec.serverTimer=null;rec.serverToken=(rec.serverToken||0)+1}
 function serverOperation(rec,op){

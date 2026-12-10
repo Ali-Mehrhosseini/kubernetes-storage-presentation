@@ -30,7 +30,7 @@ try{
   const scene=ids[i],s=page.locator(".labdiagram svg.diagram");
   await page.evaluate(async()=>{await document.fonts.ready;StorageArchitecture.layoutLabels(document.querySelector(".labdiagram svg.diagram"))});
   if(scene==="server"){await click("serverFlow","replay");assert.deepEqual(await s.locator("[data-server-block]").evaluateAll(els=>els.map(e=>Number(e.dataset.owner))),[-1,-1,-1,0,-1,1,-1,-1]);await click("serverFlow","reset");assert.equal(await s.locator('[data-server-block][data-owner="-1"]').count(),8)}
-  if(scene==="rw"){await click("block","write");await click("block","read");assert.match(await s.textContent(),/Received: 78/);await click("block","reset");assert.match(await s.textContent(),/45/)}
+  if(scene==="rw"){await click("block","write1");await click("block","write3");await click("block","read1");assert.match(await s.textContent(),/Received: Dog/);await click("block","read3");assert.match(await s.textContent(),/Received: Cat/);await click("block","reset");assert.equal(await s.locator('[data-block][data-value="—"]').count(),4)}
   if(scene==="allocation"){await click("fileSelect",2);assert.match(await s.textContent(),/11, 12, 14, 15/)}
   if(scene==="conflict"){await click("conflict","advance");await click("conflict","advance");assert.match(await s.textContent(),/corrupted metadata/)}
   if(scene==="shared"){await click("access","write0");await click("access","read1");assert.match(await s.textContent(),/Last read: Turin/)}

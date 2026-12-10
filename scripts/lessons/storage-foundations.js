@@ -6,7 +6,7 @@ const scenes=[
 ["basics","Before storage: bytes, blocks and files",["A byte is a unit of data. A word such as Turin is encoded as bytes; the storage device does not interpret it as a city. A block is a fixed-size addressable region of a block device (real blocks are much larger than this illustration). A filesystem is software and on-disk metadata that organizes bytes into named files and directories. Local and remote storage can use the same hardware underneath."]],
 ["block-intro","Block storage",["Block storage provides a physical or virtual block device with numbered logical addresses. The client can manage a filesystem on it. Applications such as databases often use this interface through a filesystem. Start with a new SSD, then learn block reads, writes and remote volumes. Workload fit: SSD-backed block devices often provide low latency and fast small random I/O for transactional databases and VM disks. Local devices avoid network transit; remote block storage may add latency. Client filesystem management and coordinated multi-host access are trade-offs; capacity and performance depend on provisioning. Examples: SSD, Amazon EBS and Ceph RBD."]],
 ["ssd","A disk exposes numbered logical blocks",["A new 1 TB SSD exposes logical storage addresses, not folders, photographs or documents. The operating system can read block 5, write block 12 or update block 17. The storage device does not interpret the meaning of the bytes. A real device exposes far more blocks."]],
-["rw","Read and write individual blocks",["A logical block device allows independent reads and writes at particular addresses. Block 3 initially contains a numeric value, 45. Read it, write 78, then read again. The numbers represent encoded data, not block addresses. Other seven blocks remain unchanged in this simplified operation; a database update in reality can involve multiple writes."]],
+["rw","Read and write individual blocks",["The operating system addresses individual logical blocks. Write Dog to block 1 and Cat to block 3. Each request carries the address and the bytes to write. The device changes only the addressed block in this example and returns a completion acknowledgement. A read sends an address, then receives the bytes already stored there. A read does not modify any block. Words represent encoded bytes within much larger real blocks; a dash denotes an initially zeroed example block."]],
 ["format-mount","From an empty disk to a usable directory",["An empty block device is not yet a folder. On a new empty volume, create a filesystem such as ext4 (formatting destroys existing contents), then mount that filesystem at a directory such as /data. The application saves /data/profile.txt; the filesystem allocates blocks and maintains file metadata. Existing filesystems should be mounted, not reformatted. NFS later mounts a server-exported directory rather than formatting its backing disk."]],
 ["files","Files give data meaningful names",["The SSD exposes numbered blocks, but applications want names such as report.pdf. The filesystem translates between names, file offsets and allocated blocks. Examples include ext4, XFS, APFS and NTFS."]],
 ["allocation","A filesystem maps files to blocks",["A filesystem finds suitable free blocks, stores file contents and maintains metadata. report.pdf maps to 1, 2, 9; photo.jpg to 4, 5, 6; database.db to 11, 12, 14, 15. Blocks need not be adjacent. Select a file to see its illustrative allocation."]],
@@ -116,25 +116,26 @@ case "shop-start":
 case "ssd":
  q=R(35,100,340,300,"#475569","#26364a",2.5)+R(49,114,312,272,"#64748b","#182535",2)+T(205,163,"SOLID STATE DRIVE",21,"#a8c0dc",700)+T(205,220,"1 TB",52,"#fff",750)+T(205,257,"SSD",25,"#c9ddf8",700)+R(86,287,238,60,"#64748b","#334155",1.3)+T(205,324,"Physical storage",21,"#e6edf7",600)+[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+(111+i*24)+'" y="376" width="16" height="22" rx="2" fill="#d2a84a"/>').join("")+line("exposes","M375 245H442",blue)+disk(450,28,720,450,Array.from({length:24},(_,i)=>String(i)),8,()=>false,"Logical blocks",()=>blue);break;
 case "rw":{
- const read=a.blockOp==="read",write=a.blockOp==="write",active=read||write,phase=a.blockPhase||"done",pending=active&&phase!=="done",returning=phase==="response"||phase==="done",c=write?green:blue;
- const status=!active?"Ready":phase==="request"?(read?"Reading block 3…":"Sending data 78…"):phase==="response"?(read?"Returning stored data…":"Waiting for acknowledgement…"):read?"Received: "+a.blockValue:"Write completed: 78";
- q=B(330,18,540,95,"Operating system",status,blue,"cpu");
- q+=R(30,265,1140,220,gray,tint(gray))+T(59,298,"Block device",26,ink,700,"start");
- const cw=129.25,gap=10,values=[12,26,34,a.blockValue,59,61,72,86];
- for(let i=0;i<8;i++){const x=48+i*(cw+gap),v0=values[i],on=i===3&&active,col=on?c:gray;q+=`<g data-block="${i}" data-value="${v0}" data-updated="${on}">`+R(x,324,cw,140,col,on?col:surface,on?3:1.6)+T(x+cw/2,354,"Block "+i,19,on?"#fff":muted,600)+T(x+cw/2,415,String(v0),40,on?"#fff":ink,750)+"</g>"}
+ const phase=a.blockPhase,read=a.blockOp==="read",write=a.blockOp==="write",active=read||write,target=a.blockTarget,values=a.blockValues,stored=values[target],payload=a.blockPayload,request=phase==="request",response=phase==="response",done=phase==="done",c=request?(write?green:blue):green;
+ const status=!active?"Choose an operation below":request?(write?"Writing "+payload+" to block "+target:"Reading block "+target):response?(write?"Device confirms the write":"Device returns the stored bytes"):read?"Received: "+stored:"Write completed: "+payload;
+ q+=R(130,12,940,108,blue,tint(blue),2.4)+I("cpu",157,40,44,blue)+T(600,48,"Operating system",29,ink,750)+T(600,86,status,25,active&&done?green:ink,650);
+ q+=R(90,294,1020,174,gray,tint(gray),2)+T(112,322,"Block device",26,ink,750,"start")+T(1088,322,"Logical addresses",19,muted,650,"end");
+ for(let i=0;i<4;i++){const x=112+i*250,on=active&&i===target,filled=values[i]!=="—",col=on?c:filled?blue:gray;
+  q+=`<g data-block="${i}" data-value="${values[i]}" data-updated="${on&&done&&write}" data-selected="${on}">`+R(x,335,232,115,col,on&&done?col:filled?tint(blue):surface,on?3:1.6)+T(x+116,364,"Block "+i,20,on&&done?"#fff":muted,650)+T(x+116,414,values[i],38,on&&done?"#fff":ink,750)+"</g>";
+ }
  if(active){
-  const down="M508 121V318",up="M554 318V121",outbound=phase==="request",path=outbound?down:up;
-  q+=`<g data-rw-phase="${phase}" data-rw-operation="${a.blockOp}">`+line("rw-request",down,c,false)+T(486,202,read?"READ block 3":"WRITE 78",23,c,700,"end");
-  if(returning)q+=line("rw-response",up,c,false)+T(578,202,read?"Return "+a.blockValue:"ACK",23,c,700,"start");
-  if(pending){q+=`<g data-rw-packet="true" aria-hidden="true"><circle r="13" fill="${c}" opacity=".17"/><circle r="8" fill="#fff" stroke="${c}" stroke-width="3"/><circle r="3" fill="${c}"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.95;1" dur="0.9s" fill="freeze"/><animateMotion data-rw-motion="true" dur="0.9s" begin="0s" repeatCount="1" calcMode="linear" fill="freeze" path="${path}"/></g>`}
-  else{
-   // Steady, repeating explanatory flow after the first completed transaction.
-   // Shared Longhorn packet renderer fades at the endpoints and uses constant velocity.
-   q+=`<g data-rw-stream="true" aria-hidden="true">${A.connector.packet(down,c,1.35,{scale:1.45,spacing:65})}${A.connector.packet(up,c,1.35,{scale:1.45,spacing:65})}</g>`;
+  const x=228+target*250,down=`M${x} 126V329`,up=`M${x} 329V126`,label=request?(write?"WRITE block "+target:"READ block "+target):write?"ACK · saved":"Return "+stored;
+  const left=target>=2,tx=x+(left?-115:115),align=left?"end":"start",motionPath=request?`M${x} 148V306`:`M${x} 306V148`;
+  q+=`<g data-rw-phase="${phase}" data-rw-operation="${a.blockOp}" data-rw-target="${target}">`+line(request?"rw-request":"rw-response",request?down:up,c,false)+T(tx,194,label,25,c,750,align)+T(tx,225,request?(write?"Address + data":"Address only"):write?"Write acknowledgement":"Data from that block",19,muted,650,align);
+  if(!done){
+   const packet=request?(write?payload:"READ "+target):write?"ACK":stored;
+   q+=`<g data-rw-packet="true" aria-hidden="true">`+R(-67,-21,134,42,c,"#fff",2.5)+T(0,8,packet,23,c,750)+`<animateMotion data-rw-motion="true" dur="1.15s" repeatCount="1" calcMode="linear" fill="freeze" path="${motionPath}"/></g>`;
   }
   q+="</g>";
  }
+ q+=T(600,499,"Words represent stored bytes. Each real block holds many bytes.",19,muted,600);
  break}
+
 case "files":
  q=R(55,30,1090,450,gray,surface)+R(55,30,1090,72,gray,tint(gray))+I("folder",83,47,37,gold)+T(140,76,"Documents",30,ink,700,"start");
  [["report.pdf","2 MB","PDF"],["photo.jpg","5 MB","JPG"],["database.db","500 MB","DB"]].forEach((f,i)=>{let x=96+i*350,c=[blue,green,purple][i];q+=R(x,136,300,300,c,tint(c))+R(x+82,157,136,162,c,surface)+I(i===2?"database":i===1?"image":"file",x+115,177,70,c)+T(x+150,291,f[2],28,c,750)+T(x+150,364,f[0],26,ink,700)+T(x+150,401,f[1],21,muted,600)});break;
@@ -323,7 +324,7 @@ default:{const legacy={"block-apps":2,"file-apps":4,"object-apps":6,compare:9,ru
 return svg(id,q)}
 const btn=(action,value,label,selected=false,disabled=false)=>`<button type="button" data-lesson-action="${action}" data-value="${value}" aria-pressed="${selected}" ${disabled?"disabled":""}>${A.escape(label)}</button>`;
 function controls(a){let b=[],id=ids[a.step];switch(id){
-case "rw":{const busy=a.blockPhase==="request"||a.blockPhase==="response";b=[btn("block","read","Read block 3",a.blockOp==="read",busy),btn("block","write","Write block 3",a.blockOp==="write",busy),btn("block","stop","Stop",false,a.blockOp==="idle"),btn("block","reset","Reset disk")];break;}
+case "rw":{const busy=a.blockPhase==="request"||a.blockPhase==="response";b=[btn("block","write1","Write Dog → 1",false,busy),btn("block","write3","Write Cat → 3",false,busy),btn("block","read1","Read block 1",false,busy),btn("block","read3","Read block 3",false,busy),btn("block","stop","Stop",false,!busy),btn("block","reset","Reset disk")];break;}
 case "server":b=[btn("serverFlow","replay","Replay both writes"),btn("serverFlow","reset","Reset disk")];break;
 case "remote":b=[btn("remoteMode","local","Read from local SSD",a.remoteMode==="local"),btn("remoteMode","remote","Read from remote volume",a.remoteMode==="remote")];break;
 case "allocation":b=["report.pdf","photo.jpg","database.db"].map((n,i)=>btn("fileSelect",i,n,a.fileSelect===i));break;
@@ -336,9 +337,14 @@ case "shop":b=["Orders & payments","Staff documents","Product images"].map((n,i)
 case "quiz":b=quizData[a.quiz].opts.map((_,i)=>btn("answer",i,"ABCD"[i],a.answer===i)).concat(btn("quiz","next",a.quiz===2?"Restart quiz":"Next question",false,a.answer===null));break;
 }
 return b.length?'<div class="labctl" role="group" aria-label="Lesson interaction">'+b.join("")+"</div>":""}
-function initial(){return {step:0,blockOp:"idle",blockPhase:"done",blockValue:45,remoteMode:"local",serverPhase:"idle",fileSelect:0,conflict:0,conflictPending:0,access:"idle",content:"Milan",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,updatePhase:"idle",shopPath:0,quiz:0,answer:null}}
-function onAction(a,k,v){switch(k){
-case "block":a.blockPhase="done";a.blockOp=v==="reset"||v==="stop"?"idle":v;if(v==="reset")a.blockValue=45;if(v==="write")a.blockValue=78;break;
+function initial(){return {step:0,blockOp:"idle",blockPhase:"done",blockValues:["—","—","—","—"],blockTarget:1,blockPayload:"",remoteMode:"local",serverPhase:"idle",fileSelect:0,conflict:0,conflictPending:0,access:"idle",content:"Milan",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,updatePhase:"idle",shopPath:0,quiz:0,answer:null}}
+function onAction(a,k,v,defer=false){switch(k){
+case "block":
+ a.blockPhase="done";
+ if(v==="reset"||v==="stop"){a.blockOp="idle";if(v==="reset")a.blockValues=["—","—","—","—"];break}
+ a.blockTarget=Number(v.slice(-1));a.blockOp=v.startsWith("write")?"write":"read";a.blockPayload=a.blockTarget===1?"Dog":"Cat";
+ if(!defer&&a.blockOp==="write")a.blockValues[a.blockTarget]=a.blockPayload;
+ if(defer)a.blockPhase="request";break;
 case "serverFlow":a.serverPhase=v==="reset"?"idle":"stored";break;
 case "remoteMode":a.remoteMode=v==="remote"?"remote":"local";break;
 case "fileSelect":a.fileSelect=Number(v);break;
