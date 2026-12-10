@@ -103,8 +103,31 @@ case "allocation":{
  q+=packets;break}
 case "stack":
  q=B(28,154,260,116,"PostgreSQL","Order #1042",blue,"database")+B(368,154,260,116,"ext4","File offsets",gold,"folder")+disk(710,43,460,414,Array.from({length:8},(_,i)=>String(i)),4,i=>i===3,"/dev/sdb",()=>blue)+line("file-io","M288 212H362",blue,true)+line("block-io","M628 212H704",blue,true)+T(325,142,"File I/O",20,blue,650)+T(669,142,"Block I/O",20,blue,650);break;
-case "remote":
- [0,1].forEach(i=>{let x=24+i*598;q+=R(x,12,552,480,gray,tint(gray))+T(x+276,48,i?"Remote block storage":"Local storage",28,ink,700)+B(x+26,70,500,91,"Operating system","Block-device interface",blue,"cpu")+line("remote-"+i,`M${x+276} 161V249`,blue)+T(x+298,210,i?"Network":"Local I/O",22,blue,650,"start")+disk(x+26,255,500,208,["0","1","2","3","4","5"],6,()=>false,i?"Remote volume":"Physical SSD",()=>blue)});break;
+case "remote":{
+ const remote=a.remoteMode==="remote",c=remote?purple:blue;
+ // Physical boundaries, identical client-visible interface, two alternative backing locations.
+ const hardware=(x,y,w,h,active,label)=>R(x,y,w,h,active?blue:gray,active?"#26364a":"#475569",2)+T(x+w/2,y+25,label,18,"#fff",700)+Array.from({length:3},(_,i)=>'<rect x="'+(x+15+i*(w-30)/3)+'" y="'+(y+h-20)+'" width="'+((w-42)/3)+'" height="9" rx="3" fill="'+(active?"#80b7ff":"#a8b4c5")+'"/>').join("");
+ q+=R(20,12,560,486,blue,tint(gray),2.5)+T(45,45,"Your computer",28,ink,700,"start");
+ // A monitor/terminal with a stable Linux device view. The interface does not move.
+ q+=R(48,68,504,134,"#34465b","#26364a",2)+R(61,80,478,108,"#58708b","#eaf2ff",1.3)+I("cpu",79,92,42,blue)+T(137,113,"Linux",27,"#172538",700,"start")+T(137,143,"/dev/sdb",26,"#1d4ed8",700,"start")+T(137,170,"READ block 3",20,"#334155",650,"start");
+ q+='<path d="M275 203v12h50v-12 M254 220h92" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>';
+ q+=R(48,282,504,192,remote?gray:blue,remote?tint(gray):tint(blue),remote?1.8:3)+T(70,314,"Internal SSD",25,ink,700,"start")+T(70,339,"Inside your computer",18,muted,550,"start");
+ q+=hardware(69,362,157,92,!remote,"SSD");
+ for(let i=0;i<6;i++){const x=242+i*48;q+=`<g data-local-block="${i}">`+C(x,383,42,58,String(i),!remote&&i===3?blue:gray,!remote&&i===3)+"</g>"}
+ q+=T(242,369,"Logical blocks",18,muted,650,"start");
+ q+=R(792,12,388,486,remote?purple:gray,remote?tint(purple):tint(gray),remote?3:1.8)+T(812,45,"Storage server",28,ink,700,"start");
+ // Separate rack-like equipment and a logical volume; no claim about physical block placement.
+ q+=hardware(814,64,344,66,remote,"Storage system")+hardware(814,138,344,57,remote,"Network interface");
+ q+=R(814,249,344,134,remote?purple:gray,surface,remote?2.8:1.6)+T(830,276,"Remote volume",23,ink,700,"start");
+ for(let i=0;i<6;i++){const x=830+i*53;q+=`<g data-remote-block="${i}">`+C(x,302,46,61,String(i),remote&&i===3?purple:gray,remote&&i===3)+"</g>"}
+ q+=hardware(814,400,344,74,remote,"Backing storage");
+ q+=T(686,98,"Network",23,remote?purple:muted,700)+I("network",658,110,56,remote?purple:gray);
+ const localPath="M407 208V377",remotePath="M558 156H760V222H1012V296";
+ // Local route goes through the internal SSD boundary; remote route crosses the open network gap.
+ if(remote){q+=line("remote-block3",remotePath,purple,true)+T(686,207,"Block I/O",20,purple,700)+T(685,253,"Outside",19,muted,650)}
+ else{q+=line("local-block3",localPath,blue,true)+T(389,249,"Local I/O",20,blue,700,"end")}
+ q+=`<g data-storage-mode="${a.remoteMode}" data-target-address="3"></g>`;
+ break}
 case "local":
  [0,1].forEach(i=>{let x=24+i*598;q+=R(x,10,552,482,gray,tint(gray))+T(x+276,43,"Computer "+(i+1),28,ink,700)+B(x+24,60,504,79,"Application","",blue,"box")+line("app-"+i,`M${x+276} 139V175`,blue)+B(x+24,180,504,81,"ext4 filesystem",i?"Independent filesystem":"report.pdf",gold,"folder")+line("local-"+i,`M${x+276} 261V304`,blue)+disk(x+24,310,504,160,["0","1","2","3","4","5"],6,j=>i===0&&j===2,"Local SSD",()=>blue)});break;
 case "conflict":
@@ -178,6 +201,7 @@ return svg(id,q)}
 const btn=(action,value,label,selected=false,disabled=false)=>`<button type="button" data-lesson-action="${action}" data-value="${value}" aria-pressed="${selected}" ${disabled?"disabled":""}>${A.escape(label)}</button>`;
 function controls(a){let b=[],id=ids[a.step];switch(id){
 case "rw":{const busy=a.blockPhase==="request"||a.blockPhase==="response";b=[btn("block","read","Read block 3",a.blockOp==="read",busy),btn("block","write","Write block 3",a.blockOp==="write",busy),btn("block","reset","Reset disk")];break;}
+case "remote":b=[btn("remoteMode","local","Read from local SSD",a.remoteMode==="local"),btn("remoteMode","remote","Read from remote volume",a.remoteMode==="remote")];break;
 case "allocation":b=["report.pdf","photo.jpg","database.db"].map((n,i)=>btn("fileSelect",i,n,a.fileSelect===i));break;
 case "conflict":b=[btn("conflict","advance",["Computer 1 saves invoice.pdf","Computer 2 saves photo.jpg","Write conflict demonstrated"][a.conflict],false,a.conflict===2),btn("conflict","reset","Reset example")];break;
 case "shared":b=[btn("access","write0",'Computer 1: Write "Paid"'),btn("access","read0","Computer 1: Read"),btn("access","write1",'Computer 2: Write "Paid"'),btn("access","read1","Computer 2: Read"),btn("access","reset","Reset")];break;
@@ -188,9 +212,10 @@ case "shop":b=["Orders & payments","Staff documents","Product images"].map((n,i)
 case "quiz":b=quizData[a.quiz].opts.map((_,i)=>btn("answer",i,"ABCD"[i],a.answer===i)).concat(btn("quiz","next",a.quiz===2?"Restart quiz":"Next question",false,a.answer===null));break;
 }
 return b.length?'<div class="labctl" role="group" aria-label="Lesson interaction">'+b.join("")+"</div>":""}
-function initial(){return {step:0,blockOp:"idle",blockPhase:"done",paid:false,fileSelect:0,conflict:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
+function initial(){return {step:0,blockOp:"idle",blockPhase:"done",paid:false,remoteMode:"local",fileSelect:0,conflict:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
 function onAction(a,k,v){switch(k){
 case "block":a.blockPhase="done";a.blockOp=v==="reset"?"idle":v;if(v==="reset")a.paid=false;if(v==="write")a.paid=true;break;
+case "remoteMode":a.remoteMode=v==="remote"?"remote":"local";break;
 case "fileSelect":a.fileSelect=Number(v);break;
 case "conflict":a.conflict=v==="reset"?0:Math.min(2,a.conflict+1);break;
 case "access":if(v==="reset"){a.access="idle";a.content="Unpaid";a.received=["—","—"]}else{a.access=v;if(v.startsWith("write"))a.content="Paid";else a.received[Number(v.slice(-1))]=a.content}break;
@@ -230,6 +255,7 @@ rule:[["Block","Give me a disk"],["File","Give me access to files"],["Object","G
 };
 function speakingCues(a){
 const id=ids[a.step];let c=cues[id];switch(id){
+case "remote":c=[["Same interface","Linux sees /dev/sdb"],["Block 3",a.remoteMode==="remote"?"Read across the network":"Read from the internal SSD"],["Physical location",a.remoteMode==="remote"?"Separate storage server":"Inside your computer"]];break;
 case "rw":c=[["Block 3","Addressed independently"],[a.blockOp==="write"?"WRITE":a.blockOp==="read"?"READ":"Block I/O",a.blockOp==="write"?(a.blockPhase==="request"?"Sending Paid to block 3":a.blockPhase==="response"?"Stored · acknowledgement returning":"Paid is stored in block 3"):a.blockOp==="read"?(a.blockPhase==="request"?"Request block 3":a.blockPhase==="response"?"Returning stored bytes":"Returns "+(a.paid?"Paid":"Unpaid")):"Read or update the bytes"],["Other blocks","Remain unchanged in this example"]];break;
 case "allocation":{const map=[[1,2,9],[4,5,6],[11,12,14,15]],n=["report.pdf","photo.jpg","database.db"][a.fileSelect];c=[["File name",n],["Filesystem metadata","Maps to blocks "+map[a.fileSelect].join(", ")],["Allocation",a.fileSelect===1?"Adjacent blocks in this example":"Blocks need not be adjacent"]];break}
 case "conflict":c=[["Independent ext4 instances","Separate metadata and caches"],[["Free block","Allocation","Stale metadata"][a.conflict],["Both see block 3 as free","Computer 1 stores invoice.pdf","Computer 2 allocates the same block"][a.conflict]],["Risk",a.conflict===2?"Overwritten data / corruption":"Uncoordinated read-write access"]];break;
