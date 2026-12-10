@@ -2,38 +2,40 @@
 "use strict";
 const old=window.StorageLessons["storage-types"],A=window.StorageArchitecture,blue="#326ce5",gold="#b7791f",green="#16804a",purple="#8053c6",red="#dc2626",gray="#94a3b8",ink="var(--ink)",muted="var(--muted)",surface="var(--surface)";
 const scenes=[
+["overview","Three storage interfaces",["Our online shop needs to save customer addresses, share staff documents and deliver product photographs. Three storage interfaces can meet these different needs. We will learn what storage means, then block, file and object storage, and finally choose the right interface for each workload. The distinction is how software accesses data, not what physical device lies underneath."]],
+["basics","Before storage: bytes, blocks and files",["A byte is a unit of data. A word such as Turin is encoded as bytes; the storage device does not interpret it as a city. A block is a fixed-size addressable region of a block device (real blocks are much larger than this illustration). A filesystem is software and on-disk metadata that organizes bytes into named files and directories. Local and remote storage can use the same hardware underneath."]],
 ["block-intro","Block storage",["Block storage provides a physical or virtual block device with numbered logical addresses. The client can manage a filesystem on it. Applications such as databases often use this interface through a filesystem. Start with a new SSD, then learn block reads, writes and remote volumes. Workload fit: SSD-backed block devices often provide low latency and fast small random I/O for transactional databases and VM disks. Local devices avoid network transit; remote block storage may add latency. Client filesystem management and coordinated multi-host access are trade-offs; capacity and performance depend on provisioning. Examples: SSD, Amazon EBS and Ceph RBD."]],
 ["ssd","A disk exposes numbered logical blocks",["A new 1 TB SSD exposes logical storage addresses, not folders, photographs or documents. The operating system can read block 5, write block 12 or update block 17. The storage device does not interpret the meaning of the bytes. A real device exposes far more blocks."]],
 ["rw","Read and write individual blocks",["A logical block device allows independent reads and writes at particular addresses. Block 3 initially contains a numeric value, 45. Read it, write 78, then read again. The numbers represent encoded data, not block addresses. Other seven blocks remain unchanged in this simplified operation; a database update in reality can involve multiple writes."]],
+["format-mount","From an empty disk to a usable directory",["An empty block device is not yet a folder. On a new empty volume, create a filesystem such as ext4 (formatting destroys existing contents), then mount that filesystem at a directory such as /data. The application saves /data/profile.txt; the filesystem allocates blocks and maintains file metadata. Existing filesystems should be mounted, not reformatted. NFS later mounts a server-exported directory rather than formatting its backing disk."]],
 ["files","Files give data meaningful names",["The SSD exposes numbered blocks, but applications want names such as report.pdf. The filesystem translates between names, file offsets and allocated blocks. Examples include ext4, XFS, APFS and NTFS."]],
 ["allocation","A filesystem maps files to blocks",["A filesystem finds suitable free blocks, stores file contents and maintains metadata. report.pdf maps to 1, 2, 9; photo.jpg to 4, 5, 6; database.db to 11, 12, 14, 15. Blocks need not be adjacent. Select a file to see its illustrative allocation."]],
-["stack","Block storage: how it works",["PostgreSQL understands orders; the filesystem maps file offsets to logical blocks; the block device exposes logical addresses. In the example, PostgreSQL updates order #1042 through ext4 and /dev/sdb. Real updates can involve transaction logs and filesystem metadata."]],
+["stack","Block storage: how it works",["Return to the customer's address. PostgreSQL, a database application, may store the profile in a database file; ext4 maps file offsets to logical blocks on /dev/sdb. The block device receives addresses and bytes, not a city or filename. A real transaction may also write logs, metadata and additional blocks."]],
 ["remote","A remote volume can look like a local disk",["Local SSD and remote block storage expose a block-device interface. AWS EBS, Longhorn and Ceph RBD can provide virtual disks. A new empty EBS volume exposes a block device; a filesystem can be created and mounted on it. Block storage describes an interface, not the physical location of the disk."]],
 ["block-apps","Block storage: applications",old.teaching[2].summary],
 ["file-intro","File storage",["File storage exposes named files and directories rather than raw block addresses. In our NFS example the storage server manages the backing filesystem. Multiple clients can mount the same shared directory with appropriate permissions. Next, discover why sharing a disk is different from sharing files. Workload fit: shared documents and application directories benefit from familiar file APIs, centralized access permissions and multiple clients. Network round trips, metadata operations, caching and concurrent-write coordination can add overhead. Examples: NFS, Amazon EFS and CephFS."]],
 ["local","Two computers have independent filesystems",["Computer 1 creates report.pdf on its own SSD. Computer 2 cannot immediately access it, because each has its own disk and filesystem. Both employees need to share documents."]],
 ["conflict","Sharing an ordinary ext4 disk can corrupt data",["Two hosts independently mounting the same ordinary ext4 filesystem read-write can have stale metadata and caches. Both see block 3 as free. Computer 1 allocates it for invoice.pdf; Computer 2 may still believe it is free and allocate it for photo.jpg. The second write can overwrite data and corrupt metadata. This is a simplified possible conflict, not a guaranteed event. Cluster filesystems such as GFS2 use distributed coordination."]],
 ["server","File storage: how it works",["NFS means Network File System. Clients mount a remote directory using NFS client software; the NFS server handles file requests. In this example ext4 runs on the storage server and manages /shared. Its allocation metadata coordinates the backing disk. The server assigns invoice.pdf to block 3 and photo.jpg to block 5 in this illustrative example; real files may occupy multiple blocks. Clients can still have local ext4 filesystems for their operating systems, but do not independently mount the shared backing block device."]],
-["shared","Two clients read and write the same file",["Both computers mount /shared and access orders.txt. Write Data 42 from either computer, then read from the other. The file is shared, not copied. This assumes completed writes and subsequent fresh reads; NFS caches and concurrent edits still require appropriate synchronization."]],
+["shared","Two clients read and write the same file",["Two employees access /shared/orders.txt. One updates the delivery city from Milan to Turin; the other reads Turin after the write completes and the cache is appropriately validated. Both access one server-managed file, not independent copies. Concurrent edits still require synchronization."]],
 ["ownership","Block versus NFS: where the filesystem lives",["Block storage exposes a virtual disk; the client filesystem manages block allocation. NFS exposes shared files and directories; the server filesystem manages backing allocation. The client does not format the NFS share. Both may use SSDs underneath. AWS EBS is a block example and AWS EFS a file example."]],
 ["k8s","Three Kubernetes workers share one directory",["Three Pods on different workers mount /shared from the same NFS server, with appropriate access. This illustrates file storage for shared Kubernetes volumes and motivates NFS, CephFS and Longhorn's NFS-based RWX implementation."]],
 ["file-apps","File storage: applications",old.teaching[4].summary],
+["shop-start","Our online shop starts with 100 products",["Now the shop has a third need: product photographs for its customers. We already know NFS, so start with 100 photos in /products/images/ on the shared server. It works well. What changes if the shop must serve millions of independent images?"]],
+["growth","The online shop grows to 100 million images",["At 2 MB per image: 100 images are 200 MB, one million are 2 TB, and 100 million are 200 TB (decimal). File storage can scale very far; this is not a capacity limit of NFS. But these images are normally uploaded and retrieved independently; we do not need a mounted directory or in-place editing. This motivates a different interface: object storage."]],
 ["object-intro","Object storage",["Imagine our online shop needs to save product photos. Object storage stores independently named objects inside buckets. An API defines the operations a storage service understands. In this S3-style example, PUT /products/shirt.jpg uploads the image bytes to shop-storage; GET /products/shirt.jpg retrieves the stored bytes. The application accesses data by key, without mounting a traditional filesystem or choosing disk addresses. The service manages storage placement. An object also has metadata. These abbreviated requests omit the bucket host and authentication headers; real requests use the appropriate endpoint and authorization. Next we study why this interface is useful. Workload fit: large collections of images, videos, backups and data lakes benefit from independently named objects, metadata, service-managed placement and scalable capacity. Conventional S3 PUT replaces the object rather than writing a small in-place range; native object access is not POSIX and HTTP requests add overhead. Specialized interfaces and performance tiers may differ. Examples: Amazon S3, MinIO and Ceph RGW."]],
-["shop-start","Our online shop starts with 100 products",["Initially the online shop has 100 products, each with a photograph. Store the images on an NFS server at /products/images/: shirt.jpg, shoe.jpg, watch.jpg, bag.jpg and hat.jpg are five examples. Whenever a customer opens a product page, the application reads the corresponding image from the shared directory. Everything works perfectly well. Next, consider what changes as the business grows."]],
-["growth","The online shop grows to 100 million images",["Initially 100 product photographs on NFS, later 1 million and 100 million. At 2 MB per image: 200 MB, 2 TB, 200 TB (decimal). File storage can scale very far; CephFS and Amazon EFS are examples. For independent product photos we usually need upload, retrieve, replace and delete rather than mounted directories, arbitrary in-place writes or shared file locking."]],
-["interface","A path versus an object key",["With NFS an application opens /shared/products/shirt.jpg. With a native object API it can request GET /products/shirt.jpg (simplified HTTP example). The application does not need to mount a disk or a shared filesystem."]],
 ["object","An object contains data, a key and metadata",["The key identifies an object within a bucket. Data contains the actual photograph bytes. Metadata can include system-maintained and user-defined information: Content-Type image/jpeg, size 2 MB and category clothing in the example."]],
 ["bucket","A bucket is a logical container",["The bucket shop-storage contains products/shirt.jpg (2 MB), products/shoes.jpg (3 MB), videos/demo.mp4 (800 MB), backups/db.zip (5 GB). A conventional S3 general-purpose bucket uses full keys; a slash is part of the key, not necessarily a real directory. Objects may be placed on many storage devices."]],
+["interface","A path versus an object key",["With NFS an application opens /shared/products/shirt.jpg. With a native object API it can request GET /products/shirt.jpg (simplified HTTP example). The application does not need to mount a disk or a shared filesystem."]],
 ["api","Object storage: how it works",["Choose shirt.jpg, shoe.jpg or watch.jpg. Initially shirt and shoe exist; watch does not. PUT stores an object, GET retrieves bytes or returns not found, DELETE removes the object from the current view. This example assumes no versioning. The application does not know physical block addresses."]],
 ["distributed","One object, many storage nodes",["The online shop uploads products/shirt.jpg (2 MB) by key. In an illustrative replicated object storage system the service chooses three storage nodes and stores a full copy on each. If one node is unavailable, the service may read another copy, assuming the service and a readable copy remain available. Applications still use one key. Replication is one protection method; erasure coding instead stores data and recovery fragments. This is not an Amazon S3 internal implementation diagram. Ceph RGW and MinIO provide object interfaces."]],
 ["object-apps","Object storage: applications",old.teaching[6].summary],
 ["update","Save one address, three storage interfaces",["A customer changes their city from Milan to Turin in a profile containing Name: Alex, City: Milan, Country: Italy. In the block example each field is in its own illustrative logical block; the entire affected block including padding is written, not merely five bytes. In the file example the equal-length five-byte city range is overwritten in profile.txt (offset 17 in the ASCII record). In conventional object PUT, the full replacement profile is sent, including unchanged name and country. Specialized object APIs may differ. This is a logical interface example, not measured physical writes."]],
-["shop","Online shop: order #1042",["The database handles orders and payments (block storage, AWS EBS); employees share invoices (file storage, AWS EFS); customers retrieve independent product media (object storage, Amazon S3). One application can use all three interfaces."]],
-["overview","Three storage interfaces",old.teaching[0].summary],
 ["compare","Compare the three interfaces",old.teaching[9].summary],
+["shop","Online shop: order #1042",["The database handles orders and payments (block storage, AWS EBS); employees share invoices (file storage, AWS EFS); customers retrieve independent product media (object storage, Amazon S3). One application can use all three interfaces."]],
 ["tech","Kubernetes storage technologies",["AWS EBS: Block; AWS EFS: File; Amazon S3: Object; Longhorn: primarily block, RWX through NFS; Ceph RBD: block; CephFS: file; Ceph RGW: object; MinIO: object; NFS: file-access protocol. Ceph can provide all three interfaces."]],
 ["quiz","Test your understanding",["Three understanding checks from the new lesson: an empty EBS volume; filesystem ownership on NFS; and selecting storage for database orders, shared invoices and product photographs."]],
-["rule","Remember the simple rule",["Block storage exposes addressable blocks, file storage exposes a shared filesystem and object storage exposes independently identifiable objects through an API. The fundamental difference is how applications access data and what responsibilities the storage system handles on their behalf."]]
+["rule","Remember the simple rule",["Ask how the application needs to access data: a disk with numbered locations, a shared directory of files, or independent objects requested by name through an API. Choose for workload, latency, sharing and update pattern, not a universal speed ranking."]]
 ];
 const steps=scenes.map(s=>s[1]),ids=scenes.map(s=>s[0]);
 const T=(x,y,s,size=24,color=ink,weight=600,anchor="middle")=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${A.escape(String(s))}</text>`;
@@ -66,6 +68,27 @@ const quizData=[
 function render(a){
 const id=ids[a.step];let q="",v=Array.from({length:8},(_,i)=>String.fromCharCode(65+i));
 switch(id){
+
+case "overview":{
+ q=B(315,12,570,80,"Our online shop","Three everyday storage needs",blue,"globe");
+ const tasks=[["Save a delivery address","Milan → Turin","Block storage",blue,"database"],["Share an invoice","Two employees","File storage",gold,"folder"],["Display product photos","Thousands of customers","Object storage",green,"image"]];
+ tasks.forEach((v,i)=>{const x=24+i*398,center=x+178;q+=line("opening-"+i,`M${430+i*170} 98V132H${center}V171`,v[3],true)+R(x,177,356,270,v[3],tint(v[3]),2.5)+I(v[4],center-33,197,66,v[3])+T(center,302,v[0],23,ink,750)+T(center,337,v[1],20,muted,650)+R(x+18,369,320,58,v[3],surface)+T(center,405,v[2],26,v[3],750)});
+ q+=T(600,485,"Same business. Different ways to access stored data.",24,ink,700);break}
+case "basics":{
+ const cols=[["Data","Turin","A word encoded as bytes",blue],["Block","Block 3","A numbered storage region",purple],["Filesystem","profile.txt","Organizes named files",gold]];
+ cols.forEach((v,i)=>{const x=24+i*398;q+=R(x,35,356,410,v[3],tint(v[3]),2)+T(x+178,82,v[0],30,ink,750)+R(x+24,113,308,215,v[3],surface);
+ if(i===0){["T","u","r","i","n"].forEach((ch,j)=>q+=C(x+41+j*55,156,50,73,ch,blue));q+=T(x+178,273,"5 ASCII bytes",22,blue,700)}
+ if(i===1){[0,1,2,3].forEach((n,j)=>q+=C(x+37+j*73,162,66,79,String(n),purple,n===3));q+=T(x+178,273,"Fixed-size addressable unit",20,purple,700)}
+ if(i===2){q+=I("folder",x+139,133,78,gold)+T(x+178,250,"profile.txt",26,ink,700)+T(x+178,283,"Name + contents",20,gold,650)}
+ q+=T(x+178,365,v[1],24,v[3],750)+T(x+178,400,v[2],19,ink,650)});
+ q+=T(600,486,"The device stores bytes; software gives those bytes meaning.",24,ink,700);break}
+case "format-mount":{
+ const stages=[["1. Empty device","/dev/sdb","No filesystem",blue],["2. Create filesystem","ext4","Organize files and blocks",gold],["3. Mount filesystem","/data","Access profile.txt",green]];
+ stages.forEach((v,i)=>{const x=24+i*398;q+=R(x,45,356,372,v[3],tint(v[3]),2)+T(x+178,88,v[0],25,ink,750)+R(x+22,117,312,211,v[3],surface);
+ if(i<2){q+=T(x+178,154,v[1],28,v[3],750);for(let j=0;j<6;j++)q+=C(x+43+j%3*91,175+Math.floor(j/3)*63,80,54,i===1&&j===0?"FS":String(j),v[3],i===1&&j===0)}
+ else{q+=I("folder",x+139,132,78,green)+T(x+178,237,"/data/profile.txt",24,green,750)+T(x+178,274,"City: Turin",22,ink,650)}
+ q+=T(x+178,373,v[2],22,ink,650)});
+ q+=line("format-step","M382 233H416",gold)+line("mount-step","M780 233H814",green)+T(600,467,"Format only a new empty disk. Mount an existing filesystem without formatting.",22,muted,650);break}
 case "block-intro":
  q=T(600,35,"A disk with numbered storage locations",32,ink,700);
  q+=B(38,142,344,142,"Computer","Read / write a block",blue,"cpu")+line("intro-block","M382 213H482",blue,true);
@@ -145,7 +168,7 @@ case "allocation":{
  }
  q+=packets;break}
 case "stack":
- q=B(28,154,260,116,"PostgreSQL","Order #1042",blue,"database")+B(368,154,260,116,"ext4","File offsets",gold,"folder")+disk(710,43,460,414,Array.from({length:8},(_,i)=>String(i)),4,i=>i===3,"/dev/sdb",()=>blue)+line("file-io","M288 212H362",blue,true)+line("block-io","M628 212H704",blue,true)+T(325,142,"File I/O",20,blue,650)+T(669,142,"Block I/O",20,blue,650);break;
+ q=B(28,154,260,116,"PostgreSQL","Save city: Turin",blue,"database")+B(368,154,260,116,"ext4","File offsets",gold,"folder")+disk(710,43,460,414,Array.from({length:8},(_,i)=>i===3?"Turin":"—"),4,i=>i===3,"/dev/sdb",()=>blue)+line("file-io","M288 212H362",blue,true)+line("block-io","M628 212H704",blue,true)+T(325,142,"File I/O",20,blue,650)+T(669,142,"Block I/O",20,blue,650);break;
 case "remote":{
  const remote=a.remoteMode==="remote",c=remote?purple:blue;
  // Physical boundaries, identical client-visible interface, two alternative backing locations.
@@ -220,7 +243,7 @@ case "server":{
  break}
 case "shared":{
  [0,1].forEach(i=>{let x=25+i*760;q+=B(x,12,390,118,"Computer "+(i+1),"/shared/orders.txt",blue,"box",a.access.endsWith(String(i)))+T(x+195,161,"Last read: "+a.received[i],24,muted,600);if(a.access.endsWith(String(i))){const start=x+195,end=i?760:440,down=`M${start} 175V208H${end}V260`,up=`M${end} 260V208H${start}V175`;q+=line("nfs-operation",a.access.startsWith("read")?up:down,purple,true,true)+T(start+(i?-20:20),196,a.access.startsWith("read")?"READ":"WRITE",20,purple,700,i?"end":"start")}});
- q+=R(250,267,700,221,gold,tint(gold))+T(600,303,"NFS server · /shared",28,ink,700)+folder(280,325,640,145,"")+fileCard(315,365,570,80,"orders.txt",a.content,a.content==="Data 42"?green:gold,a.content==="Data 42");break}
+ q+=R(250,267,700,221,gold,tint(gold))+T(600,303,"NFS server · /shared",28,ink,700)+folder(280,325,640,145,"")+fileCard(315,365,570,80,"orders.txt",a.content,a.content==="Turin"?green:gold,a.content==="Turin");break}
 case "ownership":
  [0,1].forEach(i=>{let x=24+i*598;q+=T(x+276,35,i?"NFS file storage":"Remote block storage",30,ink,700)+R(x,52,552,166,gray,tint(gray))+B(x+22,65,508,62,"Application","",blue,"box")+B(x+22,140,508,63,i?"NFS client":"ext4 filesystem","",i?purple:gold)+line("network-"+i,`M${x+276} 218V286`,i?purple:blue)+T(x+300,258,i?"File I/O":"Block I/O",22,i?purple:blue,700,"start")+R(x,292,552,198,gray,tint(gray));if(i)q+=B(x+22,307,508,57,"Server filesystem","",gold);q+=disk(x+22,i?375:322,508,i?101:154,["0","1","2","3","4","5"],6,()=>false,i?"Backing disk":"Remote block device",()=>blue)});break;
 case "k8s":
@@ -295,7 +318,7 @@ case "tech":{
  ["Block","File","Object"].forEach((n,i)=>{let x=24+i*398,c=[blue,gold,green][i];q+=R(x,15,356,475,c,tint(c))+T(x+178,58,n,32,ink,700);rows.forEach((r,j)=>q+=B(x+16,90+j*125,324,99,r[i],"",c))});break}
 case "quiz":{
  const z=quizData[a.quiz];q=T(600,32,"Question "+(a.quiz+1)+" of 3",22,muted,650);z.q.forEach((t,i)=>q+=T(600,73+i*32,t,27,ink,700));z.opts.forEach((t,i)=>q+=B(90,140+i*65,1020,56,"ABCD"[i]+". "+t,"",a.answer===i?(i===z.answer?green:red):gray,"",a.answer===i&&i===z.answer));q+=T(600,425,a.answer===null?"Select an answer":a.answer===z.answer?"Correct!":"Not quite — try again",26,a.answer===z.answer?green:muted,700);if(a.answer!==null)q+=A.labelBlock({x:90,y:443,w:1020,h:57,padY:4,rows:[{text:z.why,size:22,min:18,color:ink,weight:500}]});break}
-default:{const legacy={"overview":0,"block-apps":2,"file-apps":4,"object-apps":6,compare:9,rule:12}[id];if(legacy!==undefined)return old.render({...old.initial(),step:legacy});throw Error("Unknown scene "+id)}
+default:{const legacy={"block-apps":2,"file-apps":4,"object-apps":6,compare:9,rule:12}[id];if(legacy!==undefined)return old.render({...old.initial(),step:legacy});throw Error("Unknown scene "+id)}
 }
 return svg(id,q)}
 const btn=(action,value,label,selected=false,disabled=false)=>`<button type="button" data-lesson-action="${action}" data-value="${value}" aria-pressed="${selected}" ${disabled?"disabled":""}>${A.escape(label)}</button>`;
@@ -305,7 +328,7 @@ case "server":b=[btn("serverFlow","replay","Replay both writes"),btn("serverFlow
 case "remote":b=[btn("remoteMode","local","Read from local SSD",a.remoteMode==="local"),btn("remoteMode","remote","Read from remote volume",a.remoteMode==="remote")];break;
 case "allocation":b=["report.pdf","photo.jpg","database.db"].map((n,i)=>btn("fileSelect",i,n,a.fileSelect===i));break;
 case "conflict":b=[btn("conflict","advance",["Computer 1 saves invoice.pdf","Computer 2 saves photo.jpg","Write conflict demonstrated"][a.conflict],false,a.conflict===2||a.conflictPending>0),btn("conflict","reset","Reset example")];break;
-case "shared":b=[btn("access","write0",'Computer 1: Write "Data 42"'),btn("access","read0","Computer 1: Read"),btn("access","write1",'Computer 2: Write "Data 42"'),btn("access","read1","Computer 2: Read"),btn("access","reset","Reset")];break;
+case "shared":b=[btn("access","write0",'Computer 1: Write "Turin"'),btn("access","read0","Computer 1: Read"),btn("access","write1",'Computer 2: Write "Turin"'),btn("access","read1","Computer 2: Read"),btn("access","reset","Reset")];break;
 case "growth":b=[100,1000000,100000000].map((n,i)=>btn("scale",n,["100","1 million","100 million"][i],a.scale===n));break;
 case "api":b=["shirt.jpg","shoe.jpg","watch.jpg"].map((n,i)=>btn("objIndex",i,n,a.objIndex===i)).concat(["put","get","delete","reset"].map(n=>btn("objOp",n,n==="reset"?"Reset":n.toUpperCase(),a.objOp===n)));break;
 case "update":b=["block","file","object"].map(n=>btn("mode",n,n[0].toUpperCase()+n.slice(1),a.mode===n)).concat(btn("update","change","Save Turin",false,a.modified||a.updatePhase==="sending"),btn("update","reset","Reset"));break;
@@ -313,14 +336,14 @@ case "shop":b=["Orders & payments","Staff documents","Product images"].map((n,i)
 case "quiz":b=quizData[a.quiz].opts.map((_,i)=>btn("answer",i,"ABCD"[i],a.answer===i)).concat(btn("quiz","next",a.quiz===2?"Restart quiz":"Next question",false,a.answer===null));break;
 }
 return b.length?'<div class="labctl" role="group" aria-label="Lesson interaction">'+b.join("")+"</div>":""}
-function initial(){return {step:0,blockOp:"idle",blockPhase:"done",blockValue:45,remoteMode:"local",serverPhase:"idle",fileSelect:0,conflict:0,conflictPending:0,access:"idle",content:"Data 15",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,updatePhase:"idle",shopPath:0,quiz:0,answer:null}}
+function initial(){return {step:0,blockOp:"idle",blockPhase:"done",blockValue:45,remoteMode:"local",serverPhase:"idle",fileSelect:0,conflict:0,conflictPending:0,access:"idle",content:"Milan",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,updatePhase:"idle",shopPath:0,quiz:0,answer:null}}
 function onAction(a,k,v){switch(k){
 case "block":a.blockPhase="done";a.blockOp=v==="reset"||v==="stop"?"idle":v;if(v==="reset")a.blockValue=45;if(v==="write")a.blockValue=78;break;
 case "serverFlow":a.serverPhase=v==="reset"?"idle":"stored";break;
 case "remoteMode":a.remoteMode=v==="remote"?"remote":"local";break;
 case "fileSelect":a.fileSelect=Number(v);break;
 case "conflict":a.conflictPending=0;a.conflict=v==="reset"?0:Math.min(2,a.conflict+1);break;
-case "access":if(v==="reset"){a.access="idle";a.content="Data 15";a.received=["—","—"]}else{a.access=v;if(v.startsWith("write"))a.content="Data 42";else a.received[Number(v.slice(-1))]=a.content}break;
+case "access":if(v==="reset"){a.access="idle";a.content="Milan";a.received=["—","—"]}else{a.access=v;if(v.startsWith("write"))a.content="Turin";else a.received[Number(v.slice(-1))]=a.content}break;
 case "scale":a.scale=Number(v);break;
 case "objIndex":a.objIndex=Number(v);a.objOp="idle";break;
 case "objOp":if(v==="reset"){a.objects=[true,true,false];a.objIndex=2;a.objOp="idle"}else{a.objOp=v;if(v==="put")a.objects[a.objIndex]=true;if(v==="delete")a.objects[a.objIndex]=false}break;
@@ -330,9 +353,11 @@ case "shop":a.shopPath=Number(v);break;
 case "answer":a.answer=Number(v);break;
 case "quiz":a.quiz=(a.quiz+1)%3;a.answer=null;break;
 }}
-const teaching=scenes.map(([id,title,paragraphs])=>{const legacy={overview:0,"block-apps":2,"file-apps":4,"object-apps":6,compare:9}[id];if(legacy!==undefined)return old.teaching[legacy];const extra=id==="allocation"?[{title:"File allocation",table:{headers:["File","Allocated blocks"],rows:[["report.pdf","1, 2, 9"],["photo.jpg","4, 5, 6"],["database.db","11, 12, 14, 15"]]}}]:id==="interface"?[{title:"Access examples",code:["/shared/products/shirt.jpg","GET /products/shirt.jpg"]}]:id==="quiz"?quizData.map(z=>({title:z.q.join(" "),bullets:z.opts,paragraphs:["Select an answer in the quiz to reveal the explanation."]})):[];return {summary:[paragraphs[0]],sections:[{title,paragraphs},...extra]}});
+const teaching=scenes.map(([id,title,paragraphs])=>{const legacy={"block-apps":2,"file-apps":4,"object-apps":6,compare:9}[id];if(legacy!==undefined)return old.teaching[legacy];const extra=id==="allocation"?[{title:"File allocation",table:{headers:["File","Allocated blocks"],rows:[["report.pdf","1, 2, 9"],["photo.jpg","4, 5, 6"],["database.db","11, 12, 14, 15"]]}}]:id==="interface"?[{title:"Access examples",code:["/shared/products/shirt.jpg","GET /products/shirt.jpg"]}]:id==="quiz"?quizData.map(z=>({title:z.q.join(" "),bullets:z.opts,paragraphs:["Select an answer in the quiz to reveal the explanation."]})):[];return {summary:[paragraphs[0]],sections:[{title,paragraphs},...extra]}});
 
 const keywords={
+ "basics":["Bytes represent data","Blocks have addresses","Filesystems give data names"],
+ "format-mount":["Empty block device","Create a filesystem","Mount at a directory"],
  "block-intro":["Block device","Logical addresses","Client filesystem"],
  "file-intro":["Shared filesystem","File paths","Server-side filesystem"],
  "object-intro":["Object key","Bucket","API access"],
@@ -448,9 +473,9 @@ const keywords={
     "Product media"
   ],
   "overview": [
-    "Block address",
-    "File path",
-    "Object key"
+    "Save a customer address",
+    "Share a staff document",
+    "Serve product photographs"
   ],
   "compare": [
     "Access interface",

@@ -48,7 +48,7 @@ try{
   let previousPacket=null;
   for(const p of [0,.2,.3,.5,.56,.6,.7,.8,1,.8,.5,.3,0]){
    await sharedScroll(p);const a=await shared.evaluate(e=>{const h=e.querySelector(".fs-focus-host"),v=e.querySelector(".focus-world"),d=e.querySelector(".focus-visual").getBoundingClientRect(),n=e.querySelector(".focus-narrative").getBoundingClientRect();return {identity:v.dataset.identity,phase:h.dataset.focusPhase,value:h.dataset.sharedValue,received:h.dataset.sharedReceived,box:v.getAttribute("viewBox"),packet:v.querySelector('[data-shared-packet="write"]').getAttribute("transform"),clear:d.right<=n.left+1,description:e.querySelector(".focus-narrative p").textContent}});
-   assert.equal(a.identity,"shared-persistent");assert.equal(a.phase,String(Math.round(p*4)));assert.equal(a.value,p>=.42?"Data 42":"Data 15");assert.equal(a.received,p>=.75?"Data 42":"—");assert.ok(a.clear&&a.description.length>0);
+   assert.equal(a.identity,"shared-persistent");assert.equal(a.phase,String(Math.round(p*4)));assert.equal(a.value,p>=.42?"Turin":"Milan");assert.equal(a.received,p>=.75?"Turin":"—");assert.ok(a.clear&&a.description.length>0);
    if(p===.2)previousPacket=a.packet;if(p===.3&&previousPacket!==null)assert.notEqual(a.packet,previousPacket);
    await page.screenshot({path:resolve(out,viewport.width+"-shared-focus-"+p+".png")});
   }
