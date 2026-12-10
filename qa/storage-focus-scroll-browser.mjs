@@ -80,6 +80,19 @@ try{
    await page.screenshot({path:resolve(out,viewport.width+"-conflict-focus-"+p+".png")});
   }
 
+  const ownership=page.locator('section[data-stage="ownership"]');assert.equal(await ownership.count(),1);assert.equal(await ownership.locator(".fs-focus-marker").count(),5);
+  const ownIndex=Number(await ownership.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),ownIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),ownIndex);
+  await ownership.locator(".focus-world").evaluate(e=>e.dataset.identity="ownership-persistent");
+  const ownScroll=async p=>{await ownership.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector('section[data-stage="ownership"] .fs-focus-host').dataset.focusProgress)-p)<.012,p)};
+  const ownTitles=["Same disks. Different interfaces.","The client manages ext4","Send a block address","Send a file request","The server manages ext4","Where does the filesystem live?"];
+  let prevPacket;
+  for(const p of [0,.2,.3,.34,.4,.5,.6,.8,1,.8,.6,.4,.2,0]){
+   await ownScroll(p);const a=await ownership.evaluate(e=>{const h=e.querySelector(".fs-focus-host"),v=e.querySelector(".focus-world"),d=e.querySelector(".focus-visual").getBoundingClientRect(),n=e.querySelector(".focus-narrative").getBoundingClientRect();return {identity:v.dataset.identity,phase:h.dataset.focusPhase,title:n.querySelector("h3").textContent,description:n.querySelector("p").textContent,block:h.dataset.blockStored,file:h.dataset.fileStored,packet:v.querySelector('[data-ownership-packet="block-net"]').getAttribute("transform"),clear:d.right<=n.left+1,termsHidden:n.querySelector(".focus-terms").hidden,endpoints:["block","file"].map(k=>{const r=v.querySelector('[data-ownership-cell="'+k+'-3"] rect').getBBox(),path=v.querySelector('[data-ownership-route="'+k+'-disk"] > path'),p=path.getPointAtLength(path.getTotalLength());return [r.y-p.y,Math.abs(p.x-r.x-r.width/2)]})}});
+   assert.equal(a.identity,"ownership-persistent");assert.equal(a.phase,String(Math.round(p*5)));assert.equal(a.title,ownTitles[Math.round(p*5)]);assert.equal(a.block,String(p>=.47));assert.equal(a.file,String(p>=.90));assert.ok(a.clear&&a.termsHidden&&a.description.length>0);assert.deepEqual(a.endpoints,[[6,0],[6,0]]);
+   if(p===.3)prevPacket=a.packet;if(p===.34&&prevPacket)assert.notEqual(a.packet,prevPacket);
+   await page.screenshot({path:resolve(out,viewport.width+"-ownership-focus-"+p+".png")});
+  }
+
  }
  assert.deepEqual(errors,[]);console.log("FOCUS SCROLL QA PASS");
 }finally{await browser.close();server.close()}
