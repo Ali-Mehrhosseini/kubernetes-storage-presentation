@@ -70,3 +70,9 @@
 .growth-cinematic .gc-control button[aria-pressed="true"]{background:white;color:#15803d;box-shadow:0 2px 6px #172b4d15}
 .growth-cinematic button:focus-visible{outline:3px solid #15803d;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.growth-cinematic *{transition:none!important;animation:none!important}}
+
+.growth-cinematic .gc-http-method{color:#15803d;font-weight:800}
+.growth-cinematic[data-step="3"][data-active="true"] .gc-http{animation:gc-http-read 1.8s ease-in-out infinite}
+@keyframes gc-http-read{0%,100%{box-shadow:0 0 0 0 #15803d00}50%{box-shadow:0 0 0 4px #15803d22;border-color:#15803d}}
+.growth-cinematic .gc-queue-label{left:630px;width:48px;line-height:1.2;font-size:11px}
+@media(prefers-reduced-motion:reduce){.growth-cinematic[data-step="3"][data-active="true"] .gc-http{animation:none}}
