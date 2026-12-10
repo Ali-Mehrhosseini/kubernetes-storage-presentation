@@ -194,5 +194,42 @@ case "answer":a.answer=Number(v);break;
 case "quiz":a.quiz=(a.quiz+1)%3;a.answer=null;break;
 }}
 const teaching=scenes.map(([id,title,paragraphs])=>{const legacy={overview:0,"block-apps":2,"file-apps":4,"object-apps":6,compare:9}[id];if(legacy!==undefined)return old.teaching[legacy];const extra=id==="allocation"?[{title:"File allocation",table:{headers:["File","Allocated blocks"],rows:[["report.pdf","1, 2, 9"],["photo.jpg","4, 5, 6"],["database.db","11, 12, 14, 15"]]}}]:id==="interface"?[{title:"Access examples",code:["/shared/products/shirt.jpg","GET /products/shirt.jpg"]}]:id==="quiz"?quizData.map(z=>({title:z.q.join(" "),bullets:z.opts,paragraphs:["Select an answer in the quiz to reveal the explanation."]})):[];return {summary:[paragraphs[0]],sections:[{title,paragraphs},...extra]}});
-window.StorageLessons["storage-types"]={id:"storage-types",title:old.title,steps,sceneIds:ids,notes:scenes.map(s=>s[2].join(" ")),teaching,initial,render,controls,onAction};
+
+const cues={
+ssd:[["Logical blocks","Numbered storage locations"],["Bytes","The SSD does not interpret content"],["Block address","Read or write a specific location"]],
+files:[["Filesystem","Translates names to storage locations"],["File names","report.pdf · photo.jpg · database.db"],["Examples","ext4 · XFS · APFS · NTFS"]],
+stack:[["PostgreSQL","Understands orders and records"],["ext4","Maps file offsets to logical blocks"],["Block device","Exposes logical addresses"]],
+remote:[["Virtual disk","Same block-device interface"],["Filesystem","Create and mount on an empty volume"],["Examples","EBS · Longhorn · Ceph RBD"]],
+"block-apps":[["Databases","Frequent small updates"],["Block I/O","Addressable storage locations"],["Filesystem","Usually managed by the client"]],
+local:[["Local SSD","Each computer has its own disk"],["Independent filesystems","Different allocation metadata"],["Sharing problem","Computer 2 cannot access report.pdf"]],
+server:[["Storage server","Manages the backing filesystem"],["File requests","Clients ask to create files"],["Block allocation","One filesystem manages the disk"]],
+nfs:[["NFS client","Mounts the shared directory"],["NFS server","Handles file operations"],["ext4","Manages the backing disk here"]],
+ownership:[["Block storage","Client manages block allocation"],["File storage","Server manages block allocation"],["Interface","Block I/O versus file I/O"]],
+k8s:[["Different workers","Three Pods on different nodes"],["Shared directory","Same NFS-backed files"],["RWX","Shared volume access"]],
+"file-apps":[["Shared files","Multiple clients access one directory"],["File paths","Applications work with named files"],["Coordination","Applications still synchronize edits"]],
+interface:[["File path","/shared/products/shirt.jpg"],["Object key","products/shirt.jpg"],["HTTP API","No native filesystem mount needed"]],
+object:[["Key","Identifies the object in a bucket"],["Data","Actual photograph bytes"],["Metadata","Content-Type, size, category"]],
+bucket:[["Bucket","Logical container for objects"],["Full key","Slash is part of the S3 key"],["Placement","May span many storage devices"]],
+distributed:[["Object key","Application does not locate disks"],["Placement","Service manages distribution"],["Protection","Replication or erasure coding"]],
+"object-apps":[["Independent objects","Photos, videos and backups"],["API access","Upload, retrieve, replace, delete"],["No mount","Native object interface"]],
+shop:[["Block","PostgreSQL orders · EBS"],["File","Shared invoices · EFS"],["Object","Product media · S3"]],
+overview:[["Block address","Numbered logical locations"],["File path","Filesystem names and directories"],["Object key","Independently identifiable data"]],
+compare:[["Access interface","Address vs path vs key"],["Update scope","Block, file range, complete PUT"],["Responsibility","Who manages the filesystem?"]],
+tech:[["Block","EBS · Longhorn · Ceph RBD"],["File","EFS · CephFS · NFS · RWX"],["Object","S3 · Ceph RGW · MinIO"]],
+rule:[["Block","Give me a disk"],["File","Give me access to files"],["Object","Give me objects through an API"]]
+};
+function speakingCues(a){
+const id=ids[a.step];let c=cues[id];switch(id){
+case "rw":c=[["Block 3","Addressed independently"],[a.blockOp==="write"?"WRITE":a.blockOp==="read"?"READ":"Block I/O",a.blockOp==="write"?"Unpaid → Paid":a.blockOp==="read"?"Returns "+(a.paid?"Paid":"Unpaid"):"Read or update the bytes"],["Other blocks","Remain unchanged in this example"]];break;
+case "allocation":{const map=[[1,2,9],[4,5,6],[11,12,14,15]],n=["report.pdf","photo.jpg","database.db"][a.fileSelect];c=[["File name",n],["Filesystem metadata","Maps to blocks "+map[a.fileSelect].join(", ")],["Allocation",a.fileSelect===1?"Adjacent blocks in this example":"Blocks need not be adjacent"]];break}
+case "conflict":c=[["Independent ext4 instances","Separate metadata and caches"],[["Free block","Allocation","Stale metadata"][a.conflict],["Both see block 3 as free","Computer 1 stores invoice.pdf","Computer 2 allocates the same block"][a.conflict]],["Risk",a.conflict===2?"Overwritten data / corruption":"Uncoordinated read-write access"]];break;
+case "shared":c=[["Shared file","/shared/orders.txt"],["NFS operation",a.access==="idle"?"Both mount the same share":a.access.startsWith("write")?"Write Paid on the server":"Read current file contents"],["One file","Not two independent copies"]];break;
+case "growth":c=[["Product photographs",a.scale.toLocaleString("en-US")],["2 MB per image",a.scale===100?"200 MB":a.scale===1000000?"2 TB":"200 TB"],["Access pattern","Upload, retrieve, replace, delete"]];break;
+case "api":c=[["Object key",["shirt.jpg","shoe.jpg","watch.jpg"][a.objIndex]],["API operation",a.objOp==="idle"?"PUT / GET / DELETE":a.objOp.toUpperCase()],["Result",a.objOp==="get"?(a.objects[a.objIndex]?"Image received":"Object not found"):a.objOp==="put"?"Object stored":a.objOp==="delete"?"Removed from current view":"No disk address needed"]];break;
+case "update":c=[["Logical change","D → D′"],["Update scope",a.mode==="block"?"Affected logical block":a.mode==="file"?"Selected file range":"Complete object (conventional PUT)"],["Physical I/O","Not a disk-write measurement"]];break;
+case "quiz":c=a.answer===null?[["Identify the interface","Choose the correct option"],["Reasoning","Consider how data is accessed"],["Check understanding","Answer before revealing feedback"]]:[["Answer",a.answer===1?"Correct":"Try again"],["Reasoning",["A new EBS volume exposes a block device","The server manages the backing filesystem","Match access patterns to interfaces"][a.quiz]],["Remember","Interface, not physical hardware"]];break;
+}
+if(!c)throw Error("Missing speaking cues for "+id);return c}
+
+window.StorageLessons["storage-types"]={speakingCues,id:"storage-types",title:old.title,steps,sceneIds:ids,notes:scenes.map(s=>s[2].join(" ")),teaching,initial,render,controls,onAction};
 })(window);
