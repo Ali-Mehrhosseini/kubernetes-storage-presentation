@@ -534,6 +534,18 @@
 #lh-local-camera[data-state="2"] .lh-pod-a,#lh-local-camera[data-state="2"] .lh-empty-worker{opacity:0;visibility:hidden}
 #lh-local-camera[data-state="2"] .lh-pod-b{opacity:1;transform:none}
 }
+
+/* Volumetric cone and stable compact cluster frame during the two-worker orchestration shot. */
+#lh-local-camera .solar-wires .solar-volume{fill:url(#solar-light);stroke:none;opacity:0}
+#lh-local-camera[data-state="2"] .solar-volume{animation:solar-light-beam 1.85s ease 1.25s both}
+#lh-local-camera[data-state="2"] .lh-cluster{inset:1px auto 44px 4px;width:618px;opacity:1;border-color:#e2e8f0}
+#lh-local-camera[data-state="2"] .lh-cluster-title{display:none}
+#lh-local-camera:is([data-state="0"],[data-state="4"],[data-state="5"]){--oy:12px}
+#lh-local-camera .solar-orchestrator b{font-size:12px}
+#lh-local-camera[data-state="2"] .solar-orchestrator b{font-size:11px}
+#lh-local-camera[data-state="2"] .solar-scheduler-status{font-size:11.5px}
+#lh-local-camera[data-state="4"] :is(.lh-worker-a,.lh-worker-b,.local-disk,.local-removed){filter:none;opacity:1}
+#lh-local-camera[data-state="4"] .solar-client{--cx:716px}
 </style></head><body><svg style="position:absolute;width:0;height:0;overflow:hidden" class="lh-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>
 <symbol id="icon-k8s" viewBox="0 0 24 24"><path d="M12 2 21 7 22 17 12 22 2 17 3 7Z" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6m0 4v6M5 8l5 3m4 2 5 3M5 16l5-3m4-2 5-3"/></symbol>
 <symbol id="icon-database" viewBox="0 0 24 24"><path d="M3 6v12c0 5 18 5 18 0V6" fill="currentColor" fill-opacity=".08"/><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 12c0 4 18 4 18 0"/><circle cx="18" cy="17" r="1.5" fill="#2563eb" stroke="none"/></symbol>
@@ -580,7 +592,7 @@
 <marker id="solar-blue-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#2563eb"/></marker>
 <marker id="solar-green-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#16a34a"/></marker>
 <marker id="solar-red-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#dc2626"/></marker>
-<linearGradient id="solar-light"><stop stop-color="#fbbf24" stop-opacity=".85"/><stop offset=".55" stop-color="#fde68a" stop-opacity=".7"/><stop offset="1" stop-color="#60a5fa" stop-opacity=".9"/></linearGradient>
+<linearGradient id="solar-light" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#fbbf24" stop-opacity=".85"/><stop offset=".55" stop-color="#fde68a" stop-opacity=".7"/><stop offset="1" stop-color="#60a5fa" stop-opacity=".9"/></linearGradient>
 <filter id="solar-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
 </defs>
 <path class="solar-client-base"/>
@@ -591,7 +603,7 @@
 <path class="local-write" marker-end="url(#solar-green-tip)"/>
 <path class="solar-disk-pulse solar-packet" pathLength="100"/>
 <path class="local-denied"/>
-<path class="solar-cone solar-halo-beam" filter="url(#solar-glow)"/>
+<path class="solar-volume" filter="url(#solar-glow)"/><path class="solar-cone solar-halo-beam" filter="url(#solar-glow)"/>
 <path class="solar-cone solar-core-beam"/>
 <path class="solar-creation-trace" pathLength="100"/>
 </svg>
@@ -673,6 +685,7 @@ function connectors(s){
   paths(s,'.local-denied','M'+z.x+' '+z.b+'V'+(nd.t-28));
   const orbit=b('.solar-orchestrator'),sx=orbit.x,sy=orbit.t+55,gutter=w2.l-9,ty=z.y;
   paths(s,'.solar-cone,.solar-creation-trace','M'+sx+' '+sy+'L'+gutter+' '+(w2.t-8)+'V'+ty+'H'+z.l);
+  paths(s,'.solar-volume','M'+(sx-3)+' '+sy+'L'+(sx+3)+' '+sy+'L'+(gutter+7)+' '+(ty-18)+'L'+z.l+' '+(ty-12)+'V'+(ty+12)+'L'+(gutter-7)+' '+(ty+18)+'Z');
 
  }
 }
