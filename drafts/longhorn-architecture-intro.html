@@ -480,6 +480,11 @@
 #lh-local-camera[data-state="1"] .mini-disk-empty{opacity:0;visibility:hidden}
 #lh-local-camera[data-state="3"] .mini-light{opacity:.28}
 }
+
+/* Keep the deleted outline as an empty ghost; never overlay two text labels. */
+#lh-local-camera .mini-pod-a>*{transition:opacity 350ms var(--mini-ease)}
+#lh-local-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .mini-pod-a>*{opacity:0}
+#lh-local-camera .mini-caption-row .camera-replay:focus-visible{outline:2px solid #2563eb;outline-offset:4px}
 </style></head><body><svg style="position:absolute;width:0;height:0;overflow:hidden" class="lh-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>
 <symbol id="icon-k8s" viewBox="0 0 24 24"><path d="M12 2 21 7 22 17 12 22 2 17 3 7Z" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6m0 4v6M5 8l5 3m4 2 5 3M5 16l5-3m4-2 5-3"/></symbol>
 <symbol id="icon-database" viewBox="0 0 24 24"><path d="M3 6v12c0 5 18 5 18 0V6" fill="currentColor" fill-opacity=".08"/><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 12c0 4 18 4 18 0"/><circle cx="18" cy="17" r="1.5" fill="#2563eb" stroke="none"/></symbol>
@@ -537,9 +542,9 @@
 <circle class="mini-dot mini-error-disk" r="5" cx="0" cy="0" fill="#dc2626"/>
 <circle class="mini-dot mini-error-client" r="5" cx="0" cy="0" fill="#dc2626"/>
 </svg>
-<div class="mini-client"><img class="mini-icon" src="../icons/official/lucide/app-window.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/lucide/app-window.svg'"><b>Client</b><span class="mini-result mini-result-ok">Read: “dog” ✓</span><span class="mini-result mini-result-error">“dog” not found ✕</span></div>
+<div class="mini-client"><img class="mini-icon" src="../icons/official/lucide/app-window.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/lucide/app-window.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@bc9b8f6130f01d4200df2fe795a65ca908a44e77/icons/official/lucide/app-window.svg'}"><b>Client</b><span class="mini-result mini-result-ok">Read: “dog” ✓</span><span class="mini-result mini-result-error">“dog” not found ✕</span></div>
 <div class="mini-k8s"><img class="mini-icon" src="../icons/official/kubernetes/control-plane.svg" alt="Kubernetes" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"><b>Kubernetes</b></div>
-<div class="mini-pod mini-pod-a"><img class="mini-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'"><b>MySQL Pod</b></div><div class="mini-pod mini-pod-b"><img class="mini-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'"><b>MySQL Pod</b></div>
+<div class="mini-pod mini-pod-a"><img class="mini-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@6564ae28f095fe762a2fbb767b6da37224f6d4af/icons/official/devicon/mysql-original.svg'}"><b>MySQL Pod</b></div><div class="mini-pod mini-pod-b"><img class="mini-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@6564ae28f095fe762a2fbb767b6da37224f6d4af/icons/official/devicon/mysql-original.svg'}"><b>MySQL Pod</b></div>
 <div class="mini-disk mini-disk-a"><img class="mini-icon" src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><b>Local Disk</b><span class="mini-data mini-dog">“dog”</span><span class="mini-disk-empty">Empty</span></div><div class="mini-disk mini-disk-b"><img class="mini-icon" src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><b>Local Disk</b><span class="mini-data">Empty</span></div>
 <div class="mini-deleted"><span aria-hidden="true">×</span> Pod deleted</div>
 </div>
@@ -650,9 +655,11 @@ document.addEventListener('wheel',e=>{
   }
   if(e.target.closest?.('input,textarea,select,[contenteditable="true"]')){e.stopPropagation();return;}
   if(Reveal.isOverview())return;
-  e.preventDefault();e.stopImmediatePropagation();
   const delta=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
   if(!delta)return;
+  const routes=Reveal.availableRoutes(),fragments=Reveal.availableFragments();
+  if((delta>0&&!routes.right&&!routes.down&&!fragments.next)||(delta<0&&!routes.left&&!routes.up&&!fragments.prev)){e.stopPropagation();return}
+  e.preventDefault();e.stopImmediatePropagation();
   const now=performance.now(),direction=Math.sign(delta);
   const fresh=now-lastGestureAt>120||direction!==gestureDirection;
   // Ignore momentum until the gesture goes quiet. Mouse wheel detents
