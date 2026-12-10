@@ -81,13 +81,13 @@ try{
   }
 
 
-  const intro=page.locator('section[data-stage="object-intro"]');assert.equal(await intro.count(),1);assert.equal(await intro.locator(".fs-focus-marker").count(),5);
+  const intro=page.locator('section[data-stage="object-intro"]');assert.equal(await intro.count(),1);assert.equal(await intro.locator(".fs-focus-marker").count(),8);
   const introIndex=Number(await intro.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),introIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),introIndex);
   await intro.locator(".focus-world").evaluate(e=>e.dataset.identity="intro-persistent");
   const introScroll=async p=>{await intro.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector('section[data-stage="object-intro"] .fs-focus-host').dataset.focusProgress)-p)<.012,p)};
   let putBefore,returnBefore;
   for(const p of [0,.2,.29,.34,.4,.55,.6,.68,.73,.8,1,.8,.6,.4,.2,0]){
-   await introScroll(p);const a=await intro.evaluate(e=>{const h=e.querySelector(".fs-focus-host"),v=e.querySelector(".focus-world"),d=e.querySelector(".focus-visual").getBoundingClientRect(),n=e.querySelector(".focus-narrative").getBoundingClientRect();return {identity:v.dataset.identity,phase:h.dataset.focusPhase,stored:h.dataset.introStored,received:h.dataset.introReceived,put:v.querySelector('[data-intro-packet="put"]').getCTM().e,ret:v.querySelector('[data-intro-packet="response"]').getCTM().e,putPos:v.querySelector('[data-intro-packet="put"]').getAttribute("transform"),returnPos:v.querySelector('[data-intro-packet="response"]').getAttribute("transform"),description:e.querySelector(".focus-narrative p").textContent,clear:d.right<=n.left+1,termsHidden:e.querySelector(".focus-terms").hidden}});
+   await introScroll(p*5/8);const a=await intro.evaluate(e=>{const h=e.querySelector(".fs-focus-host"),v=e.querySelector(".focus-world"),d=e.querySelector(".focus-visual").getBoundingClientRect(),n=e.querySelector(".focus-narrative").getBoundingClientRect();return {identity:v.dataset.identity,phase:h.dataset.focusPhase,stored:h.dataset.introStored,received:h.dataset.introReceived,put:v.querySelector('[data-intro-packet="put"]').getCTM().e,ret:v.querySelector('[data-intro-packet="response"]').getCTM().e,putPos:v.querySelector('[data-intro-packet="put"]').getAttribute("transform"),returnPos:v.querySelector('[data-intro-packet="response"]').getAttribute("transform"),description:e.querySelector(".focus-narrative p").textContent,clear:d.right<=n.left+1,termsHidden:e.querySelector(".focus-terms").hidden}});
    assert.equal(a.identity,"intro-persistent");assert.equal(a.phase,String(Math.round(p*5)));assert.equal(a.stored,String(p>=.39));assert.equal(a.received,String(p>=.78));assert.ok(a.clear&&a.termsHidden&&a.description.length>0);
    const x=s=>Number(s.match(/translate\(([^ ]+)/)[1]);if(p===.29)putBefore=x(a.putPos);if(p===.34)assert.ok(x(a.putPos)>putBefore);if(p===.68)returnBefore=x(a.returnPos);if(p===.73)assert.ok(x(a.returnPos)<returnBefore);
    await page.screenshot({path:resolve(out,viewport.width+"-intro-focus-"+p+".png")});
@@ -119,6 +119,26 @@ try{
    if(p===.4){await page.waitForTimeout(850);const a=await packet.getAttribute("transform");await page.waitForTimeout(300);assert.notEqual(await packet.getAttribute("transform"),a,"request flow repeats after completion");}
   }
   await apiScroll(1);assert.equal(await apiHost.getAttribute("data-api-present"),"false");await apiScroll(.6);assert.equal(await apiHost.getAttribute("data-api-present"),"true");await apiScroll(0);assert.equal(await apiHost.getAttribute("data-api-present"),"false");
+
+  // Chapter openings: one persistent camera, decision cards and live motion at a stationary scroll position.
+  for(const [id,count,pros,cons,examples] of [
+   ["block-intro",7,"Why databases often use block storage","What the client must manage","Choose it for frequent small updates"],
+   ["file-intro",7,"Why shared files are useful","What sharing costs","Choose it for shared files"],
+   ["object-intro",9,"Why object storage scales well","Why not use it as an ordinary disk?","Choose it for independent content"]
+  ]){
+   const s=page.locator('section[data-stage="'+id+'"]');assert.equal(await s.count(),1);assert.equal(await s.locator(".fs-focus-marker").count(),count-1);
+   const index=Number(await s.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),index);await page.waitForFunction(i=>document.body.dataset.current===String(i),index);
+   await s.locator(".focus-world").evaluate(e=>e.dataset.identity="workload-persistent");
+   const scroll=async phase=>{const p=phase/(count-1);await s.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(({id,phase})=>document.querySelector('section[data-stage="'+id+'"] .fs-focus-host').dataset.focusPhase===String(phase),{id,phase})};
+   const first=id==="object-intro"?5:3;
+   for(const [phase,title] of [[first,pros],[first+1,cons],[first+2,examples]]){
+    await scroll(phase);assert.equal(await s.locator(".focus-narrative h3").textContent(),title);assert.ok((await s.locator(".focus-narrative p").textContent()).length>25);assert.equal(await s.locator(".focus-world").getAttribute("data-identity"),"workload-persistent");
+    const audit=await s.evaluate((e,i)=>{const svg=e.querySelector(".focus-world"),card=svg.querySelector('[data-workload-decision="'+i+'"] rect').getBBox(),v=svg.viewBox.baseVal,n=e.querySelector(".focus-narrative").getBoundingClientRect(),d=e.querySelector(".focus-visual").getBoundingClientRect();return {contains:v.x<=card.x+1&&v.y<=card.y+1&&v.x+v.width>=card.x+card.width-1&&v.y+v.height>=card.y+card.height-1,clear:d.right<=n.left+1}},phase-first);
+    assert.ok(audit.contains&&audit.clear,JSON.stringify(audit));await page.screenshot({path:resolve(out,viewport.width+"-"+id+"-decision-"+phase+".png")});
+   }
+   if(id!=="object-intro"){await scroll(2);const packet=s.locator('[data-workload-route="'+(id==="block-intro"?"block":"file1")+'"] [data-workload-packet="0"]');const a=await packet.getAttribute("transform");await page.waitForTimeout(330);assert.notEqual(a,await packet.getAttribute("transform"));if(id==="block-intro"){await s.locator('.fs-focus-host[data-workload-stored="true"]').waitFor({timeout:4000});assert.equal(await s.locator('[data-workload-cell="3"] [data-workload-value]').textContent(),"Data 42")}}
+   await scroll(0);if(id==="block-intro")assert.equal(await s.locator('[data-workload-cell="3"] [data-workload-value]').textContent(),"Data 15");
+  }
 
  }
  assert.deepEqual(errors,[]);console.log("FOCUS SCROLL QA PASS");
