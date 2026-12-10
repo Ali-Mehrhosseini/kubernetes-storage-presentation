@@ -27,7 +27,7 @@ const scenes=[
 ["api","Object storage: how it works",["Choose shirt.jpg, shoe.jpg or watch.jpg. Initially shirt and shoe exist; watch does not. PUT stores an object, GET retrieves bytes or returns not found, DELETE removes the object from the current view. This example assumes no versioning. The application does not know physical block addresses."]],
 ["distributed","One object, many storage nodes",["The online shop uploads products/shirt.jpg (2 MB) by key. In an illustrative replicated object storage system the service chooses three storage nodes and stores a full copy on each. If one node is unavailable, the service may read another copy, assuming the service and a readable copy remain available. Applications still use one key. Replication is one protection method; erasure coding instead stores data and recovery fragments. This is not an Amazon S3 internal implementation diagram. Ceph RGW and MinIO provide object interfaces."]],
 ["object-apps","Object storage: applications",old.teaching[6].summary],
-["update","Same edit, three storage interfaces",["Replace Dog with Cat in the illustrative ASCII data Sun Dog Fox. Block storage sends the affected logical block (shown as a three-byte word for teaching; real blocks are larger). File storage writes the three-byte range starting at offset 4 of pets.txt. Conventional S3 PutObject sends the full replacement object Sun Cat Fox; unchanged words are resent. Some specialized object APIs support other update models and partial reads. Logical transfer scope, not measured physical I/O or write amplification."]],
+["update","Save one address, three storage interfaces",["A customer changes their city from Milan to Turin in a profile containing Name: Alex, City: Milan, Country: Italy. In the block example each field is in its own illustrative logical block; the entire affected block including padding is written, not merely five bytes. In the file example the equal-length five-byte city range is overwritten in profile.txt (offset 17 in the ASCII record). In conventional object PUT, the full replacement profile is sent, including unchanged name and country. Specialized object APIs may differ. This is a logical interface example, not measured physical writes."]],
 ["shop","Online shop: order #1042",["The database handles orders and payments (block storage, AWS EBS); employees share invoices (file storage, AWS EFS); customers retrieve independent product media (object storage, Amazon S3). One application can use all three interfaces."]],
 ["overview","Three storage interfaces",old.teaching[0].summary],
 ["compare","Compare the three interfaces",old.teaching[9].summary],
@@ -252,41 +252,35 @@ case "distributed":
  q=B(60,12,460,110,"Online shop","PUT products/shirt.jpg",blue,"globe")+line("put","M526 68H674",blue,true)+B(680,12,460,110,"Object storage service","One object key",green,"cloud");
  [0,1,2].forEach(i=>{const x=24+i*398;q+=line("placement-"+i,`M${760+i*150} 122V${158+i*24}H${x+178}V275`,green,true)+R(x,282,356,190,gray,tint(gray))+T(x+178,318,"Storage node "+(i+1),26,ink,750)+R(x+18,334,320,120,green,surface)+productPicture(0,x+34,351,80)+T(x+132,386,"shirt.jpg",25,ink,700,"start")+T(x+132,420,"Copy · 2 MB",20,green,650,"start")});break;
 case "update":{
- const mode=a.mode,c={block:blue,file:gold,object:green}[mode],whole=mode==="object",busy=a.updatePhase==="sending",done=a.modified,words=["Sun",done?"Cat":"Dog","Fox"],scope=whole?3:1;
- const request={block:"WRITE block 1",file:"WRITE pets.txt · bytes 4–6",object:"PUT pets.txt"}[mode];
- const payload=whole?"Sun Cat Fox":"Cat";
- q+=`<g data-update-mode="${mode}" data-update-phase="${busy?"sending":done?"done":"idle"}" data-transfer-units="${scope}"></g>`;
- q+=R(250,8,700,119,blue,tint(blue))+I("box",272,30,44,blue)+T(600,41,"Application",27,ink,750);
- q+=T(600,79,"Replace Dog with Cat",31,ink,750)+T(600,108,"Same edit for every storage type",18,muted,600);
- const wireColor=busy||done?c:gray,path="M600 133V262";
- q+=line("update-request",path,wireColor,false);
- q+=T(623,161,request,23,c,750,"start");
- const payloadX=whole?652:652,payloadW=whole?239:108;
- q+=R(payloadX,178,payloadW,44,c,surface,1.8)+T(payloadX+payloadW/2,207,payload,23,c,750);
- q+=T(577,178,whole?"Whole object":"Only Cat",21,c,700,"end");
- if(busy){
-  q+=`<g data-update-packet aria-hidden="true"><rect x="-${whole?112:38}" y="-18" width="${whole?224:76}" height="36" rx="8" fill="${c}" stroke="white" stroke-width="1.5"/><text x="0" y="7" text-anchor="middle" fill="#fff" font-size="21" font-weight="750">${payload}</text><animateMotion path="M600 136V262" dur="1.25s" calcMode="linear" repeatCount="1" fill="freeze"/></g>`;
+ const mode=a.mode,c={block:blue,file:gold,object:green}[mode],whole=mode==="object",busy=a.updatePhase==="sending",done=a.modified,values=["Alex",done?"Turin":"Milan","Italy"],fields=["Name","City","Country"],scope=whole?3:1;
+ const title={block:"Block device",file:"Shared filesystem",object:"Object storage bucket"}[mode];
+ const request={block:"WRITE block 1",file:"WRITE profile.txt",object:"PUT profile.txt"}[mode];
+ const payload={block:"City: Turin",file:"Turin",object:"Name: Alex · City: Turin · Country: Italy"}[mode];
+ const flowLabel={block:"Block 1",file:"Turin",object:"Full record"}[mode];
+ q+=`<g data-update-mode="${mode}" data-update-phase="${busy?"sending":done?"done":"idle"}" data-transfer-units="${scope}" data-update-payload="${A.escape(payload)}"></g>`;
+ q+=R(20,46,316,387,blue,surface,2)+R(20,46,316,53,blue,tint(blue),2)+T(178,81,"Customer profile",26,ink,750);
+ ["Name","City","Country"].forEach((label,i)=>{const y=112+i*89;const target=i===1; q+=T(39,y+18,label,18,muted,650,"start")+R(39,y+25,278,49,target?blue:gray,target?tint(blue):surface,target?2.6:1.5)+T(53,y+57,["Alex","Turin","Italy"][i],24,target?blue:ink,700,"start");if(target)q+=T(303,y+57,"was Milan",16,muted,600,"end")});
+ q+=R(39,389,278,31,done?green:blue,done?tint(green):tint(blue),1.5)+T(178,410,done?"Address saved":busy?"Saving address…":"Ready to save",17,done?green:blue,700);
+ q+=T(577,42,mode==="block"?"OS / filesystem":mode==="file"?"File write (NFS)":"Object API (HTTPS)",25,c,750);
+ q+=T(577,76,request,23,ink,750)+R(367,94,420,119,c,surface,2)+T(577,117,"Data to send",17,muted,650);
+ if(whole){q+=T(577,148,"Name: Alex",21,ink,650)+T(577,174,"City: Turin",23,c,750)+T(577,199,"Country: Italy",21,ink,650)}
+ else{q+=T(577,160,payload,31,c,750)+T(577,190,mode==="block"?"Entire affected block (incl. padding)":"5 bytes at the city offset",18,muted,650)}
+ const path="M342 256H814";
+ q+=line("update-request",path,busy||done?c:gray,false);
+ if(busy){q+=`<g data-update-packet aria-hidden="true"><rect x="-72" y="-19" width="144" height="38" rx="8" fill="${c}" stroke="white" stroke-width="1.5"/><text x="0" y="7" text-anchor="middle" fill="#fff" font-size="20" font-weight="750">${flowLabel}</text><animateMotion path="M414 256H744" dur="1.25s" calcMode="linear" repeatCount="1" fill="freeze"/></g>`}
+ q+=T(577,305,mode==="block"?"The OS locates block 1":mode==="file"?"The server locates the file":"The service replaces the object",22,c,750);
+ q+=T(577,336,mode==="block"?"Write that logical block":mode==="file"?"Write the city byte range":"Send all three fields",21,ink,650);
+ q+=T(577,375,whole?"Unchanged fields are sent again":"Other data need not be sent",19,muted,650);
+ q+=R(820,46,360,387,mode==="block"?gray:c,tint(mode==="block"?gray:c),2)+T(1000,77,title,25,ink,750);
+ q+=T(1000,103,mode==="block"?"Three illustrative logical blocks":mode==="file"?"profile.txt · one named file":"Key: profile.txt · one object",18,muted,650);
+ if(mode!=="block")q+=R(837,115,326,289,c,done&&whole?tint(c):surface,done&&whole?3.5:2);
+ for(let i=0;i<3;i++){const y=123+i*91,changed=done&&i===1,touched=done&&(whole||i===1),fill=changed?c:touched?tint(c):surface,stroke=touched?c:gray;
+  q+=`<g data-update-unit="${i}" data-value="${values[i]}" data-updated="${touched}" data-changed="${changed}">`;
+  q+=R(846,y,308,77,stroke,fill,touched?2.8:1.4);
+  q+=T(860,y+25,mode==="block"?"Block "+i+" · "+fields[i]:fields[i],19,changed?"#fff":muted,650,"start")+T(1000,y+56,values[i],29,changed?"#fff":ink,750)+"</g>";
  }
- const unit=(x,y,w,h,i,caption="")=>{const touched=done&&(whole||i===1),changed=done&&i===1,fill=changed?c:touched?tint(c):surface,stroke=touched?c:gray;
-  return `<g data-update-unit="${i}" data-value="${words[i]}" data-updated="${touched}" data-changed="${changed}">`+R(x,y,w,h,stroke,fill,touched?3:1.6)+(caption?T(x+w/2,y+26,caption,20,changed?"#fff":muted,650):"")+T(x+w/2,y+(caption?h*.76:h*.64),words[i],35,changed?"#fff":ink,750)+"</g>";
- };
- if(mode==="block"){
-  q+=R(140,268,920,191,gray,tint(gray))+T(162,299,"Block device",26,ink,750,"start");
-  q+=T(1038,299,"Numbered logical addresses",20,muted,600,"end");
-  [0,1,2].forEach(i=>q+=unit(260+i*230,318,220,117,i,"Block "+i));
- }else if(mode==="file"){
-  q+=R(140,268,920,191,gold,tint(gold))+I("folder",161,283,34,gold)+T(207,309,"Shared filesystem",26,ink,750,"start");
-  q+=R(246,322,708,113,gold,surface,2)+I("file",264,342,36,gold)+T(310,363,"pets.txt",24,ink,750,"start");
-  q+=T(310,393,"File bytes",19,muted,600,"start");
-  [0,1,2].forEach(i=>q+=unit(450+i*157,337,150,82,i,""));
-  q+=T(680,455,"Only the Dog byte range changes (offset 4, length 3)",19,gold,650);
- }else{
-  q+=R(140,268,920,191,green,tint(green))+I("cloud",161,281,34,green)+T(207,308,"Object storage bucket",26,ink,750,"start");
-  q+=R(250,322,700,114,green,surface,done?3.5:2)+I("file",266,344,35,green)+T(311,364,"pets.txt",24,ink,750,"start")+T(311,395,"Object key",19,muted,600,"start");
-  [0,1,2].forEach(i=>q+=unit(450+i*157,337,150,82,i,""));
-  q+=T(680,455,"All object contents are sent in a conventional PUT",19,green,650);
- }
- q+=T(600,494,busy?"Transferring "+(whole?"the complete replacement object…":"the changed data…"):done?(whole?"Cat changed · Sun and Fox were resent unchanged":"Cat changed · Sun and Fox were not sent"):"Select a storage type, then replace Dog with Cat",23,done?c:ink,700);
+ q+=T(600,474,busy?"Sending the update…":done?(whole?"Saved Turin · complete object replaced":"Saved Turin · only the affected "+(mode==="block"?"block":"file range")+" updated"):"Edit the same address using each storage interface.",25,done?c:ink,700);
+ q+=T(600,499,"Illustrative logical writes; actual device and filesystem overhead can differ.",17,muted,550);
  break}
 case "shop":
  q=B(330,10,540,78,"Online shop","Order #1042",blue,"globe");
@@ -314,7 +308,7 @@ case "conflict":b=[btn("conflict","advance",["Computer 1 saves invoice.pdf","Com
 case "shared":b=[btn("access","write0",'Computer 1: Write "Data 42"'),btn("access","read0","Computer 1: Read"),btn("access","write1",'Computer 2: Write "Data 42"'),btn("access","read1","Computer 2: Read"),btn("access","reset","Reset")];break;
 case "growth":b=[100,1000000,100000000].map((n,i)=>btn("scale",n,["100","1 million","100 million"][i],a.scale===n));break;
 case "api":b=["shirt.jpg","shoe.jpg","watch.jpg"].map((n,i)=>btn("objIndex",i,n,a.objIndex===i)).concat(["put","get","delete","reset"].map(n=>btn("objOp",n,n==="reset"?"Reset":n.toUpperCase(),a.objOp===n)));break;
-case "update":b=["block","file","object"].map(n=>btn("mode",n,n[0].toUpperCase()+n.slice(1),a.mode===n)).concat(btn("update","change","Change Dog to Cat",false,a.modified||a.updatePhase==="sending"),btn("update","reset","Reset"));break;
+case "update":b=["block","file","object"].map(n=>btn("mode",n,n[0].toUpperCase()+n.slice(1),a.mode===n)).concat(btn("update","change","Save Turin",false,a.modified||a.updatePhase==="sending"),btn("update","reset","Reset"));break;
 case "shop":b=["Orders & payments","Staff documents","Product images"].map((n,i)=>btn("shop",i,n,a.shopPath===i));break;
 case "quiz":b=quizData[a.quiz].opts.map((_,i)=>btn("answer",i,"ABCD"[i],a.answer===i)).concat(btn("quiz","next",a.quiz===2?"Restart quiz":"Next question",false,a.answer===null));break;
 }
@@ -474,9 +468,9 @@ const keywords={
     "Access patterns"
   ],
   "update": [
-    "Same edit",
-    "Data sent",
-    "Logical update scope"
+    "Customer form",
+    "Write interface",
+    "Stored profile"
   ],
   "rule": [
     "Block address",

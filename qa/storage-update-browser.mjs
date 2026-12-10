@@ -26,15 +26,15 @@ try{
   const click=(a,v)=>s.locator('[data-lesson-action="'+a+'"][data-value="'+v+'"]').click(),phase=v=>s.locator('[data-update-phase="'+v+'"]'),values=()=>s.locator("[data-update-unit]").evaluateAll(es=>es.map(e=>e.dataset.value));
   for(const mode of ["block","file","object"]){
    await click("mode",mode);assert.equal(await s.locator("[data-update-mode]").getAttribute("data-update-mode"),mode);
-   assert.deepEqual(await values(),["Sun","Dog","Fox"]);assert.equal(await s.locator("[data-transfer-units]").getAttribute("data-transfer-units"),mode==="object"?"3":"1");
-   assert.match(await s.locator("svg.diagram").textContent(),{block:/Block device/,file:/Shared filesystem/,object:/Object storage bucket/}[mode]);
-   await click("update","change");await phase("sending").waitFor({state:"attached"});assert.deepEqual(await values(),["Sun","Dog","Fox"]);
-   const packet=s.locator("[data-update-packet]");assert.equal(await packet.textContent(),mode==="object"?"Sun Cat Fox":"Cat");
+   assert.deepEqual(await values(),["Alex","Milan","Italy"]);assert.equal(await s.locator("[data-transfer-units]").getAttribute("data-transfer-units"),mode==="object"?"3":"1");
+   assert.equal(await s.locator("[data-update-payload]").getAttribute("data-update-payload"),{block:"City: Turin",file:"Turin",object:"Name: Alex · City: Turin · Country: Italy"}[mode]);assert.match(await s.locator("svg.diagram").textContent(),{block:/Block device/,file:/Shared filesystem/,object:/Object storage bucket/}[mode]);
+   await click("update","change");await phase("sending").waitFor({state:"attached"});assert.deepEqual(await values(),["Alex","Milan","Italy"]);
+   const packet=s.locator("[data-update-packet]");assert.equal(await packet.textContent(),{block:"Block 1",file:"Turin",object:"Full record"}[mode]);
    const sample=()=>packet.evaluate(e=>{const m=e.getCTM();return [m.e,m.f]});const a=await sample();await page.waitForTimeout(280);assert.notDeepEqual(await sample(),a);
-   await phase("done").waitFor({state:"attached",timeout:4000});assert.deepEqual(await values(),["Sun","Cat","Fox"]);assert.equal(await s.locator('[data-changed="true"]').count(),1);assert.equal(await s.locator('[data-updated="true"]').count(),mode==="object"?3:1);
-   await page.screenshot({path:resolve(out,viewport.width+"-dog-cat-"+mode+".png")});await click("update","reset");assert.deepEqual(await values(),["Sun","Dog","Fox"]);
+   await phase("done").waitFor({state:"attached",timeout:4000});assert.deepEqual(await values(),["Alex","Turin","Italy"]);assert.equal(await s.locator('[data-changed="true"]').count(),1);assert.equal(await s.locator('[data-updated="true"]').count(),mode==="object"?3:1);
+   await page.screenshot({path:resolve(out,viewport.width+"-address-"+mode+".png")});await click("update","reset");assert.deepEqual(await values(),["Alex","Milan","Italy"]);
   }
-  await click("mode","object");await click("update","change");await phase("sending").waitFor({state:"attached"});await click("mode","file");await page.waitForTimeout(1500);assert.deepEqual(await values(),["Sun","Dog","Fox"]);assert.equal(await phase("idle").count(),1);
+  await click("mode","object");await click("update","change");await phase("sending").waitFor({state:"attached"});await click("mode","file");await page.waitForTimeout(1500);assert.deepEqual(await values(),["Alex","Milan","Italy"]);assert.equal(await phase("idle").count(),1);
 
  }
  assert.deepEqual(errors,[]);console.log("UPDATE COMPARISON QA PASS");

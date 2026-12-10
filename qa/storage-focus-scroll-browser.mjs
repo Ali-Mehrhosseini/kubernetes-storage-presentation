@@ -136,8 +136,8 @@ try{
     const audit=await s.evaluate((e,i)=>{const svg=e.querySelector(".focus-world"),card=svg.querySelector('[data-workload-decision="'+i+'"] rect').getBBox(),v=svg.viewBox.baseVal,n=e.querySelector(".focus-narrative").getBoundingClientRect(),d=e.querySelector(".focus-visual").getBoundingClientRect();return {contains:v.x<=card.x+1&&v.y<=card.y+1&&v.x+v.width>=card.x+card.width-1&&v.y+v.height>=card.y+card.height-1,clear:d.right<=n.left+1}},phase-first);
     assert.ok(audit.contains&&audit.clear,JSON.stringify(audit));await page.screenshot({path:resolve(out,viewport.width+"-"+id+"-decision-"+phase+".png")});
    }
-   if(id!=="object-intro"){await scroll(2);const packet=s.locator('[data-workload-route="'+(id==="block-intro"?"block":"file1")+'"] [data-workload-packet="0"]');const a=await packet.getAttribute("transform");await page.waitForTimeout(330);assert.notEqual(a,await packet.getAttribute("transform"));if(id==="block-intro"){await s.locator('.fs-focus-host[data-workload-stored="true"]').waitFor({timeout:4000});assert.equal(await s.locator('[data-workload-cell="3"] [data-workload-value]').textContent(),"Data 42")}}
-   await scroll(0);if(id==="block-intro")assert.equal(await s.locator('[data-workload-cell="3"] [data-workload-value]').textContent(),"Data 15");
+   if(id!=="object-intro"){await scroll(2);const packet=s.locator('[data-workload-route="'+(id==="block-intro"?"block":"file1")+'"] [data-workload-packet="0"]');const a=await packet.getAttribute("transform");await page.waitForTimeout(330);assert.notEqual(a,await packet.getAttribute("transform"));if(id==="block-intro"){await s.locator('.fs-focus-host[data-workload-stored="true"]').waitFor({timeout:4000});assert.equal(await s.locator('[data-workload-cell="3"] [data-workload-value]').textContent(),"Turin")}}
+   await scroll(0);if(id==="block-intro")assert.equal(await s.locator('[data-workload-cell="3"] [data-workload-value]').textContent(),"Milan");
   }
 
  }
