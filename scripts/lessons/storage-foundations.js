@@ -1,0 +1,172 @@
+(function foundations(window){
+"use strict";
+const old=window.StorageLessons["storage-types"],A=window.StorageArchitecture,blue="#326ce5",gold="#b7791f",green="#16804a",purple="#8053c6",red="#dc2626",gray="#94a3b8",ink="var(--ink)",muted="var(--muted)",surface="var(--surface)";
+const scenes=[
+["ssd","A disk exposes numbered logical blocks",["A new 1 TB SSD exposes logical storage addresses, not folders, photographs or documents. The operating system can read block 5, write block 12 or update block 17. The storage device does not interpret the meaning of the bytes. A real device exposes far more blocks."]],
+["rw","Read and write individual blocks",["A logical block device allows independent reads and writes at particular addresses. Block 3 contains encoded bytes representing Unpaid. Read it, write Paid, then read again. Other seven blocks remain unchanged in this simplified operation; a database update in reality can involve multiple writes."]],
+["files","Files give data meaningful names",["The SSD exposes numbered blocks, but applications want names such as report.pdf. The filesystem translates between names, file offsets and allocated blocks. Examples include ext4, XFS, APFS and NTFS."]],
+["allocation","A filesystem maps files to blocks",["A filesystem finds suitable free blocks, stores file contents and maintains metadata. report.pdf maps to 1, 2, 9; photo.jpg to 4, 5, 6; database.db to 11, 12, 14, 15. Blocks need not be adjacent. Select a file to see its illustrative allocation."]],
+["stack","Block storage: how it works",["PostgreSQL understands orders; the filesystem maps file offsets to logical blocks; the block device exposes logical addresses. In the example, PostgreSQL updates order #1042 through ext4 and /dev/sdb. Real updates can involve transaction logs and filesystem metadata."]],
+["remote","A remote volume can look like a local disk",["Local SSD and remote block storage expose a block-device interface. AWS EBS, Longhorn and Ceph RBD can provide virtual disks. A new empty EBS volume exposes a block device; a filesystem can be created and mounted on it. Block storage describes an interface, not the physical location of the disk."]],
+["block-apps","Block storage: applications",old.teaching[2].summary],
+["local","Two computers have independent filesystems",["Computer 1 creates report.pdf on its own SSD. Computer 2 cannot immediately access it, because each has its own disk and filesystem. Both employees need to share documents."]],
+["conflict","Sharing an ordinary ext4 disk can corrupt data",["Two hosts independently mounting the same ordinary ext4 filesystem read-write can have stale metadata and caches. Both see block 3 as free. Computer 1 allocates it for invoice.pdf; Computer 2 may still believe it is free and allocate it for photo.jpg. The second write can overwrite data and corrupt metadata. This is a simplified possible conflict, not a guaranteed event. Cluster filesystems such as GFS2 use distributed coordination."]],
+["server","Move filesystem management to the storage server",["Instead of sharing direct access to a disk, clients ask the storage server to create files. The server's filesystem allocates blocks and maintains metadata. The clients no longer independently manage allocation on the shared disk."]],
+["nfs","File storage: how it works",["NFS means Network File System. Clients mount a remote directory using NFS client software. In this example ext4 runs on the storage server and manages /shared. Clients can still have local ext4 filesystems for their own operating systems. They do not independently mount the shared backing block device."]],
+["shared","Two clients read and write the same file",["Both computers mount /shared and access orders.txt. Write Paid from either computer, then read from the other. The file is shared, not copied. This assumes completed writes and subsequent fresh reads; NFS caches and concurrent edits still require appropriate synchronization."]],
+["ownership","Block versus NFS: where the filesystem lives",["Block storage exposes a virtual disk; the client filesystem manages block allocation. NFS exposes shared files and directories; the server filesystem manages backing allocation. The client does not format the NFS share. Both may use SSDs underneath. AWS EBS is a block example and AWS EFS a file example."]],
+["k8s","Three Kubernetes workers share one directory",["Three Pods on different workers mount /shared from the same NFS server, with appropriate access. This illustrates file storage for shared Kubernetes volumes and motivates NFS, CephFS and Longhorn's NFS-based RWX implementation."]],
+["file-apps","File storage: applications",old.teaching[4].summary],
+["growth","The online shop grows to 100 million images",["Initially 100 product photographs on NFS, later 1 million and 100 million. At 2 MB per image: 200 MB, 2 TB, 200 TB (decimal). File storage can scale very far; CephFS and Amazon EFS are examples. For independent product photos we usually need upload, retrieve, replace and delete rather than mounted directories, arbitrary in-place writes or shared file locking."]],
+["interface","A path versus an object key",["With NFS an application opens /shared/products/shirt.jpg. With a native object API it can request GET /products/shirt.jpg (simplified HTTP example). The application does not need to mount a disk or a shared filesystem."]],
+["object","An object contains data, a key and metadata",["The key identifies an object within a bucket. Data contains the actual photograph bytes. Metadata can include system-maintained and user-defined information: Content-Type image/jpeg, size 2 MB and category clothing in the example."]],
+["bucket","A bucket is a logical container",["The bucket shop-storage contains products/shirt.jpg (2 MB), products/shoes.jpg (3 MB), videos/demo.mp4 (800 MB), backups/db.zip (5 GB). A conventional S3 general-purpose bucket uses full keys; a slash is part of the key, not necessarily a real directory. Objects may be placed on many storage devices."]],
+["api","Object storage: how it works",["Choose shirt.jpg, shoe.jpg or watch.jpg. Initially shirt and shoe exist; watch does not. PUT stores an object, GET retrieves bytes or returns not found, DELETE removes the object from the current view. This example assumes no versioning. The application does not know physical block addresses."]],
+["distributed","The service hides physical data placement",["A conceptual distributed object service manages placement and protection, possibly replication or erasure coding. The app asks for an object by key rather than locating storage nodes. This is not an Amazon S3 internal implementation diagram. Ceph RGW and MinIO provide object interfaces."]],
+["object-apps","Object storage: applications",old.teaching[6].summary],
+["update","Interactive comparison",["Change D to D′ in A–H. For block storage write the affected logical block. For file storage write the affected range of a named file. For conventional S3 PutObject replace the complete object contents, even though only D changes. Special object APIs and features may differ and partial reads are supported. Logical update scope, not measured physical writes."]],
+["shop","Online shop: order #1042",["The database handles orders and payments (block storage, AWS EBS); employees share invoices (file storage, AWS EFS); customers retrieve independent product media (object storage, Amazon S3). One application can use all three interfaces."]],
+["compare","Compare the three interfaces",old.teaching[9].summary],
+["tech","Kubernetes storage technologies",["AWS EBS: Block; AWS EFS: File; Amazon S3: Object; Longhorn: primarily block, RWX through NFS; Ceph RBD: block; CephFS: file; Ceph RGW: object; MinIO: object; NFS: file-access protocol. Ceph can provide all three interfaces."]],
+["quiz","Test your understanding",["Three understanding checks from the new lesson: an empty EBS volume; filesystem ownership on NFS; and selecting storage for database orders, shared invoices and product photographs."]],
+["rule","Remember the simple rule",["Block storage exposes addressable blocks, file storage exposes a shared filesystem and object storage exposes independently identifiable objects through an API. The fundamental difference is how applications access data and what responsibilities the storage system handles on their behalf."]]
+];
+const steps=scenes.map(s=>s[1]),ids=scenes.map(s=>s[0]);
+const T=(x,y,s,size=24,color=ink,weight=600,anchor="middle")=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${A.escape(String(s))}</text>`;
+const tint=c=>`color-mix(in srgb, ${c} 12%, var(--surface))`;
+const R=(x,y,w,h,c=gray,f=tint(c),sw=2.2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`;
+const I=(k,x,y,z,c)=>window.StorageIcons(k,`x="${x}" y="${y}" width="${z}" height="${z}" style="color:${c}"`);
+const B=(x,y,w,h,name,sub="",c=blue,k="",active=false)=>R(x,y,w,h,active?green:c,tint(c),active?3:2.2)+A.labelBlock({x,y,w,h,padX:16,padY:6,gap:14,iconSize:40,icon:k?(ix,iy,z)=>I(k,ix,iy,z,c):undefined,rows:[{text:name,size:27,min:22,weight:700,color:ink},...(sub?[{text:sub,size:20,min:16,color:muted,weight:500}]:[])]});
+const C=(x,y,w,h,v,c=gray,active=false)=>R(x,y,w,h,c,active?tint(c):surface,active?3:1.6)+T(x+w/2,y+h*.63,v,Math.min(26,w*.35),ink,650);
+const line=(key,d,c=blue,motion=false,finite=false)=>{const id="foundation-"+key;let packets=motion?A.connector.packet(d,c,undefined,{scale:1.25,spacing:58}):"";if(finite)packets=packets.replaceAll('repeatCount="indefinite"','repeatCount="1"');return `<g data-flow-id="${key}"><defs>${A.connector.arrowMarker(id,c)}</defs><path d="${d}" fill="none" stroke="${c}" stroke-width="3" ${A.connector.wireAttrs(d)} marker-end="url(#${id})"/>${packets}</g>`};
+const svg=(id,q)=>A.render({sceneId:id,title:steps[ids.indexOf(id)]||id,viewBox:[0,0,1200,510],nodes:[],flows:[]}).replace("</svg>",q+"</svg>");
+const disk=(x,y,w,h,vals,cols,highlight=()=>false,label="Block device",colors=()=>gray)=>{let q=R(x,y,w,h,gray,tint(gray))+T(x+w/2,y+38,label,27,ink,700);let gap=10,cw=(w-36-(cols-1)*gap)/cols,rows=Math.ceil(vals.length/cols),ch=(h-62-(rows-1)*gap)/rows;vals.forEach((v,i)=>{let active=highlight(i),c=colors(i);q+=`<g data-block="${i}" data-value="${A.escape(v)}" data-updated="${active}">`+C(x+18+i%cols*(cw+gap),y+53+Math.floor(i/cols)*(ch+gap),cw,ch,v,c,active)+"</g>"});return q};
+const fileCard=(x,y,w,h,n,s,c=gold,active=false)=>B(x,y,w,h,n,s,c,"file",active);
+const folder=(x,y,w,h,name)=>`<path d="M${x} ${y+16}V${y}H${x+w*.37}L${x+w*.48} ${y+16}H${x+w}V${y+h}H${x}Z" fill="${tint(gold)}" stroke="${gold}" stroke-width="2.5"/>`+T(x+w/2,y+h*.68,name,25,ink,700);
+const quizData=[
+{q:["A new, empty EBS volume is attached to Linux.","What does Linux initially receive?"],opts:["A shared folder containing files","A block device exposing numbered storage locations","A collection of objects accessible through HTTP"],answer:1,why:"A new empty EBS volume exposes a block device; create and mount a filesystem if needed."},
+{q:["Two workers access a single NFS server.","Where is ext4 used to manage the shared disk?"],opts:["Both workers independently mount it with ext4","The server manages ext4; workers use NFS","NFS eliminates the need for any underlying filesystem"],answer:1,why:"The backing filesystem is managed on the NFS server in this example."},
+{q:["PostgreSQL orders, shared invoices, product photographs.","Which storage interface fits each workload?"],opts:["Object, Block, File","Block, File, Object","File, Object, Block","Block storage for everything"],answer:1,why:"Block exposes addresses, file exposes shared files, object exposes keyed API objects."}
+];
+function render(a){
+const id=ids[a.step];let q="",v=Array.from({length:8},(_,i)=>String.fromCharCode(65+i));
+switch(id){
+case "ssd":
+ q=B(38,155,300,126,"1 TB SSD","Physical storage",gray,"hard-drive")+line("exposes","M338 218H420",blue)+disk(432,42,738,425,Array.from({length:24},(_,i)=>String(i)),8,()=>false,"Logical blocks",()=>blue)+T(188,325,"Logical addresses",24,blue,700);break;
+case "rw":{
+ const read=a.blockOp==="read",write=a.blockOp==="write",active=read||write;
+ q=B(330,18,540,95,"Operating system",read?"Received: "+(a.paid?"Paid":"Unpaid"):write?"Write completed":"Ready",blue,"cpu");
+ if(active){q+=line("block-io",read?"M600 221V121":"M600 113V213",read?blue:green,true,true)+T(625,174,(read?"READ":"WRITE")+" block 3",24,read?blue:green,700,"start")}
+ q+=disk(30,225,1140,242,v.map((x,i)=>i===3?(a.paid?"Paid":"Unpaid"):x),8,i=>active&&i===3,"Block device",i=>i===3&&active?(write?green:blue):gray);break}
+case "files":
+ [["report.pdf","2 MB"],["photo.jpg","5 MB"],["database.db","500 MB"]].forEach((f,i)=>{q+=fileCard(80+i*380,100,280,142,f[0],f[1],[blue,green,purple][i])});
+ q+=folder(425,310,350,125,"Documents");break;
+case "allocation":{
+ const map=[[1,2,9],[4,5,6],[11,12,14,15]],names=["report.pdf","photo.jpg","database.db"],cs=[blue,green,purple],j=a.fileSelect;
+ names.forEach((n,i)=>q+=fileCard(24+i*398,12,356,80,n,"",cs[i],i===j));
+ q+=line("selected-file",`M${202+j*398} 92V120H600V144`,cs[j])+B(315,150,570,88,"Filesystem","Locate blocks "+map[j].join(", "),gold,"folder");
+ q+=line("allocation","M600 238V276",cs[j])+disk(42,284,1116,210,Array.from({length:16},(_,i)=>String(i)),8,i=>map[j].includes(i),"Allocated logical blocks",i=>map.findIndex(m=>m.includes(i))>=0?cs[map.findIndex(m=>m.includes(i))]:gray);break}
+case "stack":
+ q=B(28,154,260,116,"PostgreSQL","Order #1042",blue,"database")+B(368,154,260,116,"ext4","File offsets",gold,"folder")+disk(710,43,460,414,Array.from({length:8},(_,i)=>String(i)),4,i=>i===3,"/dev/sdb",()=>blue)+line("file-io","M288 212H362",blue,true)+line("block-io","M628 212H704",blue,true)+T(325,142,"File I/O",20,blue,650)+T(669,142,"Block I/O",20,blue,650);break;
+case "remote":
+ [0,1].forEach(i=>{let x=24+i*598;q+=R(x,12,552,480,gray,tint(gray))+T(x+276,48,i?"Remote block storage":"Local storage",28,ink,700)+B(x+26,70,500,91,"Operating system","Block-device interface",blue,"cpu")+line("remote-"+i,`M${x+276} 161V249`,blue)+T(x+298,210,i?"Network":"Local I/O",22,blue,650,"start")+disk(x+26,255,500,208,["0","1","2","3","4","5"],6,()=>false,i?"Remote volume":"Physical SSD",()=>blue)});break;
+case "local":
+ [0,1].forEach(i=>{let x=24+i*598;q+=R(x,10,552,482,gray,tint(gray))+T(x+276,43,"Computer "+(i+1),28,ink,700)+B(x+24,60,504,79,"Application","",blue,"box")+line("app-"+i,`M${x+276} 139V175`,blue)+B(x+24,180,504,81,"ext4 filesystem",i?"Independent filesystem":"report.pdf",gold,"folder")+line("local-"+i,`M${x+276} 261V304`,blue)+disk(x+24,310,504,160,["0","1","2","3","4","5"],6,j=>i===0&&j===2,"Local SSD",()=>blue)});break;
+case "conflict":
+ [0,1].forEach(i=>{const x=28+i*596;q+=B(x,12,548,120,"Computer "+(i+1)+" — ext4",a.conflict===0?"Block 3 is free":i===0?"Allocates block 3 · invoice.pdf":a.conflict===1?"Still sees block 3 as free":"Also allocates block 3 · photo.jpg",gold,"folder")});
+ if(a.conflict>=1)q+=line("invoice","M302 132V190H510V238",blue,a.conflict===1,true);
+ if(a.conflict===2)q+=line("photo","M898 132V211H550V238",red,true,true);
+ q+=disk(40,245,1120,222,Array.from({length:8},(_,i)=>i===3?(a.conflict===0?"Free":a.conflict===1?"Invoice":"Photo"):"—"),8,i=>i===3&&a.conflict>0,"Same shared block device",i=>i===3&&a.conflict===2?red:i===3&&a.conflict===1?blue:gray);
+ q+=T(600,501,["Both see block 3 as free","Computer 2 has stale allocation information","Possible overwritten data / corrupted metadata"][a.conflict],23,a.conflict===2?red:muted,700);break;
+case "server":
+case "nfs":{
+ const n=id==="nfs";
+ [0,1].forEach(i=>{let x=30+i*760;q+=R(x,12,380,202,gray,tint(gray))+T(x+190,46,"Computer "+(i+1),25,ink,700)+B(x+18,60,344,62,"Application","",blue,"box");if(n)q+=B(x+18,138,344,58,"NFS client","",purple);q+=line("request-"+i,`M${x+190} 214V244H${i?730:470}V276`,n?purple:blue);});
+ q+=R(265,282,670,218,gray,tint(gray))+T(600,311,"Storage server",25,ink,700)+B(289,320,622,58,n?"NFS server":"File requests","",purple)+B(289,390,622,48,"ext4 filesystem","",gold)+T(600,473,"One backing filesystem · /shared",23,ink,650);break}
+case "shared":{
+ [0,1].forEach(i=>{let x=25+i*760;q+=B(x,12,390,118,"Computer "+(i+1),"/shared/orders.txt",blue,"box",a.access.endsWith(String(i)))+T(x+195,161,"Last read: "+a.received[i],24,muted,600);if(a.access.endsWith(String(i))){const start=x+195,end=i?760:440,down=`M${start} 175V208H${end}V260`,up=`M${end} 260V208H${start}V175`;q+=line("nfs-operation",a.access.startsWith("read")?up:down,purple,true,true)+T(start+(i?-20:20),196,a.access.startsWith("read")?"READ":"WRITE",20,purple,700,i?"end":"start")}});
+ q+=R(250,267,700,221,gold,tint(gold))+T(600,303,"NFS server · /shared",28,ink,700)+folder(280,325,640,145,"")+fileCard(315,365,570,80,"orders.txt",a.content,a.content==="Paid"?green:gold,a.content==="Paid");break}
+case "ownership":
+ [0,1].forEach(i=>{let x=24+i*598;q+=T(x+276,35,i?"NFS file storage":"Remote block storage",30,ink,700)+R(x,52,552,166,gray,tint(gray))+B(x+22,65,508,62,"Application","",blue,"box")+B(x+22,140,508,63,i?"NFS client":"ext4 filesystem","",i?purple:gold)+line("network-"+i,`M${x+276} 218V286`,i?purple:blue)+T(x+300,258,i?"File I/O":"Block I/O",22,i?purple:blue,700,"start")+R(x,292,552,198,gray,tint(gray));if(i)q+=B(x+22,307,508,57,"Server filesystem","",gold);q+=disk(x+22,i?375:322,508,i?101:154,["0","1","2","3","4","5"],6,()=>false,i?"Backing disk":"Remote block device",()=>blue)});break;
+case "k8s":
+ [0,1,2].forEach(i=>{let x=24+i*398;q+=R(x,12,356,155,gray,tint(gray))+T(x+178,44,"Worker "+(i+1),26,ink,700)+B(x+16,57,324,88,"Pod "+(i+1),"/shared",blue,"box")+line("worker-"+i,`M${x+178} 167V210H${420+i*180}V270`,purple)});
+ q+=R(180,276,840,214,gold,tint(gold))+T(600,311,"NFS server",29,ink,700)+folder(210,335,780,135,"")+["report.pdf","photo.jpg","data.csv"].map((n,i)=>fileCard(233+i*253,379,228,70,n,"",gold)).join("");break;
+case "growth":{
+ const scale=a.scale,n=scale===100?10:scale===1000000?30:60,total=scale===100?"200 MB":scale===1000000?"2 TB":"200 TB";
+ q=B(28,22,400,115,"Online shop",scale.toLocaleString("en-US")+" products",blue,"globe")+T(920,51,total,43,green,700)+T(920,84,"2 MB per photograph",22,muted,500)+line("shop-files","M228 137V185",blue);
+ q+=R(28,191,1144,298,gold,tint(gold))+T(600,227,"NFS · /products/images/",27,ink,700);
+ for(let i=0;i<n;i++){let x=54+i%20*55,y=247+Math.floor(i/20)*73;q+=R(x,y,45,59,gold,surface,1.3)+I("file",x+8,y+12,29,gold)}break}
+case "interface":
+ [0,1].forEach(i=>{let x=24+i*598,c=i?green:gold;q+=T(x+276,39,i?"Object storage":"File storage",31,ink,700)+B(x+30,70,492,93,"Application","",blue,"box")+line("iface-"+i,`M${x+276} 163V248`,c)+T(x+300,215,i?"HTTP API":"NFS",23,c,700,"start")+B(x+14,255,524,105,i?"Object storage service":"Shared filesystem","",c,i?"cloud":"folder")+R(x+14,379,524,95,c,surface)+T(x+276,413,i?"Object key":"File path",20,muted,650)+T(x+276,447,i?"products/shirt.jpg":"/shared/products/shirt.jpg",23,ink,650)});break;
+case "object":
+ q=R(25,12,1150,480,green,tint(green))+T(600,53,"Object",33,ink,700)+R(48,75,1104,63,green,surface)+T(75,115,"Key",25,green,700,"start")+T(600,115,"products/shirt.jpg",29,ink,650);
+ q+=R(48,160,490,306,green,surface)+T(293,199,"Data",28,green,700)+`<path d="M210 230L152 260L135 320L187 343L204 318V434H382V318L399 343L451 320L434 260L376 230Q293 296 210 230Z" fill="${tint(blue)}" stroke="${blue}" stroke-width="3"/>`;
+ q+=R(559,160,593,306,green,surface)+T(855,200,"Metadata",28,green,700)+T(590,260,"Content-Type: image/jpeg",27,ink,600,"start")+T(590,325,"Size: 2 MB",27,ink,600,"start")+T(590,390,"Category: clothing",27,ink,600,"start");break;
+case "bucket":
+ q=R(25,12,1150,480,green,tint(green))+T(600,54,"Bucket: shop-storage",32,ink,700);
+ [["products/shirt.jpg","2 MB"],["products/shoes.jpg","3 MB"],["videos/demo.mp4","800 MB"],["backups/db.zip","5 GB"]].forEach((f,i)=>q+=fileCard(50+i%2*570,85+Math.floor(i/2)*192,530,155,f[0],f[1],green));break;
+case "api":{
+ const j=a.objIndex,op=a.objOp,names=["shirt.jpg","shoe.jpg","watch.jpg"];
+ const status=op==="get"?(a.objects[j]?"Image received":"Object not found"):op==="put"?"Upload completed":op==="delete"?"Delete completed":"Ready";
+ q=B(290,10,620,92,"Web application",status,blue,"globe");
+ if(op!=="idle"){q+=line("api-request","M490 102V222",blue,true,true)+line("api-response","M710 222V110",green,true,true)+T(467,169,op.toUpperCase()+" "+names[j],23,blue,700,"end")+T(732,169,op==="get"&&!a.objects[j]?"Not found":"Response",23,green,650,"start")}
+ q+=R(25,230,1150,258,green,tint(green))+T(600,268,"Object storage bucket",29,ink,700);
+ names.forEach((n,i)=>{q+=`<g data-object="${i}" data-present="${a.objects[i]}">`+R(50+i*380,294,340,165,i===j?green:gray,a.objects[i]?surface:tint(gray),i===j?3:1.5)+I("file",195+i*380,312,48,a.objects[i]?green:gray)+T(220+i*380,389,n,26,ink,700)+T(220+i*380,429,a.objects[i]?"Stored":"Not present",22,a.objects[i]?green:muted,650)+"</g>"});
+ break}
+case "distributed":
+ q=B(330,12,540,80,"Application","PUT object",blue,"globe")+line("put","M600 92V140",blue)+B(245,146,710,89,"Object storage service","Placement and protection",purple,"cloud");
+ [0,1,2].forEach(i=>{const x=24+i*398;q+=line("placement-"+i,`M${420+i*180} 235V268H${x+178}V311`,green)+disk(x,318,356,172,["","","",""],4,j=>j===i,"Storage node "+(i+1),()=>green)});break;
+case "update":{
+ let c={block:blue,file:gold,object:green}[a.mode],whole=a.mode==="object";
+ const title={block:"Block device",file:"Named file",object:"Object"}[a.mode];
+ q+=disk(38,10,1124,176,v,8,()=>false,"Original data",()=>gray);
+ if(a.modified){(whole?[0,1,2,3,4,5,6,7]:[3]).forEach(i=>q+=line("unit-"+i,`M${118+i*137} 186V269`,green,true,true))}
+ q+=disk(38,275,1124,174,v.map((s,i)=>a.modified&&i===3?"D′":s),8,i=>a.modified&&(whole||i===3),title, i=>a.modified&&(whole||i===3)?green:c);
+ q+=T(600,488,a.modified?(whole?"1 changed value · 8 units replaced":"1 changed value · 1 logical unit updated"):"Change D to D′",26,a.modified?green:muted,700);break}
+case "shop":
+ q=B(330,10,540,78,"Online shop","Order #1042",blue,"globe");
+ const data=[["PostgreSQL","Orders & payments","Block storage","AWS EBS",blue,"database"],["Shared files","Employee invoices","File storage","AWS EFS",gold,"folder"],["Product media","Images & videos","Object storage","Amazon S3",green,"file"]];
+ data.forEach((d,i)=>{let x=24+i*398,on=a.shopPath===i;q+=line("shop-"+i,`M${420+i*180} 88V115H${x+178}V155`,on?d[4]:gray,on)+B(x,162,356,91,d[0],d[1],d[4],d[5],on)+line("store-"+i,`M${x+178} 253V319`,on?d[4]:gray,on)+R(x,326,356,166,d[4],tint(d[4]))+T(x+178,355,d[2],25,ink,700)+T(x+178,476,d[3],22,d[4],700);
+ if(i===0)[1041,1042,1043].forEach((n,j)=>q+=C(x+19+j*109,380,100,60,n,blue,on&&n===1042));
+ if(i===1)q+=folder(x+95,376,166,65,"Invoices");
+ if(i===2)[0,1,2].forEach(j=>q+=I("file",x+42+j*105,380,57,green));
+ });break;
+case "tech":{
+ const rows=[["AWS EBS","AWS EFS","Amazon S3"],["Longhorn","NFS / CephFS","Ceph RGW"],["Ceph RBD","Longhorn RWX (NFS)","MinIO"]];
+ ["Block","File","Object"].forEach((n,i)=>{let x=24+i*398,c=[blue,gold,green][i];q+=R(x,15,356,475,c,tint(c))+T(x+178,58,n,32,ink,700);rows.forEach((r,j)=>q+=B(x+16,90+j*125,324,99,r[i],"",c))});break}
+case "quiz":{
+ const z=quizData[a.quiz];q=T(600,32,"Question "+(a.quiz+1)+" of 3",22,muted,650);z.q.forEach((t,i)=>q+=T(600,73+i*32,t,27,ink,700));z.opts.forEach((t,i)=>q+=B(90,140+i*65,1020,56,"ABCD"[i]+". "+t,"",a.answer===i?(i===z.answer?green:red):gray,"",a.answer===i&&i===z.answer));q+=T(600,446,a.answer===null?"Select an answer":a.answer===z.answer?"Correct!":"Not quite — try again",26,a.answer===z.answer?green:muted,700);break}
+default:{const legacy={"block-apps":2,"file-apps":4,"object-apps":6,compare:9,rule:12}[id];if(legacy!==undefined)return old.render({...old.initial(),step:legacy});throw Error("Unknown scene "+id)}
+}
+return svg(id,q)}
+const btn=(action,value,label,selected=false,disabled=false)=>`<button type="button" data-lesson-action="${action}" data-value="${value}" aria-pressed="${selected}" ${disabled?"disabled":""}>${A.escape(label)}</button>`;
+function controls(a){let b=[],id=ids[a.step];switch(id){
+case "rw":b=[btn("block","read","Read block 3",a.blockOp==="read"),btn("block","write","Write block 3",a.blockOp==="write"),btn("block","reset","Reset disk")];break;
+case "allocation":b=["report.pdf","photo.jpg","database.db"].map((n,i)=>btn("fileSelect",i,n,a.fileSelect===i));break;
+case "conflict":b=[btn("conflict","advance",["Computer 1 saves invoice.pdf","Computer 2 saves photo.jpg","Write conflict demonstrated"][a.conflict],false,a.conflict===2),btn("conflict","reset","Reset example")];break;
+case "shared":b=[btn("access","write0",'Computer 1: Write "Paid"'),btn("access","read0","Computer 1: Read"),btn("access","write1",'Computer 2: Write "Paid"'),btn("access","read1","Computer 2: Read"),btn("access","reset","Reset")];break;
+case "growth":b=[100,1000000,100000000].map((n,i)=>btn("scale",n,["100","1 million","100 million"][i],a.scale===n));break;
+case "api":b=["shirt.jpg","shoe.jpg","watch.jpg"].map((n,i)=>btn("objIndex",i,n,a.objIndex===i)).concat(["put","get","delete","reset"].map(n=>btn("objOp",n,n==="reset"?"Reset":n.toUpperCase(),a.objOp===n)));break;
+case "update":b=["block","file","object"].map(n=>btn("mode",n,n[0].toUpperCase()+n.slice(1),a.mode===n)).concat(btn("update","change","Change D to D′",false,a.modified),btn("update","reset","Reset"));break;
+case "shop":b=["Orders & payments","Staff documents","Product images"].map((n,i)=>btn("shop",i,n,a.shopPath===i));break;
+case "quiz":b=quizData[a.quiz].opts.map((_,i)=>btn("answer",i,"ABCD"[i],a.answer===i)).concat(btn("quiz","next",a.quiz===2?"Restart quiz":"Next question",false,a.answer===null));break;
+}
+return b.length?'<div class="labctl" role="group" aria-label="Lesson interaction">'+b.join("")+"</div>":""}
+function initial(){return {step:0,blockOp:"idle",paid:false,fileSelect:0,conflict:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
+function onAction(a,k,v){switch(k){
+case "block":a.blockOp=v==="reset"?"idle":v;if(v==="reset")a.paid=false;if(v==="write")a.paid=true;break;
+case "fileSelect":a.fileSelect=Number(v);break;
+case "conflict":a.conflict=v==="reset"?0:Math.min(2,a.conflict+1);break;
+case "access":if(v==="reset"){a.access="idle";a.content="Unpaid";a.received=["—","—"]}else{a.access=v;if(v.startsWith("write"))a.content="Paid";else a.received[Number(v.slice(-1))]=a.content}break;
+case "scale":a.scale=Number(v);break;
+case "objIndex":a.objIndex=Number(v);a.objOp="idle";break;
+case "objOp":if(v==="reset"){a.objects=[true,true,false];a.objIndex=2;a.objOp="idle"}else{a.objOp=v;if(v==="put")a.objects[a.objIndex]=true;if(v==="delete")a.objects[a.objIndex]=false}break;
+case "mode":a.mode=v;a.modified=false;break;
+case "update":a.modified=v==="change";break;
+case "shop":a.shopPath=Number(v);break;
+case "answer":a.answer=Number(v);break;
+case "quiz":a.quiz=(a.quiz+1)%3;a.answer=null;break;
+}}
+const teaching=scenes.map(([id,title,paragraphs])=>{const legacy={"block-apps":2,"file-apps":4,"object-apps":6,compare:9}[id];if(legacy!==undefined)return old.teaching[legacy];const extra=id==="allocation"?[{title:"File allocation",table:{headers:["File","Allocated blocks"],rows:[["report.pdf","1, 2, 9"],["photo.jpg","4, 5, 6"],["database.db","11, 12, 14, 15"]]}}]:id==="interface"?[{title:"Access examples",code:["/shared/products/shirt.jpg","GET /products/shirt.jpg"]}]:id==="quiz"?quizData.map(z=>({title:z.q.join(" "),bullets:z.opts,paragraphs:["Correct answer: B. "+z.why]})):[];return {summary:[paragraphs[0]],sections:[{title,paragraphs},...extra]}});
+window.StorageLessons["storage-types"]={id:"storage-types",title:old.title,steps,sceneIds:ids,notes:scenes.map(s=>s[2].join(" ")),teaching,initial,render,controls,onAction};
+})(window);

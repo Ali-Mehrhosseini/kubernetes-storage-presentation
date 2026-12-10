@@ -15,60 +15,36 @@ const ctx=await browser.newContext({viewport:{width:1280,height:720},reducedMoti
 await ctx.route("https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/**",async route=>{const name=new URL(route.request().url()).pathname.split("/dist/").pop();await route.fulfill({path:resolve(root,"node_modules/reveal.js/dist",name),contentType:mime[extname(name)]||"application/octet-stream"})});
 const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(String(e)));
 const expectText=async(locator,text)=>{await locator.filter({hasText:text}).waitFor();assert.ok((await locator.textContent()).includes(text))};
+
 try{
  await page.emulateMedia({reducedMotion:"no-preference"});
- for(const theme of ["light","dark"]){
-  await page.goto(origin+"/slides/storage/types.html?embed=1");
-  await page.evaluate(t=>{localStorage.setItem("longhorn-presentation-theme",t);document.documentElement.dataset.theme=t},theme);
-  await page.locator(".stage").waitFor();
-  await page.waitForFunction(()=>!document.body.classList.contains("fallback"));
-  for(let i=1;i<=13;i++){
-   await expectText(page.locator(".counter"),"Step "+i+" of 13");
-   assert.equal(await page.locator(".presentation-footer").isVisible(),true);
-   assert.equal(await page.locator(".presentation-settings").isVisible(),false);
-   const audit=await page.evaluate(async()=>{
-    await document.fonts.ready;const svg=document.querySelector(".labdiagram svg.diagram");window.StorageArchitecture.layoutLabels(svg);
-    const bad=[...svg.querySelectorAll("[data-label-block]")].filter(g=>g.dataset.layoutReady!=="true").map(g=>g.textContent);
-    const empty=[...svg.querySelectorAll(".lucide-icon")].filter(g=>!g.querySelector("path,rect,circle,ellipse,line,polyline,polygon")).length;
-    const footer=document.querySelector(".presentation-footer"),r=footer.getBoundingClientRect(),v=document.querySelector(".stage").getBoundingClientRect();
-    const next=footer.querySelector(".nav .next"),b=next.getBoundingClientRect(),hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
-    return {bad,empty,footerInside:r.bottom<=v.bottom+1&&r.top>=v.top-1,buttonHit:!!hit&&next.contains(hit),motion:svg.querySelectorAll("animateMotion").length};
-   });
-   assert.deepEqual(audit.bad,[],"label geometry "+theme+" "+i);
-   assert.equal(audit.empty,0,"empty icons "+theme+" "+i);
-   assert.equal(audit.footerInside,true,"footer clipped");
-   assert.equal(audit.buttonHit,true,"next step blocked");
-   if([2,4,6,9].includes(i))assert.ok(audit.motion>0,"Expected real operational motion");
-   if(i===2){
-    await page.getByRole("button",{name:"Reset",exact:true}).click();
-    assert.equal(await page.locator('[data-block="3"][data-updated="true"]').count(),0);
-    await page.getByRole("button",{name:"Write block 3",exact:true}).click();
-    assert.equal(await page.locator('[data-block="3"][data-updated="true"]').count(),1);
-   }
-   if(i===4){
-    await page.getByRole("button",{name:"Application 3",exact:true}).click();
-    assert.ok(await page.locator('[data-flow-id="nfs2"] animateMotion').count()>0);
-    assert.equal(await page.locator('[data-flow-id="nfs0"] animateMotion').count(),0);
-   }
-   if(i===6){
-    await page.getByRole("button",{name:"GET photo.jpg",exact:true}).click();
-    assert.ok(await page.locator('[data-flow-id="get"] animateMotion').count()>0);
-    assert.equal(await page.locator('[data-flow-id="put"] animateMotion').count(),0);
-   }
-   if(i===8){
-    for(const mode of ["Block","File","Object"]){
-     await page.getByRole("button",{name:mode,exact:true}).click();
-     await page.getByRole("button",{name:"Update data",exact:true}).click();
-     assert.equal(await page.locator('[data-updated="true"]').count(),mode==="Object"?8:1);
-    }
-   }
-   await page.screenshot({path:resolve(out,theme+"-stage-"+i+".png")});
-   if(i<13)await page.getByRole("button",{name:"Next step",exact:true}).click();
-  }
+ for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
+ await page.setViewportSize(viewport);
+ await page.goto(origin+"/slides/storage/types.html?embed=1");
+ await page.waitForFunction(()=>!document.body.classList.contains("fallback"));
+ const ids=await page.evaluate(()=>StorageLessons["storage-types"].sceneIds);
+ assert.equal(ids.length,28);
+ const click=async(action,value)=>page.locator('[data-lesson-action="'+action+'"][data-value="'+value+'"]').click();
+ for(let i=0;i<ids.length;i++){
+  await expectText(page.locator(".counter"),"Step "+(i+1)+" of "+ids.length);
+  const scene=ids[i],s=page.locator(".labdiagram svg.diagram");
+  await page.evaluate(async()=>{await document.fonts.ready;StorageArchitecture.layoutLabels(document.querySelector(".labdiagram svg.diagram"))});
+  if(scene==="rw"){await click("block","write");await click("block","read");assert.match(await s.textContent(),/Received: Paid/);await click("block","reset");assert.match(await s.textContent(),/Unpaid/)}
+  if(scene==="allocation"){await click("fileSelect",2);assert.match(await s.textContent(),/11, 12, 14, 15/)}
+  if(scene==="conflict"){await click("conflict","advance");await click("conflict","advance");assert.match(await s.textContent(),/corrupted metadata/)}
+  if(scene==="shared"){await click("access","write0");await click("access","read1");assert.match(await s.textContent(),/Last read: Paid/)}
+  if(scene==="growth"){await click("scale",100000000);assert.match(await s.textContent(),/200 TB/)}
+  if(scene==="api"){await click("objOp","get");assert.match(await s.textContent(),/Object not found/);await click("objOp","put");assert.equal(await s.locator('[data-object="2"]').getAttribute("data-present"),"true");await click("objOp","get");assert.match(await s.textContent(),/Image received/);await click("objOp","delete");assert.equal(await s.locator('[data-object="2"]').getAttribute("data-present"),"false")}
+  if(scene==="update"){for(const mode of ["block","file","object"]){await click("mode",mode);await click("update","change");assert.equal(await s.locator('[data-updated="true"]').count(),mode==="object"?8:1);assert.equal(await s.locator('[data-value="D′"]').count(),1);await page.screenshot({path:resolve(out,viewport.width+"-update-"+mode+".png")})}}
+  if(scene==="stack"){const sample=()=>s.evaluate(svg=>({time:svg.getCurrentTime(),positions:[...svg.querySelectorAll(".connector-payload")].map(e=>{const m=e.getCTM();return [m.e,m.f]})}));const a=await sample();await page.waitForTimeout(250);const b=await sample();assert.ok(b.time>a.time&&JSON.stringify(a.positions)!==JSON.stringify(b.positions),"Packet movement")}
+  if(scene==="quiz"){for(let j=0;j<3;j++){await click("answer",1);assert.match(await s.textContent(),/Correct!/);await click("quiz","next")}}
+  const audit=await s.evaluate(svg=>{const bounds=svg.viewBox.baseVal;return [...svg.querySelectorAll("text")].filter(t=>{const b=t.getBBox();return b.x<bounds.x-2||b.y<bounds.y-2||b.x+b.width>bounds.x+bounds.width+2||b.y+b.height>bounds.y+bounds.height+2}).map(t=>t.textContent)});
+  assert.deepEqual(audit,[],"Text outside viewBox on "+scene);
+  assert.ok(await page.locator(".presentation-footer").isVisible());
+  await page.screenshot({path:resolve(out,viewport.width+"-"+scene+".png")});
+  if(i<ids.length-1)await page.getByRole("button",{name:"Next step",exact:true}).click();
  }
- await page.goto(origin+"/slides/storage/types.html");
- await page.getByRole("link",{name:"Presentation Builder",exact:true}).waitFor();
- await page.locator(".chapter-sidebar").waitFor({state:"visible"});
- assert.deepEqual(errors,[],"Browser JavaScript errors");
- console.log("STORAGE_TYPES_BROWSER_QA PASS");
+ }
+ await page.goto(origin+"/builder.html");await page.locator("#editor").waitFor({state:"visible"});assert.match(await page.locator('[data-topic="storage-types"]').textContent(),/A disk exposes numbered logical blocks/);
+ assert.deepEqual(errors,[]);console.log("STORAGE FOUNDATIONS QA PASS");
 }finally{await browser.close();server.close()}

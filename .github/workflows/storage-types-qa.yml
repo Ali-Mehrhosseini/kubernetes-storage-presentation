@@ -1,7 +1,7 @@
 name: Storage Types Visual QA
 on:
   push:
-    branches: [review/storage-types-dynamic]
+    branches: [review/storage-types-dynamic, review/storage-types-foundations]
   workflow_dispatch:
 permissions:
   contents: read
