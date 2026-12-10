@@ -158,7 +158,8 @@
 #lh-intro-camera .lh-hud-icon.glass-icon,#lh-local-camera .lh-hud-icon.glass-icon{width:44px;height:44px;padding:8px;border-radius:11px;background:white}
 #lh-intro-camera .lh-volume{height:94px;top:270px}
 #lh-intro-camera .lh-volume-title{height:42px}
-#lh-intro-camera .lh-replica{height:39px}
+#lh-intro-camera .lh-replica{top:376px;height:48px}
+#lh-intro-camera .lh-replica .glass-icon{width:40px;height:40px;padding:7px;border-radius:10px}
 #lh-intro-camera .lh-pod .lh-action,#lh-local-camera .lh-pod .lh-action{left:67px}
 #lh-intro-camera .lh-pod .lh-sub,#lh-local-camera .lh-pod .lh-sub{font-size:12px}
 #lh-intro-camera .lh-wires .lh-close-sync{display:none!important}
@@ -170,7 +171,7 @@
 #lh-local-camera .camera-world{position:absolute;left:0;top:0;width:1188px;height:464px;transform-origin:0 0;transform:translate3d(var(--cam-x,0px),var(--cam-y,0px),0) scale(var(--cam-scale,1));will-change:transform;transition:transform 850ms cubic-bezier(.22,1,.36,1)}
 #lh-local-camera[data-state="1"]{--cam-scale:1.45;--cam-x:-162px;--cam-y:-105px}
 #lh-local-camera[data-state="2"]{--cam-scale:1.50;--cam-x:-176px;--cam-y:-232px}
-#lh-local-camera[data-state="3"]{--cam-scale:1.52;--cam-x:-925px;--cam-y:-86px}
+#lh-local-camera[data-state="3"]{--cam-scale:1.45;--cam-x:-870px;--cam-y:-110px}
 #lh-local-camera:is([data-state="1"],[data-state="2"],[data-state="3"]) .lh-camera-mask{clip-path:inset(0 44% 0 0)}
 #lh-local-camera:is([data-state="1"],[data-state="2"],[data-state="3"]) .teacher-hud{opacity:1;transform:none}
 #lh-local-camera:is([data-state="1"],[data-state="2"],[data-state="3"]) .lh-hint{opacity:0}
@@ -222,9 +223,9 @@
 <div class="lh-cluster"><div class="lh-cluster-title"><span class="glass-icon inline-icon"><img src="../icons/official/kubernetes/control-plane.svg" alt="" data-official="cluster" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"></span> Kubernetes cluster <small>Two example workers</small></div></div>
 <div class="lh-worker lh-worker-a"><div class="lh-worker-label"><span class="glass-icon inline-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span> Worker 1</div></div>
 <div class="lh-worker lh-worker-b"><div class="lh-worker-label"><span class="glass-icon inline-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span> Worker 2</div></div>
-<svg class="lh-wires" viewBox="0 0 1188 464" aria-hidden="true"><defs><marker id="lh-cam-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#16a34a"/></marker></defs>
-<path class="lh-mount lh-mount-a" d="M514 150H550V258H478V270"/><path class="lh-mount lh-mount-b" d="M849 180V222H710V270"/><path class="lh-pulse lh-mount-a" d="M514 150H550V258H478V270"/><path class="lh-pulse lh-mount-b" d="M710 270V222H849V180"/>
-<path class="lh-sync" d="M478 354V370H339V385M710 354V370H849V385"/><path class="lh-pulse lh-sync" d="M478 354V370H339V385M710 354V370H849V385"/><path class="lh-sync lh-close-sync" d="M478 354V385M710 354V385"/><path class="lh-pulse lh-sync lh-close-sync" d="M478 354V385M710 354V385"/>
+<svg class="lh-wires" viewBox="0 0 1188 464" aria-hidden="true"><defs><marker id="lh-cam-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#16a34a"/></marker></defs>
+<path class="lh-mount lh-mount-a" d="M514 150H550V258H478V270" marker-end="url(#lh-cam-arrow)"/><path class="lh-mount lh-mount-b" d="M849 180V222H710V270" marker-end="url(#lh-cam-arrow)"/><path class="lh-pulse lh-mount-a" d="M514 150H550V258H478V270"/><path class="lh-pulse lh-mount-b" d="M710 270V222H849V180"/>
+<path class="lh-sync lh-sync-a" d="M478 364V370H339V376" marker-end="url(#lh-cam-arrow)"/><path class="lh-pulse lh-sync lh-sync-a" d="M478 364V370H339V376"/><path class="lh-sync lh-sync-b" d="M710 364V370H849V376" marker-end="url(#lh-cam-arrow)"/><path class="lh-pulse lh-sync lh-sync-b" d="M710 364V370H849V376"/>
 </svg>
 <div class="lh-pod lh-pod-a"><span class="glass-icon "><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><div><div class="lh-pod-title">Online shop database</div><div class="lh-sub">Pod: db-pod-1 · Running here</div></div><i class="lh-live-dot"></i><div class="lh-action">INSERT Order 1042</div></div>
 <div class="lh-pod lh-pod-b"><span class="glass-icon "><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><div><div class="lh-pod-title">Online shop database</div><div class="lh-sub">Pod: db-pod-2</div></div><i class="lh-live-dot"></i><div class="lh-action">READ Order 1042</div></div>
@@ -248,7 +249,7 @@
 <div class="lh-camera-mask"><div class="camera-world">
 <div class="lh-cluster"><div class="lh-cluster-title"><span class="glass-icon inline-icon"><img src="../icons/official/kubernetes/control-plane.svg" alt="" data-official="cluster" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"></span> Kubernetes cluster <small>Two example workers</small></div></div>
 <div class="lh-worker lh-worker-a"><div class="lh-worker-label"><span class="glass-icon inline-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span> Worker 1</div></div><div class="lh-worker lh-worker-b"><div class="lh-worker-label"><span class="glass-icon inline-icon"><img src="../icons/official/kubernetes/node.svg" alt="" data-official="node" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"></span> Worker 2</div></div>
-<svg class="lh-wires" viewBox="0 0 1188 464" aria-hidden="true"><path class="local-link local-write" d="M339 180V278"/><path class="lh-pulse local-link local-write" d="M339 180V278"/><path class="local-link local-denied" d="M849 180V236H339V278"/><path class="local-link local-move" d="M514 138H674"/></svg>
+<svg class="lh-wires" viewBox="0 0 1188 464" aria-hidden="true"><defs><marker id="local-write-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#16a34a"/></marker><marker id="local-move-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs><path class="local-link local-write" d="M339 180V278" marker-end="url(#local-write-tip)"/><path class="lh-pulse local-link local-write" d="M339 180V278"/><path class="local-link local-denied" d="M849 180V236H339V278"/><path class="local-link local-move" d="M514 203H640V136H674" marker-end="url(#local-move-tip)"/></svg>
 <div class="lh-pod lh-pod-a"><span class="glass-icon "><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><div><div class="lh-pod-title">Online shop database</div><div class="lh-sub">Pod: db-pod-1 · Running here</div></div><i class="lh-live-dot"></i><div class="lh-action">INSERT Order 1042</div></div>
 <div class="lh-pod lh-pod-b"><span class="glass-icon "><img src="../icons/official/kubernetes/pod.svg" alt="" data-official="pod" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"></span><div><div class="lh-pod-title">Online shop database</div><div class="lh-sub">Pod: db-pod-2 · New worker</div></div><i class="lh-live-dot"></i><div class="lh-action">READ Order 1042?</div></div>
 <div class="lh-empty-worker">Ready for workloads</div>
@@ -314,12 +315,12 @@ function connectors(s){
   paths(s,'.lh-mount-b:not(.lh-pulse)','M'+z.l+' '+yz+'H'+(z.l-30)+'V'+(v.t-12)+'H'+p2+'V'+v.t);
   paths(s,'.lh-mount-b.lh-pulse','M'+p2+' '+v.t+'V'+(v.t-12)+'H'+(z.l-30)+'V'+yz+'H'+z.l);
   const mid=(v.b+Math.min(ra.t,rb.t))/2;
-  const sync='M'+p1+' '+v.b+'V'+mid+'H'+ra.x+'V'+ra.t+'M'+p2+' '+v.b+'V'+mid+'H'+rb.x+'V'+rb.t;
-  paths(s,'.lh-sync',sync);
+  paths(s,'.lh-sync-a','M'+p1+' '+v.b+'V'+mid+'H'+ra.x+'V'+ra.t);
+  paths(s,'.lh-sync-b','M'+p2+' '+v.b+'V'+mid+'H'+rb.x+'V'+rb.t);
  }else{
-  const d=b('.local-disk'),nd=b('.local-no-disk');
+  const d=b('.local-disk'),nd=b('.local-no-disk'),removed=b('.local-removed');
   paths(s,'.local-write','M'+a.x+' '+a.b+'V'+d.t);
-  paths(s,'.local-move','M'+a.r+' '+a.y+'H'+z.l);
+  paths(s,'.local-move','M'+removed.r+' '+removed.y+'H'+(z.l-34)+'V'+z.y+'H'+z.l);
   paths(s,'.local-denied','M'+z.x+' '+z.b+'V'+(nd.t-16)+'H'+(nd.l+18)+'V'+nd.t);
  }
 }
@@ -341,7 +342,7 @@ function syncFragment(){const s=scene();if(!s||resetting)return;if(s!==active){c
 function resetEntry(s){cancel();lastStep=0;render(s,0);resetting=true;Reveal.navigateFragment(-1);resetting=false}
 function enter(force=false){const s=scene();if(!s){cancel();active=null;watch(null);if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=0;return}if(!force&&active===s){syncFragment();return}
  cancel();active=s;watch(s);resetEntry(s);
- if(Reveal.isScrollView()&&force){if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=requestAnimationFrame(()=>{entryFrame=0;if(scene()!==s||!Reveal.isScrollView())return;const {h,v}=Reveal.getIndices();Reveal.slide(h,v);resetEntry(s)})}
+ if(Reveal.isScrollView()){if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=requestAnimationFrame(()=>{entryFrame=0;if(scene()!==s||!Reveal.isScrollView())return;const {h,v}=Reveal.getIndices();Reveal.slide(h,v);resetEntry(s)})}
 }
 Reveal.on('ready',()=>enter(true));Reveal.on('slidechanged',()=>enter(false));Reveal.on('fragmentshown',syncFragment);Reveal.on('fragmenthidden',syncFragment);
 document.addEventListener('click',e=>{const button=e.target.closest?.('#lh-replay,.camera-replay'),s=scene();if(!button||!s||!s.contains(button)||button.disabled||currentStep()!==4)return;e.stopPropagation();button.blur();cancel();lastStep=4;playing=true;render(s,5);const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?300:1500;const still=()=>scene()===s&&playing&&currentStep()===4;timers.push(setTimeout(()=>{if(still())render(s,2)},delay),setTimeout(()=>{if(still())render(s,3)},delay*2),setTimeout(()=>{if(still()){playing=false;render(s,4);timers=[]}},delay*3))});
