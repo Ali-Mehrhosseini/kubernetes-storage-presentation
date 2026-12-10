@@ -267,15 +267,15 @@
 
 
 /* Slide 01 — locked wide shot, CSS-only living loops, independent story timer. */
-#lh-intro-camera{--wide-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
+#lh-intro-camera{--wide-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;--wide-pod-y:222px;--wide-pod-h:174px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
 #lh-intro-camera .wide-page{width:1280px;height:720px;padding:40px 56px 26px;display:grid;grid-template-rows:20px 46px 438px 1fr;gap:8px;background:#fff}
 #lh-intro-camera .wide-header{display:flex;justify-content:space-between;align-items:center;color:#64748b;font-size:13px;font-weight:650;letter-spacing:.08em}
 #lh-intro-camera h2{margin:0;font-size:32px;line-height:1.16;font-weight:700;letter-spacing:-.03em}
 #lh-intro-camera .wide-stage{position:relative;width:1168px;height:438px}
 #lh-intro-camera .camera-world{position:absolute;inset:0;width:1168px;height:480px;transform:none!important;transition:none!important;will-change:auto}
 #lh-intro-camera .wide-icon{display:block;width:36px;height:36px;flex:none;object-fit:contain;box-shadow:none;border:0;margin:0;background:transparent}
-#lh-intro-camera .wide-cluster{position:absolute;left:300px;top:118px;width:848px;height:316px;border:1px solid #e2e8f0;border-radius:24px;background:#f8fafc;padding:12px 20px;color:#475569;font-size:14px;font-weight:650}
-#lh-intro-camera .wide-worker{position:absolute;top:168px;width:384px;height:246px;background:#f1f3f6;border-radius:18px;padding:16px 22px;transition:opacity 750ms var(--wide-ease)}
+#lh-intro-camera .wide-cluster{position:absolute;left:300px;top:104px;width:848px;height:330px;border:1px solid #e2e8f0;border-radius:24px;background:#f8fafc;padding:12px 20px;color:#475569;font-size:14px;font-weight:650}
+#lh-intro-camera .wide-worker{position:absolute;top:154px;width:384px;height:260px;background:#f1f3f6;border-radius:18px;padding:16px 22px;transition:opacity 750ms var(--wide-ease)}
 #lh-intro-camera .wide-worker-a{left:320px}
 #lh-intro-camera .wide-worker-b{left:748px}
 #lh-intro-camera .wide-worker-title{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:700;letter-spacing:-.025em}
@@ -288,10 +288,10 @@
 #lh-intro-camera .wide-client-lost{background:#fff1f2;color:#be123c}
 #lh-intro-camera .wide-k8s{position:absolute;left:855px;top:9px;width:170px;height:58px;display:flex;align-items:center;justify-content:center;gap:9px;opacity:.35;transition:opacity 750ms var(--wide-ease);font-size:17px;font-weight:700;z-index:4}
 #lh-intro-camera .wide-k8s-halo{position:absolute;left:19px;top:4px;width:49px;height:49px;border:1px solid #60a5fa;border-radius:50%;opacity:0;pointer-events:none}
-#lh-intro-camera .wide-pod{position:absolute;top:213px;width:320px;height:183px;padding:13px 15px 15px;background:#fff;border:0;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,.06);z-index:4;transition:opacity 750ms var(--wide-ease),transform 750ms var(--wide-ease),visibility 750ms}
+#lh-intro-camera .wide-pod{position:absolute;top:var(--wide-pod-y);width:320px;height:var(--wide-pod-h);padding:13px 15px 15px;background:#fff;border:0;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,.06);z-index:4;transition:opacity 750ms var(--wide-ease),transform 750ms var(--wide-ease),visibility 750ms}
 #lh-intro-camera .wide-pod-a{left:352px}
 #lh-intro-camera .wide-pod-b{left:780px;opacity:0;visibility:hidden}
-#lh-intro-camera .wide-pod-head{display:flex;align-items:center;gap:10px;height:57px}
+#lh-intro-camera .wide-pod-head{display:flex;align-items:center;gap:10px;height:48px}
 #lh-intro-camera .wide-pod-head div{flex:1;min-width:0}
 #lh-intro-camera .wide-pod-head b{font-size:19px;line-height:1.15;display:block;letter-spacing:-.025em;white-space:nowrap}
 #lh-intro-camera .wide-pod-head small{display:block;font-size:13px;color:#64748b;margin-top:3px}
@@ -302,7 +302,7 @@
 #lh-intro-camera .wide-slot{position:relative;margin-top:8px;height:36px;background:#fff;border:1px dashed #cbd5e1;border-radius:7px;display:grid;place-items:center}
 #lh-intro-camera .wide-empty{font-size:14px;color:#64748b;opacity:1}
 #lh-intro-camera .wide-saved{position:absolute;inset:0;display:grid;place-items:center;background:#d1fae5;color:#047857;border-radius:6px;opacity:0;visibility:hidden;font-size:17px}
-#lh-intro-camera .wide-deleted{position:absolute;left:352px;top:213px;width:320px;height:183px;border:1.5px dashed #ef4444;border-radius:15px;background:#fff1f2;color:#b91c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;opacity:0;visibility:hidden;transition:opacity 750ms var(--wide-ease)}
+#lh-intro-camera .wide-deleted{position:absolute;left:352px;top:var(--wide-pod-y);width:320px;height:var(--wide-pod-h);border:1.5px dashed #ef4444;border-radius:15px;background:#fff1f2;color:#b91c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;opacity:0;visibility:hidden;transition:opacity 750ms var(--wide-ease)}
 #lh-intro-camera .wide-cross{font-size:38px;line-height:1;color:#dc2626}
 #lh-intro-camera .wide-deleted b{font-size:18px;line-height:1.2}
 #lh-intro-camera .wide-deleted small{font-size:15px;color:#be123c}
@@ -512,20 +512,20 @@
 <div class="wide-cluster"><b>Kubernetes Cluster</b></div>
 <div class="wide-worker wide-worker-a"><div class="wide-worker-title"><img class="wide-icon" src="../icons/official/kubernetes/node.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"><b>Worker 1</b></div></div><div class="wide-worker wide-worker-b"><div class="wide-worker-title"><img class="wide-icon" src="../icons/official/kubernetes/node.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"><b>Worker 2</b></div></div>
 <svg class="wide-wires" viewBox="0 0 1168 480" aria-hidden="true">
-<defs><linearGradient id="wide-creation-light" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#2563eb" stop-opacity=".24"/><stop offset="1" stop-color="#2563eb" stop-opacity=".015"/></linearGradient><linearGradient id="wide-wave-gradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#60a5fa" stop-opacity="0"/><stop offset=".5" stop-color="#60a5fa" stop-opacity=".5"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></linearGradient><clipPath id="wide-beam-clip"><path d="M922 67H958L1085 242H795Z"/></clipPath></defs>
-<path class="wide-creation" d="M922 67H958L1085 242H795Z" fill="url(#wide-creation-light)"/>
+<defs><linearGradient id="wide-creation-light" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#2563eb" stop-opacity=".24"/><stop offset="1" stop-color="#2563eb" stop-opacity=".015"/></linearGradient><linearGradient id="wide-wave-gradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#60a5fa" stop-opacity="0"/><stop offset=".5" stop-color="#60a5fa" stop-opacity=".5"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></linearGradient><clipPath id="wide-beam-clip"><path d="M922 67H958L1085 222H795Z"/></clipPath></defs>
+<path class="wide-creation" d="M922 67H958L1085 222H795Z" fill="url(#wide-creation-light)"/>
 <g clip-path="url(#wide-beam-clip)"><rect class="wide-wave" x="790" y="56" width="300" height="46" fill="url(#wide-wave-gradient)"/></g>
 </svg><svg class="wide-flow-layer" viewBox="0 0 1168 480" aria-hidden="true">
 <path class="wide-flow-rail wide-rail-a" d="M250 255H352"/>
-<path class="wide-flow-rail wide-rail-b" d="M250 255H278V153H1116V255H1100"/>
+<path class="wide-flow-rail wide-rail-b" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100"/>
 <path class="wide-flow-rail wide-rail-inner-a" d="M352 255H360V349H379"/>
 <path class="wide-flow-rail wide-rail-inner-b" d="M1100 255H1092V349H1073"/>
 <path class="wide-flow-break" d="M250 255H270M300 255H321"/>
 <g class="wide-stream wide-stream-heart"><path class="wide-stream-trail" pathLength="100" d="M250 255H352"/><path class="wide-stream-core" pathLength="100" d="M250 255H352"/></g>
 <g class="wide-stream wide-stream-write"><path class="wide-stream-trail" pathLength="100" d="M250 255H352H360V349H379"/><path class="wide-stream-core" pathLength="100" d="M250 255H352H360V349H379"/></g>
 <g class="wide-stream wide-stream-read"><path class="wide-stream-trail" pathLength="100" d="M379 349H360V255H352H250"/><path class="wide-stream-core" pathLength="100" d="M379 349H360V255H352H250"/></g>
-<g class="wide-stream wide-stream-request"><path class="wide-stream-trail" pathLength="100" d="M250 255H278V153H1116V255H1100H1092V349H1073"/><path class="wide-stream-core" pathLength="100" d="M250 255H278V153H1116V255H1100H1092V349H1073"/></g>
-<g class="wide-stream wide-stream-error"><path class="wide-stream-trail" pathLength="100" d="M1073 349H1092V255H1100H1116V153H278V255H250"/><path class="wide-stream-core" pathLength="100" d="M1073 349H1092V255H1100H1116V153H278V255H250"/></g>
+<g class="wide-stream wide-stream-request"><path class="wide-stream-trail" pathLength="100" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100H1092V349H1073"/><path class="wide-stream-core" pathLength="100" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100H1092V349H1073"/></g>
+<g class="wide-stream wide-stream-error"><path class="wide-stream-trail" pathLength="100" d="M1073 349H1092V255H1100H1110Q1120 255 1120 245V100Q1120 90 1110 90H288Q278 90 278 100V245Q278 255 268 255H250"/><path class="wide-stream-core" pathLength="100" d="M1073 349H1092V255H1100H1110Q1120 255 1120 245V100Q1120 90 1110 90H288Q278 90 278 100V245Q278 255 268 255H250"/></g>
 </svg>
 <div class="wide-client"><div class="wide-client-card"><img class="wide-icon" src="../icons/official/lucide/app-window.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/lucide/app-window.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@bc9b8f6130f01d4200df2fe795a65ca908a44e77/icons/official/lucide/app-window.svg'}"><b>Online Shop</b></div><div class="wide-client-status" aria-hidden="true"><span class="wide-client-ok">Read: Order #1042 ✓</span><span class="wide-client-lost">Order #1042 lost ✕</span></div></div>
 <div class="wide-k8s"><span class="wide-k8s-halo"></span><img class="wide-icon" src="../icons/official/kubernetes/control-plane.svg" alt="Kubernetes" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"><b>Kubernetes</b></div>
