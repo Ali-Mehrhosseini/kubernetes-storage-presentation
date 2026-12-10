@@ -372,6 +372,18 @@
 #lh-intro-camera[data-state="1"] .wide-pod-a .wide-empty{opacity:0}
 }
 
+
+/* The saved order remains visible during the deletion transition.
+   The new Pod's storage is emphasized exactly when its read request arrives. */
+#lh-intro-camera[data-state="2"] .wide-pod-a .wide-saved{opacity:1;visibility:visible}
+#lh-intro-camera[data-state="2"] .wide-pod-a .wide-empty{opacity:0}
+#lh-intro-camera[data-state="3"] .wide-deleted{animation:wide-ghost-pulse 3s ease-in-out infinite}
+#lh-intro-camera[data-state="3"] .wide-client-lost{opacity:1;visibility:visible}
+#lh-intro-camera .wide-creation{transition:opacity 750ms var(--wide-ease)}
+#lh-intro-camera[data-state="4"] .wide-k8s{opacity:1}
+#lh-intro-camera .wide-packet{offset-position:0 0}
+#lh-intro-camera[data-state="4"] .wide-pod-b .wide-slot{animation:wide-empty-pulse 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#lh-intro-camera .wide-creation{transition:none!important}}
 /* Slide 02 — full-width minimalist composition. No HUD, cluster frame or telemetry. */
 #lh-local-camera{--mini-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
 #lh-local-camera .mini-page{width:1280px;height:720px;padding:40px 56px 30px;display:grid;grid-template-rows:20px 46px 1fr 54px;gap:8px;background:#fff}
@@ -604,14 +616,14 @@ function toggleStory(s){
  },4000);
 }
 function replayIntro(s){
- const animations=s.getAnimations({subtree:true}).filter(a=>typeof CSSAnimation!=='undefined'&&a instanceof CSSAnimation);
- for(const a of animations){a.currentTime=0;a.play()}
+ // Recreate even completed one-shot CSS animations, then start the same state together.
+ const state=s.dataset.state;s.dataset.state='replay-reset';void s.offsetWidth;s.dataset.state=state;
 }
 function cancel(){timers.forEach(clearTimeout);timers=[];playing=false}
 function finalStep(s){return Number(s?.dataset.finalStep||4)}
 function currentStep(){const f=Reveal.getIndices().f;return Number.isFinite(f)&&f>=0?Math.min(finalStep(scene()),f+1):0}
 function syncFragment(){const s=scene();if(!s||resetting)return;if(s!==active){cancel();active=s;watch(s)}const n=currentStep();if(playing&&n===lastStep)return;cancel();lastStep=n;render(s,n)}
-function resetEntry(s){cancel();lastStep=0;render(s,0);resetting=true;Reveal.navigateFragment(-1);resetting=false}
+function resetEntry(s){cancel();lastStep=0;render(s,0);resetting=true;try{Reveal.navigateFragment(-1)}finally{resetting=false}}
 function enter(force=false){const s=scene();if(force||s!==active){stopStory();if(active?.dataset.cameraSlide==='intro')active.dataset.live='false';if(s?.dataset.cameraSlide==='intro')s.dataset.live='true';}if(!s){cancel();active=null;watch(null);if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=0;return}if(!force&&active===s){syncFragment();return}
  cancel();active=s;watch(s);resetEntry(s);
  if(Reveal.isScrollView()){if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=requestAnimationFrame(()=>{entryFrame=0;if(scene()!==s||!Reveal.isScrollView())return;const {h,v}=Reveal.getIndices();Reveal.slide(h,v);resetEntry(s)})}
