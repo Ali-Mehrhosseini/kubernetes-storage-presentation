@@ -285,14 +285,14 @@ function create(host,id,stage="interface"){
   const gray="#94a3b8",dark="#26364a",p="#8053c6";
   const smallFolder=(x,y,c)=>`<path d="M${x} ${y+9}v-9h19l10 9h30v38h-59z" fill="#fff4dc" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
   const doc=(x,y,c)=>`<path d="M${x} ${y}h24l12 12v39h-36zM${x+24} ${y}v12h12m-27 12h18m-18 9h18" fill="#fff" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/>`;
-  const node=(key,x,y,w,label,isFile=false)=>`<g data-fb-node="${key}">`+rect(x,y,w,65,isFile?b:o,"#fff",9)+(isFile?doc(x+15,y+7,b):smallFolder(x+12,y+9,o))+t(x+(isFile?64:85),y+41,label,24,"#172538",700,"start")+"</g>";
+  const node=(key,x,y,w,label,isFile=false)=>`<g data-fb-node="${key}">`+rect(x,y,w,54,isFile?b:o,"#fff",9)+(isFile?`<g transform="translate(${x+15} ${y+5}) scale(.86) translate(${-x-15} ${-y-5})">${doc(x+15,y+5,b)}</g>`:`<g transform="translate(${x+12} ${y+5}) scale(.86) translate(${-x-12} ${-y-5})">${smallFolder(x+12,y+5,o)}</g>`)+t(x+(isFile?64:85),y+34,label,23,"#172538",700,"start")+"</g>";
   world=rect(15,18,970,582,gray,"#f8fafc",16)+t(42,54,"File browser",27,"#172538",750,"start")+
    rect(36,70,928,62,b,"#eaf2ff",10)+t(57,96,"Absolute path",16,b,650,"start")+
    `<text x="57" y="119" data-fb-path font-size="21" font-weight="700" fill="#172538">/</text>`+
    rect(35,148,540,448,gray,"#fff",12)+t(60,178,"Directory tree",22,"#334155",700,"start")+
-   `<g stroke="#94a3b8" stroke-width="2.5" fill="none"><path d="M72 260V544H114M72 312H114M145 345V397H187M218 430V482H260"/></g>`+
-   node("root",53,195,292,"/  Root")+node("docs",114,280,421,"Documents")+node("work",187,365,348,"Work")+node("report",260,450,275,"Report.pdf",true)+
-   node("pics",114,520,421,"Pictures / Vacation.jpg",false)+
+   `<g stroke="#94a3b8" stroke-width="2.5" fill="none"><path d="M72 244V477H114M72 282H114M145 309V347H187M218 374V412H260M145 504V542H187"/></g>`+
+   node("root",53,190,292,"/  Root")+node("docs",114,255,421,"Documents")+node("work",187,320,348,"Work")+node("report",260,385,275,"Report.pdf",true)+
+   node("pics",114,450,421,"Pictures")+node("vacation",187,515,348,"Vacation.jpg",true)+
    rect(595,148,369,430,o,"#fff",12)+t(618,183,"Report.pdf",29,"#172538",750,"start")+doc(895,165,b)+t(618,219,"File contents",21,b,700,"start")+
    rect(617,232,325,88,b,"#eaf2ff",8)+t(638,266,"Quarterly report",23,"#172538",700,"start")+t(638,298,"PDF document bytes",19,"#475569",600,"start")+
    t(618,354,"Metadata",23,"#92400e",750,"start")+
