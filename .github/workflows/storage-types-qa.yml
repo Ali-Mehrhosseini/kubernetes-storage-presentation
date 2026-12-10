@@ -1,7 +1,7 @@
 name: Storage Types Visual QA
 on:
   push:
-    branches: [review/storage-types-dynamic]
+    branches: [review/storage-types-dynamic, review/storage-types-foundations]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,17 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@5.1.0
           npx playwright install --with-deps chromium
       - name: Test storage types visual behavior
-        run: node qa/storage-types-browser.mjs
+        run: |
+          node qa/storage-file-names-browser.mjs
+          node qa/storage-file-basics-browser.mjs
+          node qa/storage-mount-browser.mjs
+          node qa/storage-stack-io-browser.mjs
+          node qa/storage-k8s-invoice-browser.mjs
+          node qa/storage-placement-browser.mjs
+          node qa/storage-update-browser.mjs
+          node qa/storage-focus-scroll-browser.mjs
+          node qa/storage-types-browser.mjs
+          node qa/storage-foundations-scroll-browser.mjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:
