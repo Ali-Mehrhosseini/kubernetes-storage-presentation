@@ -50,12 +50,16 @@ Source: the new conversation's Chapters 1–5, including all three comprehension
 
 24. **shop — Online shop: order #1042**: The database handles orders and payments (block storage, AWS EBS); employees share invoices (file storage, AWS EFS); customers retrieve independent product media (object storage, Amazon S3). One application can use all three interfaces.
 
-25. **compare — Compare the three interfaces**: Compare access units, interfaces, partial updates, shared access, strengths, workloads and AWS services. The same data can be exposed through different interfaces; select storage based on the workload.
+25. **overview — Three storage interfaces**: Block storage stores data in blocks, like a virtual hard disk. File storage stores data in files and directories. Object storage stores independent objects identified by keys. The important difference is how an application accesses data, not necessarily how the SSD physically stores it.
 
-26. **tech — Kubernetes storage technologies**: AWS EBS: Block; AWS EFS: File; Amazon S3: Object; Longhorn: primarily block, RWX through NFS; Ceph RBD: block; CephFS: file; Ceph RGW: object; MinIO: object; NFS: file-access protocol. Ceph can provide all three interfaces.
+26. **compare — Compare the three interfaces**: Compare access units, interfaces, partial updates, shared access, strengths, workloads and AWS services. The same data can be exposed through different interfaces; select storage based on the workload.
 
-27. **quiz — Test your understanding**: Three understanding checks from the new lesson: an empty EBS volume; filesystem ownership on NFS; and selecting storage for database orders, shared invoices and product photographs.
+27. **tech — Kubernetes storage technologies**: AWS EBS: Block; AWS EFS: File; Amazon S3: Object; Longhorn: primarily block, RWX through NFS; Ceph RBD: block; CephFS: file; Ceph RGW: object; MinIO: object; NFS: file-access protocol. Ceph can provide all three interfaces.
 
-28. **rule — Remember the simple rule**: Block storage exposes addressable blocks, file storage exposes a shared filesystem and object storage exposes independently identifiable objects through an API. The fundamental difference is how applications access data and what responsibilities the storage system handles on their behalf.
+28. **quiz — Test your understanding**: Three understanding checks from the new lesson: an empty EBS volume; filesystem ownership on NFS; and selecting storage for database orders, shared invoices and product photographs.
+
+29. **rule — Remember the simple rule**: Block storage exposes addressable blocks, file storage exposes a shared filesystem and object storage exposes independently identifiable objects through an API. The fundamental difference is how applications access data and what responsibilities the storage system handles on their behalf.
 
 Design: native Reveal fragment-compatible staged lesson; shared label and connector renderer, finite replay for discrete I/O demonstrations, continuous explanatory motion for PostgreSQL and shop active paths. No new dependencies. Static comparisons remain static. Study explanations available through existing Explanation view. Scope: illustrative, no measurements. Source details include 1 TB SSD, 24 logical blocks, Paid/Unpaid, exact file allocations, dual-host conflict, NFS read/write/reset, scaling 100 to 100 million at 2 MB, object key/data/metadata, bucket values, PUT/GET/DELETE/reset, distributed conceptual placement, A–H and D′, three original comprehension checks. Source-model smoke and state assertions passed; browser QA and screenshot inspection pending. Review branch only, no main merge.
+
+Follow-up source check: all 13 previous profile titles retained; the original three-interface summary is now a final recap, after the causal teaching sequence. Explicit backing disk under the server ext4 filesystem. Quiz feedback shown after selection.

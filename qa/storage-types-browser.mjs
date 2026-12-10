@@ -23,7 +23,7 @@ try{
  await page.goto(origin+"/slides/storage/types.html?embed=1");
  await page.waitForFunction(()=>!document.body.classList.contains("fallback"));
  const ids=await page.evaluate(()=>StorageLessons["storage-types"].sceneIds);
- assert.equal(ids.length,28);
+ assert.equal(ids.length,29);
  const click=async(action,value)=>page.locator('[data-lesson-action="'+action+'"][data-value="'+value+'"]').click();
  for(let i=0;i<ids.length;i++){
   await expectText(page.locator(".counter"),"Step "+(i+1)+" of "+ids.length);
