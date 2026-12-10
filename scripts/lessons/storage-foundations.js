@@ -121,7 +121,7 @@ case "remote":{
  q+=R(814,249,344,134,remote?purple:gray,surface,remote?2.8:1.6)+T(830,276,"Remote volume",23,ink,700,"start");
  for(let i=0;i<6;i++){const x=830+i*53;q+=`<g data-remote-block="${i}">`+C(x,302,46,61,String(i),remote&&i===3?purple:gray,remote&&i===3)+"</g>"}
  q+=hardware(814,400,344,74,remote,"Backing storage");
- q+=T(686,98,"Network",23,remote?purple:muted,700)+I("network",658,110,56,remote?purple:gray);
+ q+=T(686,77,"Network",23,remote?purple:muted,700)+I("network",664,90,44,remote?purple:gray);
  const localPath="M407 208V377",remotePath="M558 156H760V222H1012V296";
  // Local route goes through the internal SSD boundary; remote route crosses the open network gap.
  if(remote){q+=line("remote-block3",remotePath,purple,true)+T(686,207,"Block I/O",20,purple,700)+T(685,253,"Outside",19,muted,650)}
