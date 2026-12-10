@@ -21,12 +21,12 @@ function drawCues(rec,reveal=false){
  const values=lesson.speakingCues(rec.state),key=JSON.stringify(values);if(rec.cueKey===key&&!reveal)return;rec.cueKey=key;rec.cues.replaceChildren(...values.map(([term,meaning],i)=>{const item=el("div","fs-cue");item.dataset.cue=String(i);item.append(el("strong","",term),el("span","",meaning));return item}));if(reveal&&motion()&&active===rec)rec.cues.querySelectorAll(".fs-cue").forEach((item,i)=>{const a=item.animate([{opacity:0,transform:"translateY(9px)"},{opacity:1,transform:"translateY(0)"}],{duration:380,delay:150+i*220,easing:"cubic-bezier(.2,.8,.2,1)",fill:"both"});a.onfinish=()=>a.cancel()});
 }
 function draw(rec,animate=false){drawCues(rec,animate);rec.diagram.innerHTML=uniqueSvg(lesson.render(rec.state),"fs"+rec.index+"-");rec.actions.innerHTML=lesson.controls(rec.state);const svg=rec.diagram.querySelector("svg.diagram");if(svg){svg.pauseAnimations?.();A.layoutLabels(svg);if(active===rec&&motion()){svg.setCurrentTime?.(0);svg.unpauseAnimations?.()}if(animate&&motion()){const groups=[...svg.querySelectorAll("[data-updated=true],[data-present=true]")];groups.forEach((g,i)=>g.animate([{opacity:.32},{opacity:1}],{duration:420,delay:Math.min(i*45,260),easing:"ease-out"}))}}}
-function stopBlock(rec,finish=false){clearTimeout(rec.blockTimer);rec.blockTimer=null;rec.blockToken=(rec.blockToken||0)+1;if(finish&&rec.state.blockPhase!=="done"){if(rec.state.blockOp==="write")rec.state.paid=true;rec.state.blockPhase="done";draw(rec,false)}}
+function stopBlock(rec,finish=false){clearTimeout(rec.blockTimer);rec.blockTimer=null;rec.blockToken=(rec.blockToken||0)+1;if(finish&&rec.state.blockPhase!=="done"){if(rec.state.blockOp==="write")rec.state.blockValue=78;rec.state.blockPhase="done";draw(rec,false)}}
 function blockOperation(rec,op){
- stopBlock(rec);if(op==="reset"){lesson.onAction(rec.state,"block","reset");draw(rec,true);return}
+ stopBlock(rec);if(op==="reset"||op==="stop"){lesson.onAction(rec.state,"block",op);draw(rec,true);return}
  const a=rec.state;if(!motion()){lesson.onAction(a,"block",op);draw(rec,true);return}
  const token=rec.blockToken;a.blockOp=op;a.blockPhase="request";draw(rec,false);
- const advance=()=>{if(rec.blockToken!==token)return;if(a.blockPhase==="request"){if(op==="write")a.paid=true;a.blockPhase="response";draw(rec,false);rec.blockTimer=setTimeout(advance,930)}else{a.blockPhase="done";rec.blockTimer=null;draw(rec,true)}};
+ const advance=()=>{if(rec.blockToken!==token)return;if(a.blockPhase==="request"){if(op==="write")a.blockValue=78;a.blockPhase="response";draw(rec,false);rec.blockTimer=setTimeout(advance,930)}else{a.blockPhase="done";rec.blockTimer=null;draw(rec,true)}};
  rec.blockTimer=setTimeout(advance,930);
 }
 for(const i of selected){const id=lesson.sceneIds[i],list=beats[id]||[{title:lesson.steps[i],actions:[]}];for(const [bi,beat] of list.entries()){

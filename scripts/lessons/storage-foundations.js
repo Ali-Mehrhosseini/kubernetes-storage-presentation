@@ -3,7 +3,7 @@
 const old=window.StorageLessons["storage-types"],A=window.StorageArchitecture,blue="#326ce5",gold="#b7791f",green="#16804a",purple="#8053c6",red="#dc2626",gray="#94a3b8",ink="var(--ink)",muted="var(--muted)",surface="var(--surface)";
 const scenes=[
 ["ssd","A disk exposes numbered logical blocks",["A new 1 TB SSD exposes logical storage addresses, not folders, photographs or documents. The operating system can read block 5, write block 12 or update block 17. The storage device does not interpret the meaning of the bytes. A real device exposes far more blocks."]],
-["rw","Read and write individual blocks",["A logical block device allows independent reads and writes at particular addresses. Block 3 contains encoded bytes representing Unpaid. Read it, write Paid, then read again. Other seven blocks remain unchanged in this simplified operation; a database update in reality can involve multiple writes."]],
+["rw","Read and write individual blocks",["A logical block device allows independent reads and writes at particular addresses. Block 3 initially contains a numeric value, 45. Read it, write 78, then read again. The numbers represent encoded data, not block addresses. Other seven blocks remain unchanged in this simplified operation; a database update in reality can involve multiple writes."]],
 ["files","Files give data meaningful names",["The SSD exposes numbered blocks, but applications want names such as report.pdf. The filesystem translates between names, file offsets and allocated blocks. Examples include ext4, XFS, APFS and NTFS."]],
 ["allocation","A filesystem maps files to blocks",["A filesystem finds suitable free blocks, stores file contents and maintains metadata. report.pdf maps to 1, 2, 9; photo.jpg to 4, 5, 6; database.db to 11, 12, 14, 15. Blocks need not be adjacent. Select a file to see its illustrative allocation."]],
 ["stack","Block storage: how it works",["PostgreSQL understands orders; the filesystem maps file offsets to logical blocks; the block device exposes logical addresses. In the example, PostgreSQL updates order #1042 through ext4 and /dev/sdb. Real updates can involve transaction logs and filesystem metadata."]],
@@ -56,16 +56,21 @@ case "ssd":
  q=R(35,100,340,300,"#475569","#26364a",2.5)+R(49,114,312,272,"#64748b","#182535",2)+T(205,163,"SOLID STATE DRIVE",21,"#a8c0dc",700)+T(205,220,"1 TB",52,"#fff",750)+T(205,257,"SSD",25,"#c9ddf8",700)+R(86,287,238,60,"#64748b","#334155",1.3)+T(205,324,"Physical storage",21,"#e6edf7",600)+[0,1,2,3,4,5,6,7].map(i=>'<rect x="'+(111+i*24)+'" y="376" width="16" height="22" rx="2" fill="#d2a84a"/>').join("")+line("exposes","M375 245H442",blue)+disk(450,28,720,450,Array.from({length:24},(_,i)=>String(i)),8,()=>false,"Logical blocks",()=>blue);break;
 case "rw":{
  const read=a.blockOp==="read",write=a.blockOp==="write",active=read||write,phase=a.blockPhase||"done",pending=active&&phase!=="done",returning=phase==="response"||phase==="done",c=write?green:blue;
- const status=!active?"Ready":phase==="request"?(read?"Reading block 3…":"Sending Paid…"):phase==="response"?(read?"Returning stored bytes…":"Waiting for acknowledgement…"):read?"Received: "+(a.paid?"Paid":"Unpaid"):"Write completed";
+ const status=!active?"Ready":phase==="request"?(read?"Reading block 3…":"Sending data 78…"):phase==="response"?(read?"Returning stored data…":"Waiting for acknowledgement…"):read?"Received: "+a.blockValue:"Write completed: 78";
  q=B(330,18,540,95,"Operating system",status,blue,"cpu");
  q+=R(30,265,1140,220,gray,tint(gray))+T(59,298,"Block device",26,ink,700,"start");
- const cw=129.25,gap=10;
- for(let i=0;i<8;i++){const x=48+i*(cw+gap),v0=i===3?(a.paid?"Paid":"Unpaid"):v[i],on=i===3&&active,col=on?c:gray;q+=`<g data-block="${i}" data-value="${v0}" data-updated="${on}">`+R(x,324,cw,140,col,on?col:surface,on?3:1.6)+T(x+cw/2,354,"Block "+i,19,on?"#fff":muted,600)+T(x+cw/2,410,v0,27,on?"#fff":ink,700)+"</g>"}
+ const cw=129.25,gap=10,values=[12,26,34,a.blockValue,59,61,72,86];
+ for(let i=0;i<8;i++){const x=48+i*(cw+gap),v0=values[i],on=i===3&&active,col=on?c:gray;q+=`<g data-block="${i}" data-value="${v0}" data-updated="${on}">`+R(x,324,cw,140,col,on?col:surface,on?3:1.6)+T(x+cw/2,354,"Block "+i,19,on?"#fff":muted,600)+T(x+cw/2,415,String(v0),40,on?"#fff":ink,750)+"</g>"}
  if(active){
   const down="M508 121V318",up="M554 318V121",outbound=phase==="request",path=outbound?down:up;
-  q+=`<g data-rw-phase="${phase}" data-rw-operation="${a.blockOp}">`+line("rw-request",down,c,false)+T(486,202,read?"READ block 3":"WRITE Paid",23,c,700,"end");
-  if(returning)q+=line("rw-response",up,c,false)+T(578,202,read?"Return "+(a.paid?"Paid":"Unpaid"):"ACK",23,c,700,"start");
-  if(pending){q+=`<g data-rw-packet="true" aria-hidden="true"><circle r="13" fill="${c}" opacity=".17"/><circle r="8" fill="#fff" stroke="${c}" stroke-width="3"/><circle r="3" fill="${c}"/><animateMotion data-rw-motion="true" dur="0.9s" begin="0s" repeatCount="1" fill="freeze" path="${path}"/></g>`}
+  q+=`<g data-rw-phase="${phase}" data-rw-operation="${a.blockOp}">`+line("rw-request",down,c,false)+T(486,202,read?"READ block 3":"WRITE 78",23,c,700,"end");
+  if(returning)q+=line("rw-response",up,c,false)+T(578,202,read?"Return "+a.blockValue:"ACK",23,c,700,"start");
+  if(pending){q+=`<g data-rw-packet="true" aria-hidden="true"><circle r="13" fill="${c}" opacity=".17"/><circle r="8" fill="#fff" stroke="${c}" stroke-width="3"/><circle r="3" fill="${c}"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.95;1" dur="0.9s" fill="freeze"/><animateMotion data-rw-motion="true" dur="0.9s" begin="0s" repeatCount="1" calcMode="linear" fill="freeze" path="${path}"/></g>`}
+  else{
+   // Steady, repeating explanatory flow after the first completed transaction.
+   // Shared Longhorn packet renderer fades at the endpoints and uses constant velocity.
+   q+=`<g data-rw-stream="true" aria-hidden="true">${A.connector.packet(down,c,1.35,{scale:1.45,spacing:65})}${A.connector.packet(up,c,1.35,{scale:1.45,spacing:65})}</g>`;
+  }
   q+="</g>";
  }
  break}
@@ -200,7 +205,7 @@ default:{const legacy={"overview":0,"block-apps":2,"file-apps":4,"object-apps":6
 return svg(id,q)}
 const btn=(action,value,label,selected=false,disabled=false)=>`<button type="button" data-lesson-action="${action}" data-value="${value}" aria-pressed="${selected}" ${disabled?"disabled":""}>${A.escape(label)}</button>`;
 function controls(a){let b=[],id=ids[a.step];switch(id){
-case "rw":{const busy=a.blockPhase==="request"||a.blockPhase==="response";b=[btn("block","read","Read block 3",a.blockOp==="read",busy),btn("block","write","Write block 3",a.blockOp==="write",busy),btn("block","reset","Reset disk")];break;}
+case "rw":{const busy=a.blockPhase==="request"||a.blockPhase==="response";b=[btn("block","read","Read block 3",a.blockOp==="read",busy),btn("block","write","Write block 3",a.blockOp==="write",busy),btn("block","stop","Stop",false,a.blockOp==="idle"),btn("block","reset","Reset disk")];break;}
 case "remote":b=[btn("remoteMode","local","Read from local SSD",a.remoteMode==="local"),btn("remoteMode","remote","Read from remote volume",a.remoteMode==="remote")];break;
 case "allocation":b=["report.pdf","photo.jpg","database.db"].map((n,i)=>btn("fileSelect",i,n,a.fileSelect===i));break;
 case "conflict":b=[btn("conflict","advance",["Computer 1 saves invoice.pdf","Computer 2 saves photo.jpg","Write conflict demonstrated"][a.conflict],false,a.conflict===2),btn("conflict","reset","Reset example")];break;
@@ -212,9 +217,9 @@ case "shop":b=["Orders & payments","Staff documents","Product images"].map((n,i)
 case "quiz":b=quizData[a.quiz].opts.map((_,i)=>btn("answer",i,"ABCD"[i],a.answer===i)).concat(btn("quiz","next",a.quiz===2?"Restart quiz":"Next question",false,a.answer===null));break;
 }
 return b.length?'<div class="labctl" role="group" aria-label="Lesson interaction">'+b.join("")+"</div>":""}
-function initial(){return {step:0,blockOp:"idle",blockPhase:"done",paid:false,remoteMode:"local",fileSelect:0,conflict:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
+function initial(){return {step:0,blockOp:"idle",blockPhase:"done",blockValue:45,remoteMode:"local",fileSelect:0,conflict:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
 function onAction(a,k,v){switch(k){
-case "block":a.blockPhase="done";a.blockOp=v==="reset"?"idle":v;if(v==="reset")a.paid=false;if(v==="write")a.paid=true;break;
+case "block":a.blockPhase="done";a.blockOp=v==="reset"||v==="stop"?"idle":v;if(v==="reset")a.blockValue=45;if(v==="write")a.blockValue=78;break;
 case "remoteMode":a.remoteMode=v==="remote"?"remote":"local";break;
 case "fileSelect":a.fileSelect=Number(v);break;
 case "conflict":a.conflict=v==="reset"?0:Math.min(2,a.conflict+1);break;
@@ -256,7 +261,7 @@ rule:[["Block","Give me a disk"],["File","Give me access to files"],["Object","G
 function speakingCues(a){
 const id=ids[a.step];let c=cues[id];switch(id){
 case "remote":c=[["Same interface","Linux sees /dev/sdb"],["Block 3",a.remoteMode==="remote"?"Read across the network":"Read from the internal SSD"],["Physical location",a.remoteMode==="remote"?"Separate storage server":"Inside your computer"]];break;
-case "rw":c=[["Block 3","Addressed independently"],[a.blockOp==="write"?"WRITE":a.blockOp==="read"?"READ":"Block I/O",a.blockOp==="write"?(a.blockPhase==="request"?"Sending Paid to block 3":a.blockPhase==="response"?"Stored · acknowledgement returning":"Paid is stored in block 3"):a.blockOp==="read"?(a.blockPhase==="request"?"Request block 3":a.blockPhase==="response"?"Returning stored bytes":"Returns "+(a.paid?"Paid":"Unpaid")):"Read or update the bytes"],["Other blocks","Remain unchanged in this example"]];break;
+case "rw":c=[["Block address","Block 3 · addressed independently"],[a.blockOp==="write"?"WRITE":a.blockOp==="read"?"READ":"Block I/O",a.blockOp==="write"?(a.blockPhase==="request"?"Sending data 78":a.blockPhase==="response"?"78 stored · ACK returning":"78 stored · repeated same-value writes"):a.blockOp==="read"?(a.blockPhase==="request"?"Request block 3":a.blockPhase==="response"?"Returning stored data":"Repeated reads return "+a.blockValue):"Read or update the stored value"],["Data value",String(a.blockValue)+" · other blocks unchanged"]];break;
 case "allocation":{const map=[[1,2,9],[4,5,6],[11,12,14,15]],n=["report.pdf","photo.jpg","database.db"][a.fileSelect];c=[["File name",n],["Filesystem metadata","Maps to blocks "+map[a.fileSelect].join(", ")],["Allocation",a.fileSelect===1?"Adjacent blocks in this example":"Blocks need not be adjacent"]];break}
 case "conflict":c=[["Independent ext4 instances","Separate metadata and caches"],[["Free block","Allocation","Stale metadata"][a.conflict],["Both see block 3 as free","Computer 1 stores invoice.pdf","Computer 2 allocates the same block"][a.conflict]],["Risk",a.conflict===2?"Overwritten data / corruption":"Uncoordinated read-write access"]];break;
 case "shared":c=[["Shared file","/shared/orders.txt"],["NFS operation",a.access==="idle"?"Both mount the same share":a.access.startsWith("write")?"Write Paid on the server":"Read current file contents"],["One file","Not two independent copies"]];break;

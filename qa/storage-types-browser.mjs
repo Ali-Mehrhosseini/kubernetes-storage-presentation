@@ -29,7 +29,7 @@ try{
   await expectText(page.locator(".counter"),"Step "+(i+1)+" of "+ids.length);
   const scene=ids[i],s=page.locator(".labdiagram svg.diagram");
   await page.evaluate(async()=>{await document.fonts.ready;StorageArchitecture.layoutLabels(document.querySelector(".labdiagram svg.diagram"))});
-  if(scene==="rw"){await click("block","write");await click("block","read");assert.match(await s.textContent(),/Received: Paid/);await click("block","reset");assert.match(await s.textContent(),/Unpaid/)}
+  if(scene==="rw"){await click("block","write");await click("block","read");assert.match(await s.textContent(),/Received: 78/);await click("block","reset");assert.match(await s.textContent(),/45/)}
   if(scene==="allocation"){await click("fileSelect",2);assert.match(await s.textContent(),/11, 12, 14, 15/)}
   if(scene==="conflict"){await click("conflict","advance");await click("conflict","advance");assert.match(await s.textContent(),/corrupted metadata/)}
   if(scene==="shared"){await click("access","write0");await click("access","read1");assert.match(await s.textContent(),/Last read: Paid/)}
