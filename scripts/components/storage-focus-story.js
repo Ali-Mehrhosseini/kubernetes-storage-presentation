@@ -14,7 +14,8 @@ const objectFrames=[
 {box:[420,180,470,360],color:"#16804a",tag:"04 · METADATA",title:"Describe the data",terms:["Content type","Size","Custom metadata"],code:"",sub:"Metadata tells us about the object. This image is a JPEG, has a size of 2 MB, and has the category clothing.",focus:"metadata"},
 {box:[0,0,900,570],color:"#16804a",tag:"05 · RECAP",title:"Three parts, one object",terms:["Identify","Store","Describe"],code:"",sub:"The key identifies the object, the data contains its content, and metadata describes it.",focus:"all"}
 ];
-const stories={interface:comparisonFrames,object:objectFrames};
+const sharedFrames=[{"box":[0,0,1000,620],"color":"#b7791f","tag":"01 · SHARED FILE","title":"One file, two computers","terms":["NFS mount","Shared directory"],"code":"/shared/orders.txt","sub":"Both computers access the same file on the storage server, not separate copies."},{"box":[-10,0,550,450],"color":"#326ce5","tag":"02 · WRITE","title":"Computer 1 writes","terms":["File write","NFS request"],"code":"Unpaid → Paid","sub":"Computer 1 sends a write request to the NFS server. It does not choose disk blocks."},{"box":[190,290,620,330],"color":"#b7791f","tag":"03 · SERVER","title":"Update the shared file","terms":["Server-side filesystem","Shared data"],"code":"orders.txt = Paid","sub":"The server updates the one shared file. Its filesystem manages the underlying storage."},{"box":[460,0,550,490],"color":"#8053c6","tag":"04 · READ","title":"Computer 2 reads","terms":["File read","Read response"],"code":"Read orders.txt → Paid","sub":"Computer 2 requests the same file and receives the updated value, Paid, after the write completes."},{"box":[0,0,1000,620],"color":"#b7791f","tag":"05 · RECAP","title":"One shared source of data","terms":["Shared filesystem","Client caching","Synchronization"],"code":"","sub":"Both clients use the same server-side file. Fresh reads see completed writes; concurrent access still needs coordination."}];
+const stories={interface:comparisonFrames,object:objectFrames,shared:sharedFrames};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rect=(x,y,w,h,stroke,fill,r=12)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
 const t=(x,y,s,size=24,color="var(--ink)",weight=650,anchor="middle")=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}" font-weight="${weight}">${esc(s)}</text>`;
@@ -45,7 +46,19 @@ function create(host,id,stage="interface"){
   const meta=rect(437,205,415,320,g,sf)+t(644.5,248,"Metadata",31,g,750)+t(460,302,"Content-Type: image/jpeg",24,ink,650,"start")+t(460,370,"Size: 2 MB",26,ink,650,"start")+t(460,438,"Category: clothing",26,ink,650,"start");
   world=panel+[['key',key],['data',data],['metadata',meta]].map(([k,v])=>'<g data-object-part="'+k+'">'+v+'</g>').join('');
  }
- host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="${stage==="object"?"Object key, data and metadata":"File and object access comparison"}"><defs>${marker(o,"file")}${marker(g,"object")}<clipPath id="${id}-camera-clip" clipPathUnits="userSpaceOnUse"><rect data-focus-clip x="0" y="0" width="1200" height="610"/></clipPath></defs><g clip-path="url(#${id}-camera-clip)">${world}</g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
+
+ if(stage==="shared"){
+  const p="#8053c6",muted="var(--muted)";
+  const client=(x,c,i)=>rect(x,26,390,147,c,`color-mix(in srgb,${c} 12%,var(--surface))`,14)+rect(x+18,51,82,60,"#64748b","#26364a",6)+rect(x+25,58,68,46,"#64748b","#eaf2ff",3)+`<path d="M${x+59} 111v10m-21 0h42" stroke="#64748b" stroke-width="4" fill="none" stroke-linecap="round"/>`+t(x+119,65,"Computer "+(i+1),28,ink,750,"start")+t(x+119,96,"NFS client",22,c,650,"start")+t(x+195,153,"/shared/orders.txt",22,ink,650);
+  const rack=(y)=>rect(272,y,456,27,"#64748b","#334155",4)+[0,1,2].map(i=>rect(286+i*39,y+6,30,15,"#94a3b8","#64748b",2)).join("")+`<circle cx="702" cy="${y+13.5}" r="4" fill="#86efac"/>`;
+  const server=rect(250,308,500,288,"#64748b",sf,15)+rect(250,308,500,64,"#64748b","#26364a",13)+t(500,348,"NFS storage server",29,"#fff",750)+rack(382)+rack(416)+rect(272,454,456,119,o,"#fff4dc",10)+t(500,481,"/shared  ·  orders.txt",25,"#92400e",700)+rect(351,495,298,58,o,"#fff",7)+`<text x="500" y="533" data-shared-value text-anchor="middle" fill="#92400e" font-size="32" font-weight="750">Unpaid</text>`;
+  const routes=[{name:"write",d:"M195 180V241H200V513H345",c:b,from:.12,to:.42},{name:"read",d:"M945 180V250H812V481H734",c:p,from:.52,to:.64},{name:"return",d:"M734 535H852V260H965V180",c:g,from:.64,to:.75}];
+  const routing=routes.map(({name,d,c})=>`<g data-shared-route="${name}" opacity=".18">${wire(d,c,name==="write"?"write":name==="read"?"read":"object")}<g data-shared-packet="${name}" opacity="0"><circle r="13" fill="${c}" opacity=".18"/><circle r="8" fill="#fff" stroke="${c}" stroke-width="3"/><circle r="3" fill="${c}"/></g></g>`).join("");
+  world=client(25,b,0)+client(585,p,1)+server+routing+
+    `<g data-shared-write-label opacity="0">${t(174,227,"WRITE",22,b,750,"end")}</g><g data-shared-read-label opacity="0">${t(830,286,"READ",21,p,750,"start")}</g><g data-shared-return-label opacity="0">${t(869,398,"Paid",21,g,750,"start")}</g>`+
+    `<g data-shared-result opacity="0">${rect(604,183,320,43,g,"#e2f5e9",7)}${t(764,211,"Received: Paid",23,"#166534",750)}</g>`;
+ }
+ host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="${stage==="shared"?"Two NFS clients accessing one shared file":stage==="object"?"Object key, data and metadata":"File and object access comparison"}"><defs>${marker(o,"file")}${marker(g,"object")}${marker(b,"write")}${marker("#8053c6","read")}<clipPath id="${id}-camera-clip" clipPathUnits="userSpaceOnUse"><rect data-focus-clip x="0" y="0" width="1200" height="610"/></clipPath></defs><g clip-path="url(#${id}-camera-clip)">${world}</g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
  const svg=host.querySelector("svg"),note=host.querySelector("aside");let last=-1;
  const clamp=v=>Math.max(0,Math.min(1,v));
  function setProgress(p,{reduced=false}={}){
@@ -53,6 +66,20 @@ function create(host,id,stage="interface"){
   const a=frames[lo].box,z=frames[hi].box,box=reduced?f.box:a.map((x,i)=>x+(z[i]-x)*ease);
   svg.setAttribute("viewBox",box.map(n=>n.toFixed(3)).join(" "));const clip=svg.querySelector("[data-focus-clip]");["x","y","width","height"].forEach((key,i)=>clip.setAttribute(key,box[i].toFixed(3)));host.dataset.focusProgress=p.toFixed(4);host.dataset.focusPhase=String(phase);
   if(stage==="object"){const emphasis=(f,k)=>f.focus==="all"||f.focus===k?1:.13;svg.querySelectorAll("[data-object-part]").forEach(el=>{const k=el.dataset.objectPart;el.setAttribute("opacity",String(reduced?emphasis(f,k):emphasis(frames[lo],k)+(emphasis(frames[hi],k)-emphasis(frames[lo],k))*ease))})}
+
+  if(stage==="shared"){
+   const timeline=reduced?phase/(frames.length-1):p,stored=timeline>=.42,received=timeline>=.75,value=svg.querySelector("[data-shared-value]");
+   value.textContent=stored?"Paid":"Unpaid";value.setAttribute("fill",stored?"#166534":"#92400e");
+   svg.querySelector("[data-shared-result]").setAttribute("opacity",received?"1":"0");
+   host.dataset.sharedValue=stored?"Paid":"Unpaid";host.dataset.sharedReceived=received?"Paid":"—";
+   const routes=[["write",.12,.42],["read",.52,.64],["return",.64,.75]];
+   for(const [name,start,end] of routes){
+    const group=svg.querySelector('[data-shared-route="'+name+'"]'),packet=group.querySelector("[data-shared-packet]"),path=group.querySelector(":scope > path"),f=clamp((p-start)/(end-start)),pos=path.getPointAtLength(path.getTotalLength()*f);
+    group.setAttribute("opacity",timeline>=start?"1":".18");packet.setAttribute("transform","translate("+pos.x+" "+pos.y+")");
+    packet.setAttribute("opacity",!reduced&&p>start&&p<end?String(Math.min(1,f*12,(1-f)*12)):"0");
+    svg.querySelector("[data-shared-"+name+"-label]").setAttribute("opacity",timeline>=start?"1":"0");
+   }
+  }
   if(last!==phase){last=phase;note.style.setProperty("--focus-color",f.color);note.querySelector(".focus-stage").textContent=f.tag;note.querySelector("h3").textContent=f.title;const terms=note.querySelector(".focus-terms");terms.replaceChildren(...f.terms.map(term=>{const el=document.createElement("span");el.textContent=term;return el}));const code=note.querySelector("code");code.textContent=f.code;code.hidden=!f.code;note.querySelector("p").textContent=f.sub;note.querySelectorAll("i").forEach((e,i)=>e.classList.toggle("active",i===phase));}
   const opacity=reduced?1:clamp(Math.abs(local-.5)*5);
   note.style.opacity=String(opacity);note.style.transform=reduced?"none":`translateY(${(1-opacity)*(local<.5?-9:9)}px)`;

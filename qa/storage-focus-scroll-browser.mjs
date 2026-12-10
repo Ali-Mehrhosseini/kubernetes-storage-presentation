@@ -22,11 +22,11 @@ try{
   await page.setViewportSize(viewport);await page.goto(origin+"/slides/storage/types-scroll.html");await page.waitForFunction(()=>document.body.dataset.ready==="true");
   const s=page.locator('section[data-stage="interface"]');assert.equal(await s.count(),1);
   const index=Number(await s.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),index);await page.waitForFunction(i=>document.body.dataset.current===String(i),index);
-  const scroll=async p=>{await s.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector(".fs-focus-host").dataset.focusProgress)-p)<.035,p)};
+  const scroll=async p=>{await s.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector('section[data-stage="interface"] .fs-focus-host').dataset.focusProgress)-p)<.035,p)};
   assert.equal(await s.locator(".fs-focus-marker").count(),4);assert.equal(await s.evaluate(s=>getComputedStyle(s.closest(".scroll-page").querySelector(".scroll-page-sticky")).position),"sticky");
   await s.locator(".focus-world").evaluate(e=>e.dataset.identity="persistent");
   let previous=null;for(const p of [0,.125,.25,.5,.75,1,.75,.5,.25,0]){await scroll(p);const a=await s.evaluate(e=>{const v=e.querySelector(".focus-world"),h=e.querySelector(".fs-focus-host"),r=e.querySelector(".focus-narrative").getBoundingClientRect(),d=e.querySelector(".focus-visual").getBoundingClientRect();return {box:v.getAttribute("viewBox"),id:v.dataset.identity,phase:h.dataset.focusPhase,title:e.querySelector(".focus-narrative h3").textContent,clear:d.right<=r.left+1,clip:["x","y","width","height"].map(k=>v.querySelector("[data-focus-clip]").getAttribute(k)).join(" ")}});assert.equal(a.id,"persistent");assert.ok(a.clear);assert.equal(a.clip,a.box);if(previous!==null)assert.notEqual(a.box,previous);previous=a.box;assert.equal(Number(a.phase),Math.round(p*4));if(p===.25)assert.match(a.title,/path/i);if(p===.75)assert.match(a.title,/object/i);await page.screenshot({path:resolve(out,viewport.width+"-focus-"+p+".png")})}
-  await scroll(.25);await page.locator("[data-mode]").click();await page.waitForFunction(()=>document.body.dataset.view==="slide");await page.waitForFunction(()=>document.querySelector(".fs-focus-host").dataset.focusPhase==="1");await page.locator("[data-mode]").click();await page.waitForFunction(()=>document.body.dataset.view==="scroll");await page.waitForFunction(()=>document.querySelector(".fs-focus-host").dataset.focusPhase==="1");
+  await scroll(.25);await page.locator("[data-mode]").click();await page.waitForFunction(()=>document.body.dataset.view==="slide");await page.waitForFunction(()=>document.querySelector('section[data-stage="interface"] .fs-focus-host').dataset.focusPhase==="1");await page.locator("[data-mode]").click();await page.waitForFunction(()=>document.body.dataset.view==="scroll");await page.waitForFunction(()=>document.querySelector('section[data-stage="interface"] .fs-focus-host').dataset.focusPhase==="1");
   // A second concept uses the same pinned camera without duplicating sections.
   const object=page.locator('section[data-stage="object"]');assert.equal(await object.count(),1);
   const objectIndex=Number(await object.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),objectIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),objectIndex);
@@ -39,6 +39,18 @@ try{
    assert.equal(audit.identity,"object-persistent");assert.equal(Number(audit.phase),phase);assert.equal(audit.title,expected[phase]);assert.ok(audit.description.length>0&&audit.clear&&audit.narrativeFits);assert.equal(audit.box,audit.clip);
    if(phase>=1&&phase<=3){assert.ok(audit.parts[phase-1]>.95);assert.ok(audit.parts.filter((_,i)=>i!==phase-1).every(v=>v<.2))}
    await page.screenshot({path:resolve(out,viewport.width+"-object-focus-"+phase+".png")});
+  }
+
+  const shared=page.locator('section[data-stage="shared"]');assert.equal(await shared.count(),1);assert.equal(await shared.locator(".fs-focus-marker").count(),4);
+  const sharedIndex=Number(await shared.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),sharedIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),sharedIndex);
+  await shared.locator(".focus-world").evaluate(e=>e.dataset.identity="shared-persistent");
+  const sharedScroll=async p=>{await shared.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector('section[data-stage="shared"] .fs-focus-host').dataset.focusProgress)-p)<.012,p)};
+  let previousPacket=null;
+  for(const p of [0,.2,.3,.5,.56,.6,.7,.8,1,.8,.5,.3,0]){
+   await sharedScroll(p);const a=await shared.evaluate(e=>{const h=e.querySelector(".fs-focus-host"),v=e.querySelector(".focus-world"),d=e.querySelector(".focus-visual").getBoundingClientRect(),n=e.querySelector(".focus-narrative").getBoundingClientRect();return {identity:v.dataset.identity,phase:h.dataset.focusPhase,value:h.dataset.sharedValue,received:h.dataset.sharedReceived,box:v.getAttribute("viewBox"),packet:v.querySelector('[data-shared-packet="write"]').getAttribute("transform"),clear:d.right<=n.left+1,description:e.querySelector(".focus-narrative p").textContent}});
+   assert.equal(a.identity,"shared-persistent");assert.equal(a.phase,String(Math.round(p*4)));assert.equal(a.value,p>=.42?"Paid":"Unpaid");assert.equal(a.received,p>=.75?"Paid":"—");assert.ok(a.clear&&a.description.length>0);
+   if(p===.2)previousPacket=a.packet;if(p===.3&&previousPacket!==null)assert.notEqual(a.packet,previousPacket);
+   await page.screenshot({path:resolve(out,viewport.width+"-shared-focus-"+p+".png")});
   }
 
  }

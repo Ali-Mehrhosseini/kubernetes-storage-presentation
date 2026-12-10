@@ -5,7 +5,6 @@ if(params.has("profile")&&!profile||!selected.length){location.replace("../../bu
 document.documentElement.dataset.theme=StorageTheme.read();
 const el=(tag,cls="",value="")=>{const e=document.createElement(tag);e.className=cls;if(value)e.textContent=value;return e};
 const beats={
- shared:[{title:"Both clients access the same file",actions:[]},{title:"Computer 1 writes Paid to the shared file",actions:[["access","write0"]]},{title:"Computer 2 reads the updated file",actions:[["access","write0"],["access","read1"]]}],
  api:[{title:"GET watch.jpg: the object does not exist",actions:[["objOp","get"]]},{title:"PUT watch.jpg stores the object",actions:[["objOp","put"]]},{title:"GET watch.jpg retrieves the stored image",actions:[["objOp","put"],["objOp","get"]]},{title:"DELETE watch.jpg removes it from the bucket",actions:[["objOp","put"],["objOp","delete"]]}],
  update:[{title:"Block: update one addressed logical block",actions:[["mode","block"],["update","change"]]},{title:"File: update the selected file range",actions:[["mode","file"],["update","change"]]},{title:"Conventional S3 PUT replaces the complete object",actions:[["mode","object"],["update","change"]]}]
 };
