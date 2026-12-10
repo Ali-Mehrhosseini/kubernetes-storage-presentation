@@ -268,10 +268,10 @@
 
 /* Slide 01 — locked wide shot, CSS-only living loops, independent story timer. */
 #lh-intro-camera{--wide-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
-#lh-intro-camera .wide-page{width:1280px;height:720px;padding:40px 56px 26px;display:grid;grid-template-rows:20px 46px 480px 1fr;gap:8px;background:#fff}
+#lh-intro-camera .wide-page{width:1280px;height:720px;padding:40px 56px 26px;display:grid;grid-template-rows:20px 46px 438px 1fr;gap:8px;background:#fff}
 #lh-intro-camera .wide-header{display:flex;justify-content:space-between;align-items:center;color:#64748b;font-size:13px;font-weight:650;letter-spacing:.08em}
 #lh-intro-camera h2{margin:0;font-size:32px;line-height:1.16;font-weight:700;letter-spacing:-.03em}
-#lh-intro-camera .wide-stage{position:relative;width:1168px;height:480px}
+#lh-intro-camera .wide-stage{position:relative;width:1168px;height:438px}
 #lh-intro-camera .camera-world{position:absolute;inset:0;width:1168px;height:480px;transform:none!important;transition:none!important;will-change:auto}
 #lh-intro-camera .wide-icon{display:block;width:36px;height:36px;flex:none;object-fit:contain;box-shadow:none;border:0;margin:0;background:transparent}
 #lh-intro-camera .wide-cluster{position:absolute;left:300px;top:118px;width:848px;height:316px;border:1px solid #e2e8f0;border-radius:24px;background:#f8fafc;padding:12px 20px;color:#475569;font-size:14px;font-weight:650}
@@ -341,8 +341,13 @@
 #lh-intro-camera[data-state="4"] .wide-client-lost{animation:wide-status-in .25s ease 2.35s both,wide-result-pulse 3.2s ease-in-out infinite}
 #lh-intro-camera[data-state="4"] .wide-deleted{animation:wide-ghost-pulse 3.2s ease-in-out infinite}
 #lh-intro-camera[data-state="4"] .wide-pod-b .wide-slot{animation:wide-empty-pulse 3.2s ease-in-out infinite}
-#lh-intro-camera .wide-bottom{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding-top:3px}
-#lh-intro-camera .wide-caption{font-size:20px;line-height:1.35;font-weight:650;letter-spacing:-.02em;color:#1e293b;text-align:center;margin:0}
+#lh-intro-camera .wide-bottom{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;padding-top:10px}
+#lh-intro-camera .wide-caption{width:100%;max-width:1168px;font-size:36px;line-height:1.13;font-weight:720;letter-spacing:-.035em;color:#0f172a;text-align:center;margin:0;text-wrap:balance}
+#lh-intro-camera .wide-caption-line{display:block}
+#lh-intro-camera .wide-caption strong{font-weight:780}
+#lh-intro-camera .wide-caption-blue{color:#2563eb}
+#lh-intro-camera .wide-caption-green{color:#047857}
+#lh-intro-camera .wide-caption-red{color:#be123c}
 #lh-intro-camera .wide-controls{align-self:flex-end;display:flex;gap:20px;align-items:center}
 #lh-intro-camera .wide-controls button,#lh-intro-camera .wide-controls #lh-replay{font:500 13px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;color:#64748b;background:none;border:0;box-shadow:none;padding:5px 0;border-radius:0;cursor:pointer;display:block}
 #lh-intro-camera .wide-controls button:hover,#lh-intro-camera .wide-controls #lh-replay:hover{color:#0f172a}
@@ -512,7 +517,7 @@
 </div>
 <div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div></div>
 </div>
-<div class="wide-bottom"><p class="wide-caption" aria-live="polite">Our Online Shop saves customer orders to a Database Pod running on Worker 1.</p><div class="wide-controls"><button type="button" class="wide-auto" aria-pressed="false">Auto-Loop Story: Off</button><button type="button" id="lh-replay">Replay</button></div></div>
+<div class="wide-bottom"><p class="wide-caption" aria-live="polite"><span class="wide-caption-line">Our Online Shop saves customer orders </span><span class="wide-caption-line">to a <strong class="wide-caption-blue">Database Pod running on Worker 1</strong>.</span></p><div class="wide-controls"><button type="button" class="wide-auto" aria-pressed="false">Auto-Loop Story: Off</button><button type="button" id="lh-replay">Replay</button></div></div>
 </div><aside class="notes">0: The client connects to MySQL with no user orders in its temporary storage. 1: Order 1042 is committed to ephemeral storage and then read back; looping packets illustrate the same write/read exchange, not multiple duplicate orders. 2: Deleting the Pod loses its temporary data. The ghost marks its former location only. 3: A workload controller creates a replacement Pod, the scheduler chooses Worker 2, and the kubelet starts it. The light beam is a metaphor, not a physical data path. 4: Assume a stable Service or a client retry after the new Pod is ready and the empty table is initialized. The query returns no matching order, not a network or SQL error. Persistent storage such as Longhorn can keep data independently of Pod replacement; Longhorn is not the only persistence solution.</aside></section>
 <section id="lh-local-camera" data-camera-slide="local" data-state="0" data-final-step="4">
 <div class="mini-page">
@@ -568,6 +573,8 @@
 (function(){
 if(!window.Reveal)return;
 const intro=["Our Online Shop saves customer orders to a Database Pod running on Worker 1.","A customer submits Order #1042. It lives inside the Pod’s temporary storage without persistent storage.","When Kubernetes removes or replaces that Pod, everything inside its temporary storage disappears.","Kubernetes notices from above and launches a brand-new Database Pod on Worker 2.","The new Pod wakes up empty. That is why a database needs Longhorn persistent storage."];
+const introCaptionLines=[["Our Online Shop saves customer orders","to a Database Pod running on Worker 1.","Database Pod running on Worker 1","blue"],["A customer submits Order #1042. It lives inside","the Pod’s temporary storage without persistent storage.","Order #1042","green"],["When Kubernetes removes or replaces that Pod,","everything inside its temporary storage disappears.","temporary storage disappears","red"],["Kubernetes notices from above and launches","a brand-new Database Pod on Worker 2.","brand-new Database Pod on Worker 2","blue"],["The new Pod wakes up empty.","That is why a database needs Longhorn persistent storage.","Longhorn persistent storage","blue"]];
+function styleIntroCaption(caption,n){const [first,second,emphasis,tone]=introCaptionLines[n];const make=(value)=>{const line=document.createElement('span');line.className='wide-caption-line';const i=value.indexOf(emphasis);if(i<0){line.textContent=value;return line}const strong=document.createElement('strong');strong.className='wide-caption-'+tone;strong.textContent=emphasis;line.append(document.createTextNode(value.slice(0,i)),strong,document.createTextNode(value.slice(i+emphasis.length)));return line};caption.replaceChildren(make(first+' '),make(second));}
 const local=["Our Client connects to MySQL running on Worker 1.","The client saves “dog” to Worker 1’s local disk and reads it back.","The Pod is deleted, but “dog” stays on Worker 1’s disk.","Kubernetes launches a brand-new MySQL Pod on Worker 2.","The client cannot read “dog”: it is still on Worker 1."];
 const iconFiles={"pod":"kubernetes/pod.svg","node":"kubernetes/node.svg","cluster":"kubernetes/control-plane.svg","volume":"kubernetes/volume.svg","pvc":"kubernetes/pvc.svg","longhorn":"cncf/longhorn.svg"};
 const scene=()=>Reveal.getCurrentSlide()?.matches('[data-camera-slide]')?Reveal.getCurrentSlide():null;
@@ -586,7 +593,7 @@ function render(s,n){if(!s)return;s.dataset.state=n;const isIntro=s.dataset.came
  if(isIntro){
   const caption=query(s,'.wide-caption');
   if(caption.textContent!==d){
-   caption.textContent=d;
+   styleIntroCaption(caption,n);
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&caption.animate){
     caption.getAnimations().forEach(a=>a.cancel());
     caption.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});
