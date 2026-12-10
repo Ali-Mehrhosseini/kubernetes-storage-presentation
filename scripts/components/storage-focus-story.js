@@ -15,7 +15,8 @@ const objectFrames=[
 {box:[0,0,900,570],color:"#16804a",tag:"05 · RECAP",title:"Three parts, one object",terms:["Identify","Store","Describe"],code:"",sub:"The key identifies the object, the data contains its content, and metadata describes it.",focus:"all"}
 ];
 const sharedFrames=[{"box":[0,0,1000,620],"color":"#b7791f","tag":"01 · SHARED FILE","title":"One file, two computers","terms":["NFS mount","Shared directory"],"code":"/shared/orders.txt","sub":"Both computers access the same file on the storage server, not separate copies."},{"box":[-10,0,550,450],"color":"#326ce5","tag":"02 · WRITE","title":"Computer 1 writes","terms":["File write","NFS request"],"code":"Unpaid → Paid","sub":"Computer 1 sends a write request to the NFS server. It does not choose disk blocks."},{"box":[190,290,620,330],"color":"#b7791f","tag":"03 · SERVER","title":"Update the shared file","terms":["Server-side filesystem","Shared data"],"code":"orders.txt = Paid","sub":"The server updates the one shared file. Its filesystem manages the underlying storage."},{"box":[460,0,550,490],"color":"#8053c6","tag":"04 · READ","title":"Computer 2 reads","terms":["File read","Read response"],"code":"Read orders.txt → Paid","sub":"Computer 2 requests the same file and receives the updated value, Paid, after the write completes."},{"box":[0,0,1000,620],"color":"#b7791f","tag":"05 · RECAP","title":"One shared source of data","terms":["Shared filesystem","Client caching","Synchronization"],"code":"","sub":"Both clients use the same server-side file. Fresh reads see completed writes; concurrent access still needs coordination."}];
-const stories={interface:comparisonFrames,object:objectFrames,shared:sharedFrames};
+const bucketFrames=[{"box":[0,0,1000,620],"color":"#16804a","tag":"01 · OVERVIEW","title":"A bucket holds objects","terms":[],"code":"","sub":"Think of a bucket as a named container. Our shop-storage bucket holds product photos, videos and backups.","focus":"all"},{"box":[65,6,605,190],"color":"#16804a","tag":"02 · BUCKET NAME","title":"Choose the bucket","terms":[],"code":"shop-storage","sub":"The bucket gives our collection a name. Amazon S3 is one example of a service that provides buckets.","focus":"name"},{"box":[125,204,372,179],"color":"#326ce5","tag":"03 · OBJECT","title":"Every object has a key","terms":[],"code":"products/shirt.jpg","sub":"This key identifies the 2 MB shirt photograph inside the bucket. Other objects have their own keys.","focus":"shirt"},{"box":[125,202,750,182],"color":"#16804a","tag":"04 · KEY PREFIX","title":"Group related objects","terms":[],"code":"products/","sub":"Both product photographs share the prefix products/. We can list objects with this prefix without creating a real directory.","focus":"prefix"},{"box":[118,202,764,365],"color":"#16804a","tag":"05 · FLAT NAMESPACE","title":"A slash is part of the key","terms":[],"code":"","sub":"In a general-purpose S3 bucket, these are four independent objects. The slashes in their keys look like folders, but do not create a traditional filesystem hierarchy.","focus":"keys"},{"box":[0,0,1000,620],"color":"#16804a","tag":"06 · RECAP","title":"One logical container","terms":[],"code":"","sub":"The bucket organizes access to objects by their keys. The service can store their data across many physical devices.","focus":"all"}];
+const stories={interface:comparisonFrames,object:objectFrames,shared:sharedFrames,bucket:bucketFrames};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rect=(x,y,w,h,stroke,fill,r=12)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
 const t=(x,y,s,size=24,color="var(--ink)",weight=650,anchor="middle")=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}" font-weight="${weight}">${esc(s)}</text>`;
@@ -58,7 +59,29 @@ function create(host,id,stage="interface"){
     `<g data-shared-write-label opacity="0">${t(174,227,"WRITE",22,b,750,"end")}</g><g data-shared-read-label opacity="0">${t(794,286,"READ",21,p,750,"end")}</g><g data-shared-return-label opacity="0">${t(869,398,"Paid",21,g,750,"start")}</g>`+
     `<g data-shared-result opacity="0">${rect(604,183,320,43,g,"#e2f5e9",7)}${t(764,211,"Received: Paid",23,"#166534",750)}</g>`;
  }
- host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="${stage==="shared"?"Two NFS clients accessing one shared file":stage==="object"?"Object key, data and metadata":"File and object access comparison"}"><defs>${marker(o,"file")}${marker(g,"object")}${marker(b,"write")}${marker("#8053c6","read")}<clipPath id="${id}-camera-clip" clipPathUnits="userSpaceOnUse"><rect data-focus-clip x="0" y="0" width="1200" height="610"/></clipPath></defs><g clip-path="url(#${id}-camera-clip)">${world}</g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
+
+ if(stage==="bucket"){
+  const pale="#e8f4dc",edge="#527c20",dark="#31551b";
+  // A stylized logical bucket, not a physical disk or physical placement diagram.
+  const body=`<path d="M75 151Q500 105 925 151L868 540Q500 645 132 540Z" fill="${pale}" stroke="${edge}" stroke-width="3"/><ellipse cx="500" cy="151" rx="425" ry="43" fill="#cfe4a9" stroke="${edge}" stroke-width="3"/><path d="M75 151Q500 233 925 151" fill="none" stroke="${edge}" stroke-width="3"/><path d="M132 540Q500 645 868 540" fill="none" stroke="${edge}" stroke-width="3"/>`;
+  const name=`<g data-bucket-name><image data-bucket-s3-icon href="../../icons/official/aws/s3.svg" x="94" y="12" width="100" height="100"/>`+t(217,51,"Amazon S3",27,ink,750,"start")+t(217,88,"shop-storage",32,g,750,"start")+"</g>";
+  const picture=(i,x,y)=>{
+   if(i===0)return shirt(x,y,66);
+   const shapes=[
+    '<path d="M6 17H24L34 34L56 40Q64 44 59 53H5Z" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><path d="M5 46H59M24 25L32 23M28 31L36 29" stroke="#64748b" stroke-width="2"/>',
+    '<rect x="4" y="10" width="56" height="44" rx="6" fill="#dbe7fb" stroke="#326ce5" stroke-width="2.5"/><path d="M26 21L43 32 26 43Z" fill="#326ce5"/><path d="M11 17h8m-8 30h8m26-30h8m-8 30h8" stroke="#326ce5" stroke-width="2"/>',
+    '<path d="M12 5H43L54 16V59H12Z" fill="#f3e8d5" stroke="#9a672b" stroke-width="2.5"/><path d="M43 5V16H54M30 7v38" fill="none" stroke="#9a672b" stroke-width="2"/><path d="M29 9h6m-10 6h6m-2 6h6m-10 6h6m-2 6h6m-10 6h6" stroke="#9a672b" stroke-width="2"/><rect x="26" y="43" width="9" height="11" rx="2" fill="#9a672b"/>'
+   ];return `<svg x="${x}" y="${y}" width="66" height="66" viewBox="0 0 64 64">${shapes[i-1]}</svg>`;
+  };
+  const entries=[["products/","shirt.jpg","2 MB"],["products/","shoes.jpg","3 MB"],["videos/","demo.mp4","800 MB"],["backups/","db.zip","5 GB"]];
+  const cards=entries.map(([prefix,suffix,size],i)=>{const x=143+(i%2)*371,y=216+Math.floor(i/2)*164;
+   return `<g data-bucket-object="${i}" data-key="${prefix+suffix}" data-size="${size}">`+
+    rect(x,y,343,144,edge,"#fff",12)+picture(i,x+15,y+16)+t(x+95,y+48,suffix,25,"#172538",750,"start")+t(x+95,y+77,size,21,"#475569",600,"start")+
+    rect(x+12,y+96,319,37,"#d4e4cc","#f0f6ec",6)+`<text x="${x+24}" y="${y+121}" font-size="21" font-weight="650" fill="#31551b"><tspan data-bucket-prefix="${i}">${esc(prefix)}</tspan><tspan>${esc(suffix)}</tspan></text></g>`;
+  }).join("");
+  world=body+name+cards;
+ }
+ host.innerHTML=`<div class="focus-visual"><svg class="focus-world" viewBox="0 28 630 550" role="img" aria-label="${stage==="bucket"?"Amazon S3 style logical bucket containing four independent objects":stage==="shared"?"Two NFS clients accessing one shared file":stage==="object"?"Object key, data and metadata":"File and object access comparison"}"><defs>${marker(o,"file")}${marker(g,"object")}${marker(b,"write")}${marker("#8053c6","read")}<clipPath id="${id}-camera-clip" clipPathUnits="userSpaceOnUse"><rect data-focus-clip x="0" y="0" width="1200" height="610"/></clipPath></defs><g clip-path="url(#${id}-camera-clip)">${world}</g></svg></div><aside class="focus-narrative" aria-label="Current teaching points"><div class="focus-stage"></div><h3></h3><div class="focus-terms"></div><code class="focus-code"></code><p></p><div class="focus-progress" aria-hidden="true">${frames.map((_,i)=>`<i data-focus-dot="${i}"></i>`).join("")}</div></aside>`;
  const svg=host.querySelector("svg"),note=host.querySelector("aside");let last=-1;
  const clamp=v=>Math.max(0,Math.min(1,v));
  function setProgress(p,{reduced=false}={}){
@@ -80,7 +103,17 @@ function create(host,id,stage="interface"){
     svg.querySelector("[data-shared-"+name+"-label]").setAttribute("opacity",timeline>=start?"1":"0");
    }
   }
-  if(last!==phase){last=phase;note.style.setProperty("--focus-color",f.color);note.querySelector(".focus-stage").textContent=f.tag;note.querySelector("h3").textContent=f.title;const terms=note.querySelector(".focus-terms");terms.replaceChildren(...f.terms.map(term=>{const el=document.createElement("span");el.textContent=term;return el}));const code=note.querySelector("code");code.textContent=f.code;code.hidden=!f.code;note.querySelector("p").textContent=f.sub;note.querySelectorAll("i").forEach((e,i)=>e.classList.toggle("active",i===phase));}
+
+  if(stage==="bucket"){
+   const emphasis=(frame,k)=>frame.focus==="all"||frame.focus==="keys"&&k!=="name"||frame.focus==="name"&&k==="name"||frame.focus==="shirt"&&k==="0"||frame.focus==="prefix"&&(k==="0"||k==="1")?1:.18;
+   const mix=(a,b)=>reduced?b:a+(b-a)*ease;
+   const val=k=>reduced?emphasis(f,k):mix(emphasis(frames[lo],k),emphasis(frames[hi],k));
+   svg.querySelector("[data-bucket-name]").setAttribute("opacity",String(val("name")));
+   svg.querySelectorAll("[data-bucket-object]").forEach(el=>el.setAttribute("opacity",String(val(el.dataset.bucketObject))));
+   const weight=frame=>frame.focus==="prefix"?1:0,mark=reduced?weight(f):mix(weight(frames[lo]),weight(frames[hi]));
+   svg.querySelectorAll("[data-bucket-prefix]").forEach(el=>{const on=Number(el.dataset.bucketPrefix)<2;el.setAttribute("fill",on&&mark>.5?"#16804a":"#31551b");el.setAttribute("font-weight",on&&mark>.5?"800":"650");el.setAttribute("text-decoration",on&&mark>.5?"underline":"none")});
+  }
+  if(last!==phase){last=phase;note.style.setProperty("--focus-color",f.color);note.querySelector(".focus-stage").textContent=f.tag;note.querySelector("h3").textContent=f.title;const terms=note.querySelector(".focus-terms");terms.hidden=f.terms.length===0;terms.replaceChildren(...f.terms.map(term=>{const el=document.createElement("span");el.textContent=term;return el}));const code=note.querySelector("code");code.textContent=f.code;code.hidden=!f.code;note.querySelector("p").textContent=f.sub;note.querySelectorAll("i").forEach((e,i)=>e.classList.toggle("active",i===phase));}
   const opacity=reduced?1:clamp(Math.abs(local-.5)*5);
   note.style.opacity=String(opacity);note.style.transform=reduced?"none":`translateY(${(1-opacity)*(local<.5?-9:9)}px)`;
   // Scrub request packets as well; no independent time-based animation in this story.

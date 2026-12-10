@@ -53,6 +53,21 @@ try{
    await page.screenshot({path:resolve(out,viewport.width+"-shared-focus-"+p+".png")});
   }
 
+  const bucket=page.locator('section[data-stage="bucket"]');assert.equal(await bucket.count(),1);assert.equal(await bucket.locator(".fs-focus-marker").count(),5);
+  const bucketIndex=Number(await bucket.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),bucketIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),bucketIndex);
+  await bucket.locator(".focus-world").evaluate(e=>e.dataset.identity="bucket-persistent");
+  const bucketScroll=async p=>{await bucket.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector('section[data-stage="bucket"] .fs-focus-host').dataset.focusProgress)-p)<.012,p)};
+  const bucketTitles=["A bucket holds objects","Choose the bucket","Every object has a key","Group related objects","A slash is part of the key","One logical container"];
+  assert.deepEqual(await bucket.locator("[data-bucket-object]").evaluateAll(els=>els.map(e=>[e.dataset.key,e.dataset.size])),[["products/shirt.jpg","2 MB"],["products/shoes.jpg","3 MB"],["videos/demo.mp4","800 MB"],["backups/db.zip","5 GB"]]);
+  assert.ok(await bucket.locator("[data-bucket-s3-icon]").evaluate(async e=>{const r=await fetch(e.getAttribute("href"));return r.ok&&(await r.text()).includes("Amazon-Simple-Storage-Service")}));
+  for(const p of [0,.2,.4,.6,.8,1,.8,.6,.4,.2,0]){
+   await bucketScroll(p);const phase=Math.round(p*5);
+   const a=await bucket.evaluate(e=>{const h=e.querySelector(".fs-focus-host"),v=e.querySelector(".focus-world"),d=e.querySelector(".focus-visual").getBoundingClientRect(),n=e.querySelector(".focus-narrative").getBoundingClientRect();return {identity:v.dataset.identity,phase:h.dataset.focusPhase,title:e.querySelector("h3").textContent,description:e.querySelector(".focus-narrative p").textContent,clear:d.right<=n.left+1,termsHidden:e.querySelector(".focus-terms").hidden,underlined:[...e.querySelectorAll("[data-bucket-prefix]")].filter(x=>x.getAttribute("text-decoration")==="underline").length,parts:[...e.querySelectorAll("[data-bucket-object]")].map(x=>Number(x.getAttribute("opacity")))}});
+   assert.equal(a.identity,"bucket-persistent");assert.equal(a.phase,String(phase));assert.equal(a.title,bucketTitles[phase]);assert.ok(a.clear&&a.termsHidden&&a.description.length>0);
+   if(phase===3)assert.equal(a.underlined,2);if(phase===2)assert.ok(a.parts[0]>.95&&a.parts.slice(1).every(v=>v<.22));
+   await page.screenshot({path:resolve(out,viewport.width+"-bucket-focus-"+phase+".png")});
+  }
+
  }
  assert.deepEqual(errors,[]);console.log("FOCUS SCROLL QA PASS");
 }finally{await browser.close();server.close()}

@@ -26,3 +26,6 @@
 .fs-focus-host .focus-narrative p{margin:17px 0 0;font:500 21px/1.35 var(--font);color:var(--muted)}
 .focus-progress{display:flex;gap:8px;margin-top:24px}.focus-progress i{width:24px;height:4px;border-radius:4px;background:var(--border)}.focus-progress i.active{background:var(--focus-color)}
 .fs-scene[data-focus-story=true] .fs-cues[hidden],.fs-scene[data-focus-story=true] .fs-actions[hidden]{display:none!important}
+
+/* Sentence-led stories do not reserve a blank keyword row. */
+.focus-terms[hidden]{display:none!important}
