@@ -14,7 +14,7 @@ const scenes=[
 ["local","Two computers have independent filesystems",["Computer 1 creates report.pdf on its own SSD. Computer 2 cannot immediately access it, because each has its own disk and filesystem. Both employees need to share documents."]],
 ["conflict","Sharing an ordinary ext4 disk can corrupt data",["Two hosts independently mounting the same ordinary ext4 filesystem read-write can have stale metadata and caches. Both see block 3 as free. Computer 1 allocates it for invoice.pdf; Computer 2 may still believe it is free and allocate it for photo.jpg. The second write can overwrite data and corrupt metadata. This is a simplified possible conflict, not a guaranteed event. Cluster filesystems such as GFS2 use distributed coordination."]],
 ["server","File storage: how it works",["NFS means Network File System. Clients mount a remote directory using NFS client software; the NFS server handles file requests. In this example ext4 runs on the storage server and manages /shared. Its allocation metadata coordinates the backing disk. The server assigns invoice.pdf to block 3 and photo.jpg to block 5 in this illustrative example; real files may occupy multiple blocks. Clients can still have local ext4 filesystems for their operating systems, but do not independently mount the shared backing block device."]],
-["shared","Two clients read and write the same file",["Both computers mount /shared and access orders.txt. Write Paid from either computer, then read from the other. The file is shared, not copied. This assumes completed writes and subsequent fresh reads; NFS caches and concurrent edits still require appropriate synchronization."]],
+["shared","Two clients read and write the same file",["Both computers mount /shared and access orders.txt. Write Data 42 from either computer, then read from the other. The file is shared, not copied. This assumes completed writes and subsequent fresh reads; NFS caches and concurrent edits still require appropriate synchronization."]],
 ["ownership","Block versus NFS: where the filesystem lives",["Block storage exposes a virtual disk; the client filesystem manages block allocation. NFS exposes shared files and directories; the server filesystem manages backing allocation. The client does not format the NFS share. Both may use SSDs underneath. AWS EBS is a block example and AWS EFS a file example."]],
 ["k8s","Three Kubernetes workers share one directory",["Three Pods on different workers mount /shared from the same NFS server, with appropriate access. This illustrates file storage for shared Kubernetes volumes and motivates NFS, CephFS and Longhorn's NFS-based RWX implementation."]],
 ["file-apps","File storage: applications",old.teaching[4].summary],
@@ -220,7 +220,7 @@ case "server":{
  break}
 case "shared":{
  [0,1].forEach(i=>{let x=25+i*760;q+=B(x,12,390,118,"Computer "+(i+1),"/shared/orders.txt",blue,"box",a.access.endsWith(String(i)))+T(x+195,161,"Last read: "+a.received[i],24,muted,600);if(a.access.endsWith(String(i))){const start=x+195,end=i?760:440,down=`M${start} 175V208H${end}V260`,up=`M${end} 260V208H${start}V175`;q+=line("nfs-operation",a.access.startsWith("read")?up:down,purple,true,true)+T(start+(i?-20:20),196,a.access.startsWith("read")?"READ":"WRITE",20,purple,700,i?"end":"start")}});
- q+=R(250,267,700,221,gold,tint(gold))+T(600,303,"NFS server · /shared",28,ink,700)+folder(280,325,640,145,"")+fileCard(315,365,570,80,"orders.txt",a.content,a.content==="Paid"?green:gold,a.content==="Paid");break}
+ q+=R(250,267,700,221,gold,tint(gold))+T(600,303,"NFS server · /shared",28,ink,700)+folder(280,325,640,145,"")+fileCard(315,365,570,80,"orders.txt",a.content,a.content==="Data 42"?green:gold,a.content==="Data 42");break}
 case "ownership":
  [0,1].forEach(i=>{let x=24+i*598;q+=T(x+276,35,i?"NFS file storage":"Remote block storage",30,ink,700)+R(x,52,552,166,gray,tint(gray))+B(x+22,65,508,62,"Application","",blue,"box")+B(x+22,140,508,63,i?"NFS client":"ext4 filesystem","",i?purple:gold)+line("network-"+i,`M${x+276} 218V286`,i?purple:blue)+T(x+300,258,i?"File I/O":"Block I/O",22,i?purple:blue,700,"start")+R(x,292,552,198,gray,tint(gray));if(i)q+=B(x+22,307,508,57,"Server filesystem","",gold);q+=disk(x+22,i?375:322,508,i?101:154,["0","1","2","3","4","5"],6,()=>false,i?"Backing disk":"Remote block device",()=>blue)});break;
 case "k8s":
@@ -281,7 +281,7 @@ case "server":b=[btn("serverFlow","replay","Replay both writes"),btn("serverFlow
 case "remote":b=[btn("remoteMode","local","Read from local SSD",a.remoteMode==="local"),btn("remoteMode","remote","Read from remote volume",a.remoteMode==="remote")];break;
 case "allocation":b=["report.pdf","photo.jpg","database.db"].map((n,i)=>btn("fileSelect",i,n,a.fileSelect===i));break;
 case "conflict":b=[btn("conflict","advance",["Computer 1 saves invoice.pdf","Computer 2 saves photo.jpg","Write conflict demonstrated"][a.conflict],false,a.conflict===2||a.conflictPending>0),btn("conflict","reset","Reset example")];break;
-case "shared":b=[btn("access","write0",'Computer 1: Write "Paid"'),btn("access","read0","Computer 1: Read"),btn("access","write1",'Computer 2: Write "Paid"'),btn("access","read1","Computer 2: Read"),btn("access","reset","Reset")];break;
+case "shared":b=[btn("access","write0",'Computer 1: Write "Data 42"'),btn("access","read0","Computer 1: Read"),btn("access","write1",'Computer 2: Write "Data 42"'),btn("access","read1","Computer 2: Read"),btn("access","reset","Reset")];break;
 case "growth":b=[100,1000000,100000000].map((n,i)=>btn("scale",n,["100","1 million","100 million"][i],a.scale===n));break;
 case "api":b=["shirt.jpg","shoe.jpg","watch.jpg"].map((n,i)=>btn("objIndex",i,n,a.objIndex===i)).concat(["put","get","delete","reset"].map(n=>btn("objOp",n,n==="reset"?"Reset":n.toUpperCase(),a.objOp===n)));break;
 case "update":b=["block","file","object"].map(n=>btn("mode",n,n[0].toUpperCase()+n.slice(1),a.mode===n)).concat(btn("update","change","Change D to D′",false,a.modified),btn("update","reset","Reset"));break;
@@ -289,14 +289,14 @@ case "shop":b=["Orders & payments","Staff documents","Product images"].map((n,i)
 case "quiz":b=quizData[a.quiz].opts.map((_,i)=>btn("answer",i,"ABCD"[i],a.answer===i)).concat(btn("quiz","next",a.quiz===2?"Restart quiz":"Next question",false,a.answer===null));break;
 }
 return b.length?'<div class="labctl" role="group" aria-label="Lesson interaction">'+b.join("")+"</div>":""}
-function initial(){return {step:0,blockOp:"idle",blockPhase:"done",blockValue:45,remoteMode:"local",serverPhase:"idle",fileSelect:0,conflict:0,conflictPending:0,access:"idle",content:"Unpaid",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
+function initial(){return {step:0,blockOp:"idle",blockPhase:"done",blockValue:45,remoteMode:"local",serverPhase:"idle",fileSelect:0,conflict:0,conflictPending:0,access:"idle",content:"Data 15",received:["—","—"],scale:100,objIndex:2,objects:[true,true,false],objOp:"idle",mode:"block",modified:false,shopPath:0,quiz:0,answer:null}}
 function onAction(a,k,v){switch(k){
 case "block":a.blockPhase="done";a.blockOp=v==="reset"||v==="stop"?"idle":v;if(v==="reset")a.blockValue=45;if(v==="write")a.blockValue=78;break;
 case "serverFlow":a.serverPhase=v==="reset"?"idle":"stored";break;
 case "remoteMode":a.remoteMode=v==="remote"?"remote":"local";break;
 case "fileSelect":a.fileSelect=Number(v);break;
 case "conflict":a.conflictPending=0;a.conflict=v==="reset"?0:Math.min(2,a.conflict+1);break;
-case "access":if(v==="reset"){a.access="idle";a.content="Unpaid";a.received=["—","—"]}else{a.access=v;if(v.startsWith("write"))a.content="Paid";else a.received[Number(v.slice(-1))]=a.content}break;
+case "access":if(v==="reset"){a.access="idle";a.content="Data 15";a.received=["—","—"]}else{a.access=v;if(v.startsWith("write"))a.content="Data 42";else a.received[Number(v.slice(-1))]=a.content}break;
 case "scale":a.scale=Number(v);break;
 case "objIndex":a.objIndex=Number(v);a.objOp="idle";break;
 case "objOp":if(v==="reset"){a.objects=[true,true,false];a.objIndex=2;a.objOp="idle"}else{a.objOp=v;if(v==="put")a.objects[a.objIndex]=true;if(v==="delete")a.objects[a.objIndex]=false}break;

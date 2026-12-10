@@ -33,7 +33,7 @@ try{
   if(scene==="rw"){await click("block","write");await click("block","read");assert.match(await s.textContent(),/Received: 78/);await click("block","reset");assert.match(await s.textContent(),/45/)}
   if(scene==="allocation"){await click("fileSelect",2);assert.match(await s.textContent(),/11, 12, 14, 15/)}
   if(scene==="conflict"){await click("conflict","advance");await click("conflict","advance");assert.match(await s.textContent(),/corrupted metadata/)}
-  if(scene==="shared"){await click("access","write0");await click("access","read1");assert.match(await s.textContent(),/Last read: Paid/)}
+  if(scene==="shared"){await click("access","write0");await click("access","read1");assert.match(await s.textContent(),/Last read: Data 42/)}
   if(scene==="growth"){await click("scale",100000000);assert.match(await s.textContent(),/200 TB/)}
   if(scene==="api"){await click("objOp","get");assert.match(await s.textContent(),/Object not found/);await click("objOp","put");assert.equal(await s.locator('[data-object="2"]').getAttribute("data-present"),"true");await click("objOp","get");assert.match(await s.textContent(),/Image received/);await click("objOp","delete");assert.equal(await s.locator('[data-object="2"]').getAttribute("data-present"),"false")}
   if(scene==="update"){for(const mode of ["block","file","object"]){await click("mode",mode);await click("update","change");assert.equal(await s.locator('[data-updated="true"]').count(),mode==="object"?8:1);assert.equal(await s.locator('[data-value="D′"]').count(),1);await page.screenshot({path:resolve(out,viewport.width+"-update-"+mode+".png")})}}

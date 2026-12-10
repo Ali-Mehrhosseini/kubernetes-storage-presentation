@@ -48,7 +48,7 @@ try{
   let previousPacket=null;
   for(const p of [0,.2,.3,.5,.56,.6,.7,.8,1,.8,.5,.3,0]){
    await sharedScroll(p);const a=await shared.evaluate(e=>{const h=e.querySelector(".fs-focus-host"),v=e.querySelector(".focus-world"),d=e.querySelector(".focus-visual").getBoundingClientRect(),n=e.querySelector(".focus-narrative").getBoundingClientRect();return {identity:v.dataset.identity,phase:h.dataset.focusPhase,value:h.dataset.sharedValue,received:h.dataset.sharedReceived,box:v.getAttribute("viewBox"),packet:v.querySelector('[data-shared-packet="write"]').getAttribute("transform"),clear:d.right<=n.left+1,description:e.querySelector(".focus-narrative p").textContent}});
-   assert.equal(a.identity,"shared-persistent");assert.equal(a.phase,String(Math.round(p*4)));assert.equal(a.value,p>=.42?"Paid":"Unpaid");assert.equal(a.received,p>=.75?"Paid":"—");assert.ok(a.clear&&a.description.length>0);
+   assert.equal(a.identity,"shared-persistent");assert.equal(a.phase,String(Math.round(p*4)));assert.equal(a.value,p>=.42?"Data 42":"Data 15");assert.equal(a.received,p>=.75?"Data 42":"—");assert.ok(a.clear&&a.description.length>0);
    if(p===.2)previousPacket=a.packet;if(p===.3&&previousPacket!==null)assert.notEqual(a.packet,previousPacket);
    await page.screenshot({path:resolve(out,viewport.width+"-shared-focus-"+p+".png")});
   }
@@ -66,6 +66,18 @@ try{
    assert.equal(a.identity,"bucket-persistent");assert.equal(a.phase,String(phase));assert.equal(a.title,bucketTitles[phase]);assert.ok(a.clear&&a.termsHidden&&a.description.length>0);
    if(phase===3)assert.equal(a.underlined,2);if(phase===2)assert.ok(a.parts[0]>.95&&a.parts.slice(1).every(v=>v<.22));
    await page.screenshot({path:resolve(out,viewport.width+"-bucket-focus-"+phase+".png")});
+  }
+
+  const conflict=page.locator('section[data-stage="conflict"]');assert.equal(await conflict.count(),1);assert.equal(await conflict.locator(".fs-focus-marker").count(),5);
+  const conflictIndex=Number(await conflict.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),conflictIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),conflictIndex);
+  await conflict.locator(".focus-world").evaluate(e=>e.dataset.identity="conflict-persistent");
+  const conflictScroll=async p=>{await conflict.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector('section[data-stage="conflict"] .fs-focus-host').dataset.focusProgress)-p)<.012,p)};
+  let firstPacket,secondPacket;
+  for(const p of [0,.2,.3,.4,.6,.7,.8,1,.8,.6,.4,.2,0]){
+   await conflictScroll(p);const a=await conflict.evaluate(e=>{const h=e.querySelector(".fs-focus-host"),v=e.querySelector(".focus-world"),d=e.querySelector(".focus-visual").getBoundingClientRect(),n=e.querySelector(".focus-narrative").getBoundingClientRect();return {identity:v.dataset.identity,phase:h.dataset.focusPhase,value:h.dataset.conflictValue,state:h.dataset.conflictState,beliefs:[...v.querySelectorAll("[data-conflict-belief]")].map(x=>x.textContent),packets:[...v.querySelectorAll("[data-conflict-motion]")].map(x=>x.getAttribute("transform")),clear:d.right<=n.left+1,description:n.querySelector("p").textContent,warning:v.querySelector("[data-conflict-warning]").getAttribute("opacity")}});
+   assert.equal(a.identity,"conflict-persistent");assert.equal(a.phase,String(Math.round(p*5)));assert.equal(a.value,p>=.87?"Photo":p>=.35?"Invoice":"Free");assert.equal(a.warning,p>=.87?"1":"0");assert.ok(a.clear&&a.description.length>0);
+   if(p===.6)assert.match(a.beliefs[1],/stale/);if(p===.2)firstPacket=a.packets[0];if(p===.3&&firstPacket)assert.notEqual(firstPacket,a.packets[0]);if(p===.7)secondPacket=a.packets[1];if(p===.8&&secondPacket)assert.notEqual(secondPacket,a.packets[1]);
+   await page.screenshot({path:resolve(out,viewport.width+"-conflict-focus-"+p+".png")});
   }
 
  }
