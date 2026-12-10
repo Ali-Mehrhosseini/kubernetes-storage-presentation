@@ -267,81 +267,81 @@
 
 
 /* Slide 01 — locked wide shot, CSS-only living loops, independent story timer. */
-#lh-intro-camera{--wide-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;--wide-pod-y:222px;--wide-pod-h:174px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
-#lh-intro-camera .wide-page{width:1280px;height:720px;padding:40px 56px 26px;display:grid;grid-template-rows:20px 46px 438px 1fr;gap:8px;background:#fff}
-#lh-intro-camera .wide-header{display:flex;justify-content:space-between;align-items:center;color:#64748b;font-size:13px;font-weight:650;letter-spacing:.08em}
-#lh-intro-camera h2{margin:0;font-size:32px;line-height:1.16;font-weight:700;letter-spacing:-.03em}
-#lh-intro-camera .wide-stage{position:relative;width:1168px;height:438px}
-#lh-intro-camera .camera-world{position:absolute;inset:0;width:1168px;height:480px;transform:none!important;transition:none!important;will-change:auto}
-#lh-intro-camera .wide-icon{display:block;width:36px;height:36px;flex:none;object-fit:contain;box-shadow:none;border:0;margin:0;background:transparent}
-#lh-intro-camera .wide-cluster{position:absolute;left:300px;top:104px;width:848px;height:330px;border:1px solid #e2e8f0;border-radius:24px;background:#f8fafc;padding:12px 20px;color:#475569;font-size:14px;font-weight:650}
-#lh-intro-camera .wide-worker{position:absolute;top:154px;width:384px;height:260px;background:#f1f3f6;border-radius:18px;padding:16px 22px;transition:opacity 750ms var(--wide-ease)}
-#lh-intro-camera .wide-worker-a{left:320px}
-#lh-intro-camera .wide-worker-b{left:748px}
-#lh-intro-camera .wide-worker-title{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:700;letter-spacing:-.025em}
-#lh-intro-camera .wide-worker-title .wide-icon{width:32px;height:32px}
-#lh-intro-camera .wide-client{position:absolute;left:18px;top:215px;width:232px;z-index:4;transition:opacity 750ms var(--wide-ease)}
-#lh-intro-camera .wide-client-card{height:80px;display:flex;align-items:center;justify-content:center;gap:13px;background:#fff;border-radius:16px;box-shadow:0 5px 25px #0f172a0c;border:1px solid #eef2f6;font-size:23px;letter-spacing:-.03em}
-#lh-intro-camera .wide-client-status{position:relative;margin:12px auto 0;width:232px;height:34px}
-#lh-intro-camera .wide-client-status span{position:absolute;inset:0;display:grid;place-items:center;opacity:0;visibility:hidden;font-size:15px;font-weight:650;border-radius:9px}
-#lh-intro-camera .wide-client-ok{background:#ecfdf5;color:#047857}
-#lh-intro-camera .wide-client-lost{background:#fff1f2;color:#be123c}
-#lh-intro-camera .wide-k8s{position:absolute;left:855px;top:9px;width:170px;height:58px;display:flex;align-items:center;justify-content:center;gap:9px;opacity:.35;transition:opacity 750ms var(--wide-ease);font-size:17px;font-weight:700;z-index:4}
-#lh-intro-camera .wide-k8s-halo{position:absolute;left:19px;top:4px;width:49px;height:49px;border:1px solid #60a5fa;border-radius:50%;opacity:0;pointer-events:none}
-#lh-intro-camera .wide-pod{position:absolute;top:var(--wide-pod-y);width:320px;height:var(--wide-pod-h);padding:13px 15px 15px;background:#fff;border:0;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,.06);z-index:4;transition:opacity 750ms var(--wide-ease),transform 750ms var(--wide-ease),visibility 750ms}
-#lh-intro-camera .wide-pod-a{left:352px}
-#lh-intro-camera .wide-pod-b{left:780px;opacity:0;visibility:hidden}
-#lh-intro-camera .wide-pod-head{display:flex;align-items:center;gap:10px;height:48px}
-#lh-intro-camera .wide-pod-head div{flex:1;min-width:0}
-#lh-intro-camera .wide-pod-head b{font-size:19px;line-height:1.15;display:block;letter-spacing:-.025em;white-space:nowrap}
-#lh-intro-camera .wide-pod-head small{display:block;font-size:13px;color:#64748b;margin-top:3px}
-#lh-intro-camera .wide-pod-head .wide-icon:last-of-type{width:32px;height:32px}
-#lh-intro-camera .wide-running{flex:none;width:8px;height:8px;border-radius:50%;background:#16a34a}
-#lh-intro-camera .wide-storage{position:absolute;left:15px;right:15px;bottom:15px;height:85px;background:#f1f5f9;border-radius:10px;padding:10px 12px}
-#lh-intro-camera .wide-storage>b{display:block;font-size:14px;line-height:17px;color:#334155;font-weight:650}
-#lh-intro-camera .wide-slot{position:relative;margin-top:8px;height:36px;background:#fff;border:1px dashed #cbd5e1;border-radius:7px;display:grid;place-items:center}
-#lh-intro-camera .wide-empty{font-size:14px;color:#64748b;opacity:1}
-#lh-intro-camera .wide-saved{position:absolute;inset:0;display:grid;place-items:center;background:#d1fae5;color:#047857;border-radius:6px;opacity:0;visibility:hidden;font-size:17px}
-#lh-intro-camera .wide-deleted{position:absolute;left:352px;top:var(--wide-pod-y);width:320px;height:var(--wide-pod-h);border:1.5px dashed #ef4444;border-radius:15px;background:#fff1f2;color:#b91c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;opacity:0;visibility:hidden;transition:opacity 750ms var(--wide-ease)}
-#lh-intro-camera .wide-cross{font-size:38px;line-height:1;color:#dc2626}
-#lh-intro-camera .wide-deleted b{font-size:18px;line-height:1.2}
-#lh-intro-camera .wide-deleted small{font-size:15px;color:#be123c}
-#lh-intro-camera .wide-wires{position:absolute;inset:0;width:1168px;height:480px;z-index:2;pointer-events:none;overflow:visible}
-#lh-intro-camera :is(.wide-creation,.wide-wave){opacity:0}
-#lh-intro-camera[data-state="0"] .wide-pod-a .wide-running{animation:wide-running 3s ease-in-out infinite}
-#lh-intro-camera[data-state="1"] .wide-worker-b{opacity:.35}
-#lh-intro-camera[data-state="1"] .wide-saved{animation:wide-saved-in .24s var(--wide-ease) 1.05s both,wide-stored-glow 3s ease-in-out infinite}
-#lh-intro-camera[data-state="1"] .wide-pod-a .wide-empty{animation:wide-empty-out .2s ease 1.05s both}
-#lh-intro-camera[data-state="1"] .wide-client-ok{animation:wide-status-in .25s ease 2.35s both,wide-result-pulse 3s ease-in-out infinite}
-#lh-intro-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .wide-pod-a{opacity:0;visibility:hidden}
-#lh-intro-camera[data-state="2"] .wide-pod-a{animation:wide-delete .75s var(--wide-ease) both}
-#lh-intro-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .wide-deleted{opacity:1;visibility:visible}
-#lh-intro-camera[data-state="2"] .wide-deleted{animation:wide-ghost-in .3s ease .7s both,wide-ghost-pulse 2.6s ease-in-out infinite}
-#lh-intro-camera[data-state="2"] .wide-client-lost{animation:wide-status-in .25s ease .7s both}
-#lh-intro-camera[data-state="3"] :is(.wide-worker-a,.wide-client,.wide-deleted){opacity:.35}
-#lh-intro-camera[data-state="3"] .wide-k8s,#lh-intro-camera[data-state="4"] .wide-k8s{opacity:1}
-#lh-intro-camera[data-state="3"] .wide-k8s-halo{animation:wide-k8s-pulse 3s ease-out infinite}
-#lh-intro-camera[data-state="3"] .wide-creation{opacity:1;transition:opacity 750ms var(--wide-ease)}
-#lh-intro-camera[data-state="3"] .wide-wave{animation:wide-wave-flow 3s linear infinite}
-#lh-intro-camera:is([data-state="3"],[data-state="4"]) .wide-pod-b{opacity:1;visibility:visible}
-#lh-intro-camera[data-state="3"] .wide-pod-b{animation:wide-create .75s var(--wide-ease) .65s both}
-#lh-intro-camera[data-state="4"] .wide-client-lost{animation:wide-status-in .25s ease 2.62s both,wide-result-pulse 3.2s ease-in-out infinite}
-#lh-intro-camera[data-state="4"] .wide-deleted{animation:wide-ghost-pulse 3.2s ease-in-out infinite}
-#lh-intro-camera[data-state="4"] .wide-pod-b .wide-slot{animation:wide-empty-pulse 3.2s ease-in-out infinite}
-#lh-intro-camera .wide-bottom{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;padding-top:10px}
-#lh-intro-camera .wide-caption{width:100%;max-width:1168px;font-size:36px;line-height:1.13;font-weight:720;letter-spacing:-.035em;color:#0f172a;text-align:center;margin:0;text-wrap:balance}
-#lh-intro-camera .wide-caption-line{display:block}
-#lh-intro-camera .wide-caption strong{font-weight:780}
-#lh-intro-camera .wide-caption-blue{color:#2563eb}
-#lh-intro-camera .wide-caption-green{color:#047857}
-#lh-intro-camera .wide-caption-red{color:#be123c}
-#lh-intro-camera .wide-controls{align-self:flex-end;display:flex;gap:20px;align-items:center}
-#lh-intro-camera .wide-controls button,#lh-intro-camera .wide-controls #lh-replay{font:500 13px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;color:#64748b;background:none;border:0;box-shadow:none;padding:5px 0;border-radius:0;cursor:pointer;display:block}
-#lh-intro-camera .wide-controls button:hover,#lh-intro-camera .wide-controls #lh-replay:hover{color:#0f172a}
-#lh-intro-camera .wide-controls button:focus-visible{outline:2px solid #2563eb;outline-offset:4px}
-#lh-intro-camera .lh-fragments{position:absolute;left:0;top:0;width:1px;height:4px;opacity:0;pointer-events:none}
-#lh-intro-camera .lh-fragments .fragment{position:absolute;width:1px;height:1px;opacity:0!important;pointer-events:none}
-#lh-intro-camera[data-live="false"] *{animation-play-state:paused!important}
+:is(#lh-intro-camera,#lh-local-camera){--wide-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;--wide-pod-y:222px;--wide-pod-h:174px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
+:is(#lh-intro-camera,#lh-local-camera) .wide-page{width:1280px;height:720px;padding:40px 56px 26px;display:grid;grid-template-rows:20px 46px 438px 1fr;gap:8px;background:#fff}
+:is(#lh-intro-camera,#lh-local-camera) .wide-header{display:flex;justify-content:space-between;align-items:center;color:#64748b;font-size:13px;font-weight:650;letter-spacing:.08em}
+:is(#lh-intro-camera,#lh-local-camera) h2{margin:0;font-size:32px;line-height:1.16;font-weight:700;letter-spacing:-.03em}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stage{position:relative;width:1168px;height:438px}
+:is(#lh-intro-camera,#lh-local-camera) .camera-world{position:absolute;inset:0;width:1168px;height:480px;transform:none!important;transition:none!important;will-change:auto}
+:is(#lh-intro-camera,#lh-local-camera) .wide-icon{display:block;width:36px;height:36px;flex:none;object-fit:contain;box-shadow:none;border:0;margin:0;background:transparent}
+:is(#lh-intro-camera,#lh-local-camera) .wide-cluster{position:absolute;left:300px;top:104px;width:848px;height:330px;border:1px solid #e2e8f0;border-radius:24px;background:#f8fafc;padding:12px 20px;color:#475569;font-size:14px;font-weight:650}
+:is(#lh-intro-camera,#lh-local-camera) .wide-worker{position:absolute;top:154px;width:384px;height:260px;background:#f1f3f6;border-radius:18px;padding:16px 22px;transition:opacity 750ms var(--wide-ease)}
+:is(#lh-intro-camera,#lh-local-camera) .wide-worker-a{left:320px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-worker-b{left:748px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-worker-title{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:700;letter-spacing:-.025em}
+:is(#lh-intro-camera,#lh-local-camera) .wide-worker-title .wide-icon{width:32px;height:32px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-client{position:absolute;left:18px;top:215px;width:232px;z-index:4;transition:opacity 750ms var(--wide-ease)}
+:is(#lh-intro-camera,#lh-local-camera) .wide-client-card{height:80px;display:flex;align-items:center;justify-content:center;gap:13px;background:#fff;border-radius:16px;box-shadow:0 5px 25px #0f172a0c;border:1px solid #eef2f6;font-size:23px;letter-spacing:-.03em}
+:is(#lh-intro-camera,#lh-local-camera) .wide-client-status{position:relative;margin:12px auto 0;width:232px;height:34px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-client-status span{position:absolute;inset:0;display:grid;place-items:center;opacity:0;visibility:hidden;font-size:15px;font-weight:650;border-radius:9px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-client-ok{background:#ecfdf5;color:#047857}
+:is(#lh-intro-camera,#lh-local-camera) .wide-client-lost{background:#fff1f2;color:#be123c}
+:is(#lh-intro-camera,#lh-local-camera) .wide-k8s{position:absolute;left:855px;top:9px;width:170px;height:58px;display:flex;align-items:center;justify-content:center;gap:9px;opacity:.35;transition:opacity 750ms var(--wide-ease);font-size:17px;font-weight:700;z-index:4}
+:is(#lh-intro-camera,#lh-local-camera) .wide-k8s-halo{position:absolute;left:19px;top:4px;width:49px;height:49px;border:1px solid #60a5fa;border-radius:50%;opacity:0;pointer-events:none}
+:is(#lh-intro-camera,#lh-local-camera) .wide-pod{position:absolute;top:var(--wide-pod-y);width:320px;height:var(--wide-pod-h);padding:13px 15px 15px;background:#fff;border:0;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,.06);z-index:4;transition:opacity 750ms var(--wide-ease),transform 750ms var(--wide-ease),visibility 750ms}
+:is(#lh-intro-camera,#lh-local-camera) .wide-pod-a{left:352px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-pod-b{left:780px;opacity:0;visibility:hidden}
+:is(#lh-intro-camera,#lh-local-camera) .wide-pod-head{display:flex;align-items:center;gap:10px;height:48px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-pod-head div{flex:1;min-width:0}
+:is(#lh-intro-camera,#lh-local-camera) .wide-pod-head b{font-size:19px;line-height:1.15;display:block;letter-spacing:-.025em;white-space:nowrap}
+:is(#lh-intro-camera,#lh-local-camera) .wide-pod-head small{display:block;font-size:13px;color:#64748b;margin-top:3px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-pod-head .wide-icon:last-of-type{width:32px;height:32px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-running{flex:none;width:8px;height:8px;border-radius:50%;background:#16a34a}
+:is(#lh-intro-camera,#lh-local-camera) .wide-storage{position:absolute;left:15px;right:15px;bottom:15px;height:85px;background:#f1f5f9;border-radius:10px;padding:10px 12px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-storage>b{display:block;font-size:14px;line-height:17px;color:#334155;font-weight:650}
+:is(#lh-intro-camera,#lh-local-camera) .wide-slot{position:relative;margin-top:8px;height:36px;background:#fff;border:1px dashed #cbd5e1;border-radius:7px;display:grid;place-items:center}
+:is(#lh-intro-camera,#lh-local-camera) .wide-empty{font-size:14px;color:#64748b;opacity:1}
+:is(#lh-intro-camera,#lh-local-camera) .wide-saved{position:absolute;inset:0;display:grid;place-items:center;background:#d1fae5;color:#047857;border-radius:6px;opacity:0;visibility:hidden;font-size:17px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-deleted{position:absolute;left:352px;top:var(--wide-pod-y);width:320px;height:var(--wide-pod-h);border:1.5px dashed #ef4444;border-radius:15px;background:#fff1f2;color:#b91c1c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:3;opacity:0;visibility:hidden;transition:opacity 750ms var(--wide-ease)}
+:is(#lh-intro-camera,#lh-local-camera) .wide-cross{font-size:38px;line-height:1;color:#dc2626}
+:is(#lh-intro-camera,#lh-local-camera) .wide-deleted b{font-size:18px;line-height:1.2}
+:is(#lh-intro-camera,#lh-local-camera) .wide-deleted small{font-size:15px;color:#be123c}
+:is(#lh-intro-camera,#lh-local-camera) .wide-wires{position:absolute;inset:0;width:1168px;height:480px;z-index:2;pointer-events:none;overflow:visible}
+:is(#lh-intro-camera,#lh-local-camera) :is(.wide-creation,.wide-wave){opacity:0}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="0"] .wide-pod-a .wide-running{animation:wide-running 3s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-worker-b{opacity:.35}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-saved{animation:wide-saved-in .24s var(--wide-ease) 1.05s both,wide-stored-glow 3s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-pod-a .wide-empty{animation:wide-empty-out .2s ease 1.05s both}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-client-ok{animation:wide-status-in .25s ease 2.35s both,wide-result-pulse 3s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera):is([data-state="2"],[data-state="3"],[data-state="4"]) .wide-pod-a{opacity:0;visibility:hidden}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="2"] .wide-pod-a{animation:wide-delete .75s var(--wide-ease) both}
+:is(#lh-intro-camera,#lh-local-camera):is([data-state="2"],[data-state="3"],[data-state="4"]) .wide-deleted{opacity:1;visibility:visible}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="2"] .wide-deleted{animation:wide-ghost-in .3s ease .7s both,wide-ghost-pulse 2.6s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="2"] .wide-client-lost{animation:wide-status-in .25s ease .7s both}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="3"] :is(.wide-worker-a,.wide-client,.wide-deleted){opacity:.35}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="3"] .wide-k8s,:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-k8s{opacity:1}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="3"] .wide-k8s-halo{animation:wide-k8s-pulse 3s ease-out infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="3"] .wide-creation{opacity:1;transition:opacity 750ms var(--wide-ease)}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="3"] .wide-wave{animation:wide-wave-flow 3s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera):is([data-state="3"],[data-state="4"]) .wide-pod-b{opacity:1;visibility:visible}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="3"] .wide-pod-b{animation:wide-create .75s var(--wide-ease) .65s both}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-client-lost{animation:wide-status-in .25s ease 2.62s both,wide-result-pulse 3.2s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-deleted{animation:wide-ghost-pulse 3.2s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-pod-b .wide-slot{animation:wide-empty-pulse 3.2s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera) .wide-bottom{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;padding-top:10px}
+:is(#lh-intro-camera,#lh-local-camera) .wide-caption{width:100%;max-width:1168px;font-size:36px;line-height:1.13;font-weight:720;letter-spacing:-.035em;color:#0f172a;text-align:center;margin:0;text-wrap:balance}
+:is(#lh-intro-camera,#lh-local-camera) .wide-caption-line{display:block}
+:is(#lh-intro-camera,#lh-local-camera) .wide-caption strong{font-weight:780}
+:is(#lh-intro-camera,#lh-local-camera) .wide-caption-blue{color:#2563eb}
+:is(#lh-intro-camera,#lh-local-camera) .wide-caption-green{color:#047857}
+:is(#lh-intro-camera,#lh-local-camera) .wide-caption-red{color:#be123c}
+:is(#lh-intro-camera,#lh-local-camera) .wide-controls{align-self:flex-end;display:flex;gap:20px;align-items:center}
+:is(#lh-intro-camera,#lh-local-camera) .wide-controls button,:is(#lh-intro-camera,#lh-local-camera) .wide-controls #lh-replay,:is(#lh-intro-camera,#lh-local-camera) .wide-controls .camera-replay{font:500 13px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;color:#64748b;background:none;border:0;box-shadow:none;padding:5px 0;border-radius:0;cursor:pointer;display:block}
+:is(#lh-intro-camera,#lh-local-camera) .wide-controls button:hover,:is(#lh-intro-camera,#lh-local-camera) .wide-controls #lh-replay,:is(#lh-intro-camera,#lh-local-camera) .wide-controls .camera-replay:hover{color:#0f172a}
+:is(#lh-intro-camera,#lh-local-camera) .wide-controls button:focus-visible{outline:2px solid #2563eb;outline-offset:4px}
+:is(#lh-intro-camera,#lh-local-camera) .lh-fragments{position:absolute;left:0;top:0;width:1px;height:4px;opacity:0;pointer-events:none}
+:is(#lh-intro-camera,#lh-local-camera) .lh-fragments .fragment{position:absolute;width:1px;height:1px;opacity:0!important;pointer-events:none}
+:is(#lh-intro-camera,#lh-local-camera)[data-live="false"] *{animation-play-state:paused!important}
 @keyframes wide-running{0%,100%{box-shadow:0 0 0 0 #16a34a33}50%{box-shadow:0 0 0 5px #16a34a00}}
 @keyframes wide-saved-in{from{opacity:0;visibility:hidden;transform:scale(.94)}to{opacity:1;visibility:visible;transform:none}}
 @keyframes wide-empty-out{to{opacity:0}}
@@ -356,84 +356,84 @@
 @keyframes wide-create{from{opacity:0;visibility:hidden;transform:scale(.88)}to{opacity:1;visibility:visible;transform:none}}
 @keyframes wide-empty-pulse{0%,100%{box-shadow:none}35%,50%{box-shadow:0 0 0 3px #f8717129}70%{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){
-#lh-intro-camera *,#lh-intro-camera *::before,#lh-intro-camera *::after{transition:none!important;animation:none!important}
-#lh-intro-camera[data-state="1"] :is(.wide-saved,.wide-client-ok),#lh-intro-camera:is([data-state="2"],[data-state="4"]) .wide-client-lost{opacity:1;visibility:visible}
-#lh-intro-camera[data-state="1"] .wide-pod-a .wide-empty{opacity:0}
+:is(#lh-intro-camera,#lh-local-camera) *,:is(#lh-intro-camera,#lh-local-camera) *::before,:is(#lh-intro-camera,#lh-local-camera) *::after{transition:none!important;animation:none!important}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] :is(.wide-saved,.wide-client-ok),:is(#lh-intro-camera,#lh-local-camera):is([data-state="2"],[data-state="4"]) .wide-client-lost{opacity:1;visibility:visible}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-pod-a .wide-empty{opacity:0}
 }
 
 
 /* The saved order remains visible during the deletion transition.
    The new Pod's storage is emphasized exactly when its read request arrives. */
-#lh-intro-camera[data-state="2"] .wide-pod-a .wide-saved{opacity:1;visibility:visible}
-#lh-intro-camera[data-state="2"] .wide-pod-a .wide-empty{opacity:0}
-#lh-intro-camera[data-state="3"] .wide-deleted{animation:wide-ghost-pulse 3s ease-in-out infinite}
-#lh-intro-camera[data-state="3"] .wide-client-lost{opacity:1;visibility:visible}
-#lh-intro-camera .wide-creation{transition:opacity 750ms var(--wide-ease)}
-#lh-intro-camera[data-state="4"] .wide-k8s{opacity:1}
-#lh-intro-camera[data-state="4"] .wide-pod-b .wide-slot{animation:wide-empty-pulse 3.2s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){#lh-intro-camera .wide-creation{transition:none!important}}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="2"] .wide-pod-a .wide-saved{opacity:1;visibility:visible}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="2"] .wide-pod-a .wide-empty{opacity:0}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="3"] .wide-deleted{animation:wide-ghost-pulse 3s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="3"] .wide-client-lost{opacity:1;visibility:visible}
+:is(#lh-intro-camera,#lh-local-camera) .wide-creation{transition:opacity 750ms var(--wide-ease)}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-k8s{opacity:1}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-pod-b .wide-slot{animation:wide-empty-pulse 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){:is(#lh-intro-camera,#lh-local-camera) .wide-creation{transition:none!important}}
 
 /* Keep the beam's clip fixed in world coordinates while the light wave travels. */
-#lh-intro-camera .wide-wave{transform-box:view-box}
-#lh-intro-camera[data-state="4"] .wide-pod-b .wide-empty{animation:wide-missing-text 3.2s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera) .wide-wave{transform-box:view-box}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-pod-b .wide-empty{animation:wide-missing-text 3.2s ease-in-out infinite}
 @keyframes wide-missing-text{0%,30%,70%,100%{color:#64748b}42%,58%{color:#b91c1c}}
 
 
 /* Continuous path-locked stream. Stroke dashes are drawn on the actual SVG route:
    no offset-path coordinate ambiguity, floating labels, or moving stage. */
-#lh-intro-camera .wide-flow-layer{position:absolute;inset:0;width:1168px;height:480px;z-index:5;pointer-events:none;overflow:hidden}
-#lh-intro-camera .wide-flow-layer path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#lh-intro-camera .wide-flow-rail{stroke:#94a3b8;stroke-width:1.6;opacity:0;transition:opacity 350ms}
-#lh-intro-camera .wide-flow-break{stroke:#f87171;stroke-width:1.6;stroke-dasharray:4 5;opacity:0}
-#lh-intro-camera:is([data-state="0"],[data-state="1"]) .wide-rail-a,#lh-intro-camera[data-state="4"] .wide-rail-b{opacity:1}
-#lh-intro-camera[data-state="1"] .wide-rail-inner-a,#lh-intro-camera[data-state="4"] .wide-rail-inner-b{opacity:.55}
-#lh-intro-camera[data-state="2"] .wide-flow-break{opacity:1}
-#lh-intro-camera .wide-stream{--flow:#2563eb;opacity:0}
-#lh-intro-camera .wide-stream-heart{--flow:#60a5fa}
-#lh-intro-camera .wide-stream-read{--flow:#059669}
-#lh-intro-camera .wide-stream-error{--flow:#dc2626}
-#lh-intro-camera .wide-stream path{stroke:var(--flow);stroke-dashoffset:11;opacity:0}
-#lh-intro-camera .wide-stream-trail{stroke-width:9;stroke-dasharray:2 2 2 2 2 90;stroke-opacity:.18}
-#lh-intro-camera .wide-stream-core{stroke-width:3.6;stroke-dasharray:1.5 2.5 1.5 2.5 1.5 90.5}
-#lh-intro-camera[data-state="0"] .wide-stream-heart,#lh-intro-camera[data-state="1"] :is(.wide-stream-write,.wide-stream-read),#lh-intro-camera[data-state="4"] :is(.wide-stream-request,.wide-stream-error){opacity:1}
-#lh-intro-camera[data-state="0"] .wide-stream-heart path{animation:wide-stream-heartbeat 3s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-stream-write path{animation:wide-stream-outbound 3s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-stream-read path{animation:wide-stream-return 3s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-stream-request path{animation:wide-stream-outbound 3.2s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-stream-error path{animation:wide-stream-return 3.2s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera) .wide-flow-layer{position:absolute;inset:0;width:1168px;height:480px;z-index:5;pointer-events:none;overflow:hidden}
+:is(#lh-intro-camera,#lh-local-camera) .wide-flow-layer path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+:is(#lh-intro-camera,#lh-local-camera) .wide-flow-rail{stroke:#94a3b8;stroke-width:1.6;opacity:0;transition:opacity 350ms}
+:is(#lh-intro-camera,#lh-local-camera) .wide-flow-break{stroke:#f87171;stroke-width:1.6;stroke-dasharray:4 5;opacity:0}
+:is(#lh-intro-camera,#lh-local-camera):is([data-state="0"],[data-state="1"]) .wide-rail-a,:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-rail-b{opacity:1}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-rail-inner-a,:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-rail-inner-b{opacity:.55}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="2"] .wide-flow-break{opacity:1}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream{--flow:#2563eb;opacity:0}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream-heart{--flow:#60a5fa}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream-read{--flow:#059669}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream-error{--flow:#dc2626}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream path{stroke:var(--flow);stroke-dashoffset:11;opacity:0}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream-trail{stroke-width:9;stroke-dasharray:2 2 2 2 2 90;stroke-opacity:.18}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream-core{stroke-width:3.6;stroke-dasharray:1.5 2.5 1.5 2.5 1.5 90.5}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="0"] .wide-stream-heart,:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] :is(.wide-stream-write,.wide-stream-read),:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] :is(.wide-stream-request,.wide-stream-error){opacity:1}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="0"] .wide-stream-heart path{animation:wide-stream-heartbeat 3s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-stream-write path{animation:wide-stream-outbound 3s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-stream-read path{animation:wide-stream-return 3s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-stream-request path{animation:wide-stream-outbound 3.2s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-stream-error path{animation:wide-stream-return 3.2s linear infinite}
 @keyframes wide-stream-heartbeat{0%{opacity:0;stroke-dashoffset:11}6%{opacity:1}50%{opacity:1;stroke-dashoffset:-99}54%,100%{opacity:0;stroke-dashoffset:-103}}
 @keyframes wide-stream-outbound{0%{opacity:0;stroke-dashoffset:11}4%{opacity:1;stroke-dashoffset:9}34%{opacity:1;stroke-dashoffset:-99}36%,100%{opacity:0;stroke-dashoffset:-103}}
 @keyframes wide-stream-return{0%,43%{opacity:0;stroke-dashoffset:11}46%{opacity:1;stroke-dashoffset:9}77%{opacity:1;stroke-dashoffset:-99}79%,100%{opacity:0;stroke-dashoffset:-103}}
-@media(prefers-reduced-motion:reduce){#lh-intro-camera .wide-stream path{animation:none!important;opacity:0}}
+@media(prefers-reduced-motion:reduce){:is(#lh-intro-camera,#lh-local-camera) .wide-stream path{animation:none!important;opacity:0}}
 
 
 /* Slow semantic query choreography. Each stage has its own travel, storage and result phase. */
-#lh-intro-camera .wide-client-status span{font-size:14px;letter-spacing:-.02em}
-#lh-intro-camera :is(.wide-client-writing,.wide-client-reading,.wide-client-checking){background:#eff6ff;color:#1d4ed8}
-#lh-intro-camera .wide-client-saved{background:#ecfdf5;color:#047857}
-#lh-intro-camera .wide-client-disconnected{background:#fff1f2;color:#be123c}
-#lh-intro-camera:is([data-state="2"],[data-state="3"]) .wide-client-lost{animation:none;opacity:0;visibility:hidden}
-#lh-intro-camera:is([data-state="2"],[data-state="3"]) .wide-client-disconnected{opacity:1;visibility:visible}
-#lh-intro-camera[data-state="1"] .wide-client-writing{animation:wide-phase-write 12s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-client-saved{animation:wide-phase-saved 12s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-client-reading{animation:wide-phase-read 12s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-client-ok{animation:wide-phase-ok 12s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-saved{animation:wide-saved-in .3s var(--wide-ease) 2.6s both,wide-order-confirm 12s ease-in-out infinite}
-#lh-intro-camera[data-state="1"] .wide-pod-a .wide-empty{animation:wide-empty-out .2s ease 2.6s both}
-#lh-intro-camera[data-state="1"] .wide-stream-query{opacity:1}
-#lh-intro-camera .wide-stream-query{--flow:#2563eb}
-#lh-intro-camera .wide-stream-core{stroke-width:4.2;stroke-dasharray:1.6 2 1.6 2 1.6 91.2}
-#lh-intro-camera .wide-stream-trail{stroke-width:9;stroke-dasharray:1.6 2 1.6 2 1.6 91.2}
-#lh-intro-camera[data-state="1"] .wide-stream-write path{animation:wide-slow-write 12s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-stream-query path{animation:wide-slow-query 12s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-stream-read path{animation:wide-slow-read 12s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-stream-request path{animation:wide-slow-request 11s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-stream-error path{animation:wide-slow-error 11s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-client-reading{animation:wide-phase-fail-read 11s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-client-checking{animation:wide-phase-fail-check 11s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-client-lost{animation:wide-phase-fail-result 11s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-pod-b .wide-slot{animation:wide-slow-empty 11s ease-in-out infinite}
-#lh-intro-camera[data-state="4"] .wide-pod-b .wide-empty{animation:wide-slow-missing 11s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera) .wide-client-status span{font-size:14px;letter-spacing:-.02em}
+:is(#lh-intro-camera,#lh-local-camera) :is(.wide-client-writing,.wide-client-reading,.wide-client-checking){background:#eff6ff;color:#1d4ed8}
+:is(#lh-intro-camera,#lh-local-camera) .wide-client-saved{background:#ecfdf5;color:#047857}
+:is(#lh-intro-camera,#lh-local-camera) .wide-client-disconnected{background:#fff1f2;color:#be123c}
+:is(#lh-intro-camera,#lh-local-camera):is([data-state="2"],[data-state="3"]) .wide-client-lost{animation:none;opacity:0;visibility:hidden}
+:is(#lh-intro-camera,#lh-local-camera):is([data-state="2"],[data-state="3"]) .wide-client-disconnected{opacity:1;visibility:visible}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-client-writing{animation:wide-phase-write 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-client-saved{animation:wide-phase-saved 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-client-reading{animation:wide-phase-read 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-client-ok{animation:wide-phase-ok 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-saved{animation:wide-saved-in .3s var(--wide-ease) 2.6s both,wide-order-confirm 12s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-pod-a .wide-empty{animation:wide-empty-out .2s ease 2.6s both}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-stream-query{opacity:1}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream-query{--flow:#2563eb}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream-core{stroke-width:4.2;stroke-dasharray:1.6 2 1.6 2 1.6 91.2}
+:is(#lh-intro-camera,#lh-local-camera) .wide-stream-trail{stroke-width:9;stroke-dasharray:1.6 2 1.6 2 1.6 91.2}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-stream-write path{animation:wide-slow-write 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-stream-query path{animation:wide-slow-query 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-stream-read path{animation:wide-slow-read 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-stream-request path{animation:wide-slow-request 11s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-stream-error path{animation:wide-slow-error 11s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-client-reading{animation:wide-phase-fail-read 11s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-client-checking{animation:wide-phase-fail-check 11s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-client-lost{animation:wide-phase-fail-result 11s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-pod-b .wide-slot{animation:wide-slow-empty 11s ease-in-out infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-pod-b .wide-empty{animation:wide-slow-missing 11s ease-in-out infinite}
 @keyframes wide-slow-write{0%{opacity:0;stroke-dashoffset:11}2%{opacity:1;stroke-dashoffset:8}21%{opacity:1;stroke-dashoffset:-99}23%,100%{opacity:0;stroke-dashoffset:-103}}
 @keyframes wide-slow-query{0%,34%{opacity:0;stroke-dashoffset:11}36%{opacity:1;stroke-dashoffset:8}55%{opacity:1;stroke-dashoffset:-99}57%,100%{opacity:0;stroke-dashoffset:-103}}
 @keyframes wide-slow-read{0%,61%{opacity:0;stroke-dashoffset:11}63%{opacity:1;stroke-dashoffset:8}82%{opacity:1;stroke-dashoffset:-99}84%,100%{opacity:0;stroke-dashoffset:-103}}
@@ -450,8 +450,8 @@
 @keyframes wide-slow-empty{0%,34%,53%,100%{box-shadow:none}40%,48%{box-shadow:0 0 0 4px #f8717133}}
 @keyframes wide-slow-missing{0%,34%,53%,100%{color:#64748b}40%,48%{color:#b91c1c}}
 @media(prefers-reduced-motion:reduce){
-#lh-intro-camera[data-state="1"] .wide-client-ok,#lh-intro-camera[data-state="4"] .wide-client-lost{animation:none!important;opacity:1;visibility:visible}
-#lh-intro-camera :is(.wide-client-writing,.wide-client-saved,.wide-client-reading,.wide-client-checking){animation:none!important;opacity:0;visibility:hidden}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-client-ok,:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-client-lost{animation:none!important;opacity:1;visibility:visible}
+:is(#lh-intro-camera,#lh-local-camera) :is(.wide-client-writing,.wide-client-saved,.wide-client-reading,.wide-client-checking){animation:none!important;opacity:0;visibility:hidden}
 }
 
 
@@ -459,16 +459,16 @@
    avoid the former offset-path coordinate bug. Long-route labels travel only
    along the unobstructed horizontal rail, and short-route labels sit above
    the client, where there is room for the complete order identifier. */
-#lh-intro-camera .wide-query-label{opacity:0;pointer-events:none;transform-box:view-box;transform-origin:0 0}
-#lh-intro-camera .wide-query-label text{font-family:inherit;font-size:15px;font-weight:700;letter-spacing:-.02em;fill:#1d4ed8;stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke fill}
-#lh-intro-camera .wide-query-read text{fill:#047857}
-#lh-intro-camera .wide-query-error text{fill:#b91c1c}
-#lh-intro-camera :is(.wide-query-write,.wide-query-query,.wide-query-read){transform:translate(134px,198px)}
-#lh-intro-camera[data-state="1"] .wide-query-write{animation:wide-label-write 12s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-query-query{animation:wide-label-query 12s linear infinite}
-#lh-intro-camera[data-state="1"] .wide-query-read{animation:wide-label-read 12s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-query-request{animation:wide-label-request 11s linear infinite}
-#lh-intro-camera[data-state="4"] .wide-query-error{animation:wide-label-error 11s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera) .wide-query-label{opacity:0;pointer-events:none;transform-box:view-box;transform-origin:0 0}
+:is(#lh-intro-camera,#lh-local-camera) .wide-query-label text{font-family:inherit;font-size:15px;font-weight:700;letter-spacing:-.02em;fill:#1d4ed8;stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke fill}
+:is(#lh-intro-camera,#lh-local-camera) .wide-query-read text{fill:#047857}
+:is(#lh-intro-camera,#lh-local-camera) .wide-query-error text{fill:#b91c1c}
+:is(#lh-intro-camera,#lh-local-camera) :is(.wide-query-write,.wide-query-query,.wide-query-read){transform:translate(134px,198px)}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-query-write{animation:wide-label-write 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-query-query{animation:wide-label-query 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="1"] .wide-query-read{animation:wide-label-read 12s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-query-request{animation:wide-label-request 11s linear infinite}
+:is(#lh-intro-camera,#lh-local-camera)[data-state="4"] .wide-query-error{animation:wide-label-error 11s linear infinite}
 @keyframes wide-label-write{0%{opacity:0}2%,21%{opacity:1}23%,100%{opacity:0}}
 @keyframes wide-label-query{0%,34%{opacity:0}36%,55%{opacity:1}57%,100%{opacity:0}}
 @keyframes wide-label-read{0%,61%{opacity:0}63%,82%{opacity:1}84%,100%{opacity:0}}
@@ -484,99 +484,58 @@
  74%{opacity:1;transform:translate(425px,77px)}
  76%,100%{opacity:0;transform:translate(385px,77px)}
 }
-@media(prefers-reduced-motion:reduce){#lh-intro-camera .wide-query-label{animation:none!important;opacity:0}}
+@media(prefers-reduced-motion:reduce){:is(#lh-intro-camera,#lh-local-camera) .wide-query-label{animation:none!important;opacity:0}}
 
-/* Slide 02 — full-width minimalist composition. No HUD, cluster frame or telemetry. */
-#lh-local-camera{--mini-ease:cubic-bezier(.22,1,.36,1);--cam-scale:1;--cam-x:0px;--cam-y:0px;background:#fff;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif}
-#lh-local-camera .mini-page{width:1280px;height:720px;padding:40px 56px 30px;display:grid;grid-template-rows:20px 46px 1fr 54px;gap:8px;background:#fff}
-#lh-local-camera .mini-eyebrow{font-size:13px;font-weight:650;letter-spacing:.08em;color:#64748b;line-height:20px}
-#lh-local-camera h2{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.16;margin:0;max-width:none;align-self:start}
-#lh-local-camera .mini-stage{position:relative;width:1168px;height:480px;align-self:center;overflow:visible}
-#lh-local-camera .camera-world{position:absolute;inset:0;width:1168px;height:480px;transform:none;transition:none;will-change:auto}
-#lh-local-camera .mini-worker{position:absolute;top:146px;width:416px;height:286px;padding:28px;border:0;border-radius:20px;background:#f4f4f5;transition:opacity 750ms var(--mini-ease)}
-#lh-local-camera .mini-worker-a{left:100px}
-#lh-local-camera .mini-worker-b{left:652px}
-#lh-local-camera .mini-worker h3{margin:0;color:#0f172a;font-size:23px;line-height:1;letter-spacing:-.03em;font-weight:700}
-#lh-local-camera .mini-icon{display:block;width:36px;height:36px;flex:none;object-fit:contain;box-shadow:none;border:0;margin:0;background:transparent}
-#lh-local-camera .mini-client{position:absolute;top:30px;left:524px;width:120px;height:42px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;letter-spacing:-.03em;color:#0f172a;z-index:4;transition:opacity 750ms var(--mini-ease)}
-#lh-local-camera .mini-result{position:absolute;left:132px;top:3px;width:max-content;max-width:320px;padding:8px 13px;border-radius:9px;font-size:16px;line-height:22px;letter-spacing:0;font-weight:650;opacity:0;visibility:hidden;transform:translateY(4px)}
-#lh-local-camera .mini-result-ok{background:#ecfdf5;color:#047857}
-#lh-local-camera .mini-result-error{background:#fff1f2;color:#be123c}
-#lh-local-camera[data-state="1"] .mini-result-ok{animation:mini-result-in 350ms var(--mini-ease) 3.65s both}
-#lh-local-camera[data-state="4"] .mini-result-error{animation:mini-result-in 350ms var(--mini-ease) 2.8s both}
-#lh-local-camera .mini-pod,#lh-local-camera .mini-disk{position:absolute;width:348px;display:flex;align-items:center;gap:14px;padding:16px 20px;z-index:3;letter-spacing:-.02em;transition:opacity 750ms var(--mini-ease),transform 750ms var(--mini-ease)}
-#lh-local-camera .mini-pod{top:204px;height:72px;background:#fff;border:0;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.05);font-size:20px}
-#lh-local-camera .mini-pod-a,#lh-local-camera .mini-disk-a{left:134px}
-#lh-local-camera .mini-pod-b,#lh-local-camera .mini-disk-b{left:686px}
-#lh-local-camera .mini-pod-b,#lh-local-camera .mini-disk-b{opacity:0;visibility:hidden}
-#lh-local-camera .mini-disk{top:338px;height:66px;background:#e8eef5;border-radius:14px;font-size:19px}
-#lh-local-camera .mini-disk-a{background:#e8eef5}
-#lh-local-camera .mini-disk-b{background:#ebebed}
-#lh-local-camera .mini-data,#lh-local-camera .mini-disk-empty{position:absolute;right:17px;top:17px;height:32px;display:flex;align-items:center;padding:0 13px;border-radius:8px;color:#64748b;font-size:16px;letter-spacing:0;font-weight:600}
-#lh-local-camera .mini-dog{background:#d1fae5;color:#047857;font-weight:750;font-size:19px;opacity:0;visibility:hidden}
-#lh-local-camera[data-state="1"] .mini-dog{animation:mini-data-in 350ms var(--mini-ease) 1.8s both}
-#lh-local-camera[data-state="1"] .mini-disk-empty{animation:mini-hide 180ms ease 1.8s both}
-#lh-local-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .mini-dog{opacity:1;visibility:visible}
-#lh-local-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .mini-disk-empty{opacity:0;visibility:hidden}
-#lh-local-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .mini-pod-a{opacity:.15;transform:scale(.94);box-shadow:none}
-#lh-local-camera .mini-deleted{position:absolute;left:134px;top:204px;width:348px;height:72px;display:flex;align-items:center;justify-content:center;gap:9px;color:#64748b;font-size:19px;font-weight:650;opacity:0;visibility:hidden;z-index:4}
-#lh-local-camera .mini-deleted span{color:#dc2626;font-size:28px;line-height:1}
-#lh-local-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .mini-deleted{opacity:1;visibility:visible}
-#lh-local-camera[data-state="2"] .mini-deleted{animation:mini-result-in 350ms var(--mini-ease) .45s both}
-#lh-local-camera:is([data-state="3"],[data-state="4"]) :is(.mini-pod-b,.mini-disk-b){opacity:1;visibility:visible}
-#lh-local-camera[data-state="3"] :is(.mini-worker-a,.mini-client,.mini-disk-a,.mini-deleted){opacity:.35}
-#lh-local-camera[data-state="3"] .mini-pod-a{opacity:.10}
-#lh-local-camera[data-state="3"] .mini-pod-b{animation:mini-create 750ms var(--mini-ease) 1.05s both}
-#lh-local-camera[data-state="3"] .mini-disk-b{animation:mini-result-in 500ms var(--mini-ease) 1.2s both}
-#lh-local-camera .mini-k8s{position:absolute;top:7px;left:782px;width:156px;height:63px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:650;color:#2563eb;opacity:0;visibility:hidden;z-index:4}
-#lh-local-camera .mini-k8s .mini-icon{width:36px;height:36px}
-#lh-local-camera[data-state="3"] .mini-k8s{animation:mini-k8s-in 750ms var(--mini-ease) .1s both}
-#lh-local-camera .mini-beams{position:absolute;inset:0;width:1168px;height:480px;z-index:2;pointer-events:none;overflow:visible}
-#lh-local-camera .mini-link{fill:none;stroke:#94a3b8;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity 750ms var(--mini-ease)}
-#lh-local-camera:is([data-state="0"],[data-state="1"]) :is(.mini-link-a,.mini-disk-link-a),#lh-local-camera[data-state="4"] :is(.mini-link-b,.mini-disk-link-b){opacity:1}
-#lh-local-camera .mini-light{opacity:0;transform-origin:860px 70px}
-#lh-local-camera[data-state="3"] .mini-light{animation:mini-light-in 2s var(--mini-ease) .55s both}
-#lh-local-camera .mini-dot{opacity:0;offset-distance:0%;offset-anchor:center;offset-rotate:0deg}
-#lh-local-camera .mini-write-client{offset-path:path("M584 72V100H308V204")}
-#lh-local-camera .mini-write-disk{offset-path:path("M308 276V338")}
-#lh-local-camera .mini-read-disk{offset-path:path("M308 338V276")}
-#lh-local-camera .mini-read-client{offset-path:path("M308 204V100H584V72")}
-#lh-local-camera .mini-request-client{offset-path:path("M584 72V100H860V204")}
-#lh-local-camera .mini-request-disk{offset-path:path("M860 276V338")}
-#lh-local-camera .mini-error-disk{offset-path:path("M860 338V276")}
-#lh-local-camera .mini-error-client{offset-path:path("M860 204V100H584V72")}
-#lh-local-camera[data-state="1"] .mini-write-client{animation:mini-flow .95s linear .2s both}
-#lh-local-camera[data-state="1"] .mini-write-disk{animation:mini-flow .6s linear 1.2s both}
-#lh-local-camera[data-state="1"] .mini-read-disk{animation:mini-flow .5s linear 2s both}
-#lh-local-camera[data-state="1"] .mini-read-client{animation:mini-flow 1s linear 2.55s both}
-#lh-local-camera[data-state="4"] .mini-request-client{animation:mini-flow .85s linear .25s both}
-#lh-local-camera[data-state="4"] .mini-request-disk{animation:mini-flow .45s linear 1.1s both}
-#lh-local-camera[data-state="4"] .mini-error-disk{animation:mini-flow .4s linear 1.65s both}
-#lh-local-camera[data-state="4"] .mini-error-client{animation:mini-flow .75s linear 2.05s both}
-#lh-local-camera .mini-caption-row{position:relative;display:flex;align-items:center;justify-content:center;width:100%;padding:0 88px}
-#lh-local-camera .mini-caption{font-size:20px;line-height:1.35;font-weight:650;letter-spacing:-.02em;text-align:center;color:#334155;margin:0;max-width:1000px}
-#lh-local-camera .mini-caption-row .camera-replay{position:absolute;right:0;bottom:15px;display:block;font:500 13px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;color:#64748b;background:none;border:0;border-radius:0;padding:5px 0;cursor:pointer}
-#lh-local-camera .mini-caption-row .camera-replay:hover{color:#0f172a}
-#lh-local-camera .mini-caption-row .camera-replay:disabled{opacity:.45;cursor:default}
-#lh-local-camera .lh-fragments{position:absolute;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none}
-@keyframes mini-flow{0%{opacity:0;offset-distance:0%}5%{opacity:1}95%{opacity:1}100%{opacity:0;offset-distance:100%}}
-@keyframes mini-result-in{from{opacity:0;visibility:hidden;transform:translateY(4px)}to{opacity:1;visibility:visible;transform:none}}
-@keyframes mini-data-in{from{opacity:0;visibility:hidden;transform:scale(.85)}to{opacity:1;visibility:visible;transform:scale(1)}}
-@keyframes mini-hide{to{opacity:0;visibility:hidden}}
-@keyframes mini-create{from{opacity:0;visibility:hidden;transform:scale(.88)}to{opacity:1;visibility:visible;transform:scale(1)}}
-@keyframes mini-k8s-in{from{opacity:0;visibility:hidden;transform:scale(.85)}to{opacity:1;visibility:visible;transform:scale(1)}}
-@keyframes mini-light-in{0%{opacity:0;transform:scaleY(.08)}40%,75%{opacity:1;transform:scaleY(1)}100%{opacity:.28;transform:scaleY(1)}}
-@media(prefers-reduced-motion:reduce){
-#lh-local-camera *,#lh-local-camera *::before,#lh-local-camera *::after{transition:none!important;animation:none!important}
-#lh-local-camera[data-state="1"] :is(.mini-result-ok,.mini-dog),#lh-local-camera[data-state="4"] .mini-result-error,#lh-local-camera[data-state="3"] .mini-k8s{opacity:1;visibility:visible;transform:none}
-#lh-local-camera[data-state="1"] .mini-disk-empty{opacity:0;visibility:hidden}
-#lh-local-camera[data-state="3"] .mini-light{opacity:.28}
-}
 
-/* Keep the deleted outline as an empty ghost; never overlay two text labels. */
-#lh-local-camera .mini-pod-a>*{transition:opacity 350ms var(--mini-ease)}
-#lh-local-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .mini-pod-a>*{opacity:0}
-#lh-local-camera .mini-caption-row .camera-replay:focus-visible{outline:2px solid #2563eb;outline-offset:4px}
+/* Slide 02 shares the exact Slide 01 visual system; disk is outside the Pod. */
+#lh-local-camera .wide-pod,#lh-local-camera .wide-deleted{height:72px;top:222px}
+#lh-local-camera .wide-pod{padding:10px 15px}
+#lh-local-camera .wide-pod-head{height:52px}
+#lh-local-camera .wide-deleted{flex-direction:row;gap:12px;justify-content:center;text-align:left}
+#lh-local-camera .wide-deleted small{display:block;margin-top:3px;font-size:13px}
+#lh-local-camera .wide-cross{font-size:30px}
+#lh-local-camera .wide-local-disk{position:absolute;top:320px;width:320px;height:76px;border-radius:12px;background:#e8eef5;padding:9px 13px;z-index:4;display:flex;align-items:center;gap:10px;transition:opacity 750ms var(--wide-ease)}
+#lh-local-camera .wide-disk-a{left:352px}
+#lh-local-camera .wide-disk-b{left:780px;opacity:0;visibility:hidden}
+#lh-local-camera .wide-disk-title{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+#lh-local-camera .wide-disk-title .wide-icon{width:32px;height:32px}
+#lh-local-camera .wide-disk-title b{display:block;font-size:16px;line-height:1.15}
+#lh-local-camera .wide-disk-title small{display:block;font-size:11px;color:#64748b;margin-top:4px;white-space:nowrap}
+#lh-local-camera .wide-local-disk .wide-slot{width:120px;height:36px;margin:0;flex:none}
+#lh-local-camera .wide-local-disk .wide-saved{font-size:13px}
+#lh-local-camera[data-state="1"] .wide-disk-a .wide-empty{animation:wide-empty-out .2s ease 2.6s both}
+#lh-local-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .wide-disk-a .wide-saved{opacity:1;visibility:visible}
+#lh-local-camera:is([data-state="2"],[data-state="3"],[data-state="4"]) .wide-disk-a .wide-empty{opacity:0}
+#lh-local-camera:is([data-state="3"],[data-state="4"]) .wide-disk-b{opacity:1;visibility:visible}
+#lh-local-camera[data-state="3"] .wide-disk-b{animation:wide-create .6s var(--wide-ease) 1.25s both}
+#lh-local-camera[data-state="3"] .wide-disk-a{opacity:.35}
+#lh-local-camera:is([data-state="0"],[data-state="1"]) .local-disk-rail-a,#lh-local-camera[data-state="4"] .local-disk-rail-b{opacity:1}
+#lh-local-camera[data-state="1"] :is(.local-write-disk,.local-query-disk,.local-read-disk),#lh-local-camera[data-state="4"] :is(.local-request-disk,.local-error-disk){opacity:1}
+#lh-local-camera .local-read-disk{--flow:#059669}
+#lh-local-camera .local-error-disk{--flow:#dc2626}
+#lh-local-camera[data-state="1"] .wide-stream-write path{animation:local-write-net 12s linear infinite}
+#lh-local-camera[data-state="1"] .local-write-disk path{animation:local-write-disk 12s linear infinite}
+#lh-local-camera[data-state="1"] .wide-stream-query path{animation:local-query-net 12s linear infinite}
+#lh-local-camera[data-state="1"] .local-query-disk path{animation:local-query-disk 12s linear infinite}
+#lh-local-camera[data-state="1"] .local-read-disk path{animation:local-read-disk 12s linear infinite}
+#lh-local-camera[data-state="1"] .wide-stream-read path{animation:local-read-net 12s linear infinite}
+#lh-local-camera[data-state="4"] .wide-stream-request path{animation:local-request-net 11s linear infinite}
+#lh-local-camera[data-state="4"] .local-request-disk path{animation:local-request-disk 11s linear infinite}
+#lh-local-camera[data-state="4"] .local-error-disk path{animation:local-error-disk 11s linear infinite}
+#lh-local-camera[data-state="4"] .wide-stream-error path{animation:local-error-net 11s linear infinite}
+#lh-local-camera[data-state="4"] .wide-disk-b .wide-slot{animation:wide-slow-empty 11s ease-in-out infinite}
+#lh-local-camera[data-state="4"] .wide-disk-b .wide-empty{animation:wide-slow-missing 11s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#lh-local-camera[data-state="1"] .wide-disk-a .wide-empty{opacity:0}#lh-local-camera[data-state="1"] .wide-saved{opacity:1;visibility:visible}}
+@keyframes local-write-net{0%,2%{opacity:0;stroke-dashoffset:11}3%{opacity:1;stroke-dashoffset:8}14%{opacity:1;stroke-dashoffset:-98}15%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes local-write-disk{0%,15%{opacity:0;stroke-dashoffset:11}16%{opacity:1;stroke-dashoffset:8}21%{opacity:1;stroke-dashoffset:-98}22%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes local-query-net{0%,36%{opacity:0;stroke-dashoffset:11}37%{opacity:1;stroke-dashoffset:8}48%{opacity:1;stroke-dashoffset:-98}49%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes local-query-disk{0%,49%{opacity:0;stroke-dashoffset:11}50%{opacity:1;stroke-dashoffset:8}55%{opacity:1;stroke-dashoffset:-98}56%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes local-read-disk{0%,61%{opacity:0;stroke-dashoffset:11}62%{opacity:1;stroke-dashoffset:8}66%{opacity:1;stroke-dashoffset:-98}67%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes local-read-net{0%,67%{opacity:0;stroke-dashoffset:11}68%{opacity:1;stroke-dashoffset:8}82%{opacity:1;stroke-dashoffset:-98}83%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes local-request-net{0%,2%{opacity:0;stroke-dashoffset:11}3%{opacity:1;stroke-dashoffset:8}28%{opacity:1;stroke-dashoffset:-98}29%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes local-request-disk{0%,29%{opacity:0;stroke-dashoffset:11}30%{opacity:1;stroke-dashoffset:8}35%{opacity:1;stroke-dashoffset:-98}36%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes local-error-disk{0%,49%{opacity:0;stroke-dashoffset:11}50%{opacity:1;stroke-dashoffset:8}54%{opacity:1;stroke-dashoffset:-98}55%,100%{opacity:0;stroke-dashoffset:-103}}
+@keyframes local-error-net{0%,55%{opacity:0;stroke-dashoffset:11}56%{opacity:1;stroke-dashoffset:8}84%{opacity:1;stroke-dashoffset:-98}85%,100%{opacity:0;stroke-dashoffset:-103}}
 </style></head><body><svg style="position:absolute;width:0;height:0;overflow:hidden" class="lh-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0"><defs>
 <symbol id="icon-k8s" viewBox="0 0 24 24"><path d="M12 2 21 7 22 17 12 22 2 17 3 7Z" fill="currentColor" fill-opacity=".09"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 4v6m0 4v6M5 8l5 3m4 2 5 3M5 16l5-3m4-2 5-3"/></symbol>
 <symbol id="icon-database" viewBox="0 0 24 24"><path d="M3 6v12c0 5 18 5 18 0V6" fill="currentColor" fill-opacity=".08"/><ellipse cx="12" cy="6" rx="9" ry="3.5"/><path d="M3 12c0 4 18 4 18 0"/><circle cx="18" cy="17" r="1.5" fill="#2563eb" stroke="none"/></symbol>
@@ -621,41 +580,44 @@
 </div>
 <div class="wide-bottom"><p class="wide-caption" aria-live="polite"><span class="wide-caption-line">Our Online Shop saves customer orders </span><span class="wide-caption-line">to a <strong class="wide-caption-blue">Database Pod running on Worker 1</strong>.</span></p><div class="wide-controls"><button type="button" class="wide-auto" aria-pressed="false">Auto-Loop Story: Off</button><button type="button" id="lh-replay">Replay</button></div></div>
 </div><aside class="notes">0: The client connects to MySQL with no user orders in its temporary storage. 1: Order 1042 is committed to ephemeral storage and then read back; looping packets illustrate the same write/read exchange, not multiple duplicate orders. 2: Deleting the Pod loses its temporary data. The ghost marks its former location only. 3: A workload controller creates a replacement Pod, the scheduler chooses Worker 2, and the kubelet starts it. The light beam is a metaphor, not a physical data path. 4: Assume a stable Service or a client retry after the new Pod is ready and the empty table is initialized. The query returns no matching order, not a network or SQL error. End with the problem: how can data survive Pod replacement? The next slide explores the limitations of a node-local disk before introducing a storage solution.</aside></section>
-<section id="lh-local-camera" data-camera-slide="local" data-state="0" data-final-step="4">
-<div class="mini-page">
-<div class="mini-eyebrow">WHY PERSISTENT STORAGE</div>
+<section id="lh-local-camera" data-camera-slide="local" data-state="0" data-final-step="4" data-live="false">
+<div class="wide-page">
+<header class="wide-header"><span>02 / THE STORAGE PROBLEM</span><span>02 / 18</span></header>
 <h2>A local disk stays behind when a Pod moves</h2>
-<div class="mini-stage" aria-label="Client, two workers, and local disks">
+<div class="wide-stage" aria-label="The online shop stores an order on a local disk; the disk remains on Worker 1 after Pod replacement">
 <div class="camera-world">
-<div class="mini-worker mini-worker-a"><h3>Worker 1</h3></div><div class="mini-worker mini-worker-b"><h3>Worker 2</h3></div>
-<svg class="mini-beams" viewBox="0 0 1168 480" aria-hidden="true">
-<defs><linearGradient id="mini-k8s-light" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#2563eb" stop-opacity=".28"/><stop offset="1" stop-color="#2563eb" stop-opacity=".02"/></linearGradient></defs>
-<path class="mini-link mini-link-a" d="M584 72V100H308V204"/>
-<path class="mini-link mini-link-b" d="M584 72V100H860V204"/>
-<path class="mini-link mini-disk-link-a" d="M308 276V338"/>
-<path class="mini-link mini-disk-link-b" d="M860 276V338"/>
-<path class="mini-light" d="M842 70H878L994 246H726Z" fill="url(#mini-k8s-light)"/>
-<circle class="mini-dot mini-write-client" r="5" cx="0" cy="0" fill="#2563eb"/>
-<circle class="mini-dot mini-write-disk" r="5" cx="0" cy="0" fill="#2563eb"/>
-<circle class="mini-dot mini-read-disk" r="5" cx="0" cy="0" fill="#059669"/>
-<circle class="mini-dot mini-read-client" r="5" cx="0" cy="0" fill="#059669"/>
-<circle class="mini-dot mini-request-client" r="5" cx="0" cy="0" fill="#2563eb"/>
-<circle class="mini-dot mini-request-disk" r="5" cx="0" cy="0" fill="#2563eb"/>
-<circle class="mini-dot mini-error-disk" r="5" cx="0" cy="0" fill="#dc2626"/>
-<circle class="mini-dot mini-error-client" r="5" cx="0" cy="0" fill="#dc2626"/>
+<div class="wide-cluster"><b>Kubernetes Cluster</b></div>
+<div class="wide-worker wide-worker-a"><div class="wide-worker-title"><img class="wide-icon" src="../icons/official/kubernetes/node.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"><b>Worker 1</b></div></div><div class="wide-worker wide-worker-b"><div class="wide-worker-title"><img class="wide-icon" src="../icons/official/kubernetes/node.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/node.svg'"><b>Worker 2</b></div></div>
+<svg class="wide-wires" viewBox="0 0 1168 480" aria-hidden="true">
+<defs><linearGradient id="local-wide-creation-light" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#2563eb" stop-opacity=".24"/><stop offset="1" stop-color="#2563eb" stop-opacity=".015"/></linearGradient><linearGradient id="local-wide-wave-gradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#60a5fa" stop-opacity="0"/><stop offset=".5" stop-color="#60a5fa" stop-opacity=".5"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></linearGradient><clipPath id="local-wide-beam-clip"><path d="M922 67H958L1085 222H795Z"/></clipPath></defs>
+<path class="wide-creation" d="M922 67H958L1085 222H795Z" fill="url(#local-wide-creation-light)"/>
+<g clip-path="url(#local-wide-beam-clip)"><rect class="wide-wave" x="790" y="56" width="300" height="46" fill="url(#local-wide-wave-gradient)"/></g>
+</svg><svg class="wide-flow-layer" viewBox="0 0 1168 480" aria-hidden="true">
+<path class="wide-flow-rail wide-rail-a" d="M250 255H352"/>
+<path class="wide-flow-rail wide-rail-b" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100"/>
+
+
+<path class="wide-flow-break" d="M250 255H270M300 255H321"/>
+<g class="wide-stream wide-stream-heart"><path class="wide-stream-trail" pathLength="100" d="M250 255H352"/><path class="wide-stream-core" pathLength="100" d="M250 255H352"/></g>
+<g class="wide-stream wide-stream-write"><path class="wide-stream-trail" pathLength="100" d="M250 255H352"/><path class="wide-stream-core" pathLength="100" d="M250 255H352"/></g>
+<g class="wide-stream wide-stream-query"><path class="wide-stream-trail" pathLength="100" d="M250 255H352"/><path class="wide-stream-core" pathLength="100" d="M250 255H352"/></g><g class="wide-stream wide-stream-read"><path class="wide-stream-trail" pathLength="100" d="M352 255H250"/><path class="wide-stream-core" pathLength="100" d="M352 255H250"/></g>
+<g class="wide-stream wide-stream-request"><path class="wide-stream-trail" pathLength="100" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100"/><path class="wide-stream-core" pathLength="100" d="M250 255H268Q278 255 278 245V100Q278 90 288 90H1110Q1120 90 1120 100V245Q1120 255 1110 255H1100"/></g>
+<g class="wide-stream wide-stream-error"><path class="wide-stream-trail" pathLength="100" d="M1100 255H1110Q1120 255 1120 245V100Q1120 90 1110 90H288Q278 90 278 100V245Q278 255 268 255H250"/><path class="wide-stream-core" pathLength="100" d="M1100 255H1110Q1120 255 1120 245V100Q1120 90 1110 90H288Q278 90 278 100V245Q278 255 268 255H250"/></g>
+<path class="wide-flow-rail local-disk-rail-a" d="M512 294V320"/><path class="wide-flow-rail local-disk-rail-b" d="M940 294V320"/><g class="wide-stream local-write-disk"><path class="wide-stream-trail" pathLength="100" d="M512 294V320"/><path class="wide-stream-core" pathLength="100" d="M512 294V320"/></g><g class="wide-stream local-query-disk"><path class="wide-stream-trail" pathLength="100" d="M512 294V320"/><path class="wide-stream-core" pathLength="100" d="M512 294V320"/></g><g class="wide-stream local-read-disk"><path class="wide-stream-trail" pathLength="100" d="M512 320V294"/><path class="wide-stream-core" pathLength="100" d="M512 320V294"/></g><g class="wide-stream local-request-disk"><path class="wide-stream-trail" pathLength="100" d="M940 294V320"/><path class="wide-stream-core" pathLength="100" d="M940 294V320"/></g><g class="wide-stream local-error-disk"><path class="wide-stream-trail" pathLength="100" d="M940 320V294"/><path class="wide-stream-core" pathLength="100" d="M940 320V294"/></g><g class="wide-query-label wide-query-write" aria-hidden="true"><text x="0" y="0" text-anchor="middle">Save Order #1042 →</text></g>
+<g class="wide-query-label wide-query-query" aria-hidden="true"><text x="0" y="0" text-anchor="middle">Read Order #1042 →</text></g>
+<g class="wide-query-label wide-query-read" aria-hidden="true"><text x="0" y="0" text-anchor="middle">← Order #1042 returned</text></g>
+<g class="wide-query-label wide-query-request" aria-hidden="true"><text x="0" y="0" text-anchor="middle">Read Order #1042 →</text></g>
+<g class="wide-query-label wide-query-error" aria-hidden="true"><text x="0" y="0" text-anchor="middle">← Order #1042 not found</text></g>
 </svg>
-<div class="mini-client"><img class="mini-icon" src="../icons/official/lucide/app-window.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/lucide/app-window.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@bc9b8f6130f01d4200df2fe795a65ca908a44e77/icons/official/lucide/app-window.svg'}"><b>Client</b><span class="mini-result mini-result-ok">Read: “dog” ✓</span><span class="mini-result mini-result-error">“dog” not found ✕</span></div>
-<div class="mini-k8s"><img class="mini-icon" src="../icons/official/kubernetes/control-plane.svg" alt="Kubernetes" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"><b>Kubernetes</b></div>
-<div class="mini-pod mini-pod-a"><img class="mini-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@6564ae28f095fe762a2fbb767b6da37224f6d4af/icons/official/devicon/mysql-original.svg'}"><b>MySQL Pod</b></div><div class="mini-pod mini-pod-b"><img class="mini-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@6564ae28f095fe762a2fbb767b6da37224f6d4af/icons/official/devicon/mysql-original.svg'}"><b>MySQL Pod</b></div>
-<div class="mini-disk mini-disk-a"><img class="mini-icon" src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><b>Local Disk</b><span class="mini-data mini-dog">“dog”</span><span class="mini-disk-empty">Empty</span></div><div class="mini-disk mini-disk-b"><img class="mini-icon" src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><b>Local Disk</b><span class="mini-data">Empty</span></div>
-<div class="mini-deleted"><span aria-hidden="true">×</span> Pod deleted</div>
+<div class="wide-client"><div class="wide-client-card"><img class="wide-icon" src="../icons/official/lucide/app-window.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/lucide/app-window.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@bc9b8f6130f01d4200df2fe795a65ca908a44e77/icons/official/lucide/app-window.svg'}"><b>Online Shop</b></div><div class="wide-client-status" aria-hidden="true"><span class="wide-client-writing">Saving Order #1042</span><span class="wide-client-saved">Order #1042 saved ✓</span><span class="wide-client-reading">Reading Order #1042</span><span class="wide-client-checking">Checking storage…</span><span class="wide-client-ok">Read: Order #1042 ✓</span><span class="wide-client-lost">Order #1042 not found ✕</span><span class="wide-client-disconnected">Connection lost</span></div></div>
+<div class="wide-k8s"><span class="wide-k8s-halo"></span><img class="wide-icon" src="../icons/official/kubernetes/control-plane.svg" alt="Kubernetes" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/control-plane.svg'"><b>Kubernetes</b></div>
+<div class="wide-pod wide-pod-a"><div class="wide-pod-head"><img class="wide-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@6564ae28f095fe762a2fbb767b6da37224f6d4af/icons/official/devicon/mysql-original.svg'}"><div><b>Database Pod</b><small>MySQL</small></div><img class="wide-icon" src="../icons/official/kubernetes/pod.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"><span class="wide-running" aria-label="Running"></span></div></div><div class="wide-pod wide-pod-b"><div class="wide-pod-head"><img class="wide-icon" src="../icons/official/devicon/mysql-original.svg" alt="" onerror="if(!this.dataset.fallback){this.dataset.fallback='main';this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/devicon/mysql-original.svg'}else{this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@6564ae28f095fe762a2fbb767b6da37224f6d4af/icons/official/devicon/mysql-original.svg'}"><div><b>Database Pod</b><small>MySQL</small></div><img class="wide-icon" src="../icons/official/kubernetes/pod.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/pod.svg'"><span class="wide-running" aria-label="Running"></span></div></div>
+<div class="wide-local-disk wide-disk-a"><div class="wide-disk-title"><img class="wide-icon" src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><div><b>Local Disk</b><small>Attached to Worker 1</small></div></div><div class="wide-slot"><span class="wide-empty">Empty</span><span class="wide-saved"><b>Order #1042</b></span></div></div><div class="wide-local-disk wide-disk-b"><div class="wide-disk-title"><img class="wide-icon" src="../icons/official/kubernetes/volume.svg" alt="" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/gh/Ali-Mehrhosseini/kubernetes-storage-presentation@main/icons/official/kubernetes/volume.svg'"><div><b>Local Disk</b><small>Attached to Worker 2</small></div></div><div class="wide-slot"><span class="wide-empty">Empty</span></div></div><div class="wide-deleted" role="img" aria-label="Database Pod deleted; disk remains"><span class="wide-cross">×</span><div><b>Database Pod deleted</b><small>Local disk stays here</small></div></div>
 </div>
 <div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div></div>
 </div>
-<div class="mini-caption-row"><p class="mini-caption" aria-live="polite">Our Client connects to MySQL running on Worker 1.</p><button type="button" class="camera-replay"><span class="replay-label">Replay</span></button></div>
-</div>
-<aside class="notes">0: The client connects to MySQL on Worker 1. Its local disk has no user records yet. 1: A committed write saves the example record dog on Worker 1’s local disk; the client reads it back. 2: The original Pod is deleted; the physical disk and record remain on Worker 1. 3: In this illustrative scenario, a workload controller creates another Pod, the scheduler selects Worker 2, and its kubelet starts it. Assume the new Pod can use a separate empty local disk. A Pod requiring the original node-affine local PV normally cannot be scheduled on Worker 2. The blue beam is a metaphor for orchestration, not a data path. 4: The client reconnects after readiness and requests dog. The query returns no matching record, not a SQL or network failure. The old record still exists on Worker 1’s disk.</aside>
-</section>
+<div class="wide-bottom"><p class="wide-caption" aria-live="polite"><span class="wide-caption-line">This time, the database stores orders </span><span class="wide-caption-line">on <strong class="wide-caption-blue">Worker 1’s local disk</strong>.</span></p><div class="wide-controls"><button type="button" class="wide-auto" aria-pressed="false">Auto-Loop Story: Off</button><button type="button" class="camera-replay">Replay</button></div></div>
+</div><aside class="notes">The same Order #1042 example continues from Slide 01. This time MySQL writes to a disk attached to Worker 1, outside the Pod. The disk survives Pod deletion. In this example the replacement Pod on Worker 2 uses a different, empty local disk; a Pod requiring the same node-affine local PV would normally remain Pending or return to its original node. The client reconnects after readiness and a read returns no matching row. Order #1042 still exists on Worker 1; it is not lost. The scheduler beam is an orchestration metaphor.</aside></section>
 <section><div class="page"><header><span class="eyebrow">01 / WHY LONGHORN</span><span class="num">03 / 18</span></header><h2>What if storage could survive a node failure?</h2><div class="body"><div class="visual"><svg viewBox="0 0 760 420" role="img" aria-label="Longhorn teaching diagram" xmlns="http://www.w3.org/2000/svg"><defs><marker id="s3-blue" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker><marker id="s3-green" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#0f766e"/></marker><marker id="s3-red" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#dc2626"/></marker><marker id="s3-gray" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs><rect x="275" y="28" width="210" height="60" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round"><path d="M299 42l15 8v17l-15 8-15-8v-17z M284 50l15 8 15-8 M299 58v17"/></g><text x="322" y="52" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Database Pod</text><text x="322" y="71" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">One storage request</text><path d="M380 88V118" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s3-blue)"/><rect x="265" y="120" width="230" height="72" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/><text x="380" y="151" fill="#2563eb" font-size="20" font-weight="700" text-anchor="middle">One logical volume</text><text x="380" y="175" fill="#64748b" font-size="14" font-weight="600" text-anchor="middle">Distributed underneath</text><g class="fragment" data-fragment-index="0"><rect x="35" y="250" width="210" height="130" rx="18" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/><text x="51" y="275" fill="#64748b" font-size="15" font-weight="650" text-anchor="start">Worker 1</text><rect x="51" y="293" width="178" height="60" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/><g fill="none" stroke="#0f766e" stroke-width="2.3"><path d="M62 314v18c0 11 26 11 26 0v-18"/><ellipse cx="75" cy="314" rx="13" ry="5.5"/><path d="M62 323c0 8 26 8 26 0"/></g><text x="98" y="317" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Copy 1</text><text x="98" y="336" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Order 1042</text><path d="M320 192V210H140V250" fill="none" stroke="#0f766e" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s3-green)"/><path d="M320 192V210H140V250" class="stream" fill="none" stroke="#0f766e" stroke-width="5" stroke-dasharray="3 22" stroke-linecap="round"/></g><g class="fragment" data-fragment-index="1"><rect x="275" y="250" width="210" height="130" rx="18" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/><text x="291" y="275" fill="#64748b" font-size="15" font-weight="650" text-anchor="start">Worker 2</text><rect x="291" y="293" width="178" height="60" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/><g fill="none" stroke="#0f766e" stroke-width="2.3"><path d="M302 314v18c0 11 26 11 26 0v-18"/><ellipse cx="315" cy="314" rx="13" ry="5.5"/><path d="M302 323c0 8 26 8 26 0"/></g><text x="338" y="317" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Copy 2</text><text x="338" y="336" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Order 1042</text><path d="M380 192V220H380V250" fill="none" stroke="#0f766e" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s3-green)"/><path d="M380 192V220H380V250" class="stream" fill="none" stroke="#0f766e" stroke-width="5" stroke-dasharray="3 22" stroke-linecap="round"/></g><g class="fragment" data-fragment-index="2"><rect x="515" y="250" width="210" height="130" rx="18" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/><text x="531" y="275" fill="#64748b" font-size="15" font-weight="650" text-anchor="start">Worker 3</text><rect x="531" y="293" width="178" height="60" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/><g fill="none" stroke="#0f766e" stroke-width="2.3"><path d="M542 314v18c0 11 26 11 26 0v-18"/><ellipse cx="555" cy="314" rx="13" ry="5.5"/><path d="M542 323c0 8 26 8 26 0"/></g><text x="578" y="317" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Copy 3</text><text x="578" y="336" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Order 1042</text><path d="M440 192V230H620V250" fill="none" stroke="#0f766e" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s3-green)"/><path d="M440 192V230H620V250" class="stream" fill="none" stroke="#0f766e" stroke-width="5" stroke-dasharray="3 22" stroke-linecap="round"/></g></svg></div><article><span class="label">KEY IDEA</span><h3>Store copies on different machines and let the application keep using one logical volume.</h3><p>The database does not need to choose which physical disk holds its order. That is the job of the storage system.</p></article></div><footer><span>LONGHORN · V1 replicated block storage</span><span>Architecture · teaching illustration</span></footer></div><aside class="notes">Reveal independent copies.<br>Source: https://longhorn.io/docs/1.13.0/concepts/ · https://longhorn.io/docs/1.13.0/terminology/</aside></section>
 <section><div class="page"><header><span class="eyebrow">01 / WHY LONGHORN</span><span class="num">04 / 18</span></header><h2>Longhorn gives Kubernetes a virtual disk</h2><div class="body"><div class="visual"><svg viewBox="0 0 760 420" role="img" aria-label="Longhorn teaching diagram" xmlns="http://www.w3.org/2000/svg"><defs><marker id="s4-blue" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker><marker id="s4-green" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#0f766e"/></marker><marker id="s4-red" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#dc2626"/></marker><marker id="s4-gray" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs><rect x="250" y="20" width="260" height="65" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round"><path d="M274 34l15 8v17l-15 8-15-8v-17z M259 42l15 8 15-8 M274 50v17"/></g><text x="297" y="44" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Database + filesystem</text><text x="297" y="63" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Application writes</text><path d="M380 85V117" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-blue)"/><rect x="180" y="120" width="400" height="116" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/><text x="380" y="150" fill="#2563eb" font-size="21" font-weight="700" text-anchor="middle">Virtual block device</text><rect x="211" y="175" width="62" height="34" rx="7" fill="#64748b18" stroke="#64748b" stroke-width="1.5"/><text x="242" y="197" fill="#64748b" font-size="13" font-weight="700" text-anchor="middle">B0</text><rect x="279" y="175" width="62" height="34" rx="7" fill="#64748b18" stroke="#64748b" stroke-width="1.5"/><text x="310" y="197" fill="#64748b" font-size="13" font-weight="700" text-anchor="middle">B1</text><rect x="347" y="175" width="62" height="34" rx="7" fill="#2563eb18" stroke="#2563eb" stroke-width="1.5"/><text x="378" y="197" fill="#2563eb" font-size="13" font-weight="700" text-anchor="middle">B2</text><rect x="415" y="175" width="62" height="34" rx="7" fill="#64748b18" stroke="#64748b" stroke-width="1.5"/><text x="446" y="197" fill="#64748b" font-size="13" font-weight="700" text-anchor="middle">B3</text><rect x="483" y="175" width="62" height="34" rx="7" fill="#64748b18" stroke="#64748b" stroke-width="1.5"/><text x="514" y="197" fill="#64748b" font-size="13" font-weight="700" text-anchor="middle">B4</text><path d="M380 236V265" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s4-blue)"/><rect x="250" y="270" width="260" height="92" rx="14" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/><text x="380" y="307" fill="#0f766e" font-size="24" font-weight="750" text-anchor="middle">Longhorn</text><text x="380" y="335" fill="#64748b" font-size="15" font-weight="600" text-anchor="middle">Stores and protects blocks</text></svg></div><article><span class="label">KEY IDEA</span><h3>Longhorn provides distributed persistent block storage. To Linux, a mounted Longhorn volume behaves like a disk.</h3><p>An application writes files or database pages through its filesystem. Longhorn works with the resulting block I/O, not with the meaning of an order.</p></article></div><footer><span>LONGHORN · V1 replicated block storage</span><span>Architecture · teaching illustration</span></footer></div><aside class="notes">Explain that the blue blocks represent bytes, not individual business records.<br>Source: https://longhorn.io/docs/1.13.0/concepts/ · https://longhorn.io/docs/1.13.0/terminology/</aside></section>
 <section><div class="page"><header><span class="eyebrow">02 / ARCHITECTURE</span><span class="num">05 / 18</span></header><h2>Start with three workers and their disks</h2><div class="body"><div class="visual"><svg viewBox="0 0 760 420" role="img" aria-label="Longhorn teaching diagram" xmlns="http://www.w3.org/2000/svg"><defs><marker id="s5-blue" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker><marker id="s5-green" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#0f766e"/></marker><marker id="s5-red" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#dc2626"/></marker><marker id="s5-gray" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs><rect x="35" y="65" width="210" height="270" rx="18" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/><text x="51" y="90" fill="#64748b" font-size="15" font-weight="650" text-anchor="start">Worker 1</text><rect x="51" y="115" width="178" height="62" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#2563eb" stroke-width="2.3"><circle cx="75" cy="144" r="11"/><circle cx="75" cy="144" r="4"/><path d="M86 144L90 144"/><path d="M82.77817459305203 151.77817459305203L85.60660171779821 154.6066017177982"/><path d="M75 155L75 159"/><path d="M67.22182540694797 151.77817459305203L64.39339828220179 154.6066017177982"/><path d="M64 144L60 144"/><path d="M67.22182540694797 136.22182540694797L64.39339828220179 133.3933982822018"/><path d="M75 133L75 129"/><path d="M82.77817459305201 136.22182540694797L85.60660171779821 133.3933982822018"/></g><text x="98" y="139" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Longhorn</text><text x="98" y="158" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Storage service</text><path d="M140 177V226" fill="none" stroke="#64748b" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-gray)"/><rect x="51" y="228" width="178" height="66" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/><g fill="none" stroke="#0f766e" stroke-width="2.3"><path d="M62 249v18c0 11 26 11 26 0v-18"/><ellipse cx="75" cy="249" rx="13" ry="5.5"/><path d="M62 258c0 8 26 8 26 0"/></g><text x="98" y="252" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Node disk</text><text x="98" y="271" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Storage capacity</text><rect x="275" y="65" width="210" height="270" rx="18" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/><text x="291" y="90" fill="#64748b" font-size="15" font-weight="650" text-anchor="start">Worker 2</text><rect x="291" y="115" width="178" height="62" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#2563eb" stroke-width="2.3"><circle cx="315" cy="144" r="11"/><circle cx="315" cy="144" r="4"/><path d="M326 144L330 144"/><path d="M322.77817459305203 151.77817459305203L325.6066017177982 154.6066017177982"/><path d="M315 155L315 159"/><path d="M307.22182540694797 151.77817459305203L304.3933982822018 154.6066017177982"/><path d="M304 144L300 144"/><path d="M307.22182540694797 136.22182540694797L304.39339828220176 133.3933982822018"/><path d="M315 133L315 129"/><path d="M322.77817459305203 136.22182540694797L325.6066017177982 133.3933982822018"/></g><text x="338" y="139" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Longhorn</text><text x="338" y="158" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Storage service</text><path d="M380 177V226" fill="none" stroke="#64748b" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-gray)"/><rect x="291" y="228" width="178" height="66" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/><g fill="none" stroke="#0f766e" stroke-width="2.3"><path d="M302 249v18c0 11 26 11 26 0v-18"/><ellipse cx="315" cy="249" rx="13" ry="5.5"/><path d="M302 258c0 8 26 8 26 0"/></g><text x="338" y="252" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Node disk</text><text x="338" y="271" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Storage capacity</text><rect x="515" y="65" width="210" height="270" rx="18" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/><text x="531" y="90" fill="#64748b" font-size="15" font-weight="650" text-anchor="start">Worker 3</text><rect x="531" y="115" width="178" height="62" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#2563eb" stroke-width="2.3"><circle cx="555" cy="144" r="11"/><circle cx="555" cy="144" r="4"/><path d="M566 144L570 144"/><path d="M562.778174593052 151.77817459305203L565.6066017177982 154.6066017177982"/><path d="M555 155L555 159"/><path d="M547.221825406948 151.77817459305203L544.3933982822018 154.6066017177982"/><path d="M544 144L540 144"/><path d="M547.221825406948 136.22182540694797L544.3933982822018 133.3933982822018"/><path d="M555 133L555 129"/><path d="M562.778174593052 136.22182540694797L565.6066017177982 133.3933982822018"/></g><text x="578" y="139" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Longhorn</text><text x="578" y="158" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Storage service</text><path d="M620 177V226" fill="none" stroke="#64748b" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s5-gray)"/><rect x="531" y="228" width="178" height="66" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/><g fill="none" stroke="#0f766e" stroke-width="2.3"><path d="M542 249v18c0 11 26 11 26 0v-18"/><ellipse cx="555" cy="249" rx="13" ry="5.5"/><path d="M542 258c0 8 26 8 26 0"/></g><text x="578" y="252" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Node disk</text><text x="578" y="271" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Storage capacity</text><text x="380" y="380" fill="#0f766e" font-size="19" font-weight="700" text-anchor="middle">Three workers. Three places to store a copy.</text></svg></div><article><span class="label">KEY IDEA</span><h3>Longhorn uses storage capacity on eligible Kubernetes nodes.</h3><p>A simple cluster has three workers. Each has a disk that Longhorn may use to place a replica. The control-plane node is omitted for clarity.</p></article></div><footer><span>LONGHORN · V1 replicated block storage</span><span>Architecture · teaching illustration</span></footer></div><aside class="notes">These are illustrative workers, not an actual lab snapshot.<br>Source: https://longhorn.io/docs/1.13.0/concepts/ · https://longhorn.io/docs/1.13.0/terminology/</aside></section>
@@ -676,8 +638,9 @@
 if(!window.Reveal)return;
 const intro=["Our Online Shop saves customer orders to a Database Pod running on Worker 1.","The database saves Order #1042 in temporary storage and reads the saved order back.","Kubernetes deletes the Pod. Its temporary storage disappears with it.","Kubernetes creates a new Database Pod on Worker 2, with empty storage.","The new Pod is running, but the order is gone. How can data survive Pod replacement?"];
 const introCaptionLines=[["Our Online Shop saves customer orders","to a Database Pod running on Worker 1.","Database Pod running on Worker 1","blue"],["The database saves Order #1042 in temporary storage","and reads the saved order back.","Order #1042","green"],["Kubernetes deletes the Pod.","Its temporary storage disappears with it.","temporary storage disappears","red"],["Kubernetes creates a new Database Pod","on Worker 2, with empty storage.","empty storage","blue"],["The new Pod is running, but the order is gone.","How can data survive Pod replacement?","How can data survive Pod replacement?","blue"]];
-function styleIntroCaption(caption,n){const [first,second,emphasis,tone]=introCaptionLines[n];const make=(value)=>{const line=document.createElement('span');line.className='wide-caption-line';const i=value.indexOf(emphasis);if(i<0){line.textContent=value;return line}const strong=document.createElement('strong');strong.className='wide-caption-'+tone;strong.textContent=emphasis;line.append(document.createTextNode(value.slice(0,i)),strong,document.createTextNode(value.slice(i+emphasis.length)));return line};caption.replaceChildren(make(first+' '),make(second));}
-const local=["Our Client connects to MySQL running on Worker 1.","The client saves “dog” to Worker 1’s local disk and reads it back.","The Pod is deleted, but “dog” stays on Worker 1’s disk.","Kubernetes launches a brand-new MySQL Pod on Worker 2.","The client cannot read “dog”: it is still on Worker 1."];
+function styleIntroCaption(caption,n,isIntro=true){const [first,second,emphasis,tone]=(isIntro?introCaptionLines:localCaptionLines)[n];const make=(value)=>{const line=document.createElement('span');line.className='wide-caption-line';const i=value.indexOf(emphasis);if(i<0){line.textContent=value;return line}const strong=document.createElement('strong');strong.className='wide-caption-'+tone;strong.textContent=emphasis;line.append(document.createTextNode(value.slice(0,i)),strong,document.createTextNode(value.slice(i+emphasis.length)));return line};caption.replaceChildren(make(first+' '),make(second));}
+const local=["This time, the database stores orders on Worker 1’s local disk.","Order #1042 is saved on the local disk and the client reads it back.","The Pod is deleted, but Order #1042 stays on Worker 1’s disk.","Kubernetes creates a new Database Pod on Worker 2, using an empty local disk.","The order still exists on Worker 1. How can the new Pod access it?"];
+const localCaptionLines=[["This time, the database stores orders","on Worker 1’s local disk.","Worker 1’s local disk","blue"],["Order #1042 is saved on the local disk","and the client reads it back.","Order #1042","green"],["The Pod is deleted, but","Order #1042 stays on Worker 1’s disk.","stays on Worker 1’s disk","green"],["Kubernetes creates a new Database Pod","on Worker 2, using an empty local disk.","empty local disk","blue"],["The order still exists on Worker 1.","How can the new Pod access it?","How can the new Pod access it?","blue"]];
 const iconFiles={"pod":"kubernetes/pod.svg","node":"kubernetes/node.svg","cluster":"kubernetes/control-plane.svg","volume":"kubernetes/volume.svg","pvc":"kubernetes/pvc.svg","longhorn":"cncf/longhorn.svg"};
 const scene=()=>Reveal.getCurrentSlide()?.matches('[data-camera-slide]')?Reveal.getCurrentSlide():null;
 const query=(s,sel)=>s.querySelector(sel);
@@ -692,27 +655,8 @@ let resizeObserver=null,geometryFrame=0,geometryUntil=0,active=null,lastStep=0,p
 function watch(s){if(resizeObserver)resizeObserver.disconnect();if(geometryFrame)cancelAnimationFrame(geometryFrame);geometryFrame=0;if(!s)return;resizeObserver=new ResizeObserver(()=>connectors(s));s.querySelectorAll('.camera-world,.camera-world > div').forEach(el=>resizeObserver.observe(el));}
 function animateGeometry(s){geometryUntil=performance.now()+900;if(geometryFrame)return;const tick=()=>{geometryFrame=0;if(active!==s)return;connectors(s);if(performance.now()<geometryUntil)geometryFrame=requestAnimationFrame(tick)};tick()}
 function render(s,n){if(!s)return;s.dataset.state=n;const isIntro=s.dataset.cameraSlide==='intro',d=(isIntro?intro:local)[n];if(!d)return;
- if(isIntro){
-  const caption=query(s,'.wide-caption');
-  if(caption.textContent!==d){
-   styleIntroCaption(caption,n);
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&caption.animate){
-    caption.getAnimations().forEach(a=>a.cancel());
-    caption.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});
-   }
-  }
-  return;
- }
- const caption=query(s,'.mini-caption');
- if(caption.textContent!==d){
-  caption.textContent=d;
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&caption.animate){
-   caption.getAnimations().forEach(a=>a.cancel());
-   caption.animate([{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'ease-out'});
-  }
- }
- const button=query(s,'.camera-replay');button.disabled=playing;
- put(s,'.replay-label',playing?'Replaying…':'Replay');
+ const caption=query(s,'.wide-caption');
+ if(caption.textContent!==d){styleIntroCaption(caption,n,isIntro);if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&caption.animate){caption.getAnimations().forEach(a=>a.cancel());caption.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})}}
 }
 
 let storyTimer=null,storySlide=null;
@@ -744,22 +688,15 @@ function finalStep(s){return Number(s?.dataset.finalStep||4)}
 function currentStep(){const f=Reveal.getIndices().f;return Number.isFinite(f)&&f>=0?Math.min(finalStep(scene()),f+1):0}
 function syncFragment(){const s=scene();if(!s||resetting)return;if(s!==active){cancel();active=s;watch(s)}const n=currentStep();if(playing&&n===lastStep)return;cancel();lastStep=n;render(s,n)}
 function resetEntry(s){cancel();lastStep=0;render(s,0);resetting=true;try{Reveal.navigateFragment(-1)}finally{resetting=false}}
-function enter(force=false){const s=scene();if(force||s!==active){stopStory();if(active?.dataset.cameraSlide==='intro')active.dataset.live='false';if(s?.dataset.cameraSlide==='intro')s.dataset.live='true';}if(!s){cancel();active=null;watch(null);if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=0;return}if(!force&&active===s){syncFragment();return}
+function enter(force=false){const s=scene();if(force||s!==active){stopStory();if(active)active.dataset.live='false';if(s)s.dataset.live='true';}if(!s){cancel();active=null;watch(null);if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=0;return}if(!force&&active===s){syncFragment();return}
  cancel();active=s;watch(s);resetEntry(s);
  if(Reveal.isScrollView()){if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=requestAnimationFrame(()=>{entryFrame=0;if(scene()!==s||!Reveal.isScrollView())return;const {h,v}=Reveal.getIndices();Reveal.slide(h,v);resetEntry(s)})}
 }
 Reveal.on('ready',()=>enter(true));Reveal.on('slidechanged',()=>enter(false));Reveal.on('fragmentshown',syncFragment);Reveal.on('fragmenthidden',syncFragment);
 document.addEventListener('click',e=>{
  const s=scene(),auto=e.target.closest?.('.wide-auto'),replay=e.target.closest?.('#lh-replay,.camera-replay');
- if(auto&&s?.dataset.cameraSlide==='intro'&&s.contains(auto)){e.stopPropagation();toggleStory(s);return}
- if(replay&&s?.dataset.cameraSlide==='intro'&&s.contains(replay)){e.stopPropagation();stopStory();replayIntro(s);return}
- if(!replay||!s||!s.contains(replay)||replay.disabled)return;
- e.stopPropagation();replay.blur();cancel();const final=finalStep(s);
- if(currentStep()!==final){resetting=true;Reveal.navigateFragment(final-1);resetting=false}
- lastStep=final;playing=true;render(s,0);
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,delay=reduced?300:1500,write=reduced?350:4200,del=reduced?350:1500,birth=reduced?350:2800,read=reduced?350:3300;
- const still=()=>scene()===s&&playing&&currentStep()===final,finish=()=>{if(still()){playing=false;render(s,final);timers=[]}};
- timers.push(setTimeout(()=>{if(still())render(s,1)},delay),setTimeout(()=>{if(still())render(s,2)},delay+write),setTimeout(()=>{if(still())render(s,3)},delay+write+del),setTimeout(()=>{if(still())render(s,4)},delay+write+del+birth),setTimeout(finish,delay+write+del+birth+read));
+ if(auto&&s&&s.contains(auto)){e.stopPropagation();toggleStory(s);return}
+ if(replay&&s&&s.contains(replay)){e.stopPropagation();stopStory();replayIntro(s);return}
 });
 document.addEventListener('keydown',()=>stopStory(),true);
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.wide-auto'))stopStory()},true);
