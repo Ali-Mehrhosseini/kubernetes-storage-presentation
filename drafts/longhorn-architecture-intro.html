@@ -71,7 +71,8 @@
 #lh-intro-camera:is([data-state="2"],[data-state="3"]) .lh-hud-icon,#lh-intro-camera:is([data-state="2"],[data-state="3"]) .lh-hud-pills span{background:#ecfdf5;color:#15803d}
 #lh-intro-camera .lh-hint{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#334155;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:7px 15px;transition:opacity 300ms}
 #lh-intro-camera:is([data-state="1"],[data-state="2"],[data-state="3"]) .lh-hint{opacity:0}
-#lh-intro-camera .lh-fragments{position:absolute;width:1px;height:1px;overflow:hidden;pointer-events:none}
+#lh-intro-camera .lh-fragments{position:absolute;left:0;top:0;width:1px;height:4px;pointer-events:none;opacity:0}
+#lh-intro-camera .lh-fragments .fragment{width:1px;height:1px;opacity:0!important;pointer-events:none}
 #lh-intro-camera .lh-footer{align-items:center;padding-top:8px}
 #lh-intro-camera .lh-footer>span:first-child{display:flex;align-items:center;gap:6px}
 #lh-intro-camera .lh-footer .lh-icon{width:18px;height:18px}
@@ -88,7 +89,7 @@
 #lh-intro-camera:is([data-state="2"],[data-state="3"],[data-state="4"],[data-state="5"]) .lh-replica i{background:#16a34a}
 #lh-intro-camera:is([data-state="3"],[data-state="4"]) :is(.lh-pod-b,.lh-proof,.lh-mount-b,.lh-attach-b){opacity:1;transform:none}
 #lh-intro-camera:is([data-state="3"],[data-state="4"]) .lh-empty-worker{opacity:0}
-#lh-intro-camera[data-state="5"] :is(.lh-mount-a,.lh-attach-a){opacity:1}
+#lh-intro-camera:is([data-state="0"],[data-state="5"]) :is(.lh-mount-a,.lh-attach-a){opacity:1}
 #lh-intro-camera[data-state="2"] .lh-vol-status,#lh-intro-camera[data-state="3"] .lh-vol-status,#lh-intro-camera[data-state="4"] .lh-vol-status,#lh-intro-camera[data-state="5"] .lh-vol-status{color:#15803d;background:#dcfce7}
 @media(prefers-reduced-motion:reduce){#lh-intro-camera *,#lh-intro-camera *::before,#lh-intro-camera *::after{transition:none!important;animation:none!important}}
 
@@ -123,7 +124,7 @@
 <path class="lh-mount lh-mount-a" d="M339 180V222H478V270"/><path class="lh-mount lh-mount-b" d="M849 180V222H710V270"/><path class="lh-pulse lh-mount-a" d="M339 180V222H478V270"/><path class="lh-pulse lh-mount-b" d="M710 270V222H849V180"/>
 <path class="lh-sync" d="M478 354V370H339V385M710 354V370H849V385"/><path class="lh-pulse lh-sync" d="M478 354V370H339V385M710 354V370H849V385"/><path class="lh-sync lh-close-sync" d="M478 354V385M710 354V385"/><path class="lh-pulse lh-sync lh-close-sync" d="M478 354V385M710 354V385"/>
 </svg>
-<div class="lh-pod lh-pod-a"><svg class="lh-icon lh-db" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><div><div class="lh-pod-title">Online shop database</div><div class="lh-sub">Pod: db-pod-1</div></div><i class="lh-live-dot"></i><div class="lh-action">INSERT Order 1042</div></div>
+<div class="lh-pod lh-pod-a"><svg class="lh-icon lh-db" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><div><div class="lh-pod-title">Online shop database</div><div class="lh-sub">Pod: db-pod-1 · Running here</div></div><i class="lh-live-dot"></i><div class="lh-action">INSERT Order 1042</div></div>
 <div class="lh-pod lh-pod-b"><svg class="lh-icon lh-db" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database"/></svg><div><div class="lh-pod-title">Online shop database</div><div class="lh-sub">Pod: db-pod-2</div></div><i class="lh-live-dot"></i><div class="lh-action">READ Order 1042</div></div>
 <div class="lh-empty-worker">Ready for a replacement Pod</div>
 <div class="lh-local-order"><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-order-receipt"/></svg><div><b>Order 1042</b><small>Temporary Pod storage</small></div><span class="lh-local-tag">At risk</span></div>
@@ -135,7 +136,7 @@
 </div></div>
 <aside class="teacher-hud" aria-live="polite"><div class="lh-hud-head"><span class="lh-hud-icon" id="lh-hud-icon"><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-order-receipt"/></svg></span><span id="lh-hud-kicker">KEY IDEA · EPHEMERAL PODS</span></div><h3 id="lh-hud-title">Pods are temporary—orders are permanent</h3><p id="lh-hud-copy"></p><div id="lh-hud-pills" class="lh-hud-pills"></div></aside>
 <div class="lh-hint" id="lh-hint">Imagine an online shop. Order 1042 arrives. What happens if Kubernetes replaces the database Pod?</div>
-<div class="lh-fragments" aria-hidden="true"><span class="fragment" data-fragment-index="1" data-lh-step="1"></span><span class="fragment" data-fragment-index="2" data-lh-step="2"></span><span class="fragment" data-fragment-index="3" data-lh-step="3"></span><span class="fragment" data-fragment-index="4" data-lh-step="4"></span></div></div>
+<div class="lh-fragments" aria-hidden="true"><div class="fragment" data-fragment-index="1" data-lh-step="1"></div><div class="fragment" data-fragment-index="2" data-lh-step="2"></div><div class="fragment" data-fragment-index="3" data-lh-step="3"></div><div class="fragment" data-fragment-index="4" data-lh-step="4"></div></div></div>
 <footer class="lh-footer"><span><svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-longhorn"/></svg> LONGHORN · V1 replicated block storage</span><button type="button" id="lh-replay" disabled> <svg class="lh-icon " viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-crash-alert"/></svg> Simulate Pod Replacement</button><span>Architecture · teaching illustration</span></footer>
 </div><aside class="notes">0: A customer submits order 1042. Ask where the data should live.<br>1: If the order is stored only in the Pod's writable layer, deleting the Pod removes that copy. A container restart and a Pod replacement are not identical.<br>2: Compare with a different scenario: the order was committed to a Longhorn-backed volume before deletion. Two replicas are illustrated; later slides use three. The logical volume is not an extra physical replica.<br>3: Kubernetes replaces the Pod on another worker. After safe detachment and attachment, the replacement reads the same volume. Recovery is not instant or guaranteed for every failure.<br>4: Replay the protected case. This is a conceptual demonstration, not a measured zero-loss or recovery-time guarantee.</aside></section>
 <section><div class="page"><header><span class="eyebrow">01 / WHY LONGHORN</span><span class="num">02 / 18</span></header><h2>A local disk ties data to one machine</h2><div class="body"><div class="visual"><svg viewBox="0 0 760 420" role="img" aria-label="Longhorn teaching diagram" xmlns="http://www.w3.org/2000/svg"><defs><marker id="s2-blue" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker><marker id="s2-green" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#0f766e"/></marker><marker id="s2-red" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#dc2626"/></marker><marker id="s2-gray" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs><rect x="45" y="55" width="315" height="310" rx="18" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/><text x="61" y="80" fill="#64748b" font-size="15" font-weight="650" text-anchor="start">Worker 1</text><rect x="75" y="230" width="255" height="68" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.5"/><g fill="none" stroke="#0f766e" stroke-width="2.3"><path d="M86 251v18c0 11 26 11 26 0v-18"/><ellipse cx="99" cy="251" rx="13" ry="5.5"/><path d="M86 260c0 8 26 8 26 0"/></g><text x="122" y="254" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Local disk</text><text x="122" y="273" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Order 1042</text><g class="fragment fade-out" data-fragment-index="0"><rect x="75" y="110" width="255" height="68" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round"><path d="M99 124l15 8v17l-15 8-15-8v-17z M84 132l15 8 15-8 M99 140v17"/></g><text x="122" y="134" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Database Pod</text><text x="122" y="153" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Running here</text><path d="M202 178V230" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#s2-blue)"/></g><rect x="400" y="55" width="315" height="310" rx="18" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/><text x="416" y="80" fill="#64748b" font-size="15" font-weight="650" text-anchor="start">Worker 2</text><g class="fragment" data-fragment-index="0"><rect x="430" y="110" width="255" height="68" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.5"/><g fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round"><path d="M454 124l15 8v17l-15 8-15-8v-17z M439 132l15 8 15-8 M454 140v17"/></g><text x="477" y="134" fill="#0f172a" font-size="16" font-weight="650" text-anchor="start">Database Pod</text><text x="477" y="153" fill="#64748b" font-size="12" font-weight="500" text-anchor="start">Rescheduled here</text><text x="557" y="250" fill="#dc2626" font-size="20" font-weight="700" text-anchor="middle">No local copy</text></g><g class="fragment" data-fragment-index="0"><text x="380" y="397" fill="#dc2626" font-size="19" font-weight="700" text-anchor="middle">The Pod moved. Its local disk did not.</text></g></svg></div><article><span class="label">KEY IDEA</span><h3>A local disk can preserve data after a Pod restart, but it does not automatically follow the Pod to another worker.</h3><p>Worker 1 holds the order. The database is rescheduled to Worker 2, which cannot simply mount Worker 1's local disk.</p></article></div><footer><span>LONGHORN · V1 replicated block storage</span><span>Architecture · teaching illustration</span></footer></div><aside class="notes">Advance to move the Pod. The disk stays behind.<br>Source: https://longhorn.io/docs/1.13.0/concepts/ · https://longhorn.io/docs/1.13.0/terminology/</aside></section>
@@ -157,7 +158,8 @@
 <section><div class="page"><header><span class="eyebrow">05 / FEATURES & RESEARCH</span><span class="num">18 / 18</span></header><h2>From architecture to our experiments</h2><div class="body"><div class="visual"><svg viewBox="0 0 760 420" role="img" aria-label="Longhorn teaching diagram" xmlns="http://www.w3.org/2000/svg"><defs><marker id="s18-blue" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker><marker id="s18-green" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#0f766e"/></marker><marker id="s18-red" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#dc2626"/></marker><marker id="s18-gray" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 8 8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs><rect x="35" y="40" width="330" height="122" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="59" y="70" fill="#2563eb" font-size="15" font-weight="700" text-anchor="start">01</text><text x="59" y="104" fill="#0f172a" font-size="23" font-weight="700" text-anchor="start">3 vs 4 replicas</text><text x="59" y="134" fill="#64748b" font-size="14" font-weight="600" text-anchor="start">CL-11 / CL-12</text><rect x="395" y="40" width="330" height="122" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="419" y="70" fill="#2563eb" font-size="15" font-weight="700" text-anchor="start">02</text><text x="419" y="104" fill="#0f172a" font-size="23" font-weight="700" text-anchor="start">Pod moves</text><text x="419" y="134" fill="#64748b" font-size="14" font-weight="600" text-anchor="start">CL-13</text><rect x="35" y="185" width="330" height="122" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="59" y="215" fill="#2563eb" font-size="15" font-weight="700" text-anchor="start">03</text><text x="59" y="249" fill="#0f172a" font-size="23" font-weight="700" text-anchor="start">Worker reboot</text><text x="59" y="279" fill="#64748b" font-size="14" font-weight="600" text-anchor="start">AWS-24 / 26 / 28</text><rect x="395" y="185" width="330" height="122" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><text x="419" y="215" fill="#2563eb" font-size="15" font-weight="700" text-anchor="start">04</text><text x="419" y="249" fill="#0f172a" font-size="23" font-weight="700" text-anchor="start">Concurrent PVCs</text><text x="419" y="279" fill="#64748b" font-size="14" font-weight="600" text-anchor="start">AWS-31 / 33 / 35 / 36</text><text x="380" y="380" fill="#2563eb" font-size="19" font-weight="700" text-anchor="middle">Next: understand Ceph, then compare the evidence.</text></svg></div><article><span class="label">KEY IDEA</span><h3>Now we know what the engine, replicas and volume do. We can ask how their design behaves in practice.</h3><p>In the research section we will test replica count, cross-node persistence, worker reboot behavior, concurrent volumes, and compare performance with Rook/Ceph. Evidence status differs by experiment; use the actual records.</p></article></div><footer><span>LONGHORN · V1 replicated block storage</span><span>Architecture · teaching illustration</span></footer></div><aside class="notes">Introduce Ceph architecture next. Save measured results for the comparison section.<br>Source: https://longhorn.io/docs/1.13.0/concepts/ · https://longhorn.io/docs/1.13.0/terminology/</aside></section></div></div><script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script><script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/plugin/notes/notes.js"></script><script>
 (function(){
 if(!window.Reveal)return;
-const s=document.getElementById('lh-intro-camera'), q=x=>s.querySelector(x), replay=q('#lh-replay');
+const scene=()=>document.getElementById('lh-intro-camera');
+const isIntro=()=>Reveal.getCurrentSlide()===scene();
 const data=[
 ['WIDE SHOT','','','','',[]],
 ['1. THE CUSTOMER ORDER','KEY IDEA · EPHEMERAL PODS','Pods are temporary—orders are permanent','If Order 1042 is saved only inside the Pod, replacing that Pod removes the temporary copy. We need storage that outlives it.','order-receipt',['Order 1042: at risk','Temporary Pod storage']],
@@ -165,11 +167,84 @@ const data=[
 ['3. LONGHORN V1 STORAGE','SAFE RE-ATTACHMENT','New Pod, same order','Kubernetes starts a replacement Pod. After the volume is safely re-attached, the database reads Order 1042 from the same persistent storage.','replica-disk',['Same volume','Order still available']],
 ['4. POD REPLACED · SAVED','','','','',[]],
 ['REPLAY · ORDER COMMITTED','','','','',[]]];
-let timers=[],playing=false;
-function set(n){s.dataset.state=n;const d=data[n];q('#lh-shot').textContent=d[0];q('#lh-hud-kicker').textContent=d[1];q('#lh-hud-title').textContent=d[2];q('#lh-hud-copy').textContent=d[3];q('#lh-hud-icon use').setAttribute('href','#icon-'+(d[4]||'order-receipt'));q('#lh-hud-pills').replaceChildren(...d[5].map(x=>{const e=document.createElement('span');e.textContent=x;return e}));q('.lh-vol-status').textContent=n>=2?'Replicated':'Ready';q('#lh-hint').textContent=n===4?'Proof: the replacement database reads the order from the same volume.':n===5?'Protected case: the order is committed before the Pod is replaced.':'Imagine an online shop. Order 1042 arrives. What happens if Kubernetes replaces the database Pod?';replay.disabled=n!==4||playing;replay.textContent='';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('class','lh-icon');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#icon-crash-alert');icon.append(use);replay.append(icon,document.createTextNode(playing?' Replaying…':' Simulate Pod Replacement'))}
+
+let timers=[],playing=false,activeScene=null,lastStep=0,resetting=false,entryFrame=0;
+function set(n){const s=scene();if(!s)return;const q=x=>s.querySelector(x),replay=q('#lh-replay');s.dataset.state=n;const d=data[n];q('#lh-shot').textContent=d[0];q('#lh-hud-kicker').textContent=d[1];q('#lh-hud-title').textContent=d[2];q('#lh-hud-copy').textContent=d[3];q('#lh-hud-icon use').setAttribute('href','#icon-'+(d[4]||'order-receipt'));q('#lh-hud-pills').replaceChildren(...d[5].map(x=>{const e=document.createElement('span');e.textContent=x;return e}));q('.lh-vol-status').textContent=n>=2?'Replicated':'Ready';q('#lh-hint').textContent=n===4?'Proof: the replacement database reads the order from the same volume.':n===5?'Protected case: the order is committed before the Pod is replaced.':'Imagine an online shop. Order 1042 arrives. What happens if Kubernetes replaces the database Pod?';replay.disabled=n!==4||playing;replay.textContent='';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('class','lh-icon');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#icon-crash-alert');icon.append(use);replay.append(icon,document.createTextNode(playing?' Replaying…':' Simulate Pod Replacement'))}
 function cancel(){timers.forEach(clearTimeout);timers=[];playing=false}
-function sync(){cancel();if(Reveal.getCurrentSlide()!==s){set(0);return}set(s.querySelectorAll('[data-lh-step].visible').length)}
-replay.addEventListener('click',e=>{e.stopPropagation();if(replay.disabled)return;playing=true;set(5);const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?300:1500;timers.push(setTimeout(()=>set(2),delay),setTimeout(()=>set(3),delay*2),setTimeout(()=>{playing=false;set(4);timers=[]},delay*3))});
-['ready','slidechanged','fragmentshown','fragmenthidden'].forEach(e=>Reveal.on(e,sync));set(0);
+function currentStep(){const f=Reveal.getIndices().f;return Number.isFinite(f)&&f>=0?Math.min(4,f+1):0}
+function syncFragment(){
+  if(!isIntro()||resetting)return;
+  const n=currentStep();
+  if(playing&&n===lastStep)return;
+  cancel();lastStep=n;set(n);
+}
+function resetEntry(){
+  cancel();lastStep=0;set(0);
+  resetting=true;
+  // Reset the actual Reveal fragment classes, not merely the camera.
+  Reveal.navigateFragment(-1);
+  resetting=false;
+}
+function enter(force=false){
+  const current=Reveal.getCurrentSlide(),s=scene();
+  if(current!==s){cancel();activeScene=null;lastStep=0;set(0);if(entryFrame)cancelAnimationFrame(entryFrame);entryFrame=0;return;}
+  if(!force&&activeScene===s)return;
+  activeScene=s;
+  resetEntry();
+  if(Reveal.isScrollView()){
+    // The scroll position owns the fragment index in Scroll View.
+    // Re-enter at the start of this slide, then let native triggers run.
+    if(entryFrame)cancelAnimationFrame(entryFrame);
+    entryFrame=requestAnimationFrame(()=>{
+      entryFrame=0;
+      if(!isIntro()||!Reveal.isScrollView())return;
+      const {h,v}=Reveal.getIndices();
+      Reveal.slide(h,v);
+      resetEntry();
+    });
+  }
+}
+Reveal.on('ready',()=>enter(true));
+Reveal.on('slidechanged',()=>enter(false));
+Reveal.on('fragmentshown',syncFragment);
+Reveal.on('fragmenthidden',syncFragment);
+// Scroll View may restore the deck DOM when toggled off; resolve the live
+// section on each event and delegate replay clicks rather than retaining nodes.
+document.addEventListener('click',e=>{
+  const button=e.target.closest?.('#lh-replay');
+  if(!button||!isIntro()||button.disabled||currentStep()!==4)return;
+  e.stopPropagation();
+  cancel();lastStep=4;playing=true;set(5);
+  const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?300:1500;
+  const stillHere=()=>isIntro()&&playing&&currentStep()===4;
+  timers.push(
+    setTimeout(()=>{if(stillHere())set(2)},delay),
+    setTimeout(()=>{if(stillHere())set(3)},delay*2),
+    setTimeout(()=>{if(stillHere()){playing=false;set(4);timers=[]}},delay*3)
+  );
+});
+// One owner of wheel navigation: intercept Reveal's bubble listener in
+// slide mode, but preserve native browser scrolling in Scroll View.
+let lastWheelAt=-Infinity,lastGestureAt=-Infinity,gestureDirection=0;
+document.addEventListener('wheel',e=>{
+  if(!Reveal.isReady()||e.ctrlKey||e.metaKey||!e.target.closest?.('.reveal'))return;
+  if(Reveal.isScrollView()){
+    e.stopPropagation();
+    return; // do not preventDefault: native Scroll View handles the scroll
+  }
+  if(Reveal.isOverview()||e.target.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const delta=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+  if(!delta)return;
+  const now=performance.now(),direction=Math.sign(delta);
+  const fresh=now-lastGestureAt>120||direction!==gestureDirection;
+  // Ignore momentum until the gesture goes quiet. Mouse wheel detents
+  // (line/page deltaMode) are independent, subject to the 450ms cooldown.
+  lastGestureAt=now;gestureDirection=direction;
+  if(now-lastWheelAt<450||(!fresh&&e.deltaMode===0))return;
+  lastWheelAt=now;
+  if(direction>0)Reveal.next();else Reveal.prev();
+},{capture:true,passive:false});
+set(0);
 })();
-</script><script>if(window.Reveal){Reveal.initialize({width:1280,height:720,margin:0.03,center:false,hash:true,controls:true,progress:true,slideNumber:false,transition:'slide',backgroundTransition:'fade',keyboard:true,plugins:window.RevealNotes?[RevealNotes]:[]});}else{document.body.insertAdjacentHTML('afterbegin','<p class="nojs">Reveal.js could not load. Connect to the internet to run the interactive deck.</p>');}</script></body></html>
+</script><script>if(window.Reveal){Reveal.initialize({width:1280,height:720,margin:0.03,center:false,hash:true,controls:true,progress:true,slideNumber:false,transition:'slide',backgroundTransition:'fade',keyboard:true,mouseWheel:true,fragmentInURL:false,plugins:window.RevealNotes?[RevealNotes]:[]});}else{document.body.insertAdjacentHTML('afterbegin','<p class="nojs">Reveal.js could not load. Connect to the internet to run the interactive deck.</p>');}</script></body></html>
