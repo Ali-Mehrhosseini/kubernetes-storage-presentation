@@ -80,6 +80,18 @@ try{
    await page.screenshot({path:resolve(out,viewport.width+"-conflict-focus-"+p+".png")});
   }
 
+
+  const intro=page.locator('section[data-stage="object-intro"]');assert.equal(await intro.count(),1);assert.equal(await intro.locator(".fs-focus-marker").count(),5);
+  const introIndex=Number(await intro.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),introIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),introIndex);
+  await intro.locator(".focus-world").evaluate(e=>e.dataset.identity="intro-persistent");
+  const introScroll=async p=>{await intro.evaluate((s,p)=>{const v=StorageFoundationsDeck.getViewportElement(),r=s.closest(".scroll-page").getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+(r.height-v.clientHeight)*p},p);await page.waitForFunction(p=>Math.abs(Number(document.querySelector('section[data-stage="object-intro"] .fs-focus-host').dataset.focusProgress)-p)<.012,p)};
+  let putBefore,returnBefore;
+  for(const p of [0,.2,.29,.34,.4,.55,.6,.68,.73,.8,1,.8,.6,.4,.2,0]){
+   await introScroll(p);const a=await intro.evaluate(e=>{const h=e.querySelector(".fs-focus-host"),v=e.querySelector(".focus-world"),d=e.querySelector(".focus-visual").getBoundingClientRect(),n=e.querySelector(".focus-narrative").getBoundingClientRect();return {identity:v.dataset.identity,phase:h.dataset.focusPhase,stored:h.dataset.introStored,received:h.dataset.introReceived,put:v.querySelector('[data-intro-packet="put"]').getCTM().e,ret:v.querySelector('[data-intro-packet="response"]').getCTM().e,putPos:v.querySelector('[data-intro-packet="put"]').getAttribute("transform"),returnPos:v.querySelector('[data-intro-packet="response"]').getAttribute("transform"),description:e.querySelector(".focus-narrative p").textContent,clear:d.right<=n.left+1,termsHidden:e.querySelector(".focus-terms").hidden}});
+   assert.equal(a.identity,"intro-persistent");assert.equal(a.phase,String(Math.round(p*5)));assert.equal(a.stored,String(p>=.39));assert.equal(a.received,String(p>=.78));assert.ok(a.clear&&a.termsHidden&&a.description.length>0);
+   const x=s=>Number(s.match(/translate\(([^ ]+)/)[1]);if(p===.29)putBefore=x(a.putPos);if(p===.34)assert.ok(x(a.putPos)>putBefore);if(p===.68)returnBefore=x(a.returnPos);if(p===.73)assert.ok(x(a.returnPos)<returnBefore);
+   await page.screenshot({path:resolve(out,viewport.width+"-intro-focus-"+p+".png")});
+  }
   const ownership=page.locator('section[data-stage="ownership"]');assert.equal(await ownership.count(),1);assert.equal(await ownership.locator(".fs-focus-marker").count(),5);
   const ownIndex=Number(await ownership.getAttribute("data-record"));await page.evaluate(i=>StorageFoundationsGo(i),ownIndex);await page.waitForFunction(i=>document.body.dataset.current===String(i),ownIndex);
   await ownership.locator(".focus-world").evaluate(e=>e.dataset.identity="ownership-persistent");
