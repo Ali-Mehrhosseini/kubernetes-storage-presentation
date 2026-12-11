@@ -63,13 +63,16 @@ try{
  await page.locator('[data-rbd-preset="9.5"]').click();
  assert.equal(await page.locator("[data-rbd-internal]").textContent(),"1.5 MiB");
  await page.screenshot({path:out+"/04-mapping-explorer.png"});
- assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),5)),false,"Redundant translation should be optional");
+ assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),5)),true,"Translation restored to the default teaching sequence");
+ await step(4);
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
- assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-5","Explorer must advance directly to map lookup");
- assert.equal(await page.locator(".step-count").textContent(),"5/7");
+ assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-4","Explorer advances to concrete block translation");
+ assert.equal(await page.locator(".step-count").textContent(),"5/8");
+ await page.keyboard.press("ArrowDown");
+ assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-5","Translation advances to map lookup");
  await page.keyboard.press("ArrowUp");
- assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-object-explorer","Reverse navigation must skip redundant translation");
+ assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-4","Reverse navigation returns to translation");
  const lookupStart=Date.now();
  await step(6);
  const lookup=page.locator('[data-vr-scene="lookup"]');
@@ -84,7 +87,9 @@ try{
  assert.equal(await lookup.locator('.cc-osd[data-available="true"]').count(),6);
  assert.equal(await lookup.locator('[data-cc-part="osd0"]').getAttribute("data-cc-active"),"true");
  assert.equal(await lookup.locator('.cc-osd:not(:has(.cc-icon))').count(),0);
- assert.match(await lookup.locator("[data-vr-map-status]").textContent(),/primary selected locally/);
+ assert.match(await lookup.locator("[data-vr-map-status]").getAttribute("aria-label"),/primary selected locally/);
+ assert.equal(await lookup.locator("[data-cc-part=rbd] [data-vr-map]").count(),1,"Map belongs inside RBD driver");
+ assert.equal(await lookup.locator(".vr-client-inspector").count(),0,"No floating inspector");
  await page.screenshot({path:out+"/06-cached-map.png"});
  await step(7);
  await page.waitForFunction(()=>{const p=document.querySelector('[data-vr-scene="write"] [data-vr-packet]');return p&&!p.hidden&&p.style.transform.includes("translate3d(")});
@@ -101,7 +106,7 @@ try{
      const routes=[...root.querySelectorAll("[data-vr-read-route]")];
      return routes.map(p=>({id:p.dataset.vrReadRoute,length:p.getTotalLength(),opacity:Number(getComputedStyle(p).opacity),stroke:getComputedStyle(p).stroke}));
    });
-   assert.equal(report.length,5);
+   assert.equal(report.length,6);
    for(const p of report){assert.ok(p.length>0&&p.opacity>=.7,"Invisible read route "+JSON.stringify(p));assert.equal(p.stroke,"rgb(124, 58, 237)")}
    assert.equal(await read.locator("[data-cc-stored]").getAttribute("data-cc-stored"),"true");
  }
@@ -138,7 +143,7 @@ try{
  });
  if(geometry.length){regressions.push(...geometry);console.error("Rendered geometry:",geometry)}
  await page.screenshot({path:out+"/08-read-path.png"});
- await page.waitForTimeout(7200);
+ await page.waitForTimeout(8400);
  await auditRead();
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowUp");
@@ -146,7 +151,7 @@ try{
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"8");
  assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),9)),false,"Recap should be optional");
- for(const n of [1,2,3,4,6,7,8]){
+ for(const n of [1,2,3,4,5,6,7,8]){
   await step(n);
   const clipped=await page.evaluate(()=>{const panel=window.cephActiveScene(),stage=panel.querySelector(".px-stage");if(!stage)return [];const b=stage.getBoundingClientRect();return [...stage.querySelectorAll(".px-card")].filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+2}).map(e=>e.textContent)});
   assert.deepEqual(clipped,[],"Clipped cards in client step "+n);
@@ -155,8 +160,8 @@ try{
  await page.waitForFunction(()=>window.cephActiveScene()?.id==="ceph-client-step-4");
  await step(5);
  const optionalClipped=await page.evaluate(()=>{const stage=window.cephActiveScene().querySelector(".px-stage"),b=stage.getBoundingClientRect();return [...stage.querySelectorAll(".px-card")].filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+2}).map(e=>e.textContent)});
- assert.deepEqual(optionalClipped,[],"Clipped cards in optional translation scene");
- await page.screenshot({path:out+"/05-optional-translation.png"});
+ assert.deepEqual(optionalClipped,[],"Clipped cards in concrete translation scene");
+ await page.screenshot({path:out+"/05-translation.png"});
  await open("ceph-client-step-8",true);
  try{
    await page.waitForFunction(()=>Reveal.getCurrentSlide().dataset.step==="9",null,{timeout:3000});
