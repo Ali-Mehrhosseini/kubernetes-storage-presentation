@@ -16,8 +16,8 @@
    if(!valid())return;const r=stage.querySelector('[data-cr-route="'+k+'"]');if(!r){done();return}
    const m=r.querySelector("animateMotion"),g=r.querySelector(".cr5-flight"),ms=parseFloat(m.getAttribute("dur"))*1000;
    r.dataset.hidden="false";r.style.setProperty("--duration",ms+"ms");r.classList.add("cr5-running");g.setAttribute("visibility","visible");
-   let finished=false;function arrive(){if(finished||!valid())return;finished=true;g.setAttribute("visibility","hidden");r.classList.remove("cr5-running");r.dataset.hidden=String(!r.classList.contains("cr5-pipe"));done()}
-   m.addEventListener("endEvent",arrive,{once:true});try{m.beginElement()}catch{}later(arrive,ms+80);
+   let finished=false;function arrive(){if(finished||!valid())return;finished=true;g.setAttribute("visibility","hidden");r.classList.remove("cr5-running");r.dataset.hidden=String(!r.classList.contains("cr5-pipe"));try{m.endElement()}catch{}done()}
+   try{m.beginElement()}catch{}later(arrive,ms);
   }
   function parallel(keys,done){let left=keys.length;keys.forEach(k=>route(k,()=>{if(--left===0)done()}))}
   function reset(){hide(stage);[0,1,2].forEach(i=>save(stage,i,n===3&&i===0));status(stage,n===3?"Waiting for 3/3 commits":n>=2?"Sending Object A":"");all(stage,"[data-cr-math]").forEach(e=>e.classList.remove("cr5-active"))}
