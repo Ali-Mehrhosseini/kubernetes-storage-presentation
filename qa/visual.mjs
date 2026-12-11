@@ -232,10 +232,26 @@ try{
  await page.keyboard.press("ArrowUp");
  await page.waitForFunction(()=>document.querySelector(".counter").textContent.startsWith("Step 1 "));
  assert.ok(await page.locator("[data-intro-frame]").count()>1);
+ // Media preference changes and SVG style recalculation are asynchronous.
+ // Inspect computed display and rendered static bounds, not SVG <g> locator
+ // bounding-box visibility (which can include hidden animated descendants).
  await page.emulateMedia({reducedMotion:"reduce"});
- assert.equal(await page.locator(".ring-intro-live").isVisible(),false);
- assert.equal(await page.locator(".ring-intro-static").isVisible(),true);
+ await page.waitForFunction(()=>{
+  const live=document.querySelector(".ring-intro-live"),still=document.querySelector(".ring-intro-static");
+  if(!live||!still||!matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
+  const box=still.getBoundingClientRect();
+  return getComputedStyle(live).display==="none"&&getComputedStyle(still).display!=="none"&&getComputedStyle(still).visibility==="visible"&&box.width>0&&box.height>0&&[...document.querySelectorAll(".connector-payload")].every(e=>getComputedStyle(e).display==="none");
+ },null,{timeout:5000});
+ assert.equal(await page.locator('.ring-intro-static [data-slot][data-occupied="true"]').count(),5,"Static source queue preserved");
+ await page.screenshot({path:resolve(out,"ring-reduced-motion.png")});
  await verifyConnectors();
+ // A live preference change must restore the queue animation, without reloading.
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.waitForFunction(()=>{
+  const live=document.querySelector(".ring-intro-live"),still=document.querySelector(".ring-intro-static");
+  return live&&still&&getComputedStyle(live).display!=="none"&&getComputedStyle(still).display==="none";
+ },null,{timeout:5000});
+ await page.emulateMedia({reducedMotion:"reduce"});
 
  // Focused architecture lesson: verify semantic coverage and layer state.
  const focusScenes=[["request",3,1],["reconcile",9,4],["runtime",10,0],["attachment",4,1],["data",15,8]];
