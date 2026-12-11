@@ -33,7 +33,7 @@ try{
  for(let i=0;i<5;i++){
  if(i)await step(i);
  const report=await page.evaluate(()=>{
- const s=Reveal.getCurrentSlide(),stage=s.querySelector(".ord-stage").getBoundingClientRect(),p=s.querySelector(".ord-page").getBoundingClientRect(),f=s.querySelector(".ord-caption").getBoundingClientRect();
+ const s=Reveal.getCurrentSlide(),stage=s.querySelector(".ord-stage").getBoundingClientRect(),p=s.querySelector(".ord-page").getBoundingClientRect(),f=s.querySelector(".ord-caption")?.getBoundingClientRect(),hero=s.querySelector(".ord-product-hero"),editorial=s.querySelector(".ord-editorial");
  const inside=(a,b)=>a.left>=b.left-2&&a.top>=b.top-2&&a.right<=b.right+2&&a.bottom<=b.bottom+2;
  const visible=[...s.querySelectorAll(".ord-item:not(.ord-hidden)")];
  const cards=visible.filter(e=>!e.classList.contains("ord-worker"));
@@ -41,28 +41,35 @@ try{
  const issues=[];
  for(const a of cards){const r=a.getBoundingClientRect();if(!inside(r,stage))issues.push("stage overflow "+a.dataset.id)}
  for(let j=0;j<cards.length;j++)for(let k=j+1;k<cards.length;k++)if(overlaps(cards[j].getBoundingClientRect(),cards[k].getBoundingClientRect()))issues.push("overlap "+cards[j].dataset.id+" "+cards[k].dataset.id);
- for(const w of visible.filter(e=>e.classList.contains("ord-worker"))){const title=w.querySelector("b").getBoundingClientRect();for(const a of cards)if(overlaps(title,a.getBoundingClientRect()))issues.push("worker title overlap "+a.dataset.id)}
- if(!inside(f,p)||f.top<stage.bottom-2)issues.push("footer collision");
+ for(const w of visible.filter(e=>e.classList.contains("ord-worker"))){const title=(w.querySelector("b")||w.querySelector(".ord-hero-badge")).getBoundingClientRect();for(const a of cards)if(overlaps(title,a.getBoundingClientRect()))issues.push("worker title overlap "+a.dataset.id)}
+ if(f&&(!inside(f,p)||f.top<stage.bottom-2))issues.push("footer collision");
+ if(hero){const hb=hero.getBoundingClientRect();if(f||!editorial||!inside(hb,stage)||!inside(editorial.getBoundingClientRect(),stage)||overlaps(hb,editorial.getBoundingClientRect()))issues.push("hero/editorial/duplicate footer");
+ for(const a of cards)if(!inside(a.getBoundingClientRect(),hb))issues.push("outside hero "+a.dataset.id);
+ for(const a of s.querySelectorAll(".ord-pipe-label,.ord-hero-bottom")){if(!inside(a.getBoundingClientRect(),hb))issues.push("label outside hero");for(const b of cards)if(overlaps(a.getBoundingClientRect(),b.getBoundingClientRect()))issues.push("pipe label collision")}
+ }
  const rail=document.querySelector(".slide-step-rail").getBoundingClientRect();
  if(rail.left<0||rail.right>innerWidth+1)issues.push("navigation rail clipped");
  for(const img of s.querySelectorAll(".ord-item:not(.ord-hidden) img"))if(!img.naturalWidth)issues.push("missing icon "+img.src);
- return {issues,step:document.querySelector(".step-count").textContent,caption:s.querySelector(".ord-caption").textContent,oldMenu:!!document.querySelector("[data-cine-play],[data-cine-speed],#replay,#restart")};
+ return {issues,step:document.querySelector(".step-count").textContent,caption:s.querySelector(".ord-caption")?.textContent||"",hero:!!hero,editorial:editorial?.textContent||"",oldMenu:!!document.querySelector("[data-cine-play],[data-cine-speed],#replay,#restart")};
  });
- assert.deepEqual(report.issues,[],mode+" scene "+i);assert.equal(report.step,(i+1)+"/5");assert.ok(report.caption.trim());assert.equal(report.oldMenu,false);
+ assert.deepEqual(report.issues,[],mode+" scene "+i);assert.equal(report.step,(i+1)+"/5");assert.equal(!!report.caption.trim(),i===0||i===4);assert.equal(report.hero,i>0&&i<4);if(report.hero)assert.ok(report.editorial.trim());assert.equal(report.oldMenu,false);
  await page.screenshot({path:resolve(out,viewport.width+"-"+mode+"-"+(i+1)+".png")});
  }
  await step(0);
  const routeOn=async k=>page.waitForFunction(k=>Reveal.getCurrentSlide().querySelector('[data-order-route="'+k+'"]')?.classList.contains("ord-on"),k,{timeout:25000});
  const order=async id=>page.waitForFunction(id=>Reveal.getCurrentSlide().dataset.orderCurrent===String(id),id,{timeout:25000});
- await routeOn("net0");await routeOn("disk0");await routeOn("shop");
+ await routeOn("net0");await routeOn("disk0");await routeOn("shop");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().querySelector("[data-order-db]").textContent),"Order #1042 · MySQL");
  assert.match(await disk(0),/#1042/);assert.match(await disk(2),/#1043/);assert.match(await disk(4),/#1044/);
  await step(1);await routeOn("focus0");await routeOn("focus1");
  await page.waitForFunction(()=>!Reveal.getCurrentSlide().querySelector('[data-order-route="focus0"]').classList.contains("ord-on"));
  await routeOn("focus0");
- await step(2);await routeOn("net0");await routeOn("disk0");await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector("[data-order-db]").textContent.includes("Saved locally"));
+ await step(2);await routeOn("net0");
+ const alignment=await page.evaluate(()=>{const g=Reveal.getCurrentSlide().querySelector('[data-order-route="net0"]'),path=g.querySelector(".ord-rail"),packet=g.querySelector(".ord-motion-packet");const p=new DOMPoint(0,0).matrixTransform(packet.getCTM()).matrixTransform(path.getCTM().inverse());const length=path.getTotalLength();let min=Infinity;for(let i=0;i<=200;i++){const a=path.getPointAtLength(length*i/200);min=Math.min(min,Math.hypot(p.x-a.x,p.y-a.y))}return {min,visible:getComputedStyle(packet).visibility}});
+ assert.equal(alignment.visible,"visible");assert.ok(alignment.min<2,"motion follows exact path");
+ await routeOn("disk0");await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector('[data-order-disk="0"]').dataset.committed==="true");
  assert.match(await disk(0),/#1042/);
  await step(3);await routeOn("request");await routeOn("readUp");assert.match(await disk(0),/#1042/);
- await routeOn("response");await routeOn("shopReturn");
+ await routeOn("response");await routeOn("dbReturn");
  await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector("[data-order-db]").textContent.includes("Returned"));assert.match(await disk(0),/#1042/);
  await step(4);await order(1043);await routeOn("net2");await order(1044);await routeOn("net4");
  assert.match(await disk(0),/#1042/);assert.match(await disk(2),/#1043/);assert.match(await disk(4),/#1044/);
