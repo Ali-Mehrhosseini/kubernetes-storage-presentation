@@ -60,3 +60,16 @@
 .ceph-overview-scene .ov-caption{margin:0;align-self:center;text-align:center;font-size:25px;font-weight:720;line-height:1.18;letter-spacing:-.025em;text-wrap:balance;color:#0f172a}
 .ceph-overview-scene .ov-caption strong{color:#b91c1c}
 @media(prefers-reduced-motion:reduce){.ceph-overview-scene .ov-world,.ceph-overview-scene .ov-item{transition:none!important}.ceph-overview-scene .ov-packet,.ceph-overview-scene .ov-core,.ceph-overview-scene .ov-trail{display:none!important}}
+
+/* Top information strip: not a daemon in Worker 3. */
+.ceph-overview-scene .ov-map-top,.ceph-overview-scene .ov-dashboard-top{display:grid;grid-template-columns:235px 1fr;grid-template-rows:17px 18px 14px;column-gap:20px;align-items:center;padding:5px 10px 4px 15px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.ceph-overview-scene .ov-map-top .ov-kicker,.ceph-overview-scene .ov-dashboard-top .ov-kicker{grid-column:1;grid-row:1;margin:0;font-size:10px}
+.ceph-overview-scene .ov-map-top>b{grid-column:1;grid-row:2;font-size:14px}
+.ceph-overview-scene .ov-map-top .ov-map{grid-column:2;grid-row:1/4;display:grid;grid-template-columns:repeat(6,1fr);margin:0;gap:6px}
+.ceph-overview-scene .ov-map-top small,.ceph-overview-scene .ov-dashboard-top small{grid-column:1;grid-row:3;margin:0;font-size:10px}
+.ceph-overview-scene .ov-dashboard-top .ov-metrics{grid-column:2;grid-row:1/4;margin:0;gap:15px;justify-content:space-around}
+.ceph-overview-scene .ov-dashboard-top .ov-metrics b{font-size:21px;margin-top:3px}
+.ceph-overview-scene .ov-dashboard-top .ov-kicker{font-size:10px;letter-spacing:0}
+.ceph-overview-scene .ov-world[data-highlight="mgr"] [data-ov-part="mgr1"]{opacity:.5}
+.ceph-overview-scene .ov-world[data-highlight="mgr"] .ov-category-osd:not([data-active=true]){opacity:.5}
+.ceph-overview-scene .ov-world[data-zoom="client"]{transform:scale(1.42);transform-origin:50% 49%}
