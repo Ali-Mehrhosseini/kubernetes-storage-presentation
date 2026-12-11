@@ -161,3 +161,12 @@
 .ceph-client-scene .cc-stage[data-live=true] .cc-offset-pulse{animation:cc-offset-glow 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes cc-offset-glow{0%,100%{opacity:.65;transform:scale(.8)}50%{opacity:1;transform:scale(1.45)}}
 @media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-offset-pulse{animation:none!important}}
+
+.ceph-client-scene[data-client-scene="3"] .cc-route[data-running=true][data-cc-route="seek"] .cc-packet{animation:cc-first-half 2.8s linear infinite}
+.ceph-client-scene[data-client-scene="3"] .cc-route[data-running=true][data-cc-route="inner"] .cc-packet{animation:cc-second-half 2.8s linear infinite}
+.ceph-client-scene[data-client-scene="3"] .cc-route[data-running=true][data-cc-route="seek"] :is(.cc-trail,.cc-core){animation:cc-first-stream 2.8s linear infinite}
+.ceph-client-scene[data-client-scene="3"] .cc-route[data-running=true][data-cc-route="inner"] :is(.cc-trail,.cc-core){animation:cc-second-stream 2.8s linear infinite}
+@keyframes cc-first-half{0%,47%{opacity:1}50%,100%{opacity:0}}
+@keyframes cc-second-half{0%,49%{opacity:0}51%,97%{opacity:1}100%{opacity:0}}
+@keyframes cc-first-stream{0%{opacity:1;stroke-dashoffset:11}48%{opacity:1;stroke-dashoffset:-100}50%,100%{opacity:0;stroke-dashoffset:-100}}
+@keyframes cc-second-stream{0%,50%{opacity:0;stroke-dashoffset:11}52%{opacity:1;stroke-dashoffset:11}98%{opacity:1;stroke-dashoffset:-100}100%{opacity:0;stroke-dashoffset:-100}}
