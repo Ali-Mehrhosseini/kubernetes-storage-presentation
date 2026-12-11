@@ -74,7 +74,7 @@
 .ceph-client-scene .cc-route[data-running=true] .cc-rail,.ceph-client-scene .cc-route[data-done=true] .cc-rail{opacity:.58}
 .ceph-client-scene .cc-trail,.ceph-client-scene .cc-core{stroke-dasharray:1.6 2 1.6 2 1.6 91.2;opacity:0}
 .ceph-client-scene .cc-trail{stroke-width:9;stroke-opacity:.18}.ceph-client-scene .cc-core{stroke-width:4}
-.ceph-client-scene .cc-route[data-running=true] .cc-trail,.ceph-client-scene .cc-route[data-running=true] .cc-core{animation:cc-stream var(--duration,1s) linear both}
+.ceph-client-scene .cc-route[data-running=true] .cc-trail,.ceph-client-scene .cc-route[data-running=true] .cc-core{animation:cc-stream var(--duration,1s) linear infinite}
 @keyframes cc-stream{0%{opacity:0;stroke-dashoffset:11}8%{opacity:1}90%{opacity:1}100%{opacity:0;stroke-dashoffset:-100}}
 .ceph-client-scene .cc-stage:not([data-live=true]) .cc-packet{visibility:hidden!important}
 .ceph-client-scene .cc-caption{margin:0;align-self:center;text-align:center;font-size:24px;font-weight:720;line-height:1.18;letter-spacing:-.025em;text-wrap:balance;color:#0f172a}
@@ -141,3 +141,23 @@
 .ceph-client-scene .cc-tall-operation[data-received=true] .cc-op-shape i:nth-child(2){animation:cc-arrival .7s ease-out both}
 @keyframes cc-arrival{0%{background:#2563eb}45%{background:#60a5fa;box-shadow:0 0 0 5px #bfdbfe}100%{background:#2563eb;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-tall-operation[data-received=true] .cc-op-shape i:nth-child(2){animation:none}.ceph-client-scene .cc-fixed-out{opacity:1!important;transition:none}}
+
+/* Continuous client flow and separated monitor discovery. */
+.ceph-client-scene:not(.present) .cc-route .cc-trail,.ceph-client-scene:not(.present) .cc-route .cc-core{animation-play-state:paused}
+.ceph-client-scene[data-client-scene="4"] .cc-page{padding:20px 56px 20px;grid-template-rows:20px 46px 22px 560px;gap:6px}
+.ceph-client-scene .cc-lookup-wires{height:560px;z-index:2}
+.ceph-client-scene .cc-lookup-editorial{padding:0 0 0 4px;display:flex;flex-direction:column;gap:12px}
+.ceph-client-scene .cc-lookup-editorial h3{margin:0 0 5px;font-size:30px;line-height:1.15}
+.ceph-client-scene .cc-lookup-card{padding:13px 15px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:5px}
+.ceph-client-scene .cc-lookup-card b{font-size:18px;margin:3px 0}
+.ceph-client-scene .cc-lookup-card small{font-size:13px;line-height:1.35;color:#64748b}
+.ceph-client-scene .cc-lookup-card .cc-osd-list{margin:4px 0;gap:5px}
+.ceph-client-scene .cc-lookup-card .cc-map-state{margin:0;padding:7px 10px;background:#eff6ff;color:#1d4ed8}
+.ceph-client-scene .cc-lookup-editorial .cc-lookup-takeaway{border-top:1px solid #e2e8f0;padding-top:16px;margin:2px 0 0;font-size:19px;line-height:1.4;color:#334155}
+.ceph-client-scene .cc-cache-status{display:inline-block;margin-top:8px;border-radius:6px;padding:4px 7px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:11px;font-weight:700;white-space:nowrap}
+.ceph-client-scene .cc-focus-monitor{padding:10px 12px;gap:8px}
+.ceph-client-scene .cc-focus-monitor b{font-size:17px}
+.ceph-client-scene .cc-focus-monitor small{font-size:12px}
+.ceph-client-scene .cc-stage[data-live=true] .cc-offset-pulse{animation:cc-offset-glow 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes cc-offset-glow{0%,100%{opacity:.65;transform:scale(.8)}50%{opacity:1;transform:scale(1.45)}}
+@media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-offset-pulse{animation:none!important}}
