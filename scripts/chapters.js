@@ -63,7 +63,7 @@ window.StorageChapters=[
       {"id":"ceph-mgr-existing","label":"MGR — monitoring and management","path":"slides/ceph/architecture.html","sourceTopic":"ceph-architecture","profileOnly":true},
       {"id":"ceph-rados-existing","label":"RADOS — common foundation","path":"slides/ceph/placement.html","sourceTopic":"ceph-placement","profileOnly":true},
       {"id":"ceph-interfaces-existing","label":"RBD, CephFS and RGW","path":"slides/ceph/architecture.html","sourceTopic":"ceph-architecture","profileOnly":true},
-      {"id":"ceph-objects-existing","label":"How Ceph writes an object across its acting set [2, 4, 6]","path":"drafts/ceph-beginner-deck.html","stackId":"slide-acting-set-246","profileOnly":true},
+      {"id":"ceph-objects-existing","label":"How Ceph writes an object across its acting set [2, 4, 6]","path":"drafts/ceph-beginner-deck.html","stackId":"slide-acting-set","profileOnly":true},
       {"id":"ceph-pools-existing","label":"Pools — storage policies","path":"slides/ceph/placement.html","sourceTopic":"ceph-placement","profileOnly":true},
       {"id":"ceph-pg-existing","label":"Placement groups","path":"drafts/ceph-beginner-deck.html","stackId":"ceph-pg-chapter","profileOnly":true},
       {"id":"ceph-hashing-existing","label":"Object-to-PG hashing","path":"slides/ceph/placement.html","sourceTopic":"ceph-placement","profileOnly":true},
