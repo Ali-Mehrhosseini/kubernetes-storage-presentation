@@ -63,6 +63,13 @@ try{
  await page.locator('[data-rbd-preset="9.5"]').click();
  assert.equal(await page.locator("[data-rbd-internal]").textContent(),"1.5 MiB");
  await page.screenshot({path:out+"/04-mapping-explorer.png"});
+ assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),5)),false,"Redundant translation should be optional");
+ await page.evaluate(()=>document.activeElement?.blur());
+ await page.keyboard.press("ArrowDown");
+ assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-5","Explorer must advance directly to map lookup");
+ assert.equal(await page.locator(".step-count").textContent(),"5/7");
+ await page.keyboard.press("ArrowUp");
+ assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-object-explorer","Reverse navigation must skip redundant translation");
  const lookupStart=Date.now();
  await step(6);
  const lookup=page.locator('[data-vr-scene="lookup"]');
@@ -139,11 +146,17 @@ try{
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"8");
  assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),9)),false,"Recap should be optional");
- for(const n of [1,2,3,4,5,6,7,8]){
+ for(const n of [1,2,3,4,6,7,8]){
   await step(n);
   const clipped=await page.evaluate(()=>{const panel=window.cephActiveScene(),stage=panel.querySelector(".px-stage");if(!stage)return [];const b=stage.getBoundingClientRect();return [...stage.querySelectorAll(".px-card")].filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+2}).map(e=>e.textContent)});
   assert.deepEqual(clipped,[],"Clipped cards in client step "+n);
  }
+ await open("ceph-client-step-4");
+ await page.waitForFunction(()=>window.cephActiveScene()?.id==="ceph-client-step-4");
+ await step(5);
+ const optionalClipped=await page.evaluate(()=>{const stage=window.cephActiveScene().querySelector(".px-stage"),b=stage.getBoundingClientRect();return [...stage.querySelectorAll(".px-card")].filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+2}).map(e=>e.textContent)});
+ assert.deepEqual(optionalClipped,[],"Clipped cards in optional translation scene");
+ await page.screenshot({path:out+"/05-optional-translation.png"});
  await open("ceph-client-step-8",true);
  try{
    await page.waitForFunction(()=>Reveal.getCurrentSlide().dataset.step==="9",null,{timeout:3000});
