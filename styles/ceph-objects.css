@@ -44,3 +44,51 @@
 .ceph-object-scene .obj-caption{font-size:23px;line-height:1.2;letter-spacing:-.025em;font-weight:700;text-align:center;color:#0f172a;margin:0;text-wrap:balance;max-width:1120px;justify-self:center}
 .ceph-object-scene .obj-caption strong{color:#b91c1c}
 @media(prefers-reduced-motion:reduce){.ceph-object-scene .obj-trace,.ceph-object-scene .obj-flight{display:none!important}.ceph-object-scene .obj-slice-tick,.ceph-object-scene .obj-osd-slot{animation:none!important}}
+
+/* Persistent Kubernetes architecture: only data moves during the lesson. */
+.ceph-object-scene .obj-cluster-stage{width:1120px;height:456px;overflow:visible}
+.ceph-object-scene .obj-cluster-stage .oc-worker,.ceph-object-scene .obj-cluster-stage .oc-app,.ceph-object-scene .obj-cluster-stage .oc-client,.ceph-object-scene .obj-cluster-stage .oc-osd,.ceph-object-scene .obj-cluster-stage .oc-disk,.ceph-object-scene .obj-cluster-stage .oc-segment{position:absolute;box-sizing:border-box}
+.ceph-object-scene .oc-worker{border:1px solid #e2e8f0;background:#f8fafc;border-radius:20px;z-index:1}
+.ceph-object-scene .oc-worker-head{position:absolute;left:16px;top:11px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:750;color:#0f172a}
+.ceph-object-scene .oc-worker-head img{width:27px;height:27px;object-fit:contain}
+.ceph-object-scene .oc-app,.ceph-object-scene .oc-client,.ceph-object-scene .oc-osd,.ceph-object-scene .oc-disk{border:1px solid #dbe3ee;border-radius:10px;background:white;z-index:5;display:flex;align-items:center;gap:9px;padding:5px 10px}
+.ceph-object-scene .oc-app{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.ceph-object-scene .oc-client{background:#f1f5f9}
+.ceph-object-scene .oc-app img,.ceph-object-scene .oc-client img{width:29px;height:29px;object-fit:contain;flex:none}
+.ceph-object-scene .oc-app b,.ceph-object-scene .oc-client b,.ceph-object-scene .oc-osd b,.ceph-object-scene .oc-disk b{display:block;font-size:16px;font-weight:750;line-height:1.12;white-space:nowrap}
+.ceph-object-scene .oc-app small,.ceph-object-scene .oc-client small,.ceph-object-scene .oc-osd small,.ceph-object-scene .oc-disk small{display:block;font-size:11px;line-height:1.15;color:#64748b;margin-top:3px;white-space:nowrap}
+.ceph-object-scene .oc-osd{color:#b91c1c;border-color:#fecdd3;gap:7px;padding:4px 8px}
+.ceph-object-scene .oc-osd svg{width:24px;height:24px;flex:none}
+.ceph-object-scene .oc-osd small{font-size:10px}
+.ceph-object-scene .oc-osd[data-receiving=true]{border-color:var(--active-color,#2563eb);box-shadow:0 0 0 3px color-mix(in srgb,var(--active-color,#2563eb) 18%,transparent)}
+.ceph-object-scene .oc-disk{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding:5px 7px;border-color:#cbd5e1}
+.ceph-object-scene .oc-disk-head{display:flex;align-items:center;gap:8px;min-height:27px}
+.ceph-object-scene .oc-disk-head svg{width:34px;height:26px;flex:none}
+.ceph-object-scene .oc-disk b{font-size:14px}
+.ceph-object-scene .oc-disk small{font-size:11px;margin-top:2px}
+.ceph-object-scene .oc-inventory{display:flex;gap:3px;min-height:16px;align-items:center;justify-content:center}
+.ceph-object-scene .oc-inventory:not(:has(.oc-stored[data-saved=true])){display:none}
+.ceph-object-scene .oc-stored{display:none;background:var(--object-color);color:white;font-size:11px;font-weight:750;line-height:1.1;white-space:nowrap;padding:3px 4px;border-radius:4px;text-align:center;flex:1}
+.ceph-object-scene .oc-stored[data-saved=true]{display:block}
+.ceph-object-scene .oc-replica{--object-color:#15803d}
+.ceph-object-scene .oc-disk:has(.oc-stored[data-saved=true]){border-color:#a7f3d0;background:#f0fdf4}
+.ceph-object-scene .oc-disk[data-arrival=true]{animation:oc-arrival .65s ease-out}
+@keyframes oc-arrival{0%{box-shadow:0 0 0 5px #16a34a55}100%{box-shadow:none}}
+.ceph-object-scene .oc-segment{z-index:6;display:grid;place-items:center;background:var(--object-color);color:white;border-radius:7px;font-size:14px;font-weight:750;white-space:nowrap}
+.ceph-object-scene .oc-joined{border-radius:0}
+.ceph-object-scene .oc-join-0{border-radius:8px 0 0 8px}
+.ceph-object-scene .oc-join-2{border-radius:0 8px 8px 0}
+.ceph-object-scene .oc-unified{position:absolute;left:416px;top:174px;width:288px;height:40px;display:grid;place-items:center;z-index:7;color:white;font-size:19px;font-weight:750;pointer-events:none}
+.ceph-object-scene .oc-segment[data-dispatched=true]{opacity:.45}
+.ceph-object-scene .oc-focus-label{position:absolute;left:408px;top:174px;width:304px;height:40px;border-radius:8px;background:#eff6ff;color:#1d4ed8;display:grid;place-items:center;font-size:16px;font-weight:750;z-index:5}
+.ceph-object-scene .oc-network-tag{position:absolute;left:25px;top:184px;font-size:13px;font-weight:650;color:#64748b;z-index:3}
+.ceph-object-scene .obj-cluster-wires{position:absolute;inset:0;width:1120px;height:456px;z-index:4;pointer-events:none}
+.ceph-object-scene .oc-local-rail{stroke:#94a3b8;stroke-width:1.5;stroke-opacity:.55;fill:none;stroke-linecap:round}
+.ceph-object-scene .oc-route .oc-rail{stroke:var(--wire);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round;opacity:0}
+.ceph-object-scene .oc-route[data-running=true] .oc-rail{opacity:.7}
+.ceph-object-scene .oc-trace{fill:none;stroke:var(--wire);stroke-width:4;stroke-linecap:round;stroke-dasharray:3 2 3 2 3 87;opacity:0}
+.ceph-object-scene .oc-route[data-running=true] .oc-trace{animation:oc-stream var(--duration,1s) linear both}
+@keyframes oc-stream{0%{opacity:0;stroke-dashoffset:11}8%{opacity:1}90%{opacity:1}100%{opacity:0;stroke-dashoffset:-100}}
+.ceph-object-scene .oc-packet{filter:drop-shadow(0 2px 3px #0f172a35)}
+.ceph-object-scene .obj-cluster-stage:not([data-live=true]) .oc-packet{visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){.ceph-object-scene .oc-packet,.ceph-object-scene .oc-trace{display:none!important}.ceph-object-scene .oc-disk{animation:none!important}}
