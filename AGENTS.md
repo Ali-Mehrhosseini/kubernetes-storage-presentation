@@ -49,3 +49,6 @@ Use `slides/longhorn/read-operation.html` and `slides/longhorn/write-operation.h
 - Update a handover after each completed task with branch, exact implementation commit, changed files, approved decisions, actual QA evidence, unresolved issues and local preview. For concurrent work, use separate topic handovers and coordinate integration; do not make competing edits to shared state.
 - Current pinned Ceph draft uses custom scene navigation, stationary full-cluster views, persistent active routes, and no unsolicited playback buttons. Respect its existing behavior rather than imposing a new global animation framework. Use native Reveal.js features in other lessons only when appropriate to the installed version and topology.
 - Keep private lab evidence, credentials, personal information and full chat transcripts outside this public presentation repository. Source checks, browser QA, owner approval and publication are distinct milestones.
+
+## Three-agent coordination
+Read [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) and your own `handover/agent-N.md` before working. Follow the lane ownership, branch isolation, preview integration and recovery rules. Existing tasks retain their current branch until a safe migration is agreed. Do not edit another agent's handover.
