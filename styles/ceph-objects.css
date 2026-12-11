@@ -36,7 +36,7 @@
 .ceph-object-scene .obj-copy{--object-color:#16a34a;background:#16a34a;font-size:17px}
 .ceph-object-scene .obj-role{position:absolute;top:9px;right:9px;font-size:12px;font-weight:700;color:#15803d}
 .ceph-object-scene .obj-primary .obj-role{color:#2563eb}
-.ceph-object-scene [data-flow="running"] .obj-copy:not(.arrived),.ceph-object-scene [data-flow="running"] .obj-role:not([data-role="0"]):not(.arrived),.ceph-object-scene [data-flow="running"] .obj-result{visibility:hidden}
+.ceph-object-scene :is([data-flow="running"],[data-flow="preparing"]) .obj-copy:not(.arrived),.ceph-object-scene :is([data-flow="running"],[data-flow="preparing"]) .obj-role:not([data-role="0"]):not(.arrived),.ceph-object-scene :is([data-flow="running"],[data-flow="preparing"]) .obj-result{visibility:hidden}
 .ceph-object-scene .obj-osd-slot.arrived{animation:obj-arrival .45s ease-out}
 @keyframes obj-arrival{0%{box-shadow:0 0 0 5px #16a34a55}100%{box-shadow:none}}
 .ceph-object-scene .obj-result{position:absolute;left:280px;right:280px;top:394px;height:24px;display:grid;place-items:center;color:#15803d;font-size:14px;font-weight:700;background:#ecfdf5;border-radius:12px;z-index:6;white-space:nowrap}
