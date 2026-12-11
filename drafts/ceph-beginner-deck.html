@@ -490,13 +490,13 @@ function actIcon(x,y,col,kind){const paths={worker:"M12 2 22 8v8l-10 6-10-6V8zM1
 function route(id,d,travel,col,label,part="first",dur=4800){return '<g class="acting-live" data-route="'+id+'" data-on="false"><path class="acting-route" d="'+d+'" stroke="'+col+'" opacity=".65" marker-end="url(#acting-arrow-'+(col===blue?'b':'g')+')"/></g>'}
 function build(){
  let q='<defs><marker id="acting-arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="'+blue+'"/></marker><marker id="acting-arrow-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="'+green+'"/></marker></defs>';
- q+='<g id="acting-actingSetCard" data-visual="client">'+rect(35,12,660,116,"#fff","#bfdbfe",14)+actIcon(50,15,blue,"ceph")+txt(80,31,"Ceph client · RBD",18,"#0f172a",750,"start")+txt(679,31,"Object A · 4 MiB",17,blue,750,"end")+'<rect x="51" y="36" width="130" height="18" rx="5" class="acting-status-bg" data-acting-copy-bg/><text x="59" y="49" class="acting-status-text" data-acting-copies>Copies: 0 / 3</text><rect x="501" y="36" width="178" height="18" rx="5" class="acting-status-bg" data-acting-ack-bg/><text x="671" y="49" text-anchor="end" class="acting-status-text" data-acting-ack>Client ACK: Pending</text>';
+ q+='<g id="acting-actingSetCard" data-visual="client">'+rect(35,12,660,116,"#fff","#bfdbfe",14).replace("<rect ","<rect data-act-client ")+actIcon(50,15,blue,"ceph")+txt(80,31,"Ceph client · RBD",18,"#0f172a",750,"start")+txt(679,31,"Object A · 4 MiB",17,blue,750,"end")+'<rect x="51" y="36" width="130" height="18" rx="5" class="acting-status-bg" data-acting-copy-bg/><text x="59" y="49" class="acting-status-text" data-acting-copies>Copies: 0 / 3</text><rect x="501" y="36" width="178" height="18" rx="5" class="acting-status-bg" data-acting-ack-bg/><text x="671" y="49" text-anchor="end" class="acting-status-text" data-acting-ack>Client ACK: Pending</text>';
  osds.forEach((id,j)=>{const x=49+j*220,col=color(j);q+='<g class="acting-slot" data-slot="'+j+'" role="button" tabindex="0" aria-label="Highlight osd.'+id+' '+(j===0?'primary':'replica')+'">'+rect(x,60,192,55,j===0?"#eff6ff":"#f0fdf4",col,9,"slot-outline")+txt(x+96,83,"osd."+id,22,col,750)+txt(x+96,104,["1st · Primary","2nd · Replica","3rd · Replica"][j],14,col,650)+'</g>'});q+='</g>';
  osds.forEach((id,j)=>{const x=X(j),k=cx(j),col=color(j),role=j===0?"Primary":"Replica";
  q+='<g id="acting-worker'+(j+2)+'Card" data-visual="worker" data-worker="'+(j+2)+'" style="--role-color:'+col+'">'+rect(x,184,204,336,"#f8fafc","#cbd5e1",14,"worker-outline")+actIcon(x+12,190,blue,"worker")+txt(x+43,211,"Worker "+(j+2),17,"#0f172a",750,"start");
- q+=rect(x+12,235,180,61,j===0?"#eff6ff":"#f0fdf4",col,9)+actIcon(x+24,246,col,"osd")+txt(k+12,259,"osd."+id,22,col,750)+txt(k,280,role,14,col,700);
+ q+=rect(x+12,235,180,61,j===0?"#eff6ff":"#f0fdf4",col,9).replace("<rect ","<rect data-act-osd=\""+id+"\" ")+actIcon(x+24,246,col,"osd")+txt(k+12,259,"osd."+id,22,col,750)+txt(k,280,role,14,col,700);
  q+=line("M"+k+" 296V329",col,1.8)+'<path d="M'+(k-5)+' 323L'+k+' 329L'+(k+5)+' 323" fill="none" stroke="'+col+'" stroke-width="1.8"/>';
- q+=rect(x+12,332,180,174,"#fff",col,10)+actIcon(x+20,339,col,"disk")+txt(k+12,357,"Disk "+(id+1)+" · 1 TiB",15,"#0f172a",700);
+ q+=rect(x+12,332,180,174,"#fff",col,10).replace("<rect ","<rect data-act-disk=\""+id+"\" ")+actIcon(x+20,339,col,"disk")+txt(k+12,357,"Disk "+(id+1)+" · 1 TiB",15,"#0f172a",700);
  q+='<g class="stored-copy" data-copy="'+id+'" opacity="0">'+rect(x+20,375,164,113,j===0?"#eff6ff":"#f0fdf4",j===0?"#bfdbfe":"#bbf7d0",8)+txt(k,415,"Object A",21,col,750)+txt(k,445,j===0?"Primary · 4 MiB":"Copy "+(j+1)+" · 4 MiB",14,col,700)+'</g></g>';
  });
  q+='<g id="acting-live-layer"><g class="acting-live" data-route="ready" data-on="false">'+rect(43,56,644,63,"none",blue,12)+'</g>';
@@ -525,16 +525,28 @@ let actingFrames=new Set();
 function stop(){epoch++;cancelAnimationFrame(frame);frame=0;timers.forEach(clearTimeout);timers.clear();slide.dataset.running="false";world.querySelectorAll("[data-route]").forEach(g=>g.dataset.on="false");world.querySelectorAll("[data-act-packet]").forEach(e=>e.hidden=true)}
 function runRoute(name){const g=world.querySelector('[data-route="'+name+'"]');if(g)g.dataset.on="true"}
 function pixel(name,t,from,to,points){const el=world.querySelector('[data-act-packet="'+name+'"]');if(!el)return;if(t<from||t>=to||reduced.matches){el.hidden=true;return}const lengths=points.slice(1).map((p,i)=>Math.hypot(p[0]-points[i][0],p[1]-points[i][1]));let d=(t-from)/(to-from)*lengths.reduce((a,b)=>a+b,0),x=points[0][0],y=points[0][1];for(let i=0;i<lengths.length;i++){if(d<=lengths[i]||i===lengths.length-1){const u=lengths[i]?d/lengths[i]:0;x=points[i][0]+(points[i+1][0]-points[i][0])*u;y=points[i][1]+(points[i+1][1]-points[i][1])*u;break}d-=lengths[i]}el.style.transform="translate3d("+x+"px,"+y+"px,0) translate(-50%,-50%)";el.hidden=false}
+function actingPaths(){
+ const stage=world.getBoundingClientRect(),sx=stage.width/world.offsetWidth||1,sy=stage.height/world.offsetHeight||1;
+ const box=el=>{const b=el.getBoundingClientRect();return {x:(b.left-stage.left)/sx,y:(b.top-stage.top)/sy,w:b.width/sx,h:b.height/sy}};
+ const client=box(world.querySelector("[data-act-client]")),osd=osds.map(id=>box(world.querySelector('[data-act-osd="'+id+'"]'))),disk=osds.map(id=>box(world.querySelector('[data-act-disk="'+id+'"]')));
+ const x=i=>osd[i].x+osd[i].w-17,top=i=>osd[i].y,bottomClient=client.y+client.h,workerTop=box(world.querySelector(".worker-outline")).y;
+ const mid=(bottomClient+workerTop)/2,primaryX=x(0),ackX1=primaryX-24,ackX2=primaryX+12;
+ const down=i=>[[osd[i].x+osd[i].w/2,osd[i].y+osd[i].h],[disk[i].x+disk[i].w/2,disk[i].y]];
+ const routes={primary:[[primaryX,bottomClient],[primaryX,top(0)]],disk2:down(0),replica4:[[primaryX,top(0)],[primaryX,mid],[x(1),mid],[x(1),top(1)]],disk4:down(1),replica6:[[primaryX,top(0)],[primaryX,mid],[x(2),mid],[x(2),top(2)]],disk6:down(2),ack4:[[x(1),top(1)],[x(1),mid-9],[ackX1,mid-9],[ackX1,top(0)]],ack6:[[x(2),top(2)],[x(2),mid+10],[ackX2,mid+10],[ackX2,top(0)]],ackClient:[[ackX1,top(0)],[ackX1,bottomClient]]};
+ for(const [name,pts] of Object.entries(routes)){const p=world.querySelector('[data-route="'+name+'"] path');p?.setAttribute("d","M"+pts.map(v=>v.join(" ")).join("L"))}
+ const inset=pts=>{const out=pts.map(p=>p.slice());for(const [a,b] of [[0,1],[out.length-1,out.length-2]]){const dx=out[b][0]-out[a][0],dy=out[b][1]-out[a][1],len=Math.hypot(dx,dy),n=Math.min(10,len/3);if(len){out[a][0]+=dx*n/len;out[a][1]+=dy*n/len}}return out};
+ return Object.fromEntries(Object.entries(routes).map(([k,p])=>[k,inset(p)]));
+}
 function animateStep(step,immediate){
- const id=epoch,period=4800;let start=null;
+ const id=epoch,period=4800;let start=null,paths=null;
  const routes=step===1?["ready"]:step===2?["primary","disk2"]:step===3?["replica4","disk4"]:step===4?["replica6","disk6"]:["ack4","ack6","ackClient"];routes.forEach(runRoute);
  if(reduced.matches){settled(step);status(step===5);return}
- function tick(now){if(id!==epoch||!active||document.hidden||Reveal.getCurrentSlide()!==slide)return;if(start===null)start=now;const elapsed=now-start,t=elapsed%period;
+ function tick(now){if(id!==epoch||!active||document.hidden||Reveal.getCurrentSlide()!==slide)return;if(start===null){start=now;paths=actingPaths()}const elapsed=now-start,t=elapsed%period;
   world.querySelectorAll("[data-act-packet]").forEach(e=>e.hidden=true);
-  if(step===2){pixel("primary",t,0,2900,[[210,138],[210,225]]);pixel("disk2",t,2900,4800,[[137,307],[137,321]])}
-  if(step===3){pixel("replica4",t,0,2900,[[210,224],[210,162],[438,162],[438,224]]);pixel("disk4",t,2900,4800,[[365,307],[365,321]])}
-  if(step===4){pixel("replica6",t,0,2900,[[210,224],[210,162],[666,162],[666,224]]);pixel("disk6",t,2900,4800,[[593,307],[593,321]])}
-  if(step===5){pixel("ack4",t,0,2900,[[438,224],[438,154],[186,154],[186,224]]);pixel("ack6",t,0,2900,[[666,224],[666,176],[222,176],[222,224]]);pixel("ackClient",t,2900,4800,[[191,224],[191,138]])}
+  if(step===2){pixel("primary",t,0,2900,paths.primary);pixel("disk2",t,2900,4800,paths.disk2)}
+  if(step===3){pixel("replica4",t,0,2900,paths.replica4);pixel("disk4",t,2900,4800,paths.disk4)}
+  if(step===4){pixel("replica6",t,0,2900,paths.replica6);pixel("disk6",t,2900,4800,paths.disk6)}
+  if(step===5){pixel("ack4",t,0,2900,paths.ack4);pixel("ack6",t,0,2900,paths.ack6);pixel("ackClient",t,2900,4800,paths.ackClient)}
   if(elapsed>=period){if(step>=2&&step<=4)setCopy(osds[step-2],true);if(step===5)status(true)}
   frame=requestAnimationFrame(tick);
  }
