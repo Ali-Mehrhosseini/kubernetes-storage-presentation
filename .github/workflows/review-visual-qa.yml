@@ -1,0 +1,62 @@
+name: Review branch visual QA
+on:
+  push:
+    branches:
+      - review/automated-visual-qa
+      - review/longhorn-intro-18-slides
+      - 'agent/**'
+  pull_request:
+    branches:
+      - review/longhorn-intro-18-slides
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: review-visual-qa-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: connectors
+            reveal: '5.1.0'
+            command: node qa/connectors-unit.mjs
+          - suite: shared
+            reveal: '5.1.0'
+            command: node qa/visual.mjs
+          - suite: ceph
+            reveal: '5.2.1'
+            command: node qa/ceph-pixel-browser.mjs
+          - suite: longhorn
+            reveal: '5.2.1'
+            command: node qa/longhorn-step-rail-browser.mjs
+    name: QA / ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        if: matrix.suite != 'connectors'
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@${{ matrix.reveal }}
+          npx playwright install --with-deps chromium
+      - name: Check QA JavaScript syntax
+        run: |
+          for f in qa/*.mjs; do node --check "$f"; done
+      - name: Run existing and updated browser checks
+        run: ${{ matrix.command }}
+      - name: Upload screenshots even on failure
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: review-visual-qa-${{ matrix.suite }}
+          path: visual-qa/
+          if-no-files-found: warn
+          retention-days: 14

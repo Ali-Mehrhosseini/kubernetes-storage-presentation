@@ -15,14 +15,39 @@ await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const origin="http://127.0.0.1:"+server.address().port,base=origin+"/drafts/ceph-beginner-deck.html?view=scroll#/";
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const ctx=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:"no-preference"});
-const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(String(e)));
-async function open(hash){await page.goto(base+hash,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>window.CephDeckBoot?.state==="ready"&&window.Reveal?.isReady(),null,{timeout:15000});await page.evaluate(()=>document.fonts.ready)}
+const page=await ctx.newPage(),errors=[],regressions=[];page.on("pageerror",e=>errors.push(String(e)));page.on("console",m=>{if(m.type()==="error")console.error("Browser console:",m.text())});
+let visit=0;
+async function open(hash,recap=false){
+ // Unique query forces a fresh document for every deep-link test, rather than a hash-only navigation.
+ const u=new URL(base+hash);u.searchParams.set("qaVisit",String(++visit));if(recap)u.searchParams.set("recap","1");
+ await page.goto(u.toString(),{waitUntil:"domcontentloaded"});
+ await page.waitForFunction(()=>window.CephDeckBoot?.state==="ready"&&window.Reveal?.isReady(),null,{timeout:15000});
+ await page.evaluate(()=>document.fonts.ready);
+ const expected=hash.startsWith("ceph-client")?"slide-ceph-architecture":hash;
+ try{await page.waitForFunction(id=>Reveal.getCurrentSlide()?.id===id,expected,{timeout:5000})}
+ catch(error){
+  const actual=await page.evaluate(()=>Reveal.getCurrentSlide()?.id);
+  regressions.push("Deep link "+hash+": "+actual+" instead of "+expected);console.error(regressions.at(-1));
+  await page.screenshot({path:out+"/failure-deep-link-"+visit+".png"});
+  // Continue independently testing the requested scene; the recorded assertion still fails the job.
+  await page.evaluate(id=>{const el=document.getElementById(id);if(!el)throw Error("Missing slide "+id);const pos=Reveal.getIndices(el);Reveal.slide(pos.h,pos.v||0,-1)},expected);
+  await page.waitForFunction(id=>Reveal.getCurrentSlide()?.id===id,expected,{timeout:5000});
+ }
+}
 async function step(n){assert.equal(await page.evaluate(n=>window.setSlideStep(Reveal.getCurrentSlide(),n),n),true)}
-async function visiblePacket(){return page.evaluate(()=>[...Reveal.getCurrentSlide().querySelectorAll(".px-packet:not([hidden])")].filter(e=>e.getBoundingClientRect().width>0).map(e=>({label:e.textContent,transform:e.style.transform})))}
+async function visiblePacket(){return page.evaluate(()=>[...Reveal.getCurrentSlide().querySelectorAll(".px-packet:not([hidden]),[data-vr-packet]:not([hidden])")].filter(e=>e.getBoundingClientRect().width>0).map(e=>({label:e.textContent,transform:e.style.transform})))}
 try{
  await open("ceph-client-step-3");
  assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-ceph-architecture");
- assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"3");
+ // Preserve the deep-link assertion, but do not let one navigation defect prevent animation QA.
+ try{
+   await page.waitForFunction(()=>Reveal.getCurrentSlide().dataset.step==="3",null,{timeout:3000});
+   assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"3");
+ }catch(error){
+   regressions.push("Step 3 deep link: "+await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step)+" instead of 3");
+   console.error(regressions.at(-1));
+   await page.screenshot({path:out+"/failure-step-3-deep-link.png"});
+ }
  assert.equal(await page.locator("mpath,animateMotion,.fragment,[data-auto-animate]").count(),0);
  await step(3);
  await page.waitForFunction(()=>document.querySelectorAll('#ceph-client-step-3 .px-timeline-item[data-revealed="true"]').length===4);
@@ -39,23 +64,91 @@ try{
  assert.equal(await page.locator("[data-rbd-internal]").textContent(),"1.5 MiB");
  await page.screenshot({path:out+"/04-mapping-explorer.png"});
  await step(6);
- await page.waitForFunction(()=>document.querySelector("[data-px-cache-label]")?.textContent.includes("Cached in kernel"));
- assert.equal(await page.locator("[data-px-result]").textContent(),"Target: osd.0 ✓");
- assert.equal(await page.locator("[data-lookup-osd]").count(),4);
- assert.equal(await page.locator('[data-lookup-osd="0"]').getAttribute("data-on"),"true");
- assert.equal(await page.locator('[data-lookup-osd][data-dim="true"]').count(),3);
- assert.equal(await page.locator('[data-lookup-beat="3"]').getAttribute("data-active"),"true");
- assert.equal(await page.locator(".px-lookup-stage .px-card:not(:has(.px-icon))").count(),0);
+ const lookup=page.locator('[data-vr-scene="lookup"]');
+ await page.waitForFunction(()=>document.querySelector('[data-vr-scene="lookup"] [data-vr-result]')?.dataset.selected==="true");
+ assert.equal(await lookup.locator("[data-vr-result]").textContent(),"Selected primary: osd.0 ✓");
+ assert.equal(await lookup.locator("[data-vr-map] span").count(),6);
+ assert.equal(await lookup.locator('[data-vr-map] span[data-available="true"]').count(),6);
+ assert.equal(await lookup.locator('[data-vr-map] span[data-primary="true"]').textContent(),"osd.0");
+ assert.equal(await lookup.locator('.cc-osd[data-available="true"]').count(),6);
+ assert.equal(await lookup.locator('[data-cc-part="osd0"]').getAttribute("data-cc-active"),"true");
+ assert.equal(await lookup.locator('.cc-osd:not(:has(.cc-icon))').count(),0);
+ assert.match(await lookup.locator("[data-vr-map-status]").textContent(),/primary selected locally/);
  await page.screenshot({path:out+"/06-cached-map.png"});
  await step(7);
- await page.waitForFunction(()=>document.querySelector('#ceph-client-step-6 [data-px-stored]')?.dataset.on==="true");
- const p=await visiblePacket();assert.ok(p.every(e=>e.transform.includes("translate3d(")&&!e.transform.includes("translate3d(0px,0px")));
+ await page.waitForFunction(()=>{const p=document.querySelector('[data-vr-scene="write"] [data-vr-packet]');return p&&!p.hidden&&p.style.transform.includes("translate3d(")});
+ const first=await page.locator('[data-vr-scene="write"] [data-vr-packet]').evaluate(e=>e.style.transform);
+ await page.waitForFunction(first=>{const p=document.querySelector('[data-vr-scene="write"] [data-vr-packet]');return !p.hidden&&p.style.transform!==first},first);
+ await page.waitForFunction(()=>document.querySelector('[data-vr-scene="write"] [data-cc-stored]')?.dataset.ccStored==="true");
+ assert.match(await page.locator('[data-vr-scene="write"] [data-vr-result]').textContent(),/Primary local write complete/);
  await page.screenshot({path:out+"/07-direct-write.png"});
- for(const n of [1,2,3,5,6,7,8,9]){
+ await step(8);
+ const read=page.locator('[data-vr-scene="read"]');
+ await page.waitForFunction(()=>[...document.querySelectorAll('[data-vr-scene="read"] [data-vr-read-route]')].every(p=>p.getAttribute("d")));
+ async function auditRead(){
+   const report=await read.evaluate(root=>{
+     const routes=[...root.querySelectorAll("[data-vr-read-route]")];
+     return routes.map(p=>({id:p.dataset.vrReadRoute,length:p.getTotalLength(),opacity:Number(getComputedStyle(p).opacity),stroke:getComputedStyle(p).stroke}));
+   });
+   assert.equal(report.length,5);
+   for(const p of report){assert.ok(p.length>0&&p.opacity>=.7,"Invisible read route "+JSON.stringify(p));assert.equal(p.stroke,"rgb(124, 58, 237)")}
+   assert.equal(await read.locator("[data-cc-stored]").getAttribute("data-cc-stored"),"true");
+ }
+ await auditRead();
+ // Rendered text bounds, icon collisions and read path intersections in the active VR scene.
+ const geometry=await read.evaluate(root=>{
+   const issues=[],stage=root.querySelector(".cc-stage"),s=stage.getBoundingClientRect();
+   const visible=e=>{const b=e.getBoundingClientRect(),c=getComputedStyle(e);return b.width>0&&b.height>0&&c.visibility!=="hidden"&&c.display!=="none"};
+   const textRect=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+   const overlaps=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+   const outside=(a,b)=>a.left<b.left-1||a.top<b.top-1||a.right>b.right+1||a.bottom>b.bottom+1;
+   const labels=[];
+   for(const node of stage.querySelectorAll(".cc-node,.cc-worker-head")){
+     const b=node.getBoundingClientRect(),name=node.dataset.ccPart||node.textContent.trim();
+     const text=[...node.querySelectorAll("b,small,.cc-modified")].filter(visible).map(e=>({label:e.textContent.trim(),rect:textRect(e)}));
+     const icons=[...node.querySelectorAll(".cc-icon,.cc-drive,.cc-shop-art")].filter(visible).map(e=>e.getBoundingClientRect());
+     for(let i=0;i<text.length;i++){
+       const t=text[i];labels.push(t);
+       if(outside(t.rect,b)||outside(t.rect,s))issues.push("Label outside card/stage: "+name+" / "+t.label);
+       if(icons.some(icon=>overlaps(icon,t.rect)))issues.push("Icon collision: "+name+" / "+t.label);
+       for(const other of text.slice(i+1))if(overlaps(t.rect,other.rect))issues.push("Text overlap: "+t.label+" / "+other.label);
+     }
+   }
+   for(const p of root.querySelectorAll("[data-vr-read-route]")){
+     const matrix=p.getScreenCTM(),length=p.getTotalLength();if(!matrix)continue;
+     const hit=new Set();
+     for(let d=0;d<=length;d+=2){
+       const point=p.getPointAtLength(d).matrixTransform(matrix);
+       for(const t of labels)if(point.x>t.rect.left+1&&point.x<t.rect.right-1&&point.y>t.rect.top+1&&point.y<t.rect.bottom-1)hit.add(t.label);
+     }
+     for(const label of hit)issues.push("Read route "+p.dataset.vrReadRoute+" intersects "+label);
+   }
+   return issues;
+ });
+ if(geometry.length){regressions.push(...geometry);console.error("Rendered geometry:",geometry)}
+ await page.screenshot({path:out+"/08-read-path.png"});
+ await page.waitForTimeout(7200);
+ await auditRead();
+ await page.evaluate(()=>document.activeElement?.blur());
+ await page.keyboard.press("ArrowUp");
+ assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"7");
+ await page.keyboard.press("ArrowDown");
+ assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"8");
+ assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),9)),false,"Recap should be optional");
+ for(const n of [1,2,3,4,5,6,7,8]){
   await step(n);
   const clipped=await page.evaluate(()=>{const panel=window.cephActiveScene(),stage=panel.querySelector(".px-stage");if(!stage)return [];const b=stage.getBoundingClientRect();return [...stage.querySelectorAll(".px-card")].filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+2}).map(e=>e.textContent)});
   assert.deepEqual(clipped,[],"Clipped cards in client step "+n);
  }
+ await open("ceph-client-step-8",true);
+ try{
+   await page.waitForFunction(()=>Reveal.getCurrentSlide().dataset.step==="9",null,{timeout:3000});
+ }catch(error){
+   regressions.push("Optional recap deep link did not select step 9");console.error(regressions.at(-1));
+   await page.screenshot({path:out+"/failure-recap-deep-link.png"});
+ }
+ await step(9);
+ await page.screenshot({path:out+"/09-optional-recap.png"});
  await open("slide-acting-set-246");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-acting-set-246");
  for(let n=2;n<=5;n++){
   await step(n);
@@ -64,6 +157,17 @@ try{
   await page.screenshot({path:out+"/acting-step-"+n+".png"});
  }
  if(process.env.CEPH_LONG_TEST==="1"){await page.waitForTimeout(41000);assert.ok((await visiblePacket()).length,"Acting-set packets stopped after 40 seconds")}
+ // Check every top-level entry for a nonblank active scene at three viewports.
+ for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
+   await page.setViewportSize(viewport);
+   for(const id of ["ceph-overview-chapter","meet-ceph","ceph-osd","slide-ceph-architecture","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
+     await open(id);
+     const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
+     assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
+     await page.screenshot({path:out+"/"+viewport.width+"-"+id+".png"});
+   }
+ }
  assert.deepEqual(errors,[],"Browser errors");
+ assert.deepEqual(regressions,[],"Recorded navigation regressions");
  console.log("CEPH PIXEL BROWSER QA PASS",out);
-}finally{await browser.close();await new Promise(r=>server.close(r))}
+}catch(error){await page.screenshot({path:out+"/failure.png"}).catch(()=>{});throw error}finally{await browser.close();await new Promise(r=>server.close(r))}

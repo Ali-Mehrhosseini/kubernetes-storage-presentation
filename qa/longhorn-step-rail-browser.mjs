@@ -53,7 +53,18 @@ try{
       });
       if(geometry.stage!==undefined)assert.ok(geometry.stage<=geometry.rail+1,"step rail must not cover the slide canvas: "+JSON.stringify(geometry));
     };
-    const go=async h=>{await page.evaluate(h=>Reveal.slide(h,0,-1),h);await page.waitForFunction(h=>Reveal.getIndices().h===h,h)};
+    const go=async (h,target)=>{
+      // Authored leaves remain identifiable after Reveal flattens Scroll View.
+      assert.equal(await page.locator("#"+target).count(),1,"Missing authored slide "+target);
+      console.log("Longhorn navigation target",h,target);
+      await page.locator("#lh-page-select").selectOption(String(h));
+      try{await page.waitForFunction(({h,target})=>Reveal.getIndices().h===h&&Reveal.getCurrentSlide()?.id===target,{h,target})}
+      catch(error){
+        console.error("Navigation mismatch",JSON.stringify(await page.evaluate(()=>({indices:Reveal.getIndices(),active:Reveal.getCurrentSlide()?.id,hash:location.hash}))));
+        await page.screenshot({path:resolve(out,viewport.width+"-navigation-failure-"+h+".png")}).catch(()=>{});
+        throw error;
+      }
+    };
     assert.equal(await page.evaluate(()=>Reveal.getConfig().scrollProgress),false);
     assert.equal(await page.locator(".modern-scroll-pill,.reveal-scroll .scrollbar").count(),0);
     await check(0,0,5);
@@ -64,11 +75,11 @@ try{
     await page.mouse.move(5,5);
     await page.mouse.wheel(0,viewport.height);
     await check(0,1,5);
-    await go(8);await check(8,0,4);
+    await go(8,"lh-lesson-8-overview");await check(8,0,4);
     await pills.nth(3).click();await check(8,3,4);
     assert.equal(await page.evaluate(()=>Reveal.getIndices().v),3);
     await pills.nth(1).click();await check(8,1,4);
-    await go(9);await check(9,0,6);
+    await go(9,"lh-lesson-9-overview");await check(9,0,6);
     await pills.nth(5).click();await check(9,5,6);
     assert.equal(await page.evaluate(()=>Reveal.getIndices().v),5);
     await pills.nth(2).hover();
@@ -76,9 +87,9 @@ try{
     await page.mouse.move(5,5);
     assert.equal(await pills.nth(2).evaluate(e=>getComputedStyle(e,"::after").content),"none");
     await page.screenshot({path:resolve(out,viewport.width+"-vertical.png")});
-    await go(11);await check(11,0,4);
+    await go(11,"lh-lesson-10-overview");await check(11,0,4);
     await pills.nth(3).click();await check(11,3,4);
-    await go(7);await check(7,0,3);
+    await go(7,"lh-lesson-7");await check(7,0,3);
     await pills.nth(2).click();await check(7,2,3);
     await page.mouse.move(5,5);
     await page.screenshot({path:resolve(out,viewport.width+"-fragments.png")});
@@ -93,8 +104,8 @@ try{
   const page=await ctx.newPage();
   await page.goto(origin+draft+"?static-test");
   await page.waitForFunction(()=>window.Reveal?.isReady());
-  await page.evaluate(()=>Reveal.slide(19,0,-1));
-  await page.waitForFunction(()=>Reveal.getIndices().h===19&&document.querySelector(".slide-step-rail").inert);
+  await page.locator("#lh-page-select").selectOption("19");
+  await page.waitForFunction(()=>Reveal.getIndices().h===19&&Reveal.getCurrentSlide()?.id==="lh-lesson-18"&&document.querySelector(".slide-step-rail").inert);
   assert.equal(await page.locator(".step-pill").count(),0);
   assert.equal(await page.locator(".slide-step-rail").evaluate(e=>getComputedStyle(e).pointerEvents),"none");
   await ctx.close();
