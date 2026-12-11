@@ -10,6 +10,7 @@ function setOrder(s,o,db="Order"){
  if(shop)shop.textContent="Order #"+o.id+" · "+o.name;
  if(mysql)mysql.textContent=n===0?"Order #1042 · MySQL":db==="Returned ✓"?"Order #"+o.id+" Returned ✓":db==="Saved locally"?"Order #"+o.id+" · MySQL":db+" #"+o.id;
  s.dataset.orderCurrent=String(o.id);
+ const phase=q(s,"[data-order-phase]");if(phase){phase.dataset.complete=String(db==="Returned ✓"||db==="Saved locally");phase.textContent=db==="Returned ✓"?"Order returned ✓":db==="Saved locally"?"Saved on Disk 1 ✓":db==="Reading"?"Requesting order #1042":"Sending order #1042";}
 }
 function stored(s,i,flash=false){
  const e=q(s,'[data-order-disk="'+i+'"]');if(!e)return;
@@ -21,7 +22,7 @@ function stored(s,i,flash=false){
 }
 function activity(s,i,on,text=""){
  const e=q(s,'[data-order-osd="'+i+'"]');if(!e)return;
- e.classList.toggle("ord-active",on);const label=q(e,".ord-osd-state");if(label)label.textContent=text;
+ e.classList.toggle("ord-active",on);const label=q(e,".ord-osd-state");if(label)label.textContent=text;const phase=q(s,"[data-order-phase]");if(phase&&on){phase.dataset.complete="false";phase.textContent=text==="Writing"?"OSD received the write":text==="Reading"?"OSD reads Disk 1":text;}
 }
 function stopPacket(g){
  const packet=q(g,".ord-motion-packet");if(!packet)return;
@@ -56,7 +57,7 @@ function start(s,delay=780){
  }
  function read(done){
   clean(s,true);setOrder(s,orders[0],"Reading");
-  chain([["shop",800],["client",500],["request",1000,()=>activity(s,0,true,"Reading")],["readDown",650],["readUp",650],["response",1000],["dbReturn",500],["shopReturn",800,()=>{activity(s,0,false);setOrder(s,orders[0],"Returned ✓")}]],done)
+  chain([["shop",800],["client",500],["request",1000,()=>activity(s,0,true,"Reading")],["readDown",650,()=>{const p=q(s,"[data-order-phase]");if(p)p.textContent="Reading stored bytes";}],["readUp",650,()=>{const p=q(s,"[data-order-phase]");if(p)p.textContent="Returning a copy";}],["response",1000],["dbReturn",500],["shopReturn",800,()=>{activity(s,0,false);setOrder(s,orders[0],"Returned ✓")}]],done)
  }
  function overview(){write(orders[0],()=>cycle(overview,800))}
  function discover(){
