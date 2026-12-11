@@ -38,3 +38,7 @@ Keep temporary logs in topic-specific files if necessary; do not overwrite concu
 ## Current QA and integration status (2026-12-11)
 - See [handover/automated-visual-qa.md](handover/automated-visual-qa.md) for precise implementation history and test evidence. PR #30 was owner-approved and merged into preview at c5e5a1fb089c17308d8616ca711fdfeab9ef4cbf. Verified tree identical to b65b37d (4/4 push and PR suites passed). Main unchanged at eb662096d531b61780f83650c6b50c879b76e231.
 - New review visual QA workflow is now present on preview. Post-merge runs 48885625250 and 48885625192 started; check live results. Branch protection and new-chat continuity not configured/verified yet. GitHub connector cannot create rulesets. No main integration authorized.
+
+## Recovery entry point
+- [START_HERE.md](START_HERE.md) is the concise recovery index and fresh-chat acceptance test. One conversation can perform sequential development; historical overlapping agent lanes remain available but no exclusive assignment is assumed. The real fresh-chat test has not yet been performed.
+- Post-merge QA latest observation: QA / shared in_progress; QA / longhorn success; QA / ceph success; QA / connectors success. Existing Longhorn Step Rail QA passed. GitHub ruleset list remains empty; local post-merge revision/reload not directly verified. No changes to implementation or main in this setup step.
