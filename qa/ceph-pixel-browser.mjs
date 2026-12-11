@@ -23,7 +23,7 @@ async function open(hash,recap=false){
  await page.goto(u.toString(),{waitUntil:"domcontentloaded"});
  await page.waitForFunction(()=>window.CephDeckBoot?.state==="ready"&&window.Reveal?.isReady(),null,{timeout:15000});
  await page.evaluate(()=>document.fonts.ready);
- const expected=hash.startsWith("ceph-client")?"slide-ceph-architecture":hash;
+ const expected=hash.startsWith("ceph-client")?"slide-ceph-architecture":hash.startsWith("ceph-overview")?"slide-cluster-overview":hash;
  try{await page.waitForFunction(id=>Reveal.getCurrentSlide()?.id===id,expected,{timeout:5000})}
  catch(error){
   const actual=await page.evaluate(()=>Reveal.getCurrentSlide()?.id);
@@ -37,6 +37,30 @@ async function open(hash,recap=false){
 async function step(n){assert.equal(await page.evaluate(n=>window.setSlideStep(Reveal.getCurrentSlide(),n),n),true)}
 async function visiblePacket(){return page.evaluate(()=>[...Reveal.getCurrentSlide().querySelectorAll(".px-packet:not([hidden]),[data-vr-packet]:not([hidden])")].filter(e=>e.getBoundingClientRect().width>0).map(e=>({label:e.textContent,transform:e.style.transform})))}
 try{
+ await open("ceph-overview-chapter");
+ await step(6);
+ const phone=page.locator("[data-ph-stage]");
+ await page.waitForFunction(()=>document.querySelector('[data-ph-packet="order"]:not([hidden])')?.style.transform.includes("translate3d("));
+ assert.equal(await phone.locator("[data-ph-worker]").count(),3);
+ assert.equal(await phone.locator('[data-ph-node^="osd"]').count(),6);
+ assert.equal(await phone.locator('[data-ph-node^="disk"]').count(),6);
+ const stageSize=await phone.evaluate(e=>[e.offsetWidth,e.offsetHeight]);assert.deepEqual(stageSize,[1184,430]);
+ await page.waitForFunction(()=>document.querySelector("[data-ph-stage]").dataset.phAct==="3");
+ assert.match(await phone.locator("[data-ph-map]").textContent(),/osd.0/);
+ await page.waitForFunction(()=>document.querySelector("[data-ph-stage]").dataset.phCopies==="1");
+ assert.equal(await phone.locator('[data-saved="true"]').count(),1);
+ await page.waitForFunction(()=>["rep2","rep4"].every(id=>!document.querySelector('[data-ph-packet="'+id+'"]').hidden));
+ await page.waitForFunction(()=>document.querySelector("[data-ph-stage]").dataset.phCopies==="3");
+ assert.equal(await phone.locator('[data-saved="true"]').count(),3);
+ await page.waitForFunction(()=>document.querySelector("[data-ph-order]").textContent==="Order Saved ✓");
+ assert.deepEqual(await phone.locator('[data-saved="true"]').evaluateAll(es=>es.map(e=>e.dataset.phNode)),["disk0","disk2","disk4"]);
+ await page.screenshot({path:out+"/overview-phone-order-confirmed.png"});
+ await page.waitForFunction(()=>document.querySelector("[data-ph-stage]").dataset.phAct==="1");
+ assert.equal(await phone.locator('[data-saved="true"]').count(),0);
+ await step(7);
+ assert.equal(await phone.locator('[data-ph-packet]:not([hidden])').count(),0);
+ await step(6);
+ await page.waitForFunction(()=>document.querySelector('[data-ph-packet="order"]:not([hidden])')?.style.transform.includes("translate3d("));
  await open("ceph-client-step-3");
  assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-ceph-architecture");
  // Preserve the deep-link assertion, but do not let one navigation defect prevent animation QA.
@@ -291,7 +315,7 @@ try{
  // Check every top-level entry for a nonblank active scene at three viewports.
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
    await page.setViewportSize(viewport);
-   for(const id of ["ceph-overview-chapter","meet-ceph","ceph-osd","slide-ceph-architecture","slide-select-three-osds","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
+   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-select-three-osds","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
      await open(id);
      const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
      assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
