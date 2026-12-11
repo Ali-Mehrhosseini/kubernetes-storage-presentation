@@ -1,19 +1,33 @@
 /* Step-local animation, deterministic restart and no automatic step advance. */
 (()=>{
 "use strict";
-let active=null,epoch=0,timers=new Set(),lookupWheel=-Infinity,lookupWheelEvent=-Infinity,lookupDir=0;const offset=6;
+let active=null,epoch=0,timers=new Set(),lookupWheel=-Infinity,lookupWheelEvent=-Infinity,lookupDir=0,writeJump=null;const offset=6;
 const q=(s,x)=>s.querySelector(x),qa=(s,x)=>[...s.querySelectorAll(x)];
 const text=(s,sel,value)=>{const e=q(s,sel);if(e)e.textContent=value};
 const mapping=o=>({index:Math.floor(o/4),within:o%4,lengthKiB:4});
 function highlight(s,k,on=true,color="#2563eb"){const e=q(s,'[data-cc-part="'+k+'"]');if(e){e.dataset.ccActive=String(on);e.style.setProperty("--active",color)}}
 function clear(g){g.dataset.running="false";q(g,".cc-packet")?.setAttribute("visibility","hidden");try{q(g,"animateMotion")?.endElement()}catch{}}
-function stop(){epoch++;timers.forEach(clearTimeout);timers.clear();if(active){qa(active,".cc-route").forEach(clear);qa(active,"[data-cc-part]").forEach(e=>e.dataset.ccActive="false");active.dataset.insideFlow="false";active.dataset.translationFlow="false";active.dataset.live="false";active=null}}
+function stop(){writeJump=null;epoch++;timers.forEach(clearTimeout);timers.clear();if(active){qa(active,".cc-route").forEach(clear);qa(active,"[data-cc-part]").forEach(e=>e.dataset.ccActive="false");active.dataset.insideFlow="false";active.dataset.translationFlow="false";active.dataset.live="false";active=null}}
 function applyMapping(s,o){const m=mapping(o);text(s,"[data-cc-in]","Disk Offset: "+o+" MiB");text(s,"[data-cc-out]","Object "+m.index);text(s,"[data-cc-out-offset]","Object Offset: "+m.within+" MiB");s.dataset.mapped="true";}
 function operation(s,k,title,detail){const tile=q(s,"[data-cc-operation]");if(tile)tile.dataset.kind=k;text(s,"[data-cc-kind]",k);text(s,"[data-cc-op-title]",title);text(s,"[data-cc-op-detail]",detail)}
+const writePhases=[["APPLICATION SQL","Save Order #1042","SQL INSERT sent to MySQL Pod","The <strong>Online Shop</strong> sends an application request (<strong>Order #1042</strong>) to <strong>MySQL</strong> — it knows nothing about Ceph or disks.","#2563eb","shop","app"],["FILESYSTEM WRITE","Order #1042 (File Write)","Database updates InnoDB data files","<strong>MySQL</strong> writes database records as normal <strong>POSIX file updates</strong> to the <strong>ext4 filesystem</strong>.","#2563eb","app","fs"],["LINUX BLOCK I/O","Offset 6 MiB · 4 KiB","File offsets translated to device blocks","The <strong>ext4 filesystem</strong> translates file offsets into raw <strong>4 KiB block writes</strong> on <strong>/dev/rbd0</strong> in this example.","#4f46e5","fs","volume"],["CEPH RBD CLIENT","4 KiB Block Operation","Received by Ceph RBD kernel client","The <strong>Ceph RBD kernel client</strong> receives <strong>block operations rather than application files</strong> and prepares them for Ceph.","#dc2626","volume","rbd"]];
+function paintWritePhase(s,p,animate=true){
+ const [kind,title,detail,body,color,source,target]=writePhases[p-1],tile=q(s,"[data-cc-operation]"),takeaway=q(s,"[data-write-takeaway]");
+ s.dataset.writePhase=String(p);s.style.setProperty("--write-accent",color);
+ operation(s,p+" / 4 · "+kind,title,detail);
+ if(tile)tile.dataset.received=String(p===4);
+ if(takeaway)takeaway.innerHTML=body;
+ qa(s,"[data-write-select]").forEach(e=>{e.setAttribute("aria-pressed",String(Number(e.dataset.writeSelect)===p));highlight(s,e.dataset.ccPart,false)});
+ highlight(s,source,true,color);highlight(s,target,true,color);
+ qa(s,"[data-write-dot]").forEach(e=>e.dataset.active=String(Number(e.dataset.writeDot)===p));
+ q(s,".cc-write-progress")?.setAttribute("aria-label","Phase "+p+" of 4");
+ qa(s,".cc-write-route").forEach(g=>{const on=Number(g.dataset.lane)===p;g.dataset.phaseActive=String(on);q(g,".cc-packet")?.setAttribute("visibility",on&&g.dataset.running==="true"?"visible":"hidden")});
+ if(animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)for(const e of [tile,takeaway])e?.animate?.([{opacity:.55,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:350,easing:"ease",fill:"none"});
+}
 function finish(s,n){
  if(n===0){highlight(s,"volume");[0,2,4].forEach(i=>highlight(s,"disk"+i,true,"#94a3b8"))}
  if(n===1)highlight(s,"rbd",true,"#b91c1c");
- if(n===2){operation(s,"BLOCK WRITE","Offset 6 MiB","Length 4 KiB · received by RBD");const tile=q(s,"[data-cc-operation]");if(tile)tile.dataset.received="true";highlight(s,"rbd",true,"#b91c1c")}
+ if(n===2)paintWritePhase(s,4,false);
  if(n===3)applyMapping(s,offset);
  if(n===4){text(s,"[data-cc-map]","Primary: osd.0");text(s,"[data-cc-client-map]","Cluster map cached ✓");const e=q(s,"[data-cc-knowledge]");if(e)e.dataset.ready="true";highlight(s,"rbd",true,"#d97706")}
  if(n>=5){const e=q(s,"[data-cc-stored]");if(e)e.dataset.ccStored="true"}
@@ -41,8 +55,8 @@ function start(slide,delay=800,lookupState){
  if(n===3){applyMapping(s,offset);s.dataset.mapped="false"}
  if(n===4)paintLookup(slide,s,state);
  if(n===5){const e=q(s,"[data-cc-stored]");if(e)e.dataset.ccStored="false"}
- if(n===2){operation(s,"SQL REQUEST","Order #1042","Online Shop → MySQL Pod");const tile=q(s,"[data-cc-operation]");if(tile)tile.dataset.received="false"}
- if(matchMedia("(prefers-reduced-motion: reduce)").matches){qa(s,"[data-cc-part]").forEach(e=>e.style.opacity="");if(n!==4)finish(s,n);return}
+ if(n===2)paintWritePhase(s,1,false);
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){qa(s,"[data-cc-part]").forEach(e=>e.style.opacity="");if(n===2){writeJump=p=>paintWritePhase(s,p,false)}else if(n!==4)finish(s,n);return}
  function flow(k,done){
   const g=q(s,'[data-cc-route="'+k+'"]');if(!g){done();return}
   const ms=Math.max(850,Number(g.dataset.ms)||2800);if(g.dataset.running==="true"){later(done,ms);return}clear(g);g.style.setProperty("--duration",ms+"ms");void g.getBoundingClientRect();g.dataset.running="true";
@@ -54,32 +68,23 @@ function start(slide,delay=800,lookupState){
  ()=>chain([["order",()=>highlight(s,"app")],["write",()=>{highlight(s,"app",false);highlight(s,"volume")}]],()=>finish(s,n)),
  ()=>{["file","block","kernel"].forEach(k=>flow(k,()=>{}));s.dataset.insideFlow="true";},
  ()=>{
-  const keys=["order","file","block","kernel"],tile=q(s,"[data-cc-operation]");
+  const keys=["order","file","block","kernel"],svg=q(s,".cc-write-wires");
+  // One SMIL clock for all routes; the panel samples that same clock.
+  try{svg?.setCurrentTime(0)}catch{}
   keys.forEach(k=>flow(k,()=>{}));
   const motion=q(s,'[data-cc-route="order"]')?.querySelector("animateMotion");
-  const svg=motion?.ownerSVGElement;
   let startTime;try{startTime=motion?.getStartTime()}catch{}
-  const initial=Number.isFinite(startTime)?startTime:svg?.getCurrentTime?.();
-  let phase=-1;
-  function update(p){
-   if(p===phase)return;phase=p;
-   ["shop","app","fs","volume","rbd"].forEach(k=>highlight(s,k,false));
-   if(tile)tile.dataset.received="false";
-   if(p===0){highlight(s,"shop");highlight(s,"app");operation(s,"SQL REQUEST","Order #1042","Online Shop → MySQL Pod")}
-   if(p===1){highlight(s,"app");highlight(s,"fs");operation(s,"FILESYSTEM WRITE","Order #1042","Database file update")}
-   if(p===2){highlight(s,"fs");highlight(s,"volume");operation(s,"BLOCK WRITE","4 KiB","Filesystem → /dev/rbd0")}
-   if(p===3){highlight(s,"volume");operation(s,"BLOCK WRITE","Offset 6 MiB","Length 4 KiB · to RBD")}
-   if(p===4){highlight(s,"volume",false);finish(s,n)}
-  }
-  const clock=performance.now();
+  const initial=Number.isFinite(startTime)?startTime:(svg?.getCurrentTime?.()||0);
+  let clock=performance.now(),phase=0;
+  function update(p,force=false){if(p===phase&&!force)return;phase=p;paintWritePhase(s,p,true)}
   function tick(){
    if(!valid())return;
-   const now=svg?.getCurrentTime?.();
-   const elapsed=Number.isFinite(initial)&&Number.isFinite(now)?(now-initial)*1000:performance.now()-clock;
-   const t=((elapsed%6400)+6400)%6400;
-   update(t>=6080?4:Math.min(3,Math.floor(t/1600)));
-   later(tick,40);
+   const now=svg?.getCurrentTime?.(),elapsed=Number.isFinite(now)?(now-initial)*1000:performance.now()-clock;
+   const t=((elapsed%8000)+8000)%8000;
+   update(1+Math.min(3,Math.floor(t/2000)));
+   later(tick,25);
   }
+  writeJump=p=>{if(!valid())return;const target=(p-1)*2;try{svg?.setCurrentTime(initial+target+.001)}catch{}clock=performance.now()-target*1000;update(p,true)};
   tick();
  },
  ()=>{flow("seek",()=>{});flow("inner",()=>finish(s,n));s.dataset.translationFlow="true";later(()=>applyMapping(s,offset),1400)},
@@ -90,6 +95,16 @@ function start(slide,delay=800,lookupState){
  ];
  later(run[n],delay);
 }
+function selectWritePhase(e){
+ const target=e.target?.closest?.("[data-write-select]"),slide=Reveal.getCurrentSlide();
+ if(!target||slide?.id!=="ceph-client-step-3"||!slide.contains(target))return;
+ if(e.type==="keydown"&&!["Enter"," "].includes(e.key))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const p=Number(target.dataset.writeSelect);if(p<1||p>4)return;
+ if(writeJump)writeJump(p);else{start(slide,0);setTimeout(()=>{if(Reveal.getCurrentSlide()===slide)writeJump?.(p)},30)}
+}
+window.addEventListener("click",selectWritePhase,true);
+window.addEventListener("keydown",selectWritePhase,true);
 const isLookup=slide=>slide?.id==="ceph-client-step-5";
 function enter(e){
  const slide=e.currentSlide||Reveal.getCurrentSlide();
