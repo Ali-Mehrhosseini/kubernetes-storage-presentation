@@ -19,7 +19,7 @@ The owner may use a single conversation for sequential tasks. Separate lanes are
 
 - Preview: review/longhorn-intro-18-slides, last verified merge commit c5e5a1fb089c17308d8616ca711fdfeab9ef4cbf (PR #30, explicitly approved for preview only).
 - Published main: last verified eb662096d531b61780f83650c6b50c879b76e231. No new main merge authorized.
-- QA implementation b65b37d3896066beeb6e8910f31e56de355f21c5: all four suites passed both push run 48884936894 and PR run 48884945436. Preview merge tree is identical. Post-merge runs 48885625250 and 48885625192; inspect live results.
+- QA implementation b65b37d3896066beeb6e8910f31e56de355f21c5: all four suites passed both push run 48884936894 and PR run 48884945436. Preview merge tree is identical. Post-merge runs 48885625250 (4/4 suites) and 48885625192 (existing Longhorn test) both passed; inspect live results for newer commits.
 - New QA workflow: .github/workflows/review-visual-qa.yml. Push triggers on the preview, QA review and agent/** branches containing its definition. PR triggers target preview/main. A branch without the workflow definition does not automatically gain it; other review branches should use a scoped PR or equivalent verified QA path.
 - Local preview: ~/longhorn-preview, http://localhost:8082/. Owner previously verified the launchd server, 5-second clean/detached fast-forward sync, and injected browser reload script polling revision once per second. Verify http://localhost:8082/__preview_revision__ against current preview SHA; do not claim an actual reload without evidence. The preview is not a publication mechanism.
 
@@ -36,3 +36,7 @@ In a fresh conversation inside the same project, give only this instruction:
 > Resume my Kubernetes Storage Presentation project from GitHub. Read START_HERE.md on review/project-knowledge-system, follow its linked knowledge and handovers, verify the current preview and main branch heads and latest QA, and report the next safe task. Do not edit or merge anything during recovery.
 
 A passing recovery identifies the correct current branch and commit, PR #30 integration status, actual QA results, local preview URL and verification limits, outstanding ruleset/ownership issues, and the no-main-merge rule. It must not ask the owner to repeat the previous slide designs or commands. Once recovered, the owner can request the next specific development task.
+
+## Recovery acceptance result
+
+PASS — 2026-12-11, owner-reported from a fresh project conversation. The repository restored instructions, teaching decisions, implementation state, integration history and latest QA without requiring the owner to explain the project again. Repeat this test when recovery rules change materially. This is a reported acceptance result, not a claim that the current chat independently executed another conversation.
