@@ -1,0 +1,36 @@
+name: Longhorn Step Rail QA
+on:
+  push:
+    branches: [main, review/longhorn-intro-18-slides, release/longhorn-final-presentation]
+    paths:
+      - drafts/longhorn-architecture-intro.html
+      - qa/longhorn-step-rail-browser.mjs
+      - .github/workflows/longhorn-step-rail-qa.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: longhorn-step-rail-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install pinned Reveal.js and Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@5.2.1
+          npx playwright install --with-deps chromium
+      - name: Test active-slide step navigation
+        run: node qa/longhorn-step-rail-browser.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: longhorn-step-rail-screenshots
+          path: visual-qa/longhorn-step-rail/
