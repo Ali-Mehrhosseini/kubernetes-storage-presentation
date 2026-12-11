@@ -49,3 +49,28 @@
 .control-dock .ord-picker{position:relative;display:flex;align-items:center;gap:6px;height:30px;padding:0 8px;border-radius:7px;white-space:nowrap;font:650 12px system-ui;color:#475569}
 .control-dock .ord-picker select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;color:#0f172a}
 .control-dock .ord-picker:focus-within{outline:2px solid #2563eb;outline-offset:2px}
+
+/* Revision: compact idle hardware, generous heading clearance, repeating streams. */
+.ceph-order-scene .ord-worker{padding:10px 16px;gap:12px}
+.ceph-order-scene .ord-mysql,.ceph-order-scene .ord-client{padding:5px 12px;gap:12px}
+.ceph-order-scene .ord-mysql .ord-icon,.ceph-order-scene .ord-client .ord-icon{width:26px;height:26px}
+.ceph-order-scene .ord-item small{font-weight:550}
+.ceph-order-scene .ord-disk{padding:4px 8px;gap:3px}
+.ceph-order-scene .ord-disk-data:not([data-saved=true]){display:none}
+.ceph-order-scene .ord-disk-data[data-saved=true]{min-height:17px;font-size:11px;line-height:1.15;white-space:nowrap;box-sizing:border-box}
+.ceph-order-scene .ord-disk-data .ord-saved{max-width:100%;text-align:center}
+.ceph-order-scene .ord-large.ord-disk{padding:12px 18px;gap:8px}
+.ceph-order-scene .ord-large .ord-disk-data[data-saved=true]{min-height:28px;font-size:16px}
+.ceph-order-scene .ord-large.ord-osd{padding:8px 12px;gap:10px}
+.ceph-order-scene .ord-large.ord-osd b{font-size:23px}
+.ceph-order-scene .ord-large.ord-osd small{font-size:13px}
+.ceph-order-scene .ord-large.ord-osd .ord-icon{width:32px;height:32px}
+.ceph-order-scene .ord-large .ord-osd-state{font-size:12px;max-width:72px;white-space:normal}
+.ceph-order-scene .ord-osd.ord-active{opacity:1;border-color:#60a5fa;box-shadow:0 0 0 2px #2563eb20}
+.ceph-order-scene .ord-base-pipe{fill:none;stroke:#94a3b8;stroke-width:1.5;stroke-opacity:.55;stroke-linecap:round}
+.ceph-order-scene .ord-stream-trail,.ceph-order-scene .ord-stream-core{stroke-dasharray:1.6 2 1.6 2 1.6 91.2}
+.ceph-order-scene:not([data-order-live=true]) .ord-stream-trail,.ceph-order-scene:not([data-order-live=true]) .ord-stream-core{animation:none!important;opacity:0!important}
+.ceph-order-scene .ord-arrival{animation:ord-save-arrival .55s ease-out}
+@keyframes ord-save-arrival{0%{box-shadow:0 0 0 3px #10b98155}100%{box-shadow:none}}
+.ceph-order-scene .ord-caption{font-size:28px;line-height:1.18}
+@media(prefers-reduced-motion:reduce){.ceph-order-scene .ord-arrival{animation:none!important}}
