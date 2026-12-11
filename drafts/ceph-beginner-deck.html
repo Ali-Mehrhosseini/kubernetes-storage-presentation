@@ -26,7 +26,7 @@
 .ceph-meet-scene .caption{font-size:25px;text-wrap:balance}
 </style><link rel="stylesheet" href="../styles/ceph-client.css?v=4-continuous"><link rel="stylesheet" href="../styles/ceph-overview.css?v=2"><style>
 .object-camera-page.page{padding:30px 36px 0;grid-template-rows:24px 70px 540px;gap:12px;width:1280px;height:720px}
-.object-camera-page h2{font-size:37px;line-height:1.13;align-self:center;letter-spacing:-.035em}
+.object-camera-page h2{font-size:35px;line-height:1.13;align-self:center;letter-spacing:-.035em}
 .object-camera-split{display:grid;grid-template-columns:730px 454px;gap:24px;height:540px}
 .object-camera-viewport{width:730px;height:540px;border-radius:24px;border:1.5px solid #e2e8f0;background:#fafbfd;overflow:hidden;position:relative;isolation:isolate}
 .object-camera-world{width:1060px;height:540px;position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .75s cubic-bezier(.22,1,.36,1);will-change:transform;pointer-events:none}
@@ -145,9 +145,9 @@ function route(id,d,color,label,dur=2800){
 function build(){
  let q='<defs><marker id="a246-arrow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="'+blue+'"/></marker><marker id="a246-arrow-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="'+green+'"/></marker></defs>';
  q+='<g id="a246-clusterBox" data-visual="boundary">'+rect(5,5,1050,530,"#fff","#cbd5e1",20)+text(24,28,"KUBERNETES + CEPH CLUSTER",14,muted,750,"start")+'</g>';
- q+='<g id="a246-actingSetCard" data-visual="client">'+rect(256,40,548,112,"#fff","#bfdbfe",14)+text(276,65,"Ceph client · RBD",19,"#0f172a",750,"start")+text(784,65,"Object A · 4 MiB",17,blue,750,"end");
+ q+='<g id="a246-actingSetCard" data-visual="client">'+rect(256,40,548,112,"#fff","#bfdbfe",14)+text(276,65,"Ceph client · RBD",19,"#0f172a",750,"start")+text(784,65,"Object A · 4 MiB",17,blue,750,"end")+text(531,65,"[2, 4, 6]",15,blue,750);
  [2,4,6].forEach((i,j)=>{const x=272+j*174,col=nodeColor(i);q+=rect(x,82,160,52,j===0?"#eff6ff":"#f0fdf4",j===0?"#bfdbfe":"#bbf7d0",9)+text(x+80,103,"osd."+i,20,col,750)+text(x+80,122,j===0?"1st · Primary":(j+1)+(j===1?"nd":"rd")+" · Replica",12,col,700)});
- q+='</g>';
+ q+='</g><g id="a246-selectionTarget" data-visual="selection" class="camera-hidden">'+rect(282,176,116,32,"#eff6ff","#bfdbfe",8)+text(340,197,"Worker 2",13,blue,750)+'</g>';
  for(let w=0;w<4;w++){const x=X(w);q+='<g id="a246-worker'+(w+1)+'Card" data-visual="worker" data-worker="'+(w+1)+'">'+rect(x,186,236,328,"#f8fafc","#cbd5e1",15)+text(x+118,211,"Worker "+(w+1),22,"#0f172a",750);
  for(let j=0;j<2;j++){const i=w*2+j,k=cx(i),col=nodeColor(i),selected=[2,4,6].includes(i);
  q+=rect(k-51,260,102,55,selected?(i===2?"#eff6ff":"#f0fdf4"):"#fff",selected?col:"#cbd5e1",9)+text(k,282,"osd."+i,20,col,750)+text(k,302,selected?(i===2?"Primary":"Replica"):"Idle",11,col,650);
@@ -156,7 +156,7 @@ function build(){
  if(selected){q+='<g class="stored-copy" data-copy="'+i+'" opacity="0">'+rect(k-46,421,92,57,i===2?"#eff6ff":"#f0fdf4",col,7)+text(k,441,"Object A",13,col,750)+text(k,457,i===2?"Primary":i===4?"Copy 2":"Copy 3",12,col,700)+text(k,471,"4 MiB",10,col,650)+'</g>'}
  }q+='</g>'}
  const a=cx(2),b=cx(4),d=cx(6);
- q+='<g id="a246-live-layer">'+route("select","M352 134V160H"+a+"V180",blue,"Primary",2400)+route("primary","M352 152V171H"+a+"V260",blue,"Object A · 4 MiB",2800)+route("primaryDisk","M"+a+" 315V367",blue,"A",1200)+route("replica4","M"+a+" 260V237H"+b+"V260",green,"Object A · copy",2800)+route("disk4","M"+b+" 315V367",green,"A",1200)+route("replica6","M"+a+" 260V226H"+d+"V260",green,"Object A · copy",2800)+route("disk6","M"+d+" 315V367",green,"A",1200)+route("ack4","M"+b+" 260V248H"+a+"V260",green,"✓",2200)+route("ack6","M"+d+" 260V226H"+a+"V260",green,"✓",2800)+route("ackClient","M"+a+" 260V169H352V152",green,"ACK",2200)+'</g>';
+ q+='<g id="a246-live-layer"><g class="acting-live" data-route="readyPulse" data-on="false"><rect x="666" y="46" width="124" height="25" rx="7" fill="none" stroke="#2563eb" stroke-width="2" opacity=".8"><animate attributeName="opacity" values=".25;1;.25" dur="2.8s" repeatCount="indefinite" begin="indefinite"/></rect></g>'+route("select","M352 134V160H"+a+"V180",blue,"Primary",2400)+route("primary","M352 152V171H"+a+"V260",blue,"Object A · 4 MiB",2800)+route("primaryDisk","M"+a+" 315V367",blue,"A",1200)+route("replica4","M"+a+" 260V237H"+b+"V260",green,"Object A · copy",2800)+route("disk4","M"+b+" 315V367",green,"A",1200)+route("replica6","M"+a+" 260V226H"+d+"V260",green,"Object A · copy",2800)+route("disk6","M"+d+" 315V367",green,"A",1200)+route("ack4","M"+b+" 260V248H"+a+"V260",green,"✓",2200)+route("ack6","M"+d+" 260V226H"+a+"V260",green,"✓",2800)+route("ackClient","M"+a+" 260V169H352V152",green,"ACK",2200)+'</g>';
  return '<svg viewBox="0 0 1060 540" role="img" aria-label="Four workers with two OSD disks each; Object A acting set is 2, 4, 6.">'+q+'</svg>';
 }
 world.innerHTML=build();
@@ -164,7 +164,7 @@ const el=id=>world.querySelector("#a246-"+id), worker=n=>el("worker"+n+"Card"),c
 const svg=world.querySelector("svg");
 const boxes=(targets)=>{const list=(Array.isArray(targets)?targets:[targets]).map(e=>e.getBBox());const x=Math.min(...list.map(b=>b.x)),y=Math.min(...list.map(b=>b.y));return {x,y,width:Math.max(...list.map(b=>b.x+b.width))-x,height:Math.max(...list.map(b=>b.y+b.height))-y}};
 function focusCameraOn(targetEl,pad=20){
- const b=boxes(targetEl),vw=728,vh=538,scale=Math.min(1.7,(vw-2*pad)/b.width,(vh-2*pad)/b.height);
+ const b=boxes(targetEl),vw=728,vh=538;if(b.width<=0||b.height<=0)return null;const scale=Math.min(1.7,(vw-2*pad)/b.width,(vh-2*pad)/b.height);
  const tx=(vw-scale*b.width)/2-scale*b.x,ty=(vh-scale*b.height)/2-scale*b.y;
  world.style.transform="translate("+tx+"px,"+ty+"px) scale("+scale+")";
  world.dataset.cameraBounds=JSON.stringify({x:b.x*scale+tx,y:b.y*scale+ty,width:b.width*scale,height:b.height*scale,scale});return {tx,ty,scale};
@@ -174,17 +174,17 @@ function configure(seq){sequence=seq.slice();currentStep=sequence[0]+1;}
 function visible(){return currentStep-1}
 function setCopy(i,on){world.querySelector('[data-copy="'+i+'"]')?.setAttribute("opacity",on?"1":"0")}
 function settled(n){[2,4,6].forEach((i,j)=>setCopy(i,n>=3+j))}
-function stop(){epoch++;timers.forEach(clearTimeout);timers.clear();slide.dataset.running="false";world.querySelectorAll("[data-route]").forEach(g=>{g.dataset.on="false";try{g.querySelector("animateMotion").endElement()}catch{}})}
-function runRoute(name){const g=world.querySelector('[data-route="'+name+'"]');if(!g)return;g.dataset.on="true";if(!reduced.matches){try{g.querySelector("animateMotion").beginElement()}catch{}}}
+function stop(){epoch++;timers.forEach(clearTimeout);timers.clear();slide.dataset.running="false";world.querySelectorAll("[data-route]").forEach(g=>{g.dataset.on="false";try{g.querySelector("animateMotion, animate")?.endElement()}catch{}})}
+function runRoute(name){const g=world.querySelector('[data-route="'+name+'"]');if(!g)return;g.dataset.on="true";if(!reduced.matches){try{g.querySelector("animateMotion, animate")?.beginElement()}catch{}}}
 function later(fn,ms,id){const t=setTimeout(()=>{timers.delete(t);if(id===epoch&&active&&!document.hidden)fn()},ms);timers.add(t)}
 function scene(n){
  const focusWorkers=n===3?[2]:n===4?[2,3]:n===5?[2,3,4]:n===2?[]:[1,2,3,4];
  const showClient=n===1||n===2||n===3||n===6;
  const wide=n===1||n===6;
- world.querySelectorAll("[data-visual]").forEach(g=>{g.classList.toggle("camera-hidden",g.dataset.visual==="worker"?!focusWorkers.includes(Number(g.dataset.worker)):g.dataset.visual==="client"?!showClient:!wide);g.classList.toggle("camera-muted",g.dataset.worker==="1")});
+ world.querySelectorAll("[data-visual]").forEach(g=>{g.classList.toggle("camera-hidden",g.dataset.visual==="worker"?!focusWorkers.includes(Number(g.dataset.worker)):g.dataset.visual==="client"?!showClient:g.dataset.visual==="selection"?n!==2:!wide);g.classList.toggle("camera-muted",g.dataset.worker==="1")});
  // Include complete endpoints in every close-up; never crop the source of a packet.
  if(wide)focusCameraOn(cluster,20);
- else if(n===2)focusCameraOn([client,world.querySelector("#a246-select")],36);
+ else if(n===2)focusCameraOn([client,el("selectionTarget")],36);
  else if(n===3)focusCameraOn([client,worker(2)],32);
  else if(n===4)focusCameraOn([worker(2),worker(3)],32);
  else focusCameraOn([worker(2),worker(3),worker(4)],32);
@@ -201,6 +201,7 @@ function setStep(step,animate=true){
  const backwards=old>step,immediate=!animate||reduced.matches||backwards;settled(immediate?step:step-1);
  if(active&&!document.hidden){
   slide.dataset.running="true";const id=epoch,begin=()=>{
+   if(step===1)runRoute("readyPulse");
    if(step===2)runRoute("select");
    if(step===3){runRoute("primary");later(()=>{runRoute("primaryDisk");if(!immediate)later(()=>setCopy(2,true),1200,id)},2800,id)}
    if(step===4){runRoute("replica4");later(()=>{runRoute("disk4");if(!immediate)later(()=>setCopy(4,true),1200,id)},2800,id)}
