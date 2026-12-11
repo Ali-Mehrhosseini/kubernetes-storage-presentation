@@ -160,10 +160,13 @@ try{
   const state=await page.evaluate(()=>{
    const root=Reveal.getCurrentSlide(),p=window.cephActiveScene(),stage=p.querySelector(".object-camera-viewport"),panel=p.querySelector(".object-camera-narrative"),canvas=p.querySelector("main"),a=stage.getBoundingClientRect(),b=panel.getBoundingClientRect(),c=canvas.getBoundingClientRect();
    const slots=[...stage.querySelectorAll("[data-bridge-slot]")].map(e=>[...e.querySelectorAll("text")].map(t=>t.textContent));
-   return {id:p.id,step:root.dataset.step,slots,workers:stage.querySelectorAll("[data-worker]").length,copies:stage.querySelectorAll('[data-bridge-copy][opacity="1"]').length,fit:a.right<=b.left+1&&a.bottom<=c.bottom+1&&b.bottom<=c.bottom+1,visible:!p.hidden,width:stage.offsetWidth,height:stage.offsetHeight,caption:p.querySelector(".object-camera-phase")?.textContent};
+   return {id:p.id,step:root.dataset.step,slots,workers:stage.querySelectorAll("[data-worker]").length,copies:stage.querySelectorAll('[data-bridge-copy][opacity="1"]').length,fit:a.right<=b.left+1&&a.bottom<=c.bottom+1&&b.bottom<=c.bottom+1,visible:!p.hidden,width:stage.offsetWidth,height:stage.offsetHeight,caption:p.querySelector(".object-camera-phase")?.textContent,visual:stage.textContent};
   });
-  assert.equal(state.id,"ceph-placement-bridge-step-"+n);assert.equal(state.step,String(n));assert.equal(state.workers,3);assert.equal(state.copies,0);assert.ok(state.visible&&state.fit&&state.width===690&&state.height===540&&state.caption);
-  assert.deepEqual(state.slots.map(x=>x[0]),n<=2?["?","?","?"]:["osd.2","osd.4","osd.6"]);
+  assert.equal(state.id,"ceph-placement-bridge-step-"+n);assert.equal(state.step,String(n));assert.equal(state.workers,n===2?0:3);assert.equal(state.copies,0);assert.ok(state.visible&&state.fit&&state.width===690&&state.height===540&&state.caption);
+  assert.deepEqual(state.slots.map(x=>x[0]),n<=2?[]:["osd.2","osd.4","osd.6"]);
+  if(n===1){assert.match(state.visual,/Target layout — no data written yet/);assert.match(state.visual,/Planned copy 3/)}
+  if(n===2){assert.match(state.visual,/PG 7/);assert.match(state.visual,/PG 8/)}
+  if(n===3){assert.deepEqual(state.slots.map(x=>x[1]),["Selected ✓","Selected ✓","Selected ✓"]);assert.match(state.visual,/osd\.7/)}
   if(n===4)assert.deepEqual(state.slots.map(x=>x[1]),["1st · Primary","2nd · Replica","3rd · Replica"]);
   await page.screenshot({path:out+"/placement-bridge-"+n+".png"});
  }
