@@ -36,24 +36,24 @@ function finish(s,n){
 }
 function paintLookup(slide,s,state){
  const on=state==="B";slide.dataset.lookupStep=on?"B":"A";s.dataset.lookupState=on?"on":"off";
- text(s,"[data-cc-client-map]",on?"Cluster map cached ✓":"No cluster map · Cache empty");
+ text(s,"[data-cc-client-map]",on?"Cluster map cached ✓":"Cache empty · Fetching map…");
  text(s,"[data-cc-map]",on?"Primary: osd.0 ✓":"Primary: waiting for map…");
  text(s,"[data-lookup-status]",on?"ACTIVE · EPOCH 42":"OFF · STANDBY");
- text(s,"[data-lookup-eyebrow]",on?"5B · CLIENT-SIDE PLACEMENT":"5A · CLUSTER MAP LOOKUP");
+ text(s,"[data-lookup-eyebrow]",on?"CLIENT-SIDE PLACEMENT":"CLUSTER MAP LOOKUP");
  text(s,"[data-lookup-headline]",on?"The client calculates placement locally.":"The client fetches the Cluster Map from a Monitor.");
  const knowledge=q(s,"[data-cc-knowledge]");if(knowledge)knowledge.dataset.ready=String(on);
  const takeaway=q(s,"[data-lookup-takeaway]");if(takeaway)takeaway.innerHTML=on?"Once the <strong>Cluster Map</strong> turns <strong>ON</strong> in the client's cache, the client uses CRUSH and the current map to calculate that <strong>Object 1</strong> belongs on <strong>osd.0</strong> — with no per-object lookup queries to the Monitor.":"The client requests cluster information first. Placement waits until the cluster map is available.";
- if(typeof window.syncCephRail==="function"&&Reveal.getCurrentSlide()===slide)window.syncCephRail();
+ 
 }
 function start(slide,delay=800,lookupState){
  const state=lookupState||slide?.dataset?.lookupStep||"A";
  stop();const s=slide?.querySelector("[data-client-stage]");if(!s)return;active=s;s.dataset.live="true";
- const n=Number(s.dataset.clientStage),id=++epoch,valid=()=>epoch===id&&active===s&&Reveal.getCurrentSlide()===slide&&!document.hidden;
+ const n=Number(s.dataset.clientStage),id=++epoch,valid=()=>epoch===id&&active===s&&(window.cephActiveScene?.()||Reveal.getCurrentSlide())===slide&&!document.hidden;
  const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(valid())fn()},ms);timers.add(t)};
  qa(s,".cc-route").forEach(g=>{clear(g);g.dataset.done="false"});
  qa(s,"[data-cc-part]").forEach(e=>e.dataset.ccActive="false");
  if(n===3){applyMapping(s,offset);s.dataset.mapped="false"}
- if(n===4)paintLookup(slide,s,state);
+ if(n===4)paintLookup(slide,s,"A");
  if(n===5){const e=q(s,"[data-cc-stored]");if(e)e.dataset.ccStored="false"}
  if(n===2)paintWritePhase(s,1,false);
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){qa(s,"[data-cc-part]").forEach(e=>e.style.opacity="");if(n===2){writeJump=p=>paintWritePhase(s,p,false)}else if(n!==4)finish(s,n);return}
@@ -88,7 +88,17 @@ function start(slide,delay=800,lookupState){
   tick();
  },
  ()=>{flow("seek",()=>{});flow("inner",()=>finish(s,n));s.dataset.translationFlow="true";later(()=>applyMapping(s,offset),1400)},
- ()=>{if(state==="B"){flow("calculate",()=>{});return}flow("monReq",()=>{});flow("map",()=>{});},
+ ()=>{
+  const keys=["monReq","map","calculate"],groups=keys.map(k=>q(s,'[data-cc-route="'+k+'"]')),svg=q(s,".cc-lookup-wires");
+  for(const svg of [q(s,".cc-lookup-wires"),q(s,".cc-lookup-calculation-wire")])try{svg?.setCurrentTime(0)}catch{}
+  keys.forEach(k=>flow(k,()=>{}));
+  const motion=groups[0]?.querySelector("animateMotion");let initial;try{initial=motion?.getStartTime()}catch{}
+  const clock=performance.now();let phase=-1;
+  function tick(){if(!valid())return;const now=svg?.getCurrentTime?.(),elapsed=Number.isFinite(initial)&&Number.isFinite(now)?(now-initial)*1000:performance.now()-clock,t=((elapsed%6500)+6500)%6500,p=t<1800?0:t<3400?1:2;
+   if(p!==phase){phase=p;paintLookup(slide,s,p===2?"B":"A");groups.forEach((g,i)=>{if(g){g.dataset.phaseActive=String(i===p);q(g,".cc-packet")?.setAttribute("visibility",i===p?"visible":"hidden")}})}
+   later(tick,20);
+  }tick();
+ },
  ()=>chain([["data",()=>{highlight(s,"rbd",false);highlight(s,"osd0")}],["disk",()=>{highlight(s,"osd0",false);highlight(s,"disk0",true,"#16a34a");finish(s,n)}]]),
  ()=>chain([["r1",()=>highlight(s,"fs",true,"#7c3aed")],["r2",()=>{highlight(s,"fs",false);highlight(s,"volume",true,"#7c3aed")}],["r3",()=>{highlight(s,"volume",false);highlight(s,"rbd",true,"#7c3aed")}],["read",()=>{highlight(s,"rbd",false);highlight(s,"osd0",true,"#7c3aed")}],["readDisk",()=>highlight(s,"disk0",true,"#7c3aed")],["returnDisk",()=>highlight(s,"disk0",false)],["return",()=>{highlight(s,"osd0",false);highlight(s,"rbd")}],["u3",()=>{highlight(s,"rbd",false);highlight(s,"volume")}],["u2",()=>{highlight(s,"volume",false);highlight(s,"fs")}],["u1",()=>{highlight(s,"fs",false);finish(s,n)}]]),
  ()=>{highlight(s,"app");later(()=>{highlight(s,"app",false);highlight(s,"rbd");chain([["monReq",()=>highlight(s,"mon",true,"#d97706")],["map",()=>highlight(s,"mon",false)],["data",()=>highlight(s,"osd0")],["disk",()=>{highlight(s,"osd0",false);finish(s,n)}]])},850)}
@@ -96,18 +106,18 @@ function start(slide,delay=800,lookupState){
  later(run[n],delay);
 }
 function selectWritePhase(e){
- const target=e.target?.closest?.("[data-write-select]"),slide=Reveal.getCurrentSlide();
+ const target=e.target?.closest?.("[data-write-select]"),slide=(window.cephActiveScene?.()||Reveal.getCurrentSlide());
  if(!target||slide?.id!=="ceph-client-step-3"||!slide.contains(target))return;
  if(e.type==="keydown"&&!["Enter"," "].includes(e.key))return;
  e.preventDefault();e.stopImmediatePropagation();
  const p=Number(target.dataset.writeSelect);if(p<1||p>4)return;
- if(writeJump)writeJump(p);else{start(slide,0);setTimeout(()=>{if(Reveal.getCurrentSlide()===slide)writeJump?.(p)},30)}
+ if(writeJump)writeJump(p);else{start(slide,0);setTimeout(()=>{if((window.cephActiveScene?.()||Reveal.getCurrentSlide())===slide)writeJump?.(p)},30)}
 }
 window.addEventListener("click",selectWritePhase,true);
 window.addEventListener("keydown",selectWritePhase,true);
-const isLookup=slide=>slide?.id==="ceph-client-step-5";
+const isLookup=slide=>false;
 function enter(e){
- const slide=e.currentSlide||Reveal.getCurrentSlide();
+ const slide=e.currentSlide||(window.cephActiveScene?.()||Reveal.getCurrentSlide());
  if(isLookup(slide)){
   const prev=e.previousSlide,back=prev&&Boolean(slide.compareDocumentPosition(prev)&Node.DOCUMENT_POSITION_FOLLOWING);
   lookupWheel=performance.now();lookupWheelEvent=lookupWheel;lookupDir=0;
@@ -115,7 +125,7 @@ function enter(e){
  }else start(slide);
 }
 function advanceLookup(d){
- const slide=Reveal.getCurrentSlide();if(!isLookup(slide))return false;
+ const slide=(window.cephActiveScene?.()||Reveal.getCurrentSlide());if(!isLookup(slide))return false;
  const state=slide.dataset.lookupStep||"A";
  if((d>0&&state==="A")||(d<0&&state==="B")){
   start(slide,100,d>0?"B":"A");lookupWheel=performance.now();return true;
@@ -123,16 +133,16 @@ function advanceLookup(d){
 }
 function lookupNavigate(d){if(!advanceLookup(d)&&typeof window.leaveCephLookup==="function")window.leaveCephLookup(d)}
 window.addEventListener("wheel",e=>{
- const slide=Reveal.getCurrentSlide();if(!Reveal.isReady()||!isLookup(slide)||Reveal.isOverview()||e.ctrlKey||e.metaKey||!e.deltaY)return;
+ const slide=(window.cephActiveScene?.()||Reveal.getCurrentSlide());if(!Reveal.isReady()||!isLookup(slide)||Reveal.isOverview()||e.ctrlKey||e.metaKey||!e.deltaY)return;
  e.preventDefault();e.stopImmediatePropagation();
  const now=performance.now(),d=Math.sign(e.deltaY),fresh=now-lookupWheelEvent>180||d!==lookupDir;lookupWheelEvent=now;lookupDir=d;
  if(now-lookupWheel<400||(!fresh&&e.deltaMode===0))return;
  lookupWheel=now;lookupNavigate(d);
 },{capture:true,passive:false});
 window.addEventListener("keydown",e=>{
- if(!isLookup(Reveal.getCurrentSlide())||!["ArrowDown","ArrowUp"].includes(e.key)||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.("input,textarea,select,[contenteditable]"))return;
+ if(!isLookup((window.cephActiveScene?.()||Reveal.getCurrentSlide()))||!["ArrowDown","ArrowUp"].includes(e.key)||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.("input,textarea,select,[contenteditable]"))return;
  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)lookupNavigate(e.key==="ArrowDown"?1:-1);
 },{capture:true});
-Reveal.on("ready",enter);Reveal.on("slidechanged",enter);document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(Reveal.isReady())start(Reveal.getCurrentSlide(),300)});
+Reveal.on("ready",e=>{if(!window.cephActiveScene)enter(e)});Reveal.on("slidechanged",e=>{if(!window.cephActiveScene)enter(e)});document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(Reveal.isReady())start((window.cephActiveScene?.()||Reveal.getCurrentSlide()),300)});
 window.CephClientFlow={start,stop,mapping,advanceLookup};
 })();
