@@ -63,9 +63,13 @@ try{
  await page.locator('[data-rbd-preset="9.5"]').click();
  assert.equal(await page.locator("[data-rbd-internal]").textContent(),"1.5 MiB");
  await page.screenshot({path:out+"/04-mapping-explorer.png"});
+ const lookupStart=Date.now();
  await step(6);
  const lookup=page.locator('[data-vr-scene="lookup"]');
+ await page.waitForFunction(()=>{const r=document.querySelector('[data-vr-scene="lookup"]');return r?.querySelector('[data-vr-packet]')?.textContent.includes("Map E42")});
+ assert.ok(Date.now()-lookupStart>=1700,"Map reply must not start at the old fast pace");
  await page.waitForFunction(()=>document.querySelector('[data-vr-scene="lookup"] [data-vr-result]')?.dataset.selected==="true");
+ assert.ok(Date.now()-lookupStart>=5700,"Primary selection must use the slower teaching pace");
  assert.equal(await lookup.locator("[data-vr-result]").textContent(),"Selected primary: osd.0 ✓");
  assert.equal(await lookup.locator("[data-vr-map] span").count(),6);
  assert.equal(await lookup.locator('[data-vr-map] span[data-available="true"]').count(),6);
