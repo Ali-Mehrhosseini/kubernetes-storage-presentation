@@ -142,3 +142,41 @@
 .ceph-order-scene:has(.ord-product-hero) .ord-kicker{margin-bottom:15px}
 .ceph-order-scene:has(.ord-product-hero) .ord-insight{padding:12px 15px;border-radius:12px;line-height:1.35;font-size:15px}
 @media(prefers-reduced-motion:reduce){.ceph-order-scene .ord-motion-packet{display:none!important}}
+
+/* Architecture-first focus: actual machine boundaries, not one decorative wrapper. */
+.ceph-order-scene .ord-machine{background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;padding:14px 16px;box-shadow:none}
+.ceph-order-scene .ord-machine-head{display:flex;align-items:center;gap:12px}
+.ceph-order-scene .ord-machine-head b{font-size:20px;line-height:1.15}
+.ceph-order-scene .ord-machine-head small{font-size:12px;line-height:1.15;font-weight:550;margin-top:3px}
+.ceph-order-scene .ord-machine-head .ord-icon{width:30px;height:30px}
+.ceph-order-scene .ord-clean-osd,.ceph-order-scene .ord-clean-source{padding:9px 13px;gap:12px;border-radius:12px}
+.ceph-order-scene .ord-clean-osd b,.ceph-order-scene .ord-clean-source b{font-size:20px}
+.ceph-order-scene .ord-clean-osd small,.ceph-order-scene .ord-clean-source small{font-size:13px;font-weight:550}
+.ceph-order-scene .ord-clean-osd .ord-icon,.ceph-order-scene .ord-clean-source .ord-icon{width:30px;height:30px}
+.ceph-order-scene .ord-clean-disk{padding:6px 11px;gap:3px}
+.ceph-order-scene .ord-clean-disk .ord-disk-head{gap:10px;min-height:28px}
+.ceph-order-scene .ord-clean-disk .ord-drive{width:45px;height:34px}
+.ceph-order-scene .ord-clean-disk b{font-size:17px}
+.ceph-order-scene .ord-clean-disk small{font-size:12px}
+.ceph-order-scene .ord-clean-disk .ord-disk-data[data-saved=true]{font-size:12px;min-height:17px;border:none;background:transparent;text-align:left}
+.ceph-order-scene .ord-clean-disk .ord-disk-note{font-size:11px;color:#64748b;font-weight:650;line-height:1.1;text-align:center}
+.ceph-order-scene .ord-clean-disk .ord-original{color:#15803d}
+.ceph-order-scene[data-order-scene="3"] .ord-clean-disk{padding:3px 10px;gap:1px}
+.ceph-order-scene[data-order-scene="3"] .ord-clean-disk .ord-drive{width:36px;height:27px}
+.ceph-order-scene[data-order-scene="1"] .ord-clean-disk .ord-drive{width:64px;height:48px}
+.ceph-order-scene[data-order-scene="1"] .ord-clean-disk b{font-size:21px}
+.ceph-order-scene[data-order-scene="1"] .ord-clean-disk .ord-disk-data[data-saved=true]{font-size:15px;min-height:22px}
+.ceph-order-scene .ord-network-label{position:absolute;text-align:center;font-size:15px;font-weight:700;color:#64748b;z-index:4}
+.ceph-order-scene .ord-operation-status{position:absolute;box-sizing:border-box;padding:10px 8px;text-align:center;color:#475569;font-size:14px;font-weight:650;line-height:1.25;z-index:4}
+.ceph-order-scene .ord-operation-status[data-complete=true]{color:#15803d}
+.ceph-order-scene .ord-read-key{position:absolute;z-index:4;display:flex;flex-direction:column;gap:8px;font-size:11px;font-weight:650;color:#64748b}
+.ceph-order-scene .ord-read-key span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ceph-order-scene .ord-read-key i{display:block;width:8px;height:8px;border-radius:2px;flex:none}
+.ceph-order-scene .ord-clean-editorial{left:796px;width:340px;top:50%;transform:translateY(-50%);padding:0;background:transparent}
+.ceph-order-scene .ord-clean-editorial .ord-kicker{font-size:12px;letter-spacing:.065em;margin-bottom:14px}
+.ceph-order-scene .ord-clean-editorial h3{font-size:34px;line-height:1.14;margin:0 0 16px;text-wrap:balance}
+.ceph-order-scene .ord-clean-editorial p{font-size:19px;line-height:1.45;margin:0}
+.ceph-order-scene .ord-clean-wires .ord-rail{stroke-width:2;stroke-opacity:.75}
+.ceph-order-scene .ord-clean-wires .ord-stream-core{stroke-width:4}
+.ceph-order-scene .ord-clean-wires .ord-stream-trail{stroke-width:10}
+.ceph-order-scene .ord-clean-wires .ord-motion-packet{filter:drop-shadow(0 2px 3px #0f172a24)}
