@@ -1,0 +1,46 @@
+
+/* Object lesson: fixed stage and exact SVG coordinates. All selectors are scoped to this chapter. */
+.ceph-object-scene .obj-page{background:#fff}
+.ceph-object-scene .obj-stage{position:relative;width:1120px;height:420px;justify-self:center;align-self:center;overflow:visible;background:#fff;isolation:isolate}
+.ceph-object-scene .obj-page h2{font-size:38px;line-height:1.15;letter-spacing:-.035em;margin:0}
+.ceph-object-scene .obj-subtitle{font-size:20px}
+.ceph-object-scene .obj-overlay{position:absolute;inset:0;width:1120px;height:420px;z-index:4;pointer-events:none;overflow:visible}
+.ceph-object-scene .obj-route .obj-rail{stroke:var(--wire);stroke-opacity:.55;stroke-width:1.8;fill:none;stroke-linecap:round}
+.ceph-object-scene .obj-route .obj-trace{fill:none;stroke:var(--wire);stroke-width:2.5;stroke-dasharray:10 90;stroke-dashoffset:11;opacity:0}
+.ceph-object-scene [data-flow="running"] .obj-trace{animation:obj-trace-flow 2.2s linear both}
+@keyframes obj-trace-flow{0%{opacity:0;stroke-dashoffset:11}12%{opacity:.9}88%{opacity:.9}100%{opacity:0;stroke-dashoffset:-100}}
+.ceph-object-scene .obj-app{position:absolute;display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #dbeafe;border-radius:12px;background:#eff6ff;color:#0f172a;z-index:5}
+.ceph-object-scene .obj-app b{display:block;font-size:19px;line-height:1.15;font-weight:740}
+.ceph-object-scene .obj-app small{display:block;font-size:13px;line-height:1.2;color:#64748b;margin-top:3px}
+.ceph-object-scene .obj-app-hidden{pointer-events:none}
+.ceph-object-scene .obj-icon{width:30px;height:30px;flex:none;display:grid;place-items:center}
+.ceph-object-scene .obj-icon img{width:100%;height:100%;object-fit:contain;display:block;margin:0}
+.ceph-object-scene .obj-worker{position:absolute;border:1px solid #e2e8f0;background:#f8fafc;border-radius:20px;z-index:1}
+.ceph-object-scene .obj-worker-head{position:absolute;left:15px;top:8px;display:flex;align-items:center;gap:9px;font-size:16px;line-height:1.1;color:#334155}
+.ceph-object-scene .obj-worker-head .obj-icon{width:23px;height:23px}
+.ceph-object-scene .obj-osd-slot{position:absolute;left:17px;top:47px;width:316px;height:80px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+.ceph-object-scene .obj-osd-title{position:absolute;left:10px;top:5px;height:24px;display:flex;align-items:center;gap:7px;color:#0f172a;font-size:15px;line-height:1.1}
+.ceph-object-scene .obj-disk-icon{width:22px;height:22px;color:#64748b;display:grid;place-items:center;flex:none}
+.ceph-object-scene .obj-disk-icon svg{width:100%;height:100%}
+.ceph-object-scene .obj-empty{position:absolute;top:39px;left:0;right:0;text-align:center;color:#94a3b8;font-size:13px}
+.ceph-object-scene .obj-segment,.ceph-object-scene .obj-copy{position:absolute;display:grid;place-items:center;border-radius:10px;background:var(--object-color);color:white;z-index:6;font-size:18px;font-weight:750;line-height:1.1;white-space:nowrap;box-shadow:0 6px 15px #0f172a0b}
+.ceph-object-scene .obj-joined{border-radius:0;box-shadow:none}
+.ceph-object-scene .obj-join-0{border-radius:12px 0 0 12px}.ceph-object-scene .obj-join-2{border-radius:0 12px 12px 0}
+.ceph-object-scene .obj-unified-label{position:absolute;left:230px;top:109px;width:660px;height:60px;display:grid;place-items:center;color:#fff;font-size:23px;font-weight:750;z-index:7;pointer-events:none}
+.ceph-object-scene .obj-context-tag{background:#e2e8f0;color:#64748b;font-size:12px;box-shadow:none;border-radius:7px}
+.ceph-object-scene .obj-slice-tick{position:absolute;top:128px;width:20px;text-align:center;font-size:18px;color:#94a3b8}
+.ceph-object-scene.playing .obj-slice-tick,.ceph-object-scene[data-live="true"] .obj-slice-tick{animation:obj-cut .5s ease .8s both}
+@keyframes obj-cut{from{opacity:0}to{opacity:1}}
+.ceph-object-scene .obj-primary .obj-osd-slot{border-color:#93c5fd;background:#eff6ff}
+.ceph-object-scene .obj-replica .obj-osd-slot{border-color:#bbf7d0;background:#f0fdf4}
+.ceph-object-scene .obj-copy{--object-color:#16a34a;background:#16a34a;font-size:17px}
+.ceph-object-scene .obj-role{position:absolute;top:9px;right:9px;font-size:12px;font-weight:700;color:#15803d}
+.ceph-object-scene .obj-primary .obj-role{color:#2563eb}
+.ceph-object-scene [data-flow="running"] .obj-copy:not(.arrived),.ceph-object-scene [data-flow="running"] .obj-role:not([data-role="0"]):not(.arrived),.ceph-object-scene [data-flow="running"] .obj-result{visibility:hidden}
+.ceph-object-scene .obj-osd-slot.arrived{animation:obj-arrival .45s ease-out}
+@keyframes obj-arrival{0%{box-shadow:0 0 0 5px #16a34a55}100%{box-shadow:none}}
+.ceph-object-scene .obj-result{position:absolute;left:280px;right:280px;top:394px;height:24px;display:grid;place-items:center;color:#15803d;font-size:14px;font-weight:700;background:#ecfdf5;border-radius:12px;z-index:6;white-space:nowrap}
+.ceph-object-scene .obj-replay{position:absolute;right:0;top:4px;padding:7px 12px;border:1px solid #e2e8f0;background:#fff;color:#475569;border-radius:9px;font:650 13px/1.2 inherit;font-family:inherit;font-size:13px;font-weight:650;cursor:pointer;z-index:8}
+.ceph-object-scene .obj-caption{font-size:23px;line-height:1.2;letter-spacing:-.025em;font-weight:700;text-align:center;color:#0f172a;margin:0;text-wrap:balance;max-width:1120px;justify-self:center}
+.ceph-object-scene .obj-caption strong{color:#b91c1c}
+@media(prefers-reduced-motion:reduce){.ceph-object-scene .obj-trace,.ceph-object-scene .obj-flight{display:none!important}.ceph-object-scene .obj-slice-tick,.ceph-object-scene .obj-osd-slot{animation:none!important}}
