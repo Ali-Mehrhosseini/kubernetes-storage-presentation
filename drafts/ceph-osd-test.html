@@ -20,7 +20,7 @@
  function select(i){if(i<0||i>=scenes.length)return;Reveal.slide(0,i,-1)}
  function step(d){select(index()+d)}
  function play(s){if(!s)return;scenes.forEach(el=>el.classList.remove('playing'));void s.offsetWidth;s.classList.add('playing');if(s.dataset.scene==='3')runOperation(s);if(s.dataset.scene==='4')runCooperation(s)}
- scenes.forEach((s,i)=>{s.querySelector('.counter').textContent='STEP '+(i+1)+' / '+scenes.length;const b=document.createElement('button');b.type='button';b.className='step-pill';b.title=s.dataset.stepTitle;b.setAttribute('aria-label',b.title);b.onclick=()=>select(i);pills.append(b)});
+ scenes.forEach((s,i)=>{s.querySelector('.counter').textContent='02 · STEP '+(i+1)+' / '+scenes.length;const b=document.createElement('button');b.type='button';b.className='step-pill';b.title=s.dataset.stepTitle;b.setAttribute('aria-label',b.title);b.onclick=()=>select(i);pills.append(b)});
  function sync(){const i=index();[...pills.children].forEach((b,j)=>j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));count.textContent=(i+1)+'/'+scenes.length;document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===scenes.length-1}
  function enter(){cancel();sync();const s=current();scenes.forEach(el=>el.classList.remove('playing'));if(s){s.classList.add('playing');if(s.dataset.scene==='3')prepare(s,selected);if(s.dataset.scene==='4')prepareFinal(s)}}
  function toggle(){document.body.classList.toggle('distraction-free')}
