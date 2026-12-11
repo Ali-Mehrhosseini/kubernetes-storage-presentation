@@ -56,7 +56,7 @@ window.StorageChapters=[
       {"id":"ceph-overview","label":"Inside a Ceph cluster","path":"drafts/ceph-overview.html"},
       {"id":"ceph-meet-test","label":"Meet Ceph — test lesson","path":"drafts/ceph-meet-test.html"},
       {"id":"ceph-osd-test","label":"OSD — who manages the disks?","path":"drafts/ceph-osd-test.html"},
-      {"id":"ceph-client-test","label":"Ceph Client — who connects applications to Ceph?","path":"drafts/ceph-client-test.html"},
+      {"id":"ceph-client-test","label":"Ceph Client — who connects applications to Ceph?","path":"drafts/ceph-beginner-deck.html","stackId":"slide-ceph-architecture"},
       {"id":"ceph-architecture","label":"Architecture and write path","path":"slides/ceph/architecture.html"},
       {"id":"ceph-placement","label":"RADOS, pools, PGs and CRUSH","path":"slides/ceph/placement.html"},
       {"id":"ceph-mon-existing","label":"MON — cluster coordination","path":"slides/ceph/architecture.html","sourceTopic":"ceph-architecture","profileOnly":true},
