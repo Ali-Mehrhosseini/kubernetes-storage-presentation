@@ -153,6 +153,25 @@ try{
  }
  await step(9);
  await page.screenshot({path:out+"/09-optional-recap.png"});
+ await open("ceph-placement-bridge");
+ assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"ceph-placement-bridge");
+ for(const n of [1,2,3,4]){
+  await step(n);
+  const state=await page.evaluate(()=>{
+   const root=Reveal.getCurrentSlide(),p=window.cephActiveScene(),stage=p.querySelector(".object-camera-viewport"),panel=p.querySelector(".object-camera-narrative"),canvas=p.querySelector("main"),a=stage.getBoundingClientRect(),b=panel.getBoundingClientRect(),c=canvas.getBoundingClientRect();
+   const slots=[...stage.querySelectorAll("[data-bridge-slot]")].map(e=>[...e.querySelectorAll("text")].map(t=>t.textContent));
+   return {id:p.id,step:root.dataset.step,slots,workers:stage.querySelectorAll("[data-worker]").length,copies:stage.querySelectorAll('[data-bridge-copy][opacity="1"]').length,fit:a.right<=b.left+1&&a.bottom<=c.bottom+1&&b.bottom<=c.bottom+1,visible:!p.hidden,width:stage.offsetWidth,height:stage.offsetHeight,caption:p.querySelector(".object-camera-phase")?.textContent};
+  });
+  assert.equal(state.id,"ceph-placement-bridge-step-"+n);assert.equal(state.step,String(n));assert.equal(state.workers,3);assert.equal(state.copies,0);assert.ok(state.visible&&state.fit&&state.width===690&&state.height===540&&state.caption);
+  assert.deepEqual(state.slots.map(x=>x[0]),n<=2?["?","?","?"]:["osd.2","osd.4","osd.6"]);
+  if(n===4)assert.deepEqual(state.slots.map(x=>x[1]),["1st · Primary","2nd · Replica","3rd · Replica"]);
+  await page.screenshot({path:out+"/placement-bridge-"+n+".png"});
+ }
+ await page.evaluate(()=>document.activeElement?.blur());
+ await page.keyboard.press("ArrowUp");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"3");
+ await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"4");
+ await page.keyboard.press("ArrowDown");
+ await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-acting-set-246");
  await open("slide-acting-set-246");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-acting-set-246");
  async function auditActingSplit(){
   const issues=await page.locator("#slide-acting-set-246").evaluate(root=>{
@@ -202,7 +221,7 @@ try{
  // Check every top-level entry for a nonblank active scene at three viewports.
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
    await page.setViewportSize(viewport);
-   for(const id of ["ceph-overview-chapter","meet-ceph","ceph-osd","slide-ceph-architecture","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
+   for(const id of ["ceph-overview-chapter","meet-ceph","ceph-osd","slide-ceph-architecture","ceph-placement-bridge","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
      await open(id);
      const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
      assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
