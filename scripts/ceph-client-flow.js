@@ -29,7 +29,7 @@ function start(slide,delay=800){
  if(n===3){applyMapping(s,offset);s.dataset.mapped="false"}
  if(n===4){text(s,"[data-cc-map]","Requesting cluster information");text(s,"[data-cc-client-map]","Requesting cluster map…");const e=q(s,"[data-cc-knowledge]");if(e)e.dataset.ready="false"}
  if(n===5){const e=q(s,"[data-cc-stored]");if(e)e.dataset.ccStored="false"}
- if(n===2){operation(s,"APPLICATION WRITE","Order #1042","Database record · Headphones");const tile=q(s,"[data-cc-operation]");if(tile)tile.dataset.received="false"}
+ if(n===2){operation(s,"SQL REQUEST","Order #1042","Online Shop → MySQL Pod");const tile=q(s,"[data-cc-operation]");if(tile)tile.dataset.received="false"}
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){qa(s,"[data-cc-part]").forEach(e=>e.style.opacity="");finish(s,n);return}
  function flow(k,done){
   const g=q(s,'[data-cc-route="'+k+'"]');if(!g){done();return}
@@ -41,7 +41,35 @@ function start(slide,delay=800){
  const run=[
  ()=>chain([["order",()=>highlight(s,"app")],["write",()=>{highlight(s,"app",false);highlight(s,"volume")}]],()=>finish(s,n)),
  ()=>{["file","block","kernel"].forEach(k=>flow(k,()=>{}));s.dataset.insideFlow="true";},
- ()=>chain([["file",()=>{highlight(s,"fs");operation(s,"FILESYSTEM WRITE","File write","Map file bytes to device blocks")}],["block",()=>{highlight(s,"fs",false);highlight(s,"volume");operation(s,"BLOCK WRITE","Offset 6 MiB","Length 4 KiB")}],["kernel",()=>{highlight(s,"volume",false);finish(s,n)}]]),
+ ()=>{
+  const keys=["order","file","block","kernel"],tile=q(s,"[data-cc-operation]");
+  keys.forEach(k=>flow(k,()=>{}));
+  const motion=q(s,'[data-cc-route="order"]')?.querySelector("animateMotion");
+  const svg=motion?.ownerSVGElement;
+  let startTime;try{startTime=motion?.getStartTime()}catch{}
+  const initial=Number.isFinite(startTime)?startTime:svg?.getCurrentTime?.();
+  let phase=-1;
+  function update(p){
+   if(p===phase)return;phase=p;
+   ["shop","app","fs","volume","rbd"].forEach(k=>highlight(s,k,false));
+   if(tile)tile.dataset.received="false";
+   if(p===0){highlight(s,"shop");highlight(s,"app");operation(s,"SQL REQUEST","Order #1042","Online Shop → MySQL Pod")}
+   if(p===1){highlight(s,"app");highlight(s,"fs");operation(s,"FILESYSTEM WRITE","Order #1042","Database file update")}
+   if(p===2){highlight(s,"fs");highlight(s,"volume");operation(s,"BLOCK WRITE","4 KiB","Filesystem → /dev/rbd0")}
+   if(p===3){highlight(s,"volume");operation(s,"BLOCK WRITE","Offset 6 MiB","Length 4 KiB · to RBD")}
+   if(p===4){highlight(s,"volume",false);finish(s,n)}
+  }
+  const clock=performance.now();
+  function tick(){
+   if(!valid())return;
+   const now=svg?.getCurrentTime?.();
+   const elapsed=Number.isFinite(initial)&&Number.isFinite(now)?(now-initial)*1000:performance.now()-clock;
+   const t=((elapsed%6400)+6400)%6400;
+   update(t>=6080?4:Math.min(3,Math.floor(t/1600)));
+   later(tick,40);
+  }
+  tick();
+ },
  ()=>{flow("seek",()=>{});flow("inner",()=>finish(s,n));later(()=>applyMapping(s,offset),1400)},
  ()=>chain([["monReq",()=>highlight(s,"mon",true,"#d97706")],["map",()=>{highlight(s,"mon",false);highlight(s,"rbd",true,"#d97706");text(s,"[data-cc-map]","Calculating destination…");text(s,"[data-cc-client-map]","Cluster map cached ✓");const knowledge=q(s,"[data-cc-knowledge]");if(knowledge)knowledge.dataset.ready="true"}]],()=>later(()=>finish(s,n),650)),
  ()=>chain([["data",()=>{highlight(s,"rbd",false);highlight(s,"osd0")}],["disk",()=>{highlight(s,"osd0",false);highlight(s,"disk0",true,"#16a34a");finish(s,n)}]]),
