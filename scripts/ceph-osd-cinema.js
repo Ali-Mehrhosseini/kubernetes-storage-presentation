@@ -65,7 +65,7 @@ for(let i=0;i<3;i++){
  for(let j=0;j<2;j++){
   const k=2*i+j,c=centers[k],dx=c-65;
   layers.software+=group("osd-"+k,rect(dx,222,130,42,10,"cine-osd")+chip(dx+9,229)+txt(dx+46,248,"osd."+k,"cine-osd-label")+group("input-"+k,rect(dx+104,232,16,20,4,"cine-input")),{"data-worker":i,"data-osd":k});
-  layers.storage+=group("disk-"+k,rect(dx,310,130,76,11,"cine-disk")+group("art-"+k,drive(c-43,319))+group("cut-"+k,rect(dx+7,319,116,58,8,"cine-cut")+txt(c,337,"Stored data","cine-small",{"text-anchor":"middle"})+["A","B","C"].map((l,z)=>group("stored-"+k+"-"+l,token(c-34+34*z,355,l,colors[l],28))).join(""),{"clip-path":"url(#cine-cut-mask-"+k+")",opacity:0})+txt(c,401,"Disk "+(k+1)+" · 1 TiB","cine-disk-label",{"text-anchor":"middle"}),{"data-worker":i});
+  layers.storage+=group("disk-"+k,rect(dx,310,130,76,11,"cine-disk")+group("art-"+k,drive(c-43,319))+group("cut-"+k,rect(dx+7,319,116,58,8,"cine-cut")+txt(c,375,"Stored data","cine-small",{"text-anchor":"middle"})+["A","B","C"].map((l,z)=>group("stored-"+k+"-"+l,token(c-34+34*z,355,l,colors[l],28))).join(""),{"clip-path":"url(#cine-cut-mask-"+k+")",opacity:0})+txt(c,401,"Disk "+(k+1)+" · 1 TiB","cine-disk-label",{"text-anchor":"middle"}),{"data-worker":i});
   layers.network+=group("pipe-"+k,S("path",{d:"M"+c+" 264V310",class:"cine-pipe"}),{"data-worker":i});
  }
 }
@@ -118,7 +118,7 @@ function render(t){
  }
  opacity("pending-A",between(t,12.5,15)?1:0);
  opacity("activity-0",between(t,12.5,17.3)||between(t,19.1,22.3)||between(t,26.15,30.5)||between(t,33.7,38.2)?1:0);
- opacity("activity-2",between(t,36,37.5)?1:0);opacity("activity-4",between(t,38.2,39.8)?1:0);
+ opacity("activity-2",between(t,36,37.5)?1:0);opacity("activity-4",between(t,38.2,39.8)?1:0);if(t>=45&&t<47.7){for(let k=0;k<6;k++){const a=parts.get("osd-"+k),d=parts.get("disk-"+k);const p=clamp(1-Math.abs(t-(45.2+k*.28))/.45);a.querySelector("rect").setAttribute("stroke-width",String(1.2+2*p));d.querySelector("rect").setAttribute("stroke-width",String(1.3+2*p))}}else{for(let k=0;k<6;k++){parts.get("osd-"+k).querySelector("rect").removeAttribute("stroke-width");parts.get("disk-"+k).querySelector("rect").removeAttribute("stroke-width")}}
  opacity("read-highlight",between(t,27.25,28.6)?1:0);
  if(active){const input=active.querySelector("[data-cine-seek]"),out=active.querySelector("[data-cine-progress]");if(input)input.value=String(Math.round((t-checkpoints[scene])*100)/100);if(out)out.textContent=Math.max(0,t-checkpoints[scene]).toFixed(1)+" / "+(end-checkpoints[scene])+" s"}
 }
@@ -133,10 +133,10 @@ if(ready){
  for(let i=1;i<shots.length;i++){const a=shots[i-1],b=shots[i];tl.fromTo(camera,{x:a[1],y:a[2],z:a[3]},{x:b[1],y:b[2],z:b[3],duration:b[0]-a[0],ease:"power2.inOut",immediateRender:false},a[0])}
  for(const f of flights){const d=routes[f.route];const xy=d.match(/^M([\d.]+) ([\d.]+)/);tl.fromTo(f.p,{x:+xy[1],y:+xy[2]},{motionPath:{path:d,fromCurrent:false},duration:f.end-f.start,ease:"power1.inOut",immediateRender:false},f.start)}
 }
-function update(){if(!active)return;active.querySelector("[data-cine-play]").textContent=playing?"Pause":"Play";active.querySelector("[data-cine-state]").textContent=!ready?"Static view · GSAP unavailable":reduced?"Reduced motion · final state":playing?"Playing":tl.time()>=end-.025?"Complete":"Paused"}
+function update(){if(!active)return;active.querySelector("[data-cine-play]").textContent=playing?"Pause":"Play";active.querySelectorAll("[data-cine-play],[data-cine-replay],[data-cine-speed]").forEach(b=>b.disabled=!ready||reduced);active.querySelectorAll("[data-cine-seek],[data-cine-reset]").forEach(b=>b.disabled=!ready);active.querySelector("[data-cine-state]").textContent=!ready?"Static view · GSAP unavailable":reduced?"Reduced motion · final state":playing?"Playing":tl.time()>=end-.025?"Complete":"Paused"}
 function seek(t){if(!ready)return;tl.pause();playing=false;tl.time(t,true);render(t);update()}
 function deactivate(){if(tl)tl.pause();playing=false;if(active){const old=active;active=null;snapshot(old.querySelector("[data-cine-host]"),checkpoints[Number(old.dataset.cineScene)+1]-.001)}}
-function activate(s){deactivate();if(!s?.hasAttribute("data-cine-scene"))return;active=s;scene=Number(s.dataset.cineScene);end=checkpoints[scene+1];const host=s.querySelector("[data-cine-host]");host.replaceChildren(world);const input=s.querySelector("[data-cine-seek]");input.max=String(end-checkpoints[scene]);if(!ready||reduced){if(ready)tl.time(end-.001,true);render(end-.001);update();return}seek(checkpoints[scene]);if(scene<2||scene===6)start()}
+function activate(s){deactivate();if(!s?.hasAttribute("data-cine-scene"))return;active=s;scene=Number(s.dataset.cineScene);end=checkpoints[scene+1];const host=s.querySelector("[data-cine-host]");host.replaceChildren(world);const input=s.querySelector("[data-cine-seek]");input.max=String(end-checkpoints[scene]);if(tl)tl.timeScale(Number(s.querySelector("[data-cine-speed]").value));if(!ready||reduced){if(ready)tl.time(end-.001,true);render(end-.001);update();return}seek(checkpoints[scene]);if(scene<2||scene===6)start()}
 function start(){if(!active||!ready||reduced)return;if(playing){tl.pause();playing=false;update();return}if(tl.time()>=end-.025)seek(checkpoints[scene]);playing=true;tl.play();update()}
 function replay(){if(!active||!ready||reduced)return;seek(checkpoints[scene]);start()}
 hosts.forEach(h=>snapshot(h,checkpoints[Number(h.closest("section").dataset.cineScene)+1]-.001));
