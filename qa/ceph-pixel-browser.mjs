@@ -16,7 +16,24 @@ const origin="http://127.0.0.1:"+server.address().port,base=origin+"/drafts/ceph
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const ctx=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:"no-preference"});
 const page=await ctx.newPage(),errors=[],regressions=[];page.on("pageerror",e=>errors.push(String(e)));page.on("console",m=>{if(m.type()==="error")console.error("Browser console:",m.text())});
-async function open(hash,recap=false){await page.goto((recap?base.replace("?view=scroll","?view=scroll&recap=1"):base)+hash,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>window.CephDeckBoot?.state==="ready"&&window.Reveal?.isReady(),null,{timeout:15000});await page.evaluate(()=>document.fonts.ready)}
+let visit=0;
+async function open(hash,recap=false){
+ // Unique query forces a fresh document for every deep-link test, rather than a hash-only navigation.
+ const u=new URL(base+hash);u.searchParams.set("qaVisit",String(++visit));if(recap)u.searchParams.set("recap","1");
+ await page.goto(u.toString(),{waitUntil:"domcontentloaded"});
+ await page.waitForFunction(()=>window.CephDeckBoot?.state==="ready"&&window.Reveal?.isReady(),null,{timeout:15000});
+ await page.evaluate(()=>document.fonts.ready);
+ const expected=hash.startsWith("ceph-client")?"slide-ceph-architecture":hash;
+ try{await page.waitForFunction(id=>Reveal.getCurrentSlide()?.id===id,expected,{timeout:5000})}
+ catch(error){
+  const actual=await page.evaluate(()=>Reveal.getCurrentSlide()?.id);
+  regressions.push("Deep link "+hash+": "+actual+" instead of "+expected);console.error(regressions.at(-1));
+  await page.screenshot({path:out+"/failure-deep-link-"+visit+".png"});
+  // Continue independently testing the requested scene; the recorded assertion still fails the job.
+  await page.evaluate(id=>{const el=document.getElementById(id);if(!el)throw Error("Missing slide "+id);const pos=Reveal.getIndices(el);Reveal.slide(pos.h,pos.v||0,-1)},expected);
+  await page.waitForFunction(id=>Reveal.getCurrentSlide()?.id===id,expected,{timeout:5000});
+ }
+}
 async function step(n){assert.equal(await page.evaluate(n=>window.setSlideStep(Reveal.getCurrentSlide(),n),n),true)}
 async function visiblePacket(){return page.evaluate(()=>[...Reveal.getCurrentSlide().querySelectorAll(".px-packet:not([hidden]),[data-vr-packet]:not([hidden])")].filter(e=>e.getBoundingClientRect().width>0).map(e=>({label:e.textContent,transform:e.style.transform})))}
 try{

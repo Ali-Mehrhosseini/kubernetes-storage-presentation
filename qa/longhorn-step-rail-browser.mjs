@@ -53,7 +53,18 @@ try{
       });
       if(geometry.stage!==undefined)assert.ok(geometry.stage<=geometry.rail+1,"step rail must not cover the slide canvas: "+JSON.stringify(geometry));
     };
-    const go=async h=>{await page.evaluate(h=>Reveal.slide(h,0,-1),h);await page.waitForFunction(h=>Reveal.getIndices().h===h,h)};
+    const go=async h=>{
+      const target=await page.evaluate(h=>document.querySelectorAll(".slides>section")[h]?.id,h);
+      assert.ok(target,"Missing horizontal slide "+h);
+      console.log("Longhorn navigation target",h,target);
+      await page.evaluate(h=>Reveal.slide(h,0,-1),h);
+      try{await page.waitForFunction(h=>Reveal.getIndices().h===h,h)}
+      catch(error){
+        console.error("Navigation mismatch",JSON.stringify(await page.evaluate(()=>({indices:Reveal.getIndices(),active:Reveal.getCurrentSlide()?.id,hash:location.hash}))));
+        await page.screenshot({path:resolve(out,viewport.width+"-navigation-failure-"+h+".png")}).catch(()=>{});
+        throw error;
+      }
+    };
     assert.equal(await page.evaluate(()=>Reveal.getConfig().scrollProgress),false);
     assert.equal(await page.locator(".modern-scroll-pill,.reveal-scroll .scrollbar").count(),0);
     await check(0,0,5);
