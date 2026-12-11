@@ -855,14 +855,33 @@ for(const [stack,ctrl] of controllers){if(!stack.isConnected||ctrl===acting)cont
 if(rawHash&&canonical(rawHash)!==rawHash)history.replaceState(null,"",location.pathname+location.search+"#/"+canonical(rawHash));
 if(/^ceph-objects(?:[-/]|$)/.test(rawHash))history.replaceState(null,"",location.pathname+location.search+"#/slide-acting-set-246");
 const stacks=topSections.filter(s=>s.isConnected),groups=stacks.map(s=>[s]),scenes=stacks;
+const explicitChapter=/^ceph-objects(?:[-/]|$)/.test(rawHash)?"slide-acting-set-246":canonical(rawHash);
+const initialTarget=requested?.stack||stacks.find(s=>s.id===explicitChapter);
+if(initialTarget&&!requested&&initialTarget!==acting.slide)requested={stack:initialTarget,step:controllers.get(initialTarget).sequence()[0]+1};
+let lastEntered=null;
 const rail=document.querySelector('.slide-step-rail'),pills=rail.querySelector('.step-pills'),count=rail.querySelector('.step-count');
 const picker=document.getElementById('ceph-page-select');
 const current=()=>Reveal.getCurrentSlide(),index=()=>Math.max(0,stacks.indexOf(current())),chapter=index;
 const currentPanel=()=>{const c=controllers.get(current());return c&&c!==acting?c.panel():current()};
 window.cephActiveScene=currentPanel;
 stacks.forEach((s,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=String(topSections.indexOf(s)+1).padStart(2,'0')+' · '+(s.querySelector('h2')?.textContent||s.id);picker.append(o)});
-picker.onchange=()=>Reveal.slide(Number(picker.value),0,-1);
-function select(i){if(stacks[i])Reveal.slide(i,0,-1)}
+picker.onchange=()=>select(Number(picker.value));
+// A full-layout pinned chapter has one physical scroll page. Reveal 5.2.1
+// slide() seeks the start of a normalized trigger range, which can snap to
+// the previous chapter. Seek the actual authored chapter's page instead.
+function select(i){
+ const target=stacks[i];if(!target)return;
+ if(Reveal.isScrollView()){
+  const page=target.closest(".scroll-page"),viewport=Reveal.getViewportElement();
+  if(page&&viewport){
+   const y=page.getBoundingClientRect().top-viewport.getBoundingClientRect().top+viewport.scrollTop;
+   viewport.scrollTo({top:Math.max(0,y),behavior:"instant"});
+   viewport.dispatchEvent(new Event("scroll"));
+   return;
+  }
+ }
+ Reveal.slide(i,0,-1);
+}
 function leaveActing(d){if(selected&&embed){navTopic(d);return}select(index()+d)}
 window.leaveCephActingSet=leaveActing;
 function step(d){const ctrl=controllers.get(current());if(ctrl?.advance(d))return;leaveActing(d)}
@@ -881,24 +900,42 @@ function sync(){const s=current(),ctrl=controllers.get(s);if(!s||!ctrl)return;co
 window.syncCephRail=sync;
 window.setSlideStep=(slideEl,step)=>controllers.get(slideEl)?.setStep(step)??false;
 let wheelLast=-Infinity,wheelEvent=-Infinity,wheelDir=0;
-function enter(e){const s=current()||e?.currentSlide,ctrl=controllers.get(s);if(!ctrl)return;for(const [stack,c] of controllers)if(c!==acting&&stack!==s)c.panels.forEach(p=>{p.classList.remove("present");p.classList.remove("playing")});wheelLast=wheelEvent=performance.now();wheelDir=0;if(ctrl!==acting){const back=e?.previousSlide&&stacks.indexOf(e.previousSlide)>index();const seq=ctrl.sequence();ctrl.setStep(requested?.stack===s?requested.step:(back?seq.at(-1):seq[0])+1,false);if(requested?.stack===s)requested=null;activatePanel(ctrl.panel())}else activatePanel(null);sync()}
+function enter(e){const s=current()||e?.currentSlide,ctrl=controllers.get(s);if(!ctrl)return;
+ // Scroll View can dispatch slidechanged for an already active chapter.
+ // Do not restart a pinned teaching step or discard its requested deep link.
+ if(lastEntered===s&&requested?.stack!==s)return;
+ const prior=lastEntered;lastEntered=s;
+ for(const [stack,c] of controllers)if(c!==acting&&stack!==s)c.panels.forEach(p=>{p.classList.remove("present");p.classList.remove("playing")});wheelLast=wheelEvent=performance.now();wheelDir=0;if(ctrl!==acting){const previous=prior||e?.previousSlide,back=previous&&stacks.indexOf(previous)>index();const seq=ctrl.sequence();ctrl.setStep(requested?.stack===s?requested.step:(back?seq.at(-1):seq[0])+1,false);if(requested?.stack===s)requested=null;activatePanel(ctrl.panel())}else activatePanel(null);sync()}
 window.addEventListener('wheel',e=>{const s=current();if(!s||s===acting.slide||!controllers.has(s)||!Reveal.isReady()||Reveal.isOverview()||e.ctrlKey||e.metaKey||!e.deltaY||e.target?.closest?.('input[type="range"]'))return;const c=controllers.get(s),order=c.sequence(),now=performance.now(),d=Math.sign(e.deltaY),fresh=now-wheelEvent>180||d!==wheelDir;wheelEvent=now;wheelDir=d;const ready=now-wheelLast>=420&&(fresh||e.deltaMode!==0);if(ready&&Reveal.isScrollView()&&stacks.length>1&&((d<0&&c.visible()===order[0])||(d>0&&c.visible()===order.at(-1))))return;e.preventDefault();e.stopImmediatePropagation();if(!ready)return;wheelLast=now;step(d)},{capture:true,passive:false});
 window.addEventListener('keydown',e=>{const s=current();if(!s||s===acting.slide||!controllers.has(s)||!['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(e.key)||e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,select,textarea,[contenteditable],button,[role=button]'))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)step(['ArrowDown','PageDown',' '].includes(e.key)?1:-1)},{capture:true});
 function toggle(){document.body.classList.toggle('distraction-free')}
 document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
 function navTopic(delta){if(selected&&embed)parent.postMessage({type:'storage-topic-nav',delta},location.origin)}
-document.getElementById('prev-chapter').onclick=()=>{if(selected&&embed)return navTopic(-1);if(chapter()>0)Reveal.slide(chapter()-1,0,-1)};
-document.getElementById('next-chapter').onclick=()=>{if(selected&&embed)return navTopic(1);if(chapter()<groups.length-1)Reveal.slide(chapter()+1,0,-1)};
+document.getElementById('prev-chapter').onclick=()=>{if(selected&&embed)return navTopic(-1);if(chapter()>0)select(chapter()-1)};
+document.getElementById('next-chapter').onclick=()=>{if(selected&&embed)return navTopic(1);if(chapter()<groups.length-1)select(chapter()+1)};
 document.getElementById('hide').onclick=toggle;
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,select,textarea,[contenteditable],.cine-controls button'))return;const k=e.key.toLowerCase();if(selected&&embed&&['ArrowLeft','ArrowRight'].includes(e.key)&&(e.shiftKey||!Reveal.isScrollView())){e.preventDefault();e.stopImmediatePropagation();navTopic(e.key==='ArrowLeft'?-1:1);return}if(k==='c'||k==='h'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)toggle()}},true);
 let last=-Infinity,lastEvent=-Infinity,dir=0;document.addEventListener('wheel',e=>{if(!Reveal.isReady()||Reveal.isScrollView()||Reveal.isOverview()||e.ctrlKey||e.metaKey||e.target?.closest?.('input[type="range"]'))return;const d=Math.sign(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX);if(!d)return;e.preventDefault();e.stopImmediatePropagation();const t=performance.now(),fresh=t-lastEvent>120||dir!==d;dir=d;lastEvent=t;if(t-last<450||(!fresh&&e.deltaMode===0))return;last=t;step(d)},{capture:true,passive:false});
 Reveal.on('ready',e=>{
  try{
-  deckReady=true;enter(e);
-  if(requested?.stack&&current()!==requested.stack){const target=stacks.indexOf(requested.stack);if(target>=0)Reveal.slide(target,0,-1)}
-  if(!current())throw new Error("Reveal.js has no active slide");
-  window.CephDeckBoot?.ready();
-  if(selected&&embed)parent.postMessage({type:'storage-topic',id:aliasId},location.origin);
+  deckReady=true;
+  // Resolve the explicit entry after Reveal has built its scroll pages.
+  // Wait briefly for scroll snapping/layout to settle before exposing ready.
+  let attempts=0;
+  function finish(){
+   try{
+    if(initialTarget&&current()!==initialTarget&&attempts++<4){
+     select(stacks.indexOf(initialTarget));
+     requestAnimationFrame(finish);return;
+    }
+    enter(e);
+    if(!current())throw new Error("Reveal.js has no active slide");
+    if(initialTarget&&current()!==initialTarget)throw new Error("Could not open requested Ceph chapter: "+initialTarget.id);
+    window.CephDeckBoot?.ready();
+    if(selected&&embed)parent.postMessage({type:'storage-topic',id:aliasId},location.origin);
+   }catch(error){window.CephDeckBoot?.report(error)}
+  }
+  finish();
  }catch(error){window.CephDeckBoot?.report(error)}
 });Reveal.on('slidechanged',e=>{if(deckReady)try{enter(e)}catch(error){console.error("Ceph chapter navigation:",error)}});
 addEventListener('message',e=>{if(!selected||!embed||e.origin!==location.origin||e.source!==parent)return;const d=e.data;if(d?.type==='storage-toggle-controls')toggle();if(d?.type==='storage-animation-key'){if(d.key==='Home')select(0);else if(d.key==='ArrowUp')step(-1);else if(['ArrowDown',' '].includes(d.key))step(1)}});
