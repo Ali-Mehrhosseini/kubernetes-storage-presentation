@@ -172,7 +172,7 @@ try{
  await step(9);
  await page.screenshot({path:out+"/09-optional-recap.png"});
  await open("ceph-placement-bridge");
- assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"ceph-placement-bridge");
+ assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-select-three-osds");
  for(const n of [1,2,3,4]){
   await step(n);
   const state=await page.evaluate(()=>{
@@ -180,9 +180,22 @@ try{
    const slots=[...stage.querySelectorAll("[data-bridge-slot]")].map(e=>[...e.querySelectorAll("text")].map(t=>t.textContent));
    return {id:p.id,step:root.dataset.step,slots,workers:stage.querySelectorAll("[data-worker]").length,copies:stage.querySelectorAll('[data-bridge-copy][opacity="1"]').length,fit:a.right<=b.left+1&&a.bottom<=c.bottom+1&&b.bottom<=c.bottom+1,visible:!p.hidden,width:stage.offsetWidth,height:stage.offsetHeight,caption:p.querySelector(".object-camera-phase")?.textContent,visual:stage.textContent};
   });
-  assert.equal(state.id,"ceph-placement-bridge-step-"+n);assert.equal(state.step,String(n));assert.equal(state.workers,n===2?0:3);assert.equal(state.copies,0);assert.ok(state.visible&&state.fit&&state.width===690&&state.height===540&&state.caption);
+  assert.equal(state.id,"ceph-placement-bridge-step-"+n);assert.equal(state.step,String(n));assert.equal(state.workers,n===2?0:3);assert.equal(state.copies,0);assert.ok(state.visible&&state.fit&&state.width===690&&state.height===(n===1?520:540)&&state.caption);
   assert.deepEqual(state.slots.map(x=>x[0]),n<=2?[]:["osd.2","osd.4","osd.6"]);
-  if(n===1){assert.match(state.visual,/Target layout — no data written yet/);assert.match(state.visual,/Planned copy 3/)}
+  if(n===1){
+   assert.match(state.visual,/Pool rule: keep 3 copies/);
+   await page.waitForFunction(()=>document.querySelector('[data-protect-packet="input"]:not([hidden])')?.style.transform.includes("translate3d("));
+   await page.waitForFunction(()=>document.querySelectorAll('[data-protect-packet]:not([hidden])').length===3);
+   await page.waitForFunction(()=>document.querySelector('[data-protect-stage]').dataset.protectPhase==="placed");
+   assert.equal(await page.locator('[data-protect-worker][data-stored="true"]').count(),3);
+   await page.screenshot({path:out+"/protection-three-copies.png"});
+   await page.waitForFunction(()=>document.querySelector('[data-protect-stage]').dataset.protectPhase==="outage");
+   assert.equal(await page.locator('[data-protect-worker][data-offline="true"]').getAttribute("data-worker"),"2");
+   assert.equal(await page.locator('[data-protect-worker][data-surviving="true"]').count(),2);
+   assert.match(await page.locator("#protect-status-pill").textContent(),/2 \/ 3 copies surviving/);
+   await page.screenshot({path:out+"/protection-worker-outage.png"});
+  }
+  if(n===2)assert.equal(await page.locator('[data-protect-packet]:not([hidden])').count(),0);
   if(n===2){assert.match(state.visual,/PG 7/);assert.match(state.visual,/PG 8/)}
   if(n===3){assert.deepEqual(state.slots.map(x=>x[1]),["Selected ✓","Selected ✓","Selected ✓"]);assert.match(state.visual,/osd\.7/)}
   if(n===4)assert.deepEqual(state.slots.map(x=>x[1]),["1st · Primary","2nd · Replica","3rd · Replica"]);
@@ -242,7 +255,7 @@ try{
  // Check every top-level entry for a nonblank active scene at three viewports.
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
    await page.setViewportSize(viewport);
-   for(const id of ["ceph-overview-chapter","meet-ceph","ceph-osd","slide-ceph-architecture","ceph-placement-bridge","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
+   for(const id of ["ceph-overview-chapter","meet-ceph","ceph-osd","slide-ceph-architecture","slide-select-three-osds","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
      await open(id);
      const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
      assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
