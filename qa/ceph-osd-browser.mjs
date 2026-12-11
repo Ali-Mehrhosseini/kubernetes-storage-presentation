@@ -30,7 +30,7 @@ try{
  const step=async i=>{await page.locator(".step-pill").nth(i).click();await wait(i)};
  for(const mode of ["slide","scroll"]){
  await page.goto(base+"/drafts/ceph-beginner-deck.html?view="+mode+"#/ceph-osd-1");await wait(0);
- for(let i=0;i<6;i++){
+ for(let i=0;i<5;i++){
  if(i)await step(i);
  const report=await page.evaluate(()=>{
  const s=Reveal.getCurrentSlide(),stage=s.querySelector(".ord-stage").getBoundingClientRect(),p=s.querySelector(".ord-page").getBoundingClientRect(),f=s.querySelector(".ord-caption").getBoundingClientRect();
@@ -48,25 +48,27 @@ try{
  for(const img of s.querySelectorAll(".ord-item:not(.ord-hidden) img"))if(!img.naturalWidth)issues.push("missing icon "+img.src);
  return {issues,step:document.querySelector(".step-count").textContent,caption:s.querySelector(".ord-caption").textContent,oldMenu:!!document.querySelector("[data-cine-play],[data-cine-speed],#replay,#restart")};
  });
- assert.deepEqual(report.issues,[],mode+" scene "+i);assert.equal(report.step,(i+1)+"/6");assert.ok(report.caption.trim());assert.equal(report.oldMenu,false);
+ assert.deepEqual(report.issues,[],mode+" scene "+i);assert.equal(report.step,(i+1)+"/5");assert.ok(report.caption.trim());assert.equal(report.oldMenu,false);
  await page.screenshot({path:resolve(out,viewport.width+"-"+mode+"-"+(i+1)+".png")});
  }
- await step(1);
- await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector('[data-order-route="focus0"]').classList.contains("ord-on"));
- await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector('[data-order-route="focus1"]').classList.contains("ord-on"));
- await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector('[data-order-route="focus0"]').classList.contains("ord-on"));
- await step(2);
- await waitSaved(0,"#1042");await waitSaved(2,"#1043");await waitSaved(4,"#1044");
- await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector('[data-order-shop]').textContent.includes("#1042"));
+ await step(0);
+ const routeOn=async k=>page.waitForFunction(k=>Reveal.getCurrentSlide().querySelector('[data-order-route="'+k+'"]')?.classList.contains("ord-on"),k,{timeout:25000});
+ const order=async id=>page.waitForFunction(id=>Reveal.getCurrentSlide().dataset.orderCurrent===String(id),id,{timeout:25000});
+ await routeOn("net0");await routeOn("disk0");await routeOn("shop");
+ assert.match(await disk(0),/#1042/);assert.match(await disk(2),/#1043/);assert.match(await disk(4),/#1044/);
+ await step(1);await routeOn("focus0");await routeOn("focus1");
+ await page.waitForFunction(()=>!Reveal.getCurrentSlide().querySelector('[data-order-route="focus0"]').classList.contains("ord-on"));
+ await routeOn("focus0");
+ await step(2);await routeOn("net0");await routeOn("disk0");await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector("[data-order-db]").textContent.includes("Saved locally"));
+ assert.match(await disk(0),/#1042/);
+ await step(3);await routeOn("request");await routeOn("readUp");assert.match(await disk(0),/#1042/);
+ await routeOn("response");await routeOn("shopReturn");
+ await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector("[data-order-db]").textContent.includes("Returned"));assert.match(await disk(0),/#1042/);
+ await step(4);await order(1043);await routeOn("net2");await order(1044);await routeOn("net4");
  assert.match(await disk(0),/#1042/);assert.match(await disk(2),/#1043/);assert.match(await disk(4),/#1044/);
  await page.screenshot({path:resolve(out,viewport.width+"-"+mode+"-three-orders.png")});
- await step(3);await waitSaved(0,"#1042");
- await step(4);await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector("[data-order-db]").textContent.includes("Retrieved"));
- assert.match(await disk(0),/#1042/);
- await step(5);await waitSaved(2,"#1042");await waitSaved(4,"#1042");
- assert.match(await disk(2),/#1043/);assert.match(await disk(4),/#1044/);
  await step(0);
- assert.equal(await page.locator('.ceph-order-scene[data-order-scene="5"] .ord-on').count(),0);
+ assert.equal(await page.locator('.ceph-order-scene[data-order-scene="4"] .ord-on').count(),0);
  }
  assert.deepEqual(errors,[]);await ctx.close();
  }
