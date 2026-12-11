@@ -37,7 +37,7 @@ function stop(){epoch++;timers.forEach(clearTimeout);timers.clear();if(active){c
 function start(s,delay=780){
  stop();if(!s?.hasAttribute("data-order-scene"))return;
  active=s;s.dataset.orderLive="true";const n=Number(s.dataset.orderScene),id=++epoch;
- const valid=()=>id===epoch&&active===s&&Reveal.getCurrentSlide()===s&&!document.hidden;
+ const valid=()=>id===epoch&&active===s&&(window.cephActiveScene?.()||Reveal.getCurrentSlide())===s&&!document.hidden;
  const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(valid())fn()},ms);timers.add(t)};
  orders.forEach(o=>stored(s,o.osd));setOrder(s,orders[0],n===3?"Read":"Order");
  clean(s,true);
@@ -73,7 +73,7 @@ function start(s,delay=780){
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){setOrder(s,orders[0],n===3?"Returned ✓":n===2?"Saved locally":"Order");return}
  later([overview,discover,writeFocus,readFocus,summary][n],delay)
 }
-Reveal.on("ready",e=>start(e.currentSlide||Reveal.getCurrentSlide()));Reveal.on("slidechanged",e=>start(e.currentSlide));
-document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(Reveal.isReady())start(Reveal.getCurrentSlide(),300)});
+Reveal.on("ready",e=>{if(!window.cephActiveScene)start(e.currentSlide||Reveal.getCurrentSlide())});Reveal.on("slidechanged",e=>{if(!window.cephActiveScene)start(e.currentSlide)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(Reveal.isReady())start((window.cephActiveScene?.()||Reveal.getCurrentSlide()),300)});
 window.CephOrderFlow={start,stop};
 })();
