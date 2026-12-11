@@ -101,7 +101,7 @@ try{
  assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),8)),false,"Read must be optional by default");
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
- await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="ceph-placement-bridge");
+ await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-select-three-osds");
  await open("ceph-client-step-7");
  await step(8);
  const read=page.locator('[data-vr-scene="read"]');
