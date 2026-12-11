@@ -1,10 +1,13 @@
 name: Review branch visual QA
 on:
+  # Routine preview pushes must not launch the expensive browser matrix.
+  # Explicit QA snapshots and release branches opt in to full testing.
   push:
     branches:
       - review/automated-visual-qa
-      - review/longhorn-intro-18-slides
-      - 'agent/**'
+      - 'review/qa-run/**'
+      - 'release/**'
+      - main
   pull_request:
     branches:
       - review/longhorn-intro-18-slides

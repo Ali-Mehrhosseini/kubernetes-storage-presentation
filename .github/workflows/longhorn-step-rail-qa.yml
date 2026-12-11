@@ -1,7 +1,9 @@
 name: Longhorn Step Rail QA
 on:
   push:
-    branches: [review/longhorn-intro-18-slides]
+    # The full matrix already includes this suite on explicit QA snapshots.
+    # Do not start a duplicate browser run for every preview edit.
+    branches: [main, 'release/**']
     paths:
       - drafts/longhorn-architecture-intro.html
       - qa/longhorn-step-rail-browser.mjs
