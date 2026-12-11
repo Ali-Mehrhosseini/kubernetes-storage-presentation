@@ -1,0 +1,66 @@
+
+/* CRUSH: fixed coordinates and stateful data flow. */
+.ceph-crush-scene .cr5-stage{position:relative;width:1120px;height:430px;justify-self:center;align-self:center;overflow:hidden;background:#fff;isolation:isolate}
+.ceph-crush-scene .cr5-page h2{font-size:36px;line-height:1.15;letter-spacing:-.035em;margin:0}
+.ceph-crush-scene .cr5-cluster{position:absolute;inset:0;width:1120px;height:430px;transform-origin:top left}
+.ceph-crush-scene .cr5-worker{position:absolute;box-sizing:border-box;border:1px solid #e2e8f0;background:#f8fafc;border-radius:20px;z-index:1}
+.ceph-crush-scene .cr5-worker-title{position:absolute;left:15px;top:7px;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:720;color:#334155}
+.ceph-crush-scene .cr5-icon{width:30px;height:30px;flex:none;display:grid;place-items:center}
+.ceph-crush-scene .cr5-icon svg,.ceph-crush-scene .cr5-icon img{width:100%;height:100%;object-fit:contain;display:block;margin:0}
+.ceph-crush-scene .cr5-worker-title .cr5-icon{width:24px;height:24px}
+.ceph-crush-scene .cr5-osd,.ceph-crush-scene .cr5-disk{position:absolute;left:13px;width:324px;box-sizing:border-box;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#0f172a}
+.ceph-crush-scene .cr5-osd{top:41px;height:48px;display:flex;align-items:center;gap:10px;padding:8px 12px;color:#b91c1c;background:#fff1f2;border-color:#fecdd3}
+.ceph-crush-scene .cr5-osd b{font-size:19px;font-weight:750}.ceph-crush-scene .cr5-chip{width:27px;height:27px}
+.ceph-crush-scene .cr5-role{margin-left:auto;font-size:13px;font-weight:650;color:#64748b}
+.ceph-crush-scene .cr5-disk{top:125px;height:78px;padding:8px 11px}
+.ceph-crush-scene .cr5-disk-head{display:flex;align-items:center;gap:8px;height:29px;font-size:15px;font-weight:700}
+.ceph-crush-scene .cr5-drive{width:26px;height:26px;color:#64748b}
+.ceph-crush-scene .cr5-saved{margin-left:auto;font-size:12px;color:#15803d;visibility:hidden;white-space:nowrap}
+.ceph-crush-scene .cr5-blocks{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:8px;height:22px}
+.ceph-crush-scene .cr5-blocks span{border-radius:4px;background:#e2e8f0;border:1px solid #cbd5e1}
+.ceph-crush-scene .cr5-disk[data-saved=true]{border-color:#86efac;background:#f0fdf4}
+.ceph-crush-scene .cr5-disk[data-saved=true] .cr5-object-cell{background:#16a34a;border-color:#16a34a}
+.ceph-crush-scene .cr5-disk[data-saved=true] .cr5-saved{visibility:visible}
+.ceph-crush-scene .cr5-disk.cr5-arrived{animation:cr5-flash .5s ease-out}
+@keyframes cr5-flash{0%{box-shadow:0 0 0 5px #16a34a44}100%{box-shadow:none}}
+.ceph-crush-scene .cr5-client{position:absolute;box-sizing:border-box;border:1px solid #dbeafe;background:#eff6ff;border-radius:15px;z-index:2;padding:8px 14px}
+.ceph-crush-scene .cr5-client-head{display:flex;align-items:center;gap:9px;color:#0f172a}
+.ceph-crush-scene .cr5-client-head b{display:block;font-size:18px;font-weight:750;line-height:1.1}
+.ceph-crush-scene .cr5-client-head small{display:block;font-size:12px;color:#64748b;line-height:1.1;margin-top:3px}
+.ceph-crush-scene .cr5-object{display:inline-block;margin-top:7px;padding:5px 10px;background:#2563eb;color:#fff;border-radius:6px;font-size:14px;font-weight:750}
+.ceph-crush-scene .cr5-client-status{position:absolute;left:350px;top:24px;width:210px;color:#475569;font-size:13px;line-height:1.25;font-weight:700}
+.ceph-crush-scene .cr5-client-status[data-confirmed=true]{color:#15803d}
+.ceph-crush-scene .cr5-client-focus{border-radius:28px;padding:20px 30px;background:#f8fbff;box-shadow:0 20px 50px #0f172a14}
+.ceph-crush-scene .cr5-client-focus .cr5-client-head b{font-size:25px}
+.ceph-crush-scene .cr5-client-focus .cr5-client-head small{font-size:15px}
+.ceph-crush-scene .cr5-math-item{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:10px 15px;border:1px solid #dbeafe;border-radius:10px;background:#fff;color:#1d4ed8;font-size:18px;font-weight:750}
+.ceph-crush-scene .cr5-math-item small{font-size:13px;color:#64748b;font-weight:600}
+.ceph-crush-scene .cr5-target small{display:block;margin-top:4px}.ceph-crush-scene .cr5-math-item.cr5-active{border-color:#7c3aed;box-shadow:0 0 0 3px #7c3aed20}
+.ceph-crush-scene .cr5-math-label{position:absolute;left:288px;font-size:12px;font-weight:650;color:#7c3aed}
+.ceph-crush-scene .cr5-map-note{position:absolute;left:50px;bottom:15px;font-size:13px;color:#64748b;font-weight:650}
+.ceph-crush-scene .cr5-overlay{position:absolute;inset:0;width:1120px;height:430px;pointer-events:none;z-index:3;overflow:visible}
+.ceph-crush-scene .cr5-route[data-hidden=true]{visibility:hidden}
+.ceph-crush-scene .cr5-rail{fill:none;stroke:var(--wire);stroke-opacity:.55;stroke-width:1.7;stroke-linecap:round}
+.ceph-crush-scene .cr5-pipe .cr5-rail{stroke:#94a3b8;stroke-opacity:.55}
+.ceph-crush-scene .cr5-route.cr5-running .cr5-rail{stroke:var(--wire);stroke-opacity:.8}
+.ceph-crush-scene .cr5-trace{fill:none;stroke:var(--wire);stroke-width:2.5;stroke-dasharray:10 90;stroke-dashoffset:11;opacity:0}
+.ceph-crush-scene.present .cr5-running .cr5-trace{animation:cr5-flow var(--duration,2s) linear both}
+@keyframes cr5-flow{0%{opacity:0;stroke-dashoffset:11}12%{opacity:.9}88%{opacity:.9}100%{opacity:0;stroke-dashoffset:-100}}
+.ceph-crush-scene .cr5-question{position:absolute;top:115px;left:395px;width:330px;text-align:center;color:#64748b;font-size:20px;font-weight:650;z-index:4}
+.ceph-crush-scene.present .cr5-question{animation:cr5-question-pulse 2.6s ease-in-out infinite}
+@keyframes cr5-question-pulse{0%,100%{opacity:.7}50%{opacity:1}}
+.ceph-crush-scene .cr5-editorial,.ceph-crush-scene .cr5-summary{position:absolute;left:600px;top:74px;width:500px;z-index:5;color:#0f172a}
+.ceph-crush-scene .cr5-kicker{display:block;font-size:13px;font-weight:750;letter-spacing:.08em;color:#2563eb;margin-bottom:16px}
+.ceph-crush-scene .cr5-editorial h3{font-size:32px;line-height:1.13;font-weight:750;letter-spacing:-.035em;margin:0 0 18px}
+.ceph-crush-scene .cr5-editorial p{font-size:19px;color:#475569;line-height:1.45;margin:0 0 20px}
+.ceph-crush-scene .cr5-benefit{display:inline-block;padding:11px 14px;background:#eff6ff;color:#1d4ed8;border-radius:10px;font-size:15px;font-weight:650;line-height:1.3}
+.ceph-crush-scene .cr5-summary{left:713px;top:42px;width:392px}
+.ceph-crush-scene .cr5-summary>div{border-bottom:1px solid #e2e8f0;padding:14px 0}
+.ceph-crush-scene .cr5-summary>div:last-child{border:0}
+.ceph-crush-scene .cr5-summary b{font-size:21px;line-height:1.15;font-weight:750}
+.ceph-crush-scene .cr5-summary p{font-size:17px;line-height:1.35;color:#475569;margin:7px 0 0}
+.ceph-crush-scene .cr5-replay{position:absolute;right:0;top:0;padding:7px 12px;border:1px solid #e2e8f0;background:#fff;color:#475569;border-radius:9px;font-family:inherit;font-size:13px;font-weight:650;cursor:pointer;z-index:7}
+.ceph-crush-scene .cr5-commit-count{position:absolute;left:0;top:12px;color:#15803d;font-size:13px;font-weight:700;padding:6px 9px;border-radius:8px;background:#ecfdf5;z-index:6}
+.ceph-crush-scene .cr5-caption{font-size:23px;line-height:1.2;text-align:center;text-wrap:balance;color:#0f172a;font-weight:700;max-width:1120px;justify-self:center;margin:0}
+.ceph-crush-scene .cr5-caption strong{color:#b91c1c}
+@media(prefers-reduced-motion:reduce){.ceph-crush-scene .cr5-flight,.ceph-crush-scene .cr5-trace{display:none!important}.ceph-crush-scene .cr5-arrived,.ceph-crush-scene .cr5-question{animation:none!important}}
