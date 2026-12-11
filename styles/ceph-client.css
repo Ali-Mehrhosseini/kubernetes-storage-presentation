@@ -245,3 +245,36 @@
 @keyframes cc-translate-input{0%{border-color:#2563eb;box-shadow:0 0 0 3px #dbeafe}25%,100%{border-color:#bfdbfe;box-shadow:none}}
 @keyframes cc-translate-output{0%,78%{border-color:#c4b5fd;box-shadow:none}95%{border-color:#7c3aed;box-shadow:0 0 0 3px #ede9fe}100%{border-color:#c4b5fd;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-translation-stage *{animation:none!important}}
+
+/* Step 5: two pinned camera states, no fragments or additional sections. */
+.ceph-client-scene .cc-lookup-left{position:absolute;left:0;top:0;width:630px;height:560px;isolation:isolate;transform-origin:left center;transition:opacity .75s ease,transform .75s cubic-bezier(.22,1,.36,1)}
+.ceph-client-scene .cc-lookup-left .cc-lookup-wires{width:630px;height:560px;overflow:visible}
+.ceph-client-scene .cc-lookup-camera-panel{padding:0;display:grid;grid-template-rows:16px 70px 116px 36px 104px auto;gap:6px;transform-origin:center top;transition:transform .75s cubic-bezier(.22,1,.36,1)}
+.ceph-client-scene .cc-lookup-camera-panel h3{margin:0;font-size:30px;line-height:1.13}
+.ceph-client-scene .cc-lookup-camera-panel .cc-lookup-card{padding:10px 12px;gap:6px;transition:opacity .4s,filter .4s,background .4s,border-color .4s;border-width:2px;box-sizing:border-box}
+.ceph-client-scene .cc-lookup-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ceph-client-scene .cc-lookup-status{font-size:10px;font-weight:800;letter-spacing:.03em;padding:4px 7px;border-radius:5px;white-space:nowrap;background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
+.ceph-client-scene .cc-lookup-camera-panel .cc-osd-list{grid-template-columns:repeat(6,1fr);margin:3px 0;opacity:1;gap:4px}
+.ceph-client-scene .cc-lookup-camera-panel .cc-osd-list span{font-size:12px;padding:5px 2px;white-space:nowrap;font-weight:650}
+.ceph-client-scene .cc-lookup-camera-panel .cc-lookup-takeaway{font-size:17px;line-height:1.4;padding-top:12px;margin:6px 0 0}
+.ceph-client-scene .cc-lookup-camera-panel .cc-lookup-calculation b{margin:0;font-size:18px}
+.ceph-client-scene .cc-lookup-camera-panel .cc-map-state{margin:0;padding:7px 10px;font-size:14px}
+.ceph-client-scene .cc-lookup-calculation-wire{width:100%;height:36px;display:block;overflow:visible}
+.ceph-client-scene .cc-lookup-calculation-stream{opacity:0}
+.ceph-client-scene .cc-lookup-calc-route[data-running=true] .cc-lookup-calculation-stream{opacity:1;animation:flowDown 1.6s linear infinite}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="off"] .cc-cache-status{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="off"] .cc-lookup-card{opacity:.42;filter:grayscale(.85);border-style:dashed;border-color:#94a3b8}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="off"] .cc-osd-list span{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="off"] .cc-map-state{background:#f1f5f9;color:#475569}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="off"] .cc-lookup-calculation-wire{opacity:.32}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-left{opacity:.35;transform:scale(.95)}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-camera-panel{transform:scale(1.08) translateX(-18px)}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-cache-status{background:#fef3c7;color:#b45309;border:1.5px solid #f59e0b}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-map{opacity:1;filter:none;background:#fffbeb;border:2px solid #f59e0b}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-map .cc-osd-list span{background:#fff;border:1.5px solid #fcd34d;color:#b45309}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-status{background:#fef3c7;color:#b45309;border-color:#f59e0b;box-shadow:0 0 0 3px #fde68a66}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-calculation{background:#eff6ff;border:2px solid #2563eb}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-map-state{background:#2563eb;color:#fff;font-weight:700}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-calculation-rail{stroke:#2563eb}
+.ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-left .cc-route{opacity:.2}
+@media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-lookup-left,.ceph-client-scene .cc-lookup-camera-panel{transition:none!important}.ceph-client-scene .cc-lookup-calculation-stream{animation:none!important}}
