@@ -191,31 +191,42 @@
 @keyframes cc-inside-arrival{0%{border-color:#ef4444;box-shadow:0 0 0 4px #fecaca}18%,88%{border-color:#fca5a5;box-shadow:0 0 0 0 transparent}100%{border-color:#ef4444;box-shadow:0 0 0 4px #fecaca}}
 @media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-inside-route[data-running=true] .cc-inside-dash,.ceph-client-scene[data-client-scene="1"] .cc-stage[data-inside-flow=true] [data-cc-part="rbd"]{animation:none!important}}
 
-/* Step 3: end-to-end application write, four readable conduit lanes. */
-.ceph-client-scene[data-client-scene="2"] .cc-shop-source{background:#fff;border:1.5px solid #bfdbfe;border-radius:12px;padding:8px 16px}
+/* Step 3: compact aligned stack and one-clock phase selection. */
+.ceph-client-scene[data-client-scene="2"] .cc-page{grid-template-rows:20px 46px 22px 572px}
+.ceph-client-scene[data-client-scene="2"] .cc-expanded-stage{height:572px;overflow:visible}
+.ceph-client-scene[data-client-scene="2"] .cc-shop-source{background:#fff;border:1.5px solid #bfdbfe;border-radius:12px;padding:10px 16px}
 .ceph-client-scene[data-client-scene="2"] .cc-tall-node.cc-app{background:#fff;border-color:#93c5fd}
-.ceph-client-scene[data-client-scene="2"] .cc-tall-worker .cc-worker-head{top:5px;left:24px;font-size:16px;gap:7px}
-.ceph-client-scene[data-client-scene="2"] .cc-tall-worker .cc-worker-head .cc-icon{width:20px;height:20px}
-.ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head{top:7px;align-items:flex-start;font-size:11.5px;gap:8px}
-.ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head>span:first-child{max-width:170px;line-height:1.16;align-items:center}
-.ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head>span:first-child b{max-width:143px}
-.ceph-client-scene[data-client-scene="2"] .cc-write-wires{overflow:visible!important;z-index:4}
-.ceph-client-scene[data-client-scene="2"] .cc-expanded-stage{overflow:visible}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-node{padding:7px 12px;gap:10px;transition:border-color .35s ease,box-shadow .35s ease}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-node.cc-client{border:2px solid #fca5a5;color:#dc2626}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-worker .cc-worker-head{top:14px;left:24px;font-size:17px;gap:8px;max-width:170px}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-worker .cc-worker-head .cc-icon{width:22px;height:22px}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-linux{padding:14px 18px 18px}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head{left:18px;right:18px;top:14px;height:24px;align-items:center;font-size:13px;gap:10px}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head>span:first-child{max-width:none;white-space:nowrap;line-height:1.2}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head>span:first-child b{max-width:none}
+.ceph-client-scene[data-client-scene="2"] .cc-write-wires{height:572px;overflow:visible!important;z-index:4}
+.ceph-client-scene[data-client-scene="2"] [data-write-select]{cursor:pointer}
+.ceph-client-scene[data-client-scene="2"] [data-write-select]:focus-visible{outline:2px solid var(--write-accent,#2563eb);outline-offset:3px}
+.ceph-client-scene[data-client-scene="2"] [data-write-select][data-cc-active=true]{border-color:var(--active);box-shadow:0 0 0 2px color-mix(in srgb,var(--active) 20%,transparent)}
 .ceph-client-scene .cc-write-rail,.ceph-client-scene .cc-write-dash{fill:none;stroke:var(--wire);stroke-linecap:round}
 .ceph-client-scene .cc-write-rail{stroke-width:1.7;opacity:.34}
-.ceph-client-scene .cc-write-dash{stroke-width:2.5;stroke-dasharray:4 7;opacity:.3}
-.ceph-client-scene .cc-write-route[data-running=true] .cc-write-dash{opacity:.9;animation:flowDown 1.6s linear infinite}
-.ceph-client-scene .cc-write-route[data-running=true][data-lane="1"] .cc-packet{animation:cc-write-phase1 6.4s linear infinite}
-.ceph-client-scene .cc-write-route[data-running=true][data-lane="2"] .cc-packet{animation:cc-write-phase2 6.4s linear infinite}
-.ceph-client-scene .cc-write-route[data-running=true][data-lane="3"] .cc-packet{animation:cc-write-phase3 6.4s linear infinite}
-.ceph-client-scene .cc-write-route[data-running=true][data-lane="4"] .cc-packet{animation:cc-write-phase4 6.4s linear infinite}
-@keyframes cc-write-phase1{0%,23.5%{opacity:1}25%,100%{opacity:0}}
-@keyframes cc-write-phase2{0%,25%{opacity:0}26%,48.5%{opacity:1}50%,100%{opacity:0}}
-@keyframes cc-write-phase3{0%,50%{opacity:0}51%,73.5%{opacity:1}75%,100%{opacity:0}}
-@keyframes cc-write-phase4{0%,75%{opacity:0}76%,98.5%{opacity:1}100%{opacity:0}}
-.ceph-client-scene[data-client-scene="2"] .cc-tall-editorial .cc-note-text{line-height:1.35;max-width:510px}
-.ceph-client-scene[data-client-scene="2"] .cc-tall-editorial .cc-side-takeaway{top:252px}
-@media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-write-route[data-running=true] .cc-write-dash{animation:none!important}}
+.ceph-client-scene .cc-write-dash{stroke-width:2.5;stroke-dasharray:4 7;opacity:0}
+.ceph-client-scene .cc-write-route[data-running=true][data-phase-active=true] .cc-write-dash{opacity:.9;animation:flowDown 1.6s linear infinite}
+.ceph-client-scene .cc-write-route:not([data-phase-active=true]) .cc-packet{visibility:hidden!important}
+.ceph-client-scene .cc-write-editorial{padding:0}
+.ceph-client-scene .cc-write-editorial h3{margin:12px 0 20px}
+.ceph-client-scene .cc-write-operation{position:relative;box-sizing:border-box;width:520px;height:154px;padding:19px 20px;gap:12px;border:1.5px solid color-mix(in srgb,var(--write-accent,#2563eb) 35%,white);background:color-mix(in srgb,var(--write-accent,#2563eb) 6%,white);color:var(--write-accent,#2563eb);transition:opacity .35s ease,transform .35s ease,background .35s ease,border-color .35s ease}
+.ceph-client-scene .cc-write-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ceph-client-scene .cc-write-phase-badge{font-size:12px;font-weight:800;letter-spacing:.04em}
+.ceph-client-scene .cc-write-progress{display:flex;gap:7px;align-items:center}
+.ceph-client-scene .cc-write-progress i{width:8px;height:8px;border-radius:50%;background:#cbd5e1;transition:background .35s ease,transform .35s ease}
+.ceph-client-scene .cc-write-progress i[data-active=true]{background:var(--write-accent,#2563eb);transform:scale(1.2)}
+.ceph-client-scene .cc-write-operation b{font-size:25px;line-height:1.2;color:#0f172a}
+.ceph-client-scene .cc-write-operation small{font-size:15px;line-height:1.3}
+.ceph-client-scene .cc-write-editorial .cc-note-text{position:static;margin:18px 0 0;line-height:1.35;max-width:510px}
+.ceph-client-scene .cc-write-editorial .cc-write-takeaway{position:static;top:auto;margin:22px 0 0;padding-top:20px;font-size:20px;line-height:1.45;min-height:140px;transition:opacity .35s ease,transform .35s ease}
+.ceph-client-scene .cc-write-takeaway strong{color:var(--write-accent,#2563eb)}
+@media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-write-route[data-running=true] .cc-write-dash{animation:none!important}.ceph-client-scene .cc-write-operation,.ceph-client-scene .cc-write-takeaway{transition:none!important}}
 
 /* Step 4: equal-scale disk/object rulers, independent straight vertical flows. */
 .ceph-client-scene .cc-double-ruler svg{display:block;width:630px;height:520px;overflow:visible}
