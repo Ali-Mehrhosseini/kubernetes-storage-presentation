@@ -1682,7 +1682,14 @@ const pageNav=document.getElementById('lh-page-nav'),pageSelect=document.getElem
 const pageCount=pageSelect.options.length;
 function pageIndex(){const n=Reveal.getIndices().h;return Number.isInteger(n)?Math.max(0,Math.min(pageCount-1,n)):0}
 function paintPageNav(){const n=pageIndex();pageSelect.value=String(n);pagePosition.textContent=String(n+1).padStart(2,'0')+' / '+String(pageCount).padStart(2,'0');pagePrev.disabled=n===0;pageNext.disabled=n===pageCount-1;pageNav.hidden=false}
-function jumpPage(n){if(!Reveal.isReady()||!Number.isInteger(n)||n<0||n>=pageCount)return;stopStory();tourStop();if(n===pageIndex()){paintPageNav();return}Reveal.slide(n,0,-1)}
+function jumpPage(n){
+ if(!Reveal.isReady()||!Number.isInteger(n)||n<0||n>=pageCount)return;
+ stopStory();tourStop();if(n===pageIndex()){paintPageNav();return}
+ // Scroll View flattens authored sections and slide() seeks a normalized
+ // trigger boundary. Reuse the rail's exact native snap point for page entry.
+ if(Reveal.isScrollView()&&seekRailScroll(railSlide(n,0),0))return;
+ Reveal.slide(n,0,-1);
+}
 pagePrev.addEventListener('click',()=>jumpPage(pageIndex()-1));
 pageNext.addEventListener('click',()=>jumpPage(pageIndex()+1));
 pageSelect.addEventListener('change',()=>jumpPage(Number(pageSelect.value)));
