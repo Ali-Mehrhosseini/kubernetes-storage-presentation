@@ -53,6 +53,7 @@ window.StorageChapters=[
     "label": "Rook / Ceph",
     "icon": "network",
     "slides": [
+      {"id":"ceph-meet-test","label":"Meet Ceph — test lesson","path":"drafts/ceph-meet-test.html"},
       {"id":"ceph-architecture","label":"Architecture and write path","path":"slides/ceph/architecture.html"},
       {"id":"ceph-placement","label":"RADOS, pools, PGs and CRUSH","path":"slides/ceph/placement.html"}
     ]
