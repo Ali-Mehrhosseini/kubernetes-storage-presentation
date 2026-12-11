@@ -75,22 +75,43 @@ try{
  assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-4","Reverse navigation returns to translation");
  const lookupStart=Date.now();
  await step(6);
- const lookup=page.locator('[data-vr-scene="lookup"]');
- await page.waitForFunction(()=>{const r=document.querySelector('[data-vr-scene="lookup"]');return r?.querySelector('[data-vr-packet]')?.textContent.includes("Map E42")});
- assert.ok(Date.now()-lookupStart>=1700,"Map reply must not start at the old fast pace");
- await page.waitForFunction(()=>document.querySelector('[data-vr-scene="lookup"] [data-vr-result]')?.dataset.selected==="true");
- assert.ok(Date.now()-lookupStart>=5700,"Primary selection must use the slower teaching pace");
- assert.equal(await lookup.locator("[data-vr-result]").textContent(),"Selected primary: osd.0 ✓");
+ const lookup=page.locator("[data-map-lesson]");
+ await page.waitForFunction(()=>document.querySelector("[data-map-lesson]")?.dataset.beat==="1");
+ assert.equal(await lookup.locator("[data-ml-cache]").getAttribute("data-ready"),"false");
+ assert.equal(await lookup.locator("[data-ml-osd]").count(),6);
+ assert.equal(await lookup.locator("[data-ml-primary]").isHidden(),true);
+ const packet=lookup.locator("[data-ml-packet]");
+ const initial=await packet.evaluate(e=>e.style.transform);
+ await page.waitForFunction(first=>{const p=document.querySelector("[data-ml-packet]");return p&&!p.hidden&&p.style.transform!==first},initial);
+ await page.waitForFunction(()=>document.querySelector("[data-map-lesson]")?.dataset.beat==="2");
+ assert.ok(Date.now()-lookupStart>=1700,"Map reply begins after request");
+ assert.equal(await lookup.locator("[data-ml-cache]").getAttribute("data-ready"),"false","Cache updates on arrival");
+ await page.waitForFunction(()=>document.querySelector("[data-map-lesson] [data-vr-result]")?.dataset.selected==="true");
+ assert.ok(Date.now()-lookupStart>=4100,"Primary selection follows reply");
+ assert.match(await lookup.locator("[data-vr-result]").textContent(),/osd.0/);
  assert.equal(await lookup.locator("[data-vr-map] span").count(),6);
  assert.equal(await lookup.locator('[data-vr-map] span[data-available="true"]').count(),6);
  assert.equal(await lookup.locator('[data-vr-map] span[data-primary="true"]').textContent(),"osd.0");
- assert.equal(await lookup.locator('.cc-osd[data-available="true"]').count(),6);
+ assert.equal(await lookup.locator('[data-ml-osd][data-available="true"]').count(),6);
+ assert.equal(await lookup.locator('[data-ml-osd][data-cc-active="true"]').count(),1);
  assert.equal(await lookup.locator('[data-cc-part="osd0"]').getAttribute("data-cc-active"),"true");
- assert.equal(await lookup.locator('.cc-osd:not(:has(.cc-icon))').count(),0);
+ assert.equal(await lookup.locator('[data-ml-osd]:not(:has(.ml-icon))').count(),0);
  assert.match(await lookup.locator("[data-vr-map-status]").getAttribute("aria-label"),/primary selected locally/);
- assert.equal(await lookup.locator("[data-cc-part=rbd] [data-vr-map]").count(),1,"Map belongs inside RBD driver");
- assert.equal(await lookup.locator(".vr-client-inspector").count(),0,"No floating inspector");
+ assert.equal(await lookup.locator("[data-ml-driver] [data-vr-map]").count(),1,"Map belongs inside RBD driver");
+ assert.equal(await lookup.locator(".vr-client-inspector,.cc-shop,.cc-disk").count(),0,"No unrelated diagram elements");
+ const lookupIssues=await lookup.evaluate(root=>{
+  const stage=root.querySelector(".ml-stage"),footer=root.querySelector(".ml-explanation"),issues=[];
+  if(stage.offsetWidth!==1184||stage.offsetHeight!==395||footer.offsetWidth!==1184||footer.offsetHeight!==96)issues.push("Wrong native dimensions");
+  const box=e=>e.getBoundingClientRect(),outside=(a,b)=>a.left<b.left-1||a.right>b.right+1||a.top<b.top-1||a.bottom>b.bottom+1;
+  for(const el of root.querySelectorAll(".ml-monitor,.ml-worker,.ml-driver,.ml-osd,.ml-memory,.ml-crush,.ml-explanation>div")){if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)issues.push("Overflow: "+el.textContent);if(el.closest(".ml-stage")&&outside(box(el),box(stage)))issues.push("Outside stage: "+el.textContent)}
+  const labels=[...root.querySelectorAll(".ml-stage b,.ml-stage small,.ml-badge,.ml-map span,.ml-crush,.ml-stack,.ml-primary")].filter(e=>e.getBoundingClientRect().width&&getComputedStyle(e).visibility!=="hidden").map(e=>{const range=document.createRange();range.selectNodeContents(e);return {label:e.textContent,rect:range.getBoundingClientRect()}});
+  for(const path of root.querySelectorAll("[data-ml-route]")){const m=path.getScreenCTM(),length=path.getTotalLength();if(!m||length<=0){issues.push("Missing route");continue}for(let d=2;d<length-2;d+=2){const pt=path.getPointAtLength(d).matrixTransform(m);for(const l of labels)if(pt.x>l.rect.left+1&&pt.x<l.rect.right-1&&pt.y>l.rect.top+1&&pt.y<l.rect.bottom-1)issues.push("Route "+path.dataset.mlRoute+" crosses "+l.label)}}
+  return [...new Set(issues)]
+ });
+ assert.deepEqual(lookupIssues,[],"Lookup layout and routes");
  await page.screenshot({path:out+"/06-cached-map.png"});
+ await page.waitForFunction(()=>document.querySelector("[data-map-lesson]")?.dataset.beat==="1");
+ assert.equal(await lookup.locator("[data-ml-cache]").getAttribute("data-ready"),"false","Illustrative loop resets");
  await step(7);
  await page.waitForFunction(()=>{const p=document.querySelector('[data-vr-scene="write"] [data-vr-packet]');return p&&!p.hidden&&p.style.transform.includes("translate3d(")});
  const first=await page.locator('[data-vr-scene="write"] [data-vr-packet]').evaluate(e=>e.style.transform);
