@@ -5,7 +5,8 @@ These are recurring issues observed during development. Treat them as review che
 | Failure | Prevention and acceptance check |
 |---|---|
 | A new chat loses previous decisions | Read the repository knowledge files plus current target branch before edits; write a handover after each task. |
-| Agents overwrite each other's fixes | Separate worktrees/branches and file ownership; re-fetch current code before a scoped patch; verify the diff and prior approved states. |
+| Agents overwrite each other's fixes | Sequential direct preview commits are allowed; isolate concurrent work with separate worktrees/branches and file ownership; re-fetch current code before a scoped patch; verify the diff and prior approved states. |
+| Full browser QA and PR approval on every visual tweak slow iteration | Owner-approved two-mode policy: lightweight scoped checks and direct preview updates during development; retain full browser QA and screenshot review at lesson completion/on demand/before approved publication. Do not confuse preview availability with release acceptance. |
 | Duplicate animation controllers reset cards every loop | Identify the controller actually invoked on scene entry. Latch revealed text separately from elapsed modulo time. Test multiple cycles and reentry. |
 | Blank slide after animation change | Check console errors, initialization order, active scene visibility and navigation in actual browser. |
 | Moving packet appears but full route disappears | Render the static relevant route independently from the animated overlay; test between phases and during pauses. |

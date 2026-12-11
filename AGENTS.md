@@ -9,11 +9,12 @@ Scope: all current and future concepts in this presentation repository. Preserve
 - Align sibling nodes and keep state changes geometrically stable. Use official assets where available; check visible ink and contrast on light and dark themes. Avoid overly large icons and crowded labels.
 - Preserve full-route, continuous active streams and static inactive connections. Keep arrowheads legible, reduced-motion support, and distinct request/response semantics.
 
-## Required quality loop
-1. Inspect shared code and existing rendered slides before making changes.
-2. Run actual Chromium/Playwright tests and measure every component's icon, title, subtitle, and badge bounding boxes after fonts load. Test all teaching steps, light/dark, normal/focus/presenter, small and large viewports, controls and navigation.
-3. Visually inspect screenshots, critique readability, hierarchy, alignment, icon visibility and spacing. Fix and rerender; a numerical pass is necessary but not sufficient. Record screenshot evidence and failures.
-4. Update affected cache versions on every slide entry point. Commit on a review branch, run CI and verify deployment only after authorized merge. Never report a live or browser-verified fix from source inspection alone. If browser execution or screenshots are unavailable, clearly disclose and keep the change unverified.
+## Required quality loop — two modes (owner-approved 2026-12-11)
+**Development mode (default for sequential iteration):** Read the permanent knowledge and latest source; inspect the affected scene. Preserve approved content and make a scoped change. Check changed JS/inline scripts and relevant geometry/behavior; inspect the affected browser scene when available. Update affected cache versions. Direct non-force commits to `review/longhorn-intro-18-slides` are authorized for sequential work without a new branch, PR, full CI matrix or repeated preview-merge approval. Recheck head before writing and stop on conflicts or competing file ownership. Keep the auto-synced Mac checkout read-only. Report the exact commit, preview link, what was tested and what remains unverified. Never claim rendered QA from source-only checks.
+
+**Release mode (lesson complete, explicit QA request or proposed publication):** Run the preserved full configured Chromium/Playwright suites on the exact candidate plus applicable topic-specific tests. Measure icon/title/subtitle/badge bounds after fonts load; test relevant steps, themes, modes, viewports, controls, navigation, reduced motion and animation states. Inspect screenshots, fix and rerender; numerical passing is necessary but not sufficient. Retain all original acceptance criteria. Record results against exact candidate SHA and revalidate affected release if source changes. Use `review/qa-run/<unique-name>` for explicit QA snapshots or a release PR; see [START_HERE.md](START_HERE.md). Do not publish a failed or unverified release. Never merge into main without explicit owner approval.
+
+Parallel work, shared-file conflicts or risky cross-topic changes still require isolated branches/worktrees and scoped integration review. Existing branch-specific work must not be overwritten. These modes change QA cadence, not technical quality standards.
 
 ## Architecture complexity and progressive disclosure
 - Start every complex scene with one audience question and a source inventory of nodes, boundaries, and directed relationships. Map every source item to a teaching stage or the complete overview.
@@ -45,10 +46,10 @@ Use `slides/longhorn/read-operation.html` and `slides/longhorn/write-operation.h
 
 ## Shared knowledge and multi-agent handover
 - Start with [PROJECT_STATE.md](PROJECT_STATE.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [ANIMATION_RULES.md](ANIMATION_RULES.md), [TEACHING_RULES.md](TEACHING_RULES.md), [LESSONS_LEARNED.md](LESSONS_LEARNED.md), and [SLIDE_REGISTRY.md](SLIDE_REGISTRY.md). While these files are under review, read them explicitly from review/project-knowledge-system. Preserve target-branch-specific AGENTS.md additions and newer scoped user decisions.
-- Inspect the target branch and actual current files before any implementation. Assign distinct topic branches/worktrees or explicit file ownership. Never force-push shared work, overwrite uncommitted changes, or merge into main without explicit owner approval.
+- Inspect the latest target branch and actual files before implementation. Sequential preview work may use direct commits under the two-mode policy; assign distinct branches/worktrees for concurrent or risky tasks. Never force-push, overwrite uncommitted changes, or merge into main without explicit owner approval.
 - Update a handover after each completed task with branch, exact implementation commit, changed files, approved decisions, actual QA evidence, unresolved issues and local preview. For concurrent work, use separate topic handovers and coordinate integration; do not make competing edits to shared state.
 - Current pinned Ceph draft uses custom scene navigation, stationary full-cluster views, persistent active routes, and no unsolicited playback buttons. Respect its existing behavior rather than imposing a new global animation framework. Use native Reveal.js features in other lessons only when appropriate to the installed version and topology.
 - Keep private lab evidence, credentials, personal information and full chat transcripts outside this public presentation repository. Source checks, browser QA, owner approval and publication are distinct milestones.
 
-## Three-agent coordination
-Read [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) and your own `handover/agent-N.md` before working. Follow the lane ownership, branch isolation, preview integration and recovery rules. Existing tasks retain their current branch until a safe migration is agreed. Do not edit another agent's handover.
+## Optional parallel-agent coordination
+Read [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md). Use one sequential conversation by default; read the named agent handover only if that lane is requested. Follow ownership and branch isolation for parallel tasks. Existing unmerged work retains its branch until safe reconciliation. Do not edit another agent's handover. This owner-approved policy supersedes earlier mandatory per-edit review-branch/full-CI instructions.
