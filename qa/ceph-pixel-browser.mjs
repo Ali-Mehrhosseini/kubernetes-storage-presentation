@@ -154,15 +154,20 @@ try{
  await step(9);
  await page.screenshot({path:out+"/09-optional-recap.png"});
  await open("slide-acting-set-246");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-acting-set-246");
- async function auditActingWide(){
+ async function auditActingSplit(){
   const issues=await page.locator("#slide-acting-set-246").evaluate(root=>{
    const world=root.querySelector("#cameraWorld"),stage=root.querySelector(".object-camera-viewport"),footer=root.querySelector(".object-camera-narrative"),canvas=root.querySelector(".object-camera-page"),svg=world.querySelector("svg");
    const b=e=>e.getBoundingClientRect(),s=b(stage),f=b(footer),p=b(canvas),issues=[];
    const outside=(a,c)=>a.left<c.left-1||a.right>c.right+1||a.top<c.top-1||a.bottom>c.bottom+1;
    const overlap=(a,c)=>Math.min(a.right,c.right)-Math.max(a.left,c.left)>1&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>1;
-   if(world.offsetWidth!==1168||world.offsetHeight!==440||svg.viewBox.baseVal.width!==1168||svg.viewBox.baseVal.height!==440)issues.push("Wrong native wide geometry");
-   if(s.bottom>f.top+1||outside(f,p)||outside(s,p))issues.push("Architecture or bottom narrative outside canvas / overlaps");
-   for(const e of footer.querySelectorAll(".object-camera-eyebrow,h3,p,.object-camera-set,.object-camera-phase,.object-camera-progress")){
+   if(world.offsetWidth!==690||world.offsetHeight!==540||svg.viewBox.baseVal.width!==690||svg.viewBox.baseVal.height!==540||footer.offsetWidth!==450||footer.offsetHeight!==540)issues.push("Wrong native split geometry");
+   if(s.right>f.left+1||Math.abs(s.top-f.top)>1||outside(f,p)||outside(s,p))issues.push("Architecture or right narrative outside canvas / overlaps");
+   const members=[...svg.querySelectorAll("[data-acting-member]")].map(e=>Number(e.dataset.actingMember));
+   if(JSON.stringify(members)!=="[2,4,6]"||svg.querySelector("[data-context-osd]")||svg.textContent.includes("MySQL Pod"))issues.push("Incorrect acting-set topology");
+   for(const [a,b] of [["[data-acting-copies]","[data-acting-copy-mirror]"],["[data-acting-ack]","[data-acting-ack-mirror]"]]){
+    const x=root.querySelector(a),y=root.querySelector(b);if(!x||!y||x.textContent!==y.textContent||x.dataset.confirmed!==y.dataset.confirmed)issues.push("Unsynchronized status "+a);
+   }
+   for(const e of footer.querySelectorAll(".object-camera-eyebrow,h3,p,.object-camera-set,.acting-editorial-status,.acting-editorial-status span,.object-camera-phase,.object-camera-progress")){
     const r=document.createRange();r.selectNodeContents(e);
     if(outside(b(e),f)||outside(r.getBoundingClientRect(),f))issues.push("Footer overflow: "+e.textContent);
    }
@@ -178,17 +183,19 @@ try{
    }
    return issues;
   });
-  assert.deepEqual(issues,[],"Wide acting-set layout");
+  assert.deepEqual(issues,[],"Split acting-set layout");
  }
- await auditActingWide();
+ await auditActingSplit();
  await page.screenshot({path:out+"/acting-step-1.png"});
  for(let n=2;n<=5;n++){
   await step(n);
   await page.waitForFunction(()=>[...document.querySelectorAll('#cameraWorld [data-act-packet]:not([hidden])')].some(e=>e.style.transform.includes("translate3d(")));
-  await auditActingWide();
+  await auditActingSplit();
   if(n<5)await page.waitForFunction(n=>document.querySelector("[data-acting-copies]")?.textContent.includes(String(n-1)+" / 3"),n);
   else await page.waitForFunction(()=>document.querySelector("[data-acting-ack]")?.textContent.includes("Confirmed"));
-  await auditActingWide();
+  await auditActingSplit();
+  assert.equal(await page.locator("#client-copies-badge").getAttribute("data-confirmed"),String(n>=4));
+  assert.equal(await page.locator("#client-ack-badge").getAttribute("data-confirmed"),String(n===5));
   await page.screenshot({path:out+"/acting-step-"+n+".png"});
  }
  if(process.env.CEPH_LONG_TEST==="1"){await page.waitForTimeout(41000);assert.ok((await visiblePacket()).length,"Acting-set packets stopped after 40 seconds")}
