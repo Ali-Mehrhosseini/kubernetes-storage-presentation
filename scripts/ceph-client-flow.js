@@ -15,16 +15,16 @@ function applyMapping(s,o){
  text(s,"[data-cc-object]","Object "+m.index+" · 4 MiB address space");
  text(s,"[data-cc-in]","Offset "+o+" MiB");text(s,"[data-cc-out]","Object "+m.index);text(s,"[data-cc-out-offset]","Object offset "+m.within+" MiB");
  const mark=q(s,"[data-cc-marker]");if(mark)mark.style.left=(m.within/4*100)+"%";
- for(const [k,d] of [["seek","M40 172H"+(40+o*60)],["inner","M40 306H"+(40+m.within*180)]]){
+ for(const [k,d] of [["seek","M40 190H"+(40+o*60)],["inner","M40 306H"+(40+m.within*180)]]){
  const g=q(s,'[data-cc-route="'+k+'"]');if(g)qa(g,"path").forEach(e=>e.setAttribute("d",d))}
 }
-function operation(s,k,title,detail){text(s,"[data-cc-kind]",k);text(s,"[data-cc-op-title]",title);text(s,"[data-cc-op-detail]",detail)}
+function operation(s,k,title,detail){const tile=q(s,"[data-cc-operation]");if(tile)tile.dataset.kind=k;text(s,"[data-cc-kind]",k);text(s,"[data-cc-op-title]",title);text(s,"[data-cc-op-detail]",detail)}
 function finish(s,n){
- if(n===0)highlight(s,"volume");
+ if(n===0){highlight(s,"volume");[0,2,4].forEach(i=>highlight(s,"disk"+i,true,"#94a3b8"))}
  if(n===1)highlight(s,"rbd");
  if(n===2){operation(s,"BLOCK WRITE","Offset 6 MiB","Length 4 KiB · received by RBD");highlight(s,"rbd")}
  if(n===3)applyMapping(s,offset);
- if(n===4){text(s,"[data-cc-map]","Selected primary: osd.0");const e=q(s,"[data-cc-knowledge]");if(e)e.dataset.ready="true";highlight(s,"osd0")}
+ if(n===4){text(s,"[data-cc-map]","Selected primary: osd.0");text(s,"[data-cc-client-map]","Map cached · Object 1 → osd.0");const e=q(s,"[data-cc-knowledge]");if(e)e.dataset.ready="true";highlight(s,"osd0")}
  if(n>=5){const e=q(s,"[data-cc-stored]");if(e)e.dataset.ccStored="true"}
  if(n===6)highlight(s,"app");
  if(n===7)highlight(s,"rbd");
@@ -36,7 +36,7 @@ function start(slide,delay=800){
  qa(s,".cc-route").forEach(g=>{clear(g);g.dataset.done="false"});
  qa(s,"[data-cc-part]").forEach(e=>e.dataset.ccActive="false");
  if(n===3)applyMapping(s,offset);
- if(n===4){text(s,"[data-cc-map]","Requesting cluster information");const e=q(s,"[data-cc-knowledge]");if(e)e.dataset.ready="false"}
+ if(n===4){text(s,"[data-cc-map]","Requesting cluster information");text(s,"[data-cc-client-map]","Object mapping · Cluster knowledge");const e=q(s,"[data-cc-knowledge]");if(e)e.dataset.ready="false"}
  if(n===5){const e=q(s,"[data-cc-stored]");if(e)e.dataset.ccStored="false"}
  if(n===2)operation(s,"APPLICATION WRITE","Order #1042","Database record · Headphones");
  if(n===1)for(const k of ["fs","volume","rbd"]){const e=q(s,'[data-cc-part="'+k+'"]');if(e)e.style.opacity="0"}
@@ -53,7 +53,7 @@ function start(slide,delay=800){
  ()=>{["fs","volume","rbd"].forEach((k,i)=>later(()=>{const e=q(s,'[data-cc-part="'+k+'"]');if(e){e.style.transition="opacity .35s";e.style.opacity="1"}highlight(s,k);if(i>0)highlight(s,["fs","volume"][i-1],false)},i*600));},
  ()=>chain([["file",()=>{highlight(s,"fs");operation(s,"FILESYSTEM WRITE","File write","Map file bytes to device blocks")}],["block",()=>{highlight(s,"fs",false);highlight(s,"volume");operation(s,"BLOCK WRITE","Offset 6 MiB","Length 4 KiB")}],["kernel",()=>{highlight(s,"volume",false);finish(s,n)}]]),
  ()=>{qa(s,"[data-cc-region]").forEach(e=>e.dataset.selected="false");flow("seek",()=>{applyMapping(s,offset);flow("inner",()=>finish(s,n))})},
- ()=>chain([["monReq",()=>highlight(s,"mon",true,"#d97706")],["map",()=>{highlight(s,"mon",false);highlight(s,"rbd",true,"#d97706");text(s,"[data-cc-map]","Calculating destination…");q(s,"[data-cc-knowledge]").dataset.ready="true"}]],()=>later(()=>finish(s,n),650)),
+ ()=>chain([["monReq",()=>highlight(s,"mon",true,"#d97706")],["map",()=>{highlight(s,"mon",false);highlight(s,"rbd",true,"#d97706");text(s,"[data-cc-map]","Calculating destination…");text(s,"[data-cc-client-map]","Cluster map cached · calculating…");q(s,"[data-cc-knowledge]").dataset.ready="true"}]],()=>later(()=>finish(s,n),650)),
  ()=>chain([["map",()=>highlight(s,"rbd",true,"#d97706")],["data",()=>{highlight(s,"rbd",false);highlight(s,"osd0")}],["disk",()=>{highlight(s,"osd0",false);highlight(s,"disk0",true,"#16a34a");finish(s,n)}]]),
  ()=>chain([["r1",()=>highlight(s,"fs",true,"#7c3aed")],["r2",()=>{highlight(s,"fs",false);highlight(s,"volume",true,"#7c3aed")}],["r3",()=>{highlight(s,"volume",false);highlight(s,"rbd",true,"#7c3aed")}],["read",()=>{highlight(s,"rbd",false);highlight(s,"osd0",true,"#7c3aed")}],["readDisk",()=>highlight(s,"disk0",true,"#7c3aed")],["returnDisk",()=>highlight(s,"disk0",false)],["return",()=>{highlight(s,"osd0",false);highlight(s,"rbd")}],["u3",()=>{highlight(s,"rbd",false);highlight(s,"volume")}],["u2",()=>{highlight(s,"volume",false);highlight(s,"fs")}],["u1",()=>{highlight(s,"fs",false);finish(s,n)}]]),
  ()=>{highlight(s,"app");later(()=>{highlight(s,"app",false);highlight(s,"rbd");chain([["monReq",()=>highlight(s,"mon",true,"#d97706")],["map",()=>highlight(s,"mon",false)],["data",()=>highlight(s,"osd0")],["disk",()=>{highlight(s,"osd0",false);finish(s,n)}]])},850)}
