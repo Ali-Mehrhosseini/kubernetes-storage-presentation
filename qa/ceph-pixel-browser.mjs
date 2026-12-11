@@ -15,10 +15,10 @@ await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const origin="http://127.0.0.1:"+server.address().port,base=origin+"/drafts/ceph-beginner-deck.html?view=scroll#/";
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const ctx=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:"no-preference"});
-const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(String(e)));
-async function open(hash){await page.goto(base+hash,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>window.CephDeckBoot?.state==="ready"&&window.Reveal?.isReady(),null,{timeout:15000});await page.evaluate(()=>document.fonts.ready)}
+const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(String(e)));page.on("console",m=>{if(m.type()==="error")console.error("Browser console:",m.text())});
+async function open(hash,recap=false){await page.goto((recap?base.replace("?view=scroll","?view=scroll&recap=1"):base)+hash,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>window.CephDeckBoot?.state==="ready"&&window.Reveal?.isReady(),null,{timeout:15000});await page.evaluate(()=>document.fonts.ready)}
 async function step(n){assert.equal(await page.evaluate(n=>window.setSlideStep(Reveal.getCurrentSlide(),n),n),true)}
-async function visiblePacket(){return page.evaluate(()=>[...Reveal.getCurrentSlide().querySelectorAll(".px-packet:not([hidden])")].filter(e=>e.getBoundingClientRect().width>0).map(e=>({label:e.textContent,transform:e.style.transform})))}
+async function visiblePacket(){return page.evaluate(()=>[...Reveal.getCurrentSlide().querySelectorAll(".px-packet:not([hidden]),[data-vr-packet]:not([hidden])")].filter(e=>e.getBoundingClientRect().width>0).map(e=>({label:e.textContent,transform:e.style.transform})))}
 try{
  await open("ceph-client-step-3");
  assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-ceph-architecture");
@@ -39,23 +39,53 @@ try{
  assert.equal(await page.locator("[data-rbd-internal]").textContent(),"1.5 MiB");
  await page.screenshot({path:out+"/04-mapping-explorer.png"});
  await step(6);
- await page.waitForFunction(()=>document.querySelector("[data-px-cache-label]")?.textContent.includes("Cached in kernel"));
- assert.equal(await page.locator("[data-px-result]").textContent(),"Target: osd.0 ✓");
- assert.equal(await page.locator("[data-lookup-osd]").count(),4);
- assert.equal(await page.locator('[data-lookup-osd="0"]').getAttribute("data-on"),"true");
- assert.equal(await page.locator('[data-lookup-osd][data-dim="true"]').count(),3);
- assert.equal(await page.locator('[data-lookup-beat="3"]').getAttribute("data-active"),"true");
- assert.equal(await page.locator(".px-lookup-stage .px-card:not(:has(.px-icon))").count(),0);
+ const lookup=page.locator('[data-vr-scene="lookup"]');
+ await page.waitForFunction(()=>document.querySelector('[data-vr-scene="lookup"] [data-vr-result]')?.dataset.selected==="true");
+ assert.equal(await lookup.locator("[data-vr-result]").textContent(),"Selected primary: osd.0 ✓");
+ assert.equal(await lookup.locator("[data-vr-map] span").count(),6);
+ assert.equal(await lookup.locator('[data-vr-map] span[data-available="true"]').count(),6);
+ assert.equal(await lookup.locator('[data-vr-map] span[data-primary="true"]').textContent(),"osd.0");
+ assert.equal(await lookup.locator('.cc-osd[data-available="true"]').count(),6);
+ assert.equal(await lookup.locator('[data-cc-part="osd0"]').getAttribute("data-cc-active"),"true");
+ assert.equal(await lookup.locator('.cc-osd:not(:has(.cc-icon))').count(),0);
+ assert.match(await lookup.locator("[data-vr-map-status]").textContent(),/primary selected locally/);
  await page.screenshot({path:out+"/06-cached-map.png"});
  await step(7);
- await page.waitForFunction(()=>document.querySelector('#ceph-client-step-6 [data-px-stored]')?.dataset.on==="true");
- const p=await visiblePacket();assert.ok(p.every(e=>e.transform.includes("translate3d(")&&!e.transform.includes("translate3d(0px,0px")));
+ await page.waitForFunction(()=>{const p=document.querySelector('[data-vr-scene="write"] [data-vr-packet]');return p&&!p.hidden&&p.style.transform.includes("translate3d(")});
+ const first=await page.locator('[data-vr-scene="write"] [data-vr-packet]').evaluate(e=>e.style.transform);
+ await page.waitForFunction(first=>{const p=document.querySelector('[data-vr-scene="write"] [data-vr-packet]');return !p.hidden&&p.style.transform!==first},first);
+ await page.waitForFunction(()=>document.querySelector('[data-vr-scene="write"] [data-cc-stored]')?.dataset.ccStored==="true");
+ assert.match(await page.locator('[data-vr-scene="write"] [data-vr-result]').textContent(),/Primary local write complete/);
  await page.screenshot({path:out+"/07-direct-write.png"});
- for(const n of [1,2,3,5,6,7,8,9]){
+ await step(8);
+ const read=page.locator('[data-vr-scene="read"]');
+ await page.waitForFunction(()=>[...document.querySelectorAll('[data-vr-scene="read"] [data-vr-read-route]')].every(p=>p.getAttribute("d")));
+ async function auditRead(){
+   const report=await read.evaluate(root=>{
+     const routes=[...root.querySelectorAll("[data-vr-read-route]")];
+     return routes.map(p=>({id:p.dataset.vrReadRoute,length:p.getTotalLength(),opacity:Number(getComputedStyle(p).opacity),stroke:getComputedStyle(p).stroke}));
+   });
+   assert.equal(report.length,5);
+   for(const p of report){assert.ok(p.length>0&&p.opacity>=.7,"Invisible read route "+JSON.stringify(p));assert.equal(p.stroke,"rgb(124, 58, 237)")}
+   assert.equal(await read.locator("[data-cc-stored]").getAttribute("data-cc-stored"),"true");
+ }
+ await auditRead();
+ await page.screenshot({path:out+"/08-read-path.png"});
+ await page.waitForTimeout(7200);
+ await auditRead();
+ await page.keyboard.press("ArrowUp");
+ assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"7");
+ await page.keyboard.press("ArrowDown");
+ assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"8");
+ assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),9)),false,"Recap should be optional");
+ for(const n of [1,2,3,4,5,6,7,8]){
   await step(n);
   const clipped=await page.evaluate(()=>{const panel=window.cephActiveScene(),stage=panel.querySelector(".px-stage");if(!stage)return [];const b=stage.getBoundingClientRect();return [...stage.querySelectorAll(".px-card")].filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+2}).map(e=>e.textContent)});
   assert.deepEqual(clipped,[],"Clipped cards in client step "+n);
  }
+ await open("ceph-client-step-8",true);
+ assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"9");
+ await page.screenshot({path:out+"/09-optional-recap.png"});
  await open("slide-acting-set-246");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-acting-set-246");
  for(let n=2;n<=5;n++){
   await step(n);
@@ -64,6 +94,16 @@ try{
   await page.screenshot({path:out+"/acting-step-"+n+".png"});
  }
  if(process.env.CEPH_LONG_TEST==="1"){await page.waitForTimeout(41000);assert.ok((await visiblePacket()).length,"Acting-set packets stopped after 40 seconds")}
+ // Check every top-level entry for a nonblank active scene at three viewports.
+ for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
+   await page.setViewportSize(viewport);
+   for(const id of ["ceph-overview-chapter","meet-ceph","ceph-osd","slide-ceph-architecture","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
+     await open(id);
+     const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
+     assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
+     await page.screenshot({path:out+"/"+viewport.width+"-"+id+".png"});
+   }
+ }
  assert.deepEqual(errors,[],"Browser errors");
  console.log("CEPH PIXEL BROWSER QA PASS",out);
-}finally{await browser.close();await new Promise(r=>server.close(r))}
+}catch(error){await page.screenshot({path:out+"/failure.png"}).catch(()=>{});throw error}finally{await browser.close();await new Promise(r=>server.close(r))}
