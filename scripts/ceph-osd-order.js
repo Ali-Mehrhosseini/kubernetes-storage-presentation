@@ -6,22 +6,30 @@ let active=null,epoch=0,timers=new Set();
 const q=(s,x)=>s.querySelector(x),qa=(s,x)=>[...s.querySelectorAll(x)];
 const orders=[{id:1042,name:"Headphones",osd:0},{id:1043,name:"Keyboard",osd:2},{id:1044,name:"Mouse",osd:4}];
 function setOrder(s,o,db="Order"){
- q(s,"[data-order-shop]").textContent="Order #"+o.id+" · "+o.name;
- q(s,"[data-order-db]").textContent=db+" #"+o.id;
+ const shop=q(s,"[data-order-shop]"),mysql=q(s,"[data-order-db]"),n=Number(s.dataset.orderScene);
+ if(shop)shop.textContent="Order #"+o.id+" · "+o.name;
+ if(mysql)mysql.textContent=n===0?"Order #1042 · MySQL":db==="Returned ✓"?"Order #"+o.id+" Returned ✓":db==="Saved locally"?"Order #"+o.id+" · MySQL":db+" #"+o.id;
  s.dataset.orderCurrent=String(o.id);
 }
 function stored(s,i,flash=false){
  const e=q(s,'[data-order-disk="'+i+'"]');if(!e)return;
  const o=orders.find(o=>o.osd===i);if(!o)return;
- e.dataset.saved="true";q(e,".ord-saved").textContent="#"+o.id+" · "+o.name;
+ e.dataset.saved="true";const n=Number(s.dataset.orderScene);
+ q(e,".ord-saved").textContent="#"+o.id+" · "+o.name+(i===0&&(n===1||n===2)&&flash?" ✓":"");
+ if(i===0&&n===2&&flash)e.dataset.committed="true";
  if(flash){e.classList.remove("ord-arrival");void e.getBoundingClientRect();e.classList.add("ord-arrival")}
 }
 function activity(s,i,on,text=""){
  const e=q(s,'[data-order-osd="'+i+'"]');if(!e)return;
  e.classList.toggle("ord-active",on);const label=q(e,".ord-osd-state");if(label)label.textContent=text;
 }
+function stopPacket(g){
+ const packet=q(g,".ord-motion-packet");if(!packet)return;
+ packet.setAttribute("visibility","hidden");
+ try{q(packet,"animateMotion")?.endElement()}catch{}
+}
 function clean(s,rails=false){
- qa(s,".ord-route").forEach(e=>{e.classList.remove("ord-on");e.classList.toggle("ord-done",rails&&e.dataset.orderRoute!=="readDown"&&e.dataset.orderRoute!=="readUp"&&e.dataset.orderRoute!=="response"&&e.dataset.orderRoute!=="dbReturn"&&e.dataset.orderRoute!=="shopReturn"&&e.dataset.orderRoute!=="request")});
+ qa(s,".ord-route").forEach(e=>{stopPacket(e);e.classList.remove("ord-on");e.classList.toggle("ord-done",rails&&e.dataset.orderRoute!=="readDown"&&e.dataset.orderRoute!=="readUp"&&e.dataset.orderRoute!=="response"&&e.dataset.orderRoute!=="dbReturn"&&e.dataset.orderRoute!=="shopReturn"&&e.dataset.orderRoute!=="request")});
  qa(s,".ord-active").forEach(e=>e.classList.remove("ord-active"));
 }
 function stop(){epoch++;timers.forEach(clearTimeout);timers.clear();if(active){clean(active);active.dataset.orderLive="false";active=null}}
@@ -36,7 +44,9 @@ function start(s,delay=780){
   if(!valid())return;const g=q(s,'[data-order-route="'+k+'"]');if(!g){done();return}
   g.classList.remove("ord-on");g.style.setProperty("--ord-duration",ms+"ms");
   void g.getBoundingClientRect();g.classList.add("ord-on");
-  later(()=>{g.classList.remove("ord-on");g.classList.add("ord-done");done()},ms);
+  const packet=q(g,".ord-motion-packet"),motion=packet&&q(packet,"animateMotion");
+  if(motion){motion.setAttribute("dur",ms+"ms");packet.setAttribute("visibility","visible");try{motion.beginElement()}catch{packet.setAttribute("visibility","hidden")}}
+  later(()=>{stopPacket(g);g.classList.remove("ord-on");g.classList.add("ord-done");done()},ms);
  }
  function chain(parts,done){if(!parts.length){done();return}const [first,...rest]=parts;flow(first[0],first[1],()=>{first[2]?.();chain(rest,done)})}
  function cycle(fn,gap=650){later(fn,gap)}
@@ -51,11 +61,11 @@ function start(s,delay=780){
  function overview(){write(orders[0],()=>cycle(overview,800))}
  function discover(){
   clean(s,true);
-  function pulse(i){activity(s,i,true,"I/O");flow("focus"+i,1050,()=>{activity(s,i,false);cycle(()=>pulse(i),i===0?550:1050)})}
-  pulse(0);later(()=>pulse(1),450)
+  function pulse(i){activity(s,i,true,"I/O");flow("focus"+i,i===0?1250:1450,()=>{if(i===0)stored(s,0,true);activity(s,i,false);cycle(()=>pulse(i),150)})}
+  pulse(0);later(()=>pulse(1),240)
  }
- function writeFocus(){write(orders[0],()=>cycle(writeFocus,1000))}
- function readFocus(){read(()=>cycle(readFocus,1000))}
+ function writeFocus(){write(orders[0],()=>cycle(writeFocus,350))}
+ function readFocus(){read(()=>cycle(readFocus,350))}
  function summary(i=0){
   write(orders[i],()=>{if(i===2)cycle(()=>read(()=>cycle(()=>summary(0),1000)),600);else cycle(()=>summary(i+1),650)})
  }
