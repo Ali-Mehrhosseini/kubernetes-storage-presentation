@@ -190,3 +190,29 @@
 .ceph-client-scene[data-client-scene="1"] .cc-stage[data-live=true][data-inside-flow=true] [data-cc-part="rbd"]{animation:cc-inside-arrival 2.6s ease-out infinite}
 @keyframes cc-inside-arrival{0%{border-color:#ef4444;box-shadow:0 0 0 4px #fecaca}18%,88%{border-color:#fca5a5;box-shadow:0 0 0 0 transparent}100%{border-color:#ef4444;box-shadow:0 0 0 4px #fecaca}}
 @media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-inside-route[data-running=true] .cc-inside-dash,.ceph-client-scene[data-client-scene="1"] .cc-stage[data-inside-flow=true] [data-cc-part="rbd"]{animation:none!important}}
+
+/* Step 3: end-to-end application write, four readable conduit lanes. */
+.ceph-client-scene[data-client-scene="2"] .cc-shop-source{background:#fff;border:1.5px solid #bfdbfe;border-radius:12px;padding:8px 16px}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-node.cc-app{background:#fff;border-color:#93c5fd}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-worker .cc-worker-head{top:5px;left:24px;font-size:16px;gap:7px}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-worker .cc-worker-head .cc-icon{width:20px;height:20px}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head{top:7px;align-items:flex-start;font-size:11.5px;gap:8px}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head>span:first-child{max-width:170px;line-height:1.16;align-items:center}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head>span:first-child b{max-width:143px}
+.ceph-client-scene[data-client-scene="2"] .cc-write-wires{overflow:visible!important;z-index:4}
+.ceph-client-scene[data-client-scene="2"] .cc-expanded-stage{overflow:visible}
+.ceph-client-scene .cc-write-rail,.ceph-client-scene .cc-write-dash{fill:none;stroke:var(--wire);stroke-linecap:round}
+.ceph-client-scene .cc-write-rail{stroke-width:1.7;opacity:.34}
+.ceph-client-scene .cc-write-dash{stroke-width:2.5;stroke-dasharray:4 7;opacity:.3}
+.ceph-client-scene .cc-write-route[data-running=true] .cc-write-dash{opacity:.9;animation:flowDown 1.6s linear infinite}
+.ceph-client-scene .cc-write-route[data-running=true][data-lane="1"] .cc-packet{animation:cc-write-phase1 6.4s linear infinite}
+.ceph-client-scene .cc-write-route[data-running=true][data-lane="2"] .cc-packet{animation:cc-write-phase2 6.4s linear infinite}
+.ceph-client-scene .cc-write-route[data-running=true][data-lane="3"] .cc-packet{animation:cc-write-phase3 6.4s linear infinite}
+.ceph-client-scene .cc-write-route[data-running=true][data-lane="4"] .cc-packet{animation:cc-write-phase4 6.4s linear infinite}
+@keyframes cc-write-phase1{0%,23.5%{opacity:1}25%,100%{opacity:0}}
+@keyframes cc-write-phase2{0%,25%{opacity:0}26%,48.5%{opacity:1}50%,100%{opacity:0}}
+@keyframes cc-write-phase3{0%,50%{opacity:0}51%,73.5%{opacity:1}75%,100%{opacity:0}}
+@keyframes cc-write-phase4{0%,75%{opacity:0}76%,98.5%{opacity:1}100%{opacity:0}}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-editorial .cc-note-text{line-height:1.35;max-width:510px}
+.ceph-client-scene[data-client-scene="2"] .cc-tall-editorial .cc-side-takeaway{top:252px}
+@media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-write-route[data-running=true] .cc-write-dash{animation:none!important}}
