@@ -31,3 +31,6 @@ At completion record:
 - Tests actually run (commands, results, screenshot evidence), failures and unverified items.
 - Preview entry point, next action, integration/approval status.
 Keep temporary logs in topic-specific files if necessary; do not overwrite concurrent handovers. Do not publish private conversation transcripts, credentials, personal information or private lab evidence in this repository.
+
+## Agent coordination setup (2026-12-11)
+[AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) defines independent editing lanes, shared preview integration and new-chat recovery. Three handover files exist under `handover/`. Actual task/branch assignments and coordinator are not yet recorded; the owner will activate each existing chat using its lane number. No existing implementation branch was changed. Automatic local preview installation and browser verification remain pending.
