@@ -289,3 +289,20 @@
 .ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-calculation-rail{stroke:#2563eb}
 .ceph-client-scene .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-left .cc-route{opacity:.2}
 @media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-lookup-left,.ceph-client-scene .cc-lookup-camera-panel{transition:none!important}.ceph-client-scene .cc-lookup-calculation-stream{animation:none!important}}
+
+/* Automatic cache tutorial: all architecture remains fixed and visible. */
+.ceph-client-scene[data-client-scene="4"] .cc-lookup-left,.ceph-client-scene[data-client-scene="4"] .cc-lookup-camera-panel{transform:none!important;opacity:1!important;transition:none}
+.ceph-client-scene[data-client-scene="4"] .cc-monitor-lookup[data-lookup-state="off"] .cc-lookup-card{opacity:.45}
+.ceph-client-scene[data-client-scene="4"] .cc-monitor-lookup[data-lookup-state="on"] .cc-lookup-left .cc-route{opacity:1}
+.ceph-client-scene[data-client-scene="4"] .cc-route:not([data-phase-active=true]) .cc-packet{visibility:hidden!important}
+.ceph-client-scene[data-client-scene="4"] .cc-route:not([data-phase-active=true]) :is(.cc-trail,.cc-core,.cc-lookup-calculation-stream){opacity:0;animation:none}
+.ceph-client-scene .cc-cache-card-head{flex-wrap:wrap;gap:4px}
+.ceph-client-scene .cc-cache-card-head .cc-eyebrow{font-size:10px}
+.ceph-client-scene .cc-cache-callout{position:absolute;inset:0;width:1168px;height:560px;z-index:2;pointer-events:none}
+.ceph-client-scene .cc-wide-layout{position:relative;width:1168px;height:560px;display:grid;grid-template-columns:720px 424px;gap:24px;align-items:center}
+.ceph-client-scene .cc-wide-layout .cc-stage{zoom:.61;align-self:center}
+.ceph-client-scene .cc-wide-editorial{padding:18px 0;align-self:center}
+.ceph-client-scene .cc-wide-editorial h3{font-size:31px;line-height:1.16;margin:16px 0;color:#0f172a}
+.ceph-client-scene .cc-wide-takeaway{font-size:21px;line-height:1.5;border-top:1px solid #e2e8f0;padding-top:20px;color:#475569}
+.ceph-client-scene .cc-wide-takeaway strong{color:#0f172a}
+.ceph-client-scene:has(.cc-wide-layout) .cc-page{padding:20px 56px 20px;grid-template-rows:20px 46px 22px 560px}
