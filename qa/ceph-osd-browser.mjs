@@ -33,7 +33,7 @@ try{
  for(let i=0;i<5;i++){
  if(i)await step(i);
  const report=await page.evaluate(()=>{
- const s=Reveal.getCurrentSlide(),stage=s.querySelector(".ord-stage").getBoundingClientRect(),p=s.querySelector(".ord-page").getBoundingClientRect(),f=s.querySelector(".ord-caption")?.getBoundingClientRect(),hero=s.querySelector(".ord-product-hero"),editorial=s.querySelector(".ord-editorial");
+ const s=Reveal.getCurrentSlide(),stage=s.querySelector(".ord-stage").getBoundingClientRect(),p=s.querySelector(".ord-page").getBoundingClientRect(),f=s.querySelector(".ord-caption")?.getBoundingClientRect(),hero=s.querySelector(".ord-machine"),editorial=s.querySelector(".ord-editorial");
  const inside=(a,b)=>a.left>=b.left-2&&a.top>=b.top-2&&a.right<=b.right+2&&a.bottom<=b.bottom+2;
  const visible=[...s.querySelectorAll(".ord-item:not(.ord-hidden)")];
  const cards=visible.filter(e=>!e.classList.contains("ord-worker"));
@@ -43,9 +43,15 @@ try{
  for(let j=0;j<cards.length;j++)for(let k=j+1;k<cards.length;k++)if(overlaps(cards[j].getBoundingClientRect(),cards[k].getBoundingClientRect()))issues.push("overlap "+cards[j].dataset.id+" "+cards[k].dataset.id);
  for(const w of visible.filter(e=>e.classList.contains("ord-worker"))){const title=(w.querySelector("b")||w.querySelector(".ord-hero-badge")).getBoundingClientRect();for(const a of cards)if(overlaps(title,a.getBoundingClientRect()))issues.push("worker title overlap "+a.dataset.id)}
  if(f&&(!inside(f,p)||f.top<stage.bottom-2))issues.push("footer collision");
- if(hero){const hb=hero.getBoundingClientRect();if(f||!editorial||!inside(hb,stage)||!inside(editorial.getBoundingClientRect(),stage)||overlaps(hb,editorial.getBoundingClientRect()))issues.push("hero/editorial/duplicate footer");
- for(const a of cards)if(!inside(a.getBoundingClientRect(),hb))issues.push("outside hero "+a.dataset.id);
- for(const a of s.querySelectorAll(".ord-pipe-label,.ord-hero-bottom")){if(!inside(a.getBoundingClientRect(),hb))issues.push("label outside hero");for(const b of cards)if(overlaps(a.getBoundingClientRect(),b.getBoundingClientRect()))issues.push("pipe label collision")}
+ if(hero){
+ const machines=[...s.querySelectorAll(".ord-machine")],mb=machines.map(e=>e.getBoundingClientRect());
+ if(f||!editorial||!inside(editorial.getBoundingClientRect(),stage)||mb.some(b=>!inside(b,stage)||overlaps(b,editorial.getBoundingClientRect())))issues.push("machine/editorial/footer collision");
+ if(machines.length!==(Number(s.dataset.orderScene)===1?1:2))issues.push("wrong machine count");
+ for(const a of cards)if(mb.filter(b=>inside(a.getBoundingClientRect(),b)).length!==1)issues.push("card must belong to exactly one machine "+a.dataset.id);
+ if(machines.length===2){
+ const own=(id,w)=>inside(s.querySelector('[data-id="'+id+'"]').getBoundingClientRect(),s.querySelector('[data-id="'+w+'"]').getBoundingClientRect());
+ if(!own("ord-db","w2")||!own("ord-client","w2")||!own("ord-osd-0","w1")||!own("ord-disk-0","w1"))issues.push("incorrect machine placement");
+ }
  }
  const rail=document.querySelector(".slide-step-rail").getBoundingClientRect();
  if(rail.left<0||rail.right>innerWidth+1)issues.push("navigation rail clipped");
