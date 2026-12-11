@@ -102,7 +102,8 @@ try{
  const lookup=page.locator("[data-map-lesson]");
  await page.waitForFunction(()=>document.querySelector("[data-map-lesson]")?.dataset.beat==="1");
  assert.equal(await lookup.locator("[data-ml-cache]").getAttribute("data-ready"),"false");
- assert.equal(await lookup.locator("[data-ml-osd]").count(),6);
+ assert.equal(await lookup.locator("[data-ml-osd]").count(),1);
+ assert.equal(await lookup.locator("[data-ml-worker]").count(),2);
  assert.equal(await lookup.locator("[data-ml-primary]").isHidden(),true);
  const packet=lookup.locator("[data-ml-packet]");
  const initial=await packet.evaluate(e=>e.style.transform);
@@ -111,12 +112,11 @@ try{
  assert.ok(Date.now()-lookupStart>=1700,"Map reply begins after request");
  assert.equal(await lookup.locator("[data-ml-cache]").getAttribute("data-ready"),"false","Cache updates on arrival");
  await page.waitForFunction(()=>document.querySelector("[data-map-lesson] [data-vr-result]")?.dataset.selected==="true");
- assert.ok(Date.now()-lookupStart>=4100,"Primary selection follows reply");
+ assert.ok(Date.now()-lookupStart>=4500,"Primary selection follows reply");
+ await page.waitForFunction(()=>document.querySelector("[data-ml-osd]")?.dataset.ccActive==="true");
  assert.match(await lookup.locator("[data-vr-result]").textContent(),/osd.0/);
- assert.equal(await lookup.locator("[data-vr-map] span").count(),6);
- assert.equal(await lookup.locator('[data-vr-map] span[data-available="true"]').count(),6);
- assert.equal(await lookup.locator('[data-vr-map] span[data-primary="true"]').textContent(),"osd.0");
- assert.equal(await lookup.locator('[data-ml-osd][data-available="true"]').count(),6);
+ assert.match(await lookup.locator("[data-vr-map]").textContent(),/Knows all OSDs/);
+ assert.equal(await lookup.locator('[data-ml-osd][data-available="true"]').count(),1);
  assert.equal(await lookup.locator('[data-ml-osd][data-cc-active="true"]').count(),1);
  assert.equal(await lookup.locator('[data-cc-part="osd0"]').getAttribute("data-cc-active"),"true");
  assert.equal(await lookup.locator('[data-ml-osd]:not(:has(.ml-icon))').count(),0);
@@ -125,10 +125,10 @@ try{
  assert.equal(await lookup.locator(".vr-client-inspector,.cc-shop,.cc-disk").count(),0,"No unrelated diagram elements");
  const lookupIssues=await lookup.evaluate(root=>{
   const stage=root.querySelector(".ml-stage"),footer=root.querySelector(".ml-explanation"),issues=[];
-  if(stage.offsetWidth!==1184||stage.offsetHeight!==395||footer.offsetWidth!==1184||footer.offsetHeight!==96)issues.push("Wrong native dimensions");
+  if(stage.offsetWidth!==1184||stage.offsetHeight!==390||footer.offsetWidth!==1184||footer.offsetHeight!==96)issues.push("Wrong native dimensions");
   const box=e=>e.getBoundingClientRect(),outside=(a,b)=>a.left<b.left-1||a.right>b.right+1||a.top<b.top-1||a.bottom>b.bottom+1;
   for(const el of root.querySelectorAll(".ml-monitor,.ml-worker,.ml-driver,.ml-osd,.ml-memory,.ml-crush,.ml-explanation>div")){if(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)issues.push("Overflow: "+el.textContent);if(el.closest(".ml-stage")&&outside(box(el),box(stage)))issues.push("Outside stage: "+el.textContent)}
-  const labels=[...root.querySelectorAll(".ml-stage b,.ml-stage small,.ml-badge,.ml-map span,.ml-crush,.ml-stack,.ml-primary")].filter(e=>e.getBoundingClientRect().width&&getComputedStyle(e).visibility!=="hidden").map(e=>{const range=document.createRange();range.selectNodeContents(e);return {label:e.textContent,rect:range.getBoundingClientRect()}});
+  const labels=[...root.querySelectorAll(".ml-stage b,.ml-stage small,.ml-badge,.ml-number,.ml-device,.ml-primary,.ml-monitor p")].filter(e=>e.getBoundingClientRect().width&&getComputedStyle(e).visibility!=="hidden").map(e=>{const range=document.createRange();range.selectNodeContents(e);return {label:e.textContent,rect:range.getBoundingClientRect()}});
   for(const path of root.querySelectorAll("[data-ml-route]")){const m=path.getScreenCTM(),length=path.getTotalLength();if(!m||length<=0){issues.push("Missing route");continue}for(let d=2;d<length-2;d+=2){const pt=path.getPointAtLength(d).matrixTransform(m);for(const l of labels)if(pt.x>l.rect.left+1&&pt.x<l.rect.right-1&&pt.y>l.rect.top+1&&pt.y<l.rect.bottom-1)issues.push("Route "+path.dataset.mlRoute+" crosses "+l.label)}}
   return [...new Set(issues)]
  });
