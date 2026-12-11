@@ -23,9 +23,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - suite: connectors
+            reveal: '5.1.0'
+            command: node qa/connectors-unit.mjs
           - suite: shared
             reveal: '5.1.0'
-            command: node qa/connectors-unit.mjs && node qa/visual.mjs
+            command: node qa/visual.mjs
           - suite: ceph
             reveal: '5.2.1'
             command: node qa/ceph-pixel-browser.mjs
@@ -40,6 +43,7 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Install pinned dependencies
+        if: matrix.suite != 'connectors'
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1 reveal.js@${{ matrix.reveal }}
           npx playwright install --with-deps chromium

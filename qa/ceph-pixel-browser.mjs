@@ -15,14 +15,22 @@ await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const origin="http://127.0.0.1:"+server.address().port,base=origin+"/drafts/ceph-beginner-deck.html?view=scroll#/";
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const ctx=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:"no-preference"});
-const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(String(e)));page.on("console",m=>{if(m.type()==="error")console.error("Browser console:",m.text())});
+const page=await ctx.newPage(),errors=[],regressions=[];page.on("pageerror",e=>errors.push(String(e)));page.on("console",m=>{if(m.type()==="error")console.error("Browser console:",m.text())});
 async function open(hash,recap=false){await page.goto((recap?base.replace("?view=scroll","?view=scroll&recap=1"):base)+hash,{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>window.CephDeckBoot?.state==="ready"&&window.Reveal?.isReady(),null,{timeout:15000});await page.evaluate(()=>document.fonts.ready)}
 async function step(n){assert.equal(await page.evaluate(n=>window.setSlideStep(Reveal.getCurrentSlide(),n),n),true)}
 async function visiblePacket(){return page.evaluate(()=>[...Reveal.getCurrentSlide().querySelectorAll(".px-packet:not([hidden]),[data-vr-packet]:not([hidden])")].filter(e=>e.getBoundingClientRect().width>0).map(e=>({label:e.textContent,transform:e.style.transform})))}
 try{
  await open("ceph-client-step-3");
  assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-ceph-architecture");
- assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"3");
+ // Preserve the deep-link assertion, but do not let one navigation defect prevent animation QA.
+ try{
+   await page.waitForFunction(()=>Reveal.getCurrentSlide().dataset.step==="3",null,{timeout:3000});
+   assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"3");
+ }catch(error){
+   regressions.push("Step 3 deep link: "+await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step)+" instead of 3");
+   console.error(regressions.at(-1));
+   await page.screenshot({path:out+"/failure-step-3-deep-link.png"});
+ }
  assert.equal(await page.locator("mpath,animateMotion,.fragment,[data-auto-animate]").count(),0);
  await step(3);
  await page.waitForFunction(()=>document.querySelectorAll('#ceph-client-step-3 .px-timeline-item[data-revealed="true"]').length===4);
@@ -70,9 +78,41 @@ try{
    assert.equal(await read.locator("[data-cc-stored]").getAttribute("data-cc-stored"),"true");
  }
  await auditRead();
+ // Rendered text bounds, icon collisions and read path intersections in the active VR scene.
+ const geometry=await read.evaluate(root=>{
+   const issues=[],stage=root.querySelector(".cc-stage"),s=stage.getBoundingClientRect();
+   const visible=e=>{const b=e.getBoundingClientRect(),c=getComputedStyle(e);return b.width>0&&b.height>0&&c.visibility!=="hidden"&&c.display!=="none"};
+   const textRect=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+   const overlaps=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+   const outside=(a,b)=>a.left<b.left-1||a.top<b.top-1||a.right>b.right+1||a.bottom>b.bottom+1;
+   const labels=[];
+   for(const node of stage.querySelectorAll(".cc-node,.cc-worker-head")){
+     const b=node.getBoundingClientRect(),name=node.dataset.ccPart||node.textContent.trim();
+     const text=[...node.querySelectorAll("b,small,.cc-modified")].filter(visible).map(e=>({label:e.textContent.trim(),rect:textRect(e)}));
+     const icons=[...node.querySelectorAll(".cc-icon,.cc-drive,.cc-shop-art")].filter(visible).map(e=>e.getBoundingClientRect());
+     for(let i=0;i<text.length;i++){
+       const t=text[i];labels.push(t);
+       if(outside(t.rect,b)||outside(t.rect,s))issues.push("Label outside card/stage: "+name+" / "+t.label);
+       if(icons.some(icon=>overlaps(icon,t.rect)))issues.push("Icon collision: "+name+" / "+t.label);
+       for(const other of text.slice(i+1))if(overlaps(t.rect,other.rect))issues.push("Text overlap: "+t.label+" / "+other.label);
+     }
+   }
+   for(const p of root.querySelectorAll("[data-vr-read-route]")){
+     const matrix=p.getScreenCTM(),length=p.getTotalLength();if(!matrix)continue;
+     const hit=new Set();
+     for(let d=0;d<=length;d+=2){
+       const point=p.getPointAtLength(d).matrixTransform(matrix);
+       for(const t of labels)if(point.x>t.rect.left+1&&point.x<t.rect.right-1&&point.y>t.rect.top+1&&point.y<t.rect.bottom-1)hit.add(t.label);
+     }
+     for(const label of hit)issues.push("Read route "+p.dataset.vrReadRoute+" intersects "+label);
+   }
+   return issues;
+ });
+ if(geometry.length){regressions.push(...geometry);console.error("Rendered geometry:",geometry)}
  await page.screenshot({path:out+"/08-read-path.png"});
  await page.waitForTimeout(7200);
  await auditRead();
+ await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowUp");
  assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"7");
  await page.keyboard.press("ArrowDown");
@@ -84,7 +124,13 @@ try{
   assert.deepEqual(clipped,[],"Clipped cards in client step "+n);
  }
  await open("ceph-client-step-8",true);
- assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"9");
+ try{
+   await page.waitForFunction(()=>Reveal.getCurrentSlide().dataset.step==="9",null,{timeout:3000});
+ }catch(error){
+   regressions.push("Optional recap deep link did not select step 9");console.error(regressions.at(-1));
+   await page.screenshot({path:out+"/failure-recap-deep-link.png"});
+ }
+ await step(9);
  await page.screenshot({path:out+"/09-optional-recap.png"});
  await open("slide-acting-set-246");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-acting-set-246");
  for(let n=2;n<=5;n++){
@@ -105,5 +151,6 @@ try{
    }
  }
  assert.deepEqual(errors,[],"Browser errors");
+ assert.deepEqual(regressions,[],"Recorded navigation regressions");
  console.log("CEPH PIXEL BROWSER QA PASS",out);
 }catch(error){await page.screenshot({path:out+"/failure.png"}).catch(()=>{});throw error}finally{await browser.close();await new Promise(r=>server.close(r))}
