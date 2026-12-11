@@ -98,7 +98,7 @@
 .ceph-client-scene .cc-transform[data-kind="BLOCK WRITE"] .cc-op-shape i:not(:nth-child(2)){background:#dbeafe}
 
 /* Expanded two-column close-ups: fixed geometry, footer lives in editorial. */
-.ceph-client-scene:is([data-client-scene="2"],[data-client-scene="3"]) .cc-page{padding:20px 56px 20px;grid-template-rows:20px 46px 22px 560px;gap:6px}
+.ceph-client-scene:is([data-client-scene="1"],[data-client-scene="2"],[data-client-scene="3"]) .cc-page{padding:20px 56px 20px;grid-template-rows:20px 46px 22px 560px;gap:6px}
 .ceph-client-scene .cc-expanded-stage{height:560px;overflow:hidden}
 .ceph-client-scene .cc-tall-worker{border:1.5px solid #e2e8f0;border-radius:20px;background:#f8fafc;padding:20px 24px}
 .ceph-client-scene .cc-tall-worker .cc-worker-head{left:24px;top:17px;font-size:21px}
@@ -170,3 +170,23 @@
 @keyframes cc-second-half{0%,49%{opacity:0}51%,97%{opacity:1}100%{opacity:0}}
 @keyframes cc-first-stream{0%{opacity:1;stroke-dashoffset:11}48%{opacity:1;stroke-dashoffset:-100}50%,100%{opacity:0;stroke-dashoffset:-100}}
 @keyframes cc-second-stream{0%,50%{opacity:0;stroke-dashoffset:11}52%{opacity:1;stroke-dashoffset:11}98%{opacity:1;stroke-dashoffset:-100}100%{opacity:0;stroke-dashoffset:-100}}
+
+/* Step 2: stable tall geometry shared with Step 3; synchronized looping flow. */
+.ceph-client-scene[data-client-scene="1"] .cc-tall-node.cc-app{background:#fff;border-color:#93c5fd}
+.ceph-client-scene[data-client-scene="1"] .cc-tall-linux{padding:18px 20px}
+.ceph-client-scene .cc-inside-editorial .cc-side-takeaway{position:static;top:auto;margin:22px 0 0;padding-top:22px;line-height:1.45}
+.ceph-client-scene .cc-inside-editorial p{max-width:500px;margin:0 0 20px}
+.ceph-client-scene .cc-inside-wires{z-index:2}
+.ceph-client-scene .cc-inside-route .cc-rail{opacity:.6;stroke-width:1.8}
+.ceph-client-scene .cc-inside-dash{fill:none;stroke:var(--wire);stroke-width:2.6;stroke-dasharray:4 7;stroke-linecap:round;opacity:.35}
+.ceph-client-scene .cc-inside-route[data-running=true] .cc-inside-dash{opacity:.9;animation:flowDown 1.6s linear infinite}
+@keyframes flowDown{to{stroke-dashoffset:-44}}
+.ceph-client-scene .cc-inside-route[data-running=true][data-lane="1"] .cc-packet{animation:cc-inside-phase1 2.6s linear infinite}
+.ceph-client-scene .cc-inside-route[data-running=true][data-lane="2"] .cc-packet{animation:cc-inside-phase2 2.6s linear infinite}
+.ceph-client-scene .cc-inside-route[data-running=true][data-lane="3"] .cc-packet{animation:cc-inside-phase3 2.6s linear infinite}
+@keyframes cc-inside-phase1{0%,30%{opacity:1}33.333%,100%{opacity:0}}
+@keyframes cc-inside-phase2{0%,33.333%{opacity:0}35%,63%{opacity:1}66.667%,100%{opacity:0}}
+@keyframes cc-inside-phase3{0%,66.667%{opacity:0}68%,96%{opacity:1}100%{opacity:0}}
+.ceph-client-scene[data-client-scene="1"] .cc-stage[data-live=true][data-inside-flow=true] [data-cc-part="rbd"]{animation:cc-inside-arrival 2.6s ease-out infinite}
+@keyframes cc-inside-arrival{0%{border-color:#ef4444;box-shadow:0 0 0 4px #fecaca}18%,88%{border-color:#fca5a5;box-shadow:0 0 0 0 transparent}100%{border-color:#ef4444;box-shadow:0 0 0 4px #fecaca}}
+@media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-inside-route[data-running=true] .cc-inside-dash,.ceph-client-scene[data-client-scene="1"] .cc-stage[data-inside-flow=true] [data-cc-part="rbd"]{animation:none!important}}
