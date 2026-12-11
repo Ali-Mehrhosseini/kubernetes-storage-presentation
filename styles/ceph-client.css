@@ -192,8 +192,8 @@
 @media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-inside-route[data-running=true] .cc-inside-dash,.ceph-client-scene[data-client-scene="1"] .cc-stage[data-inside-flow=true] [data-cc-part="rbd"]{animation:none!important}}
 
 /* Step 3: compact aligned stack and one-clock phase selection. */
-.ceph-client-scene[data-client-scene="2"] .cc-page{grid-template-rows:20px 46px 22px 572px}
-.ceph-client-scene[data-client-scene="2"] .cc-expanded-stage{height:572px;overflow:visible}
+.ceph-client-scene[data-client-scene="2"] .cc-page{grid-template-rows:20px 46px 22px 560px}
+.ceph-client-scene[data-client-scene="2"] .cc-expanded-stage{height:560px;overflow:visible}
 .ceph-client-scene[data-client-scene="2"] .cc-shop-source{background:#fff;border:1.5px solid #bfdbfe;border-radius:12px;padding:10px 16px}
 .ceph-client-scene[data-client-scene="2"] .cc-tall-node.cc-app{background:#fff;border-color:#93c5fd}
 .ceph-client-scene[data-client-scene="2"] .cc-tall-node{padding:7px 12px;gap:10px;transition:border-color .35s ease,box-shadow .35s ease}
@@ -204,7 +204,7 @@
 .ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head{left:18px;right:18px;top:14px;height:24px;align-items:center;font-size:13px;gap:10px}
 .ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head>span:first-child{max-width:none;white-space:nowrap;line-height:1.2}
 .ceph-client-scene[data-client-scene="2"] .cc-tall-linux-head>span:first-child b{max-width:none}
-.ceph-client-scene[data-client-scene="2"] .cc-write-wires{height:572px;overflow:visible!important;z-index:4}
+.ceph-client-scene[data-client-scene="2"] .cc-write-wires{height:560px;overflow:visible!important;z-index:4}
 .ceph-client-scene[data-client-scene="2"] [data-write-select]{cursor:pointer}
 .ceph-client-scene[data-client-scene="2"] [data-write-select]:focus-visible{outline:2px solid var(--write-accent,#2563eb);outline-offset:3px}
 .ceph-client-scene[data-client-scene="2"] [data-write-select][data-cc-active=true]{border-color:var(--active);box-shadow:0 0 0 2px color-mix(in srgb,var(--active) 20%,transparent)}
