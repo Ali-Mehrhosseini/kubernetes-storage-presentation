@@ -16,8 +16,8 @@ function start(slide,delay=750){
  qa(s,".ov-route").forEach(g=>{clear(g);g.dataset.done="false"});
  qa(s,"[data-ov-part]").forEach(e=>e.dataset.active="false");qa(s,"[data-ov-store]").forEach(e=>e.dataset.saved=String(n===6&&[0,2,4].includes(+e.dataset.ovStore)));
  s.dataset.highlight="";s.dataset.zoom="";if(n===2)text(s,"[data-ov-map]","Available OSDs");if(n===3||n===5){text(s,"[data-ov-util]","—");text(s,"[data-ov-health]","—");text(s,"[data-ov-iops]","—")}
- const finish=()=>{s.dataset.highlight="";s.dataset.zoom="";qa(s,"[data-ov-part]").forEach(e=>e.dataset.active="false");if(n===1){save(s,0);save(s,4)}if(n===2)text(s,"[data-ov-map]","Cluster map available");if(n===3||n===5)metrics(s);if(n===5){[0,2,4].forEach(i=>save(s,i));text(s,"[data-ov-status]","Three copies stored")}if(n===6){s.dataset.highlight="osd";s.dataset.zoom="next";part(s,"osd0",true,"#b91c1c")}};
- if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish();return}
+ const finish=(repeat=true)=>{s.dataset.highlight="";s.dataset.zoom="";qa(s,"[data-ov-part]").forEach(e=>e.dataset.active="false");if(n===1){save(s,0);save(s,4)}if(n===2)text(s,"[data-ov-map]","Cluster map available");if(n===3||n===5)metrics(s);if(n===5){[0,2,4].forEach(i=>save(s,i));text(s,"[data-ov-status]","Three copies stored")}if(n===6){s.dataset.highlight="osd";s.dataset.zoom="next";part(s,"osd0",true,"#b91c1c")}if(repeat&&n>=1&&n<=5)later(()=>start(slide,0),1800)};
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){finish(false);return}
  function flow(k,done){const g=q(s,'[data-ov-route="'+k+'"]');if(!g){done();return}clear(g);const ms=Number(g.dataset.ms);g.style.setProperty("--duration",ms+"ms");void g.getBoundingClientRect();g.dataset.running="true";const p=q(g,".ov-packet"),m=q(g,"animateMotion");if(p&&m){p.setAttribute("visibility","visible");try{m.beginElement()}catch{p.setAttribute("visibility","hidden")}}later(()=>{clear(g);g.dataset.done="true";done()},ms)}
  function chain(a,end){if(!a.length){end?.();return}const [head,...rest]=a;flow(head[0],()=>{head[1]?.();later(()=>chain(rest,end),180)})}
  function focus(cat,zoom){s.dataset.highlight=cat;s.dataset.zoom=zoom||""}
