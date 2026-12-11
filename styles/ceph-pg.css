@@ -1,0 +1,49 @@
+
+/* PG lesson: direct badge children, no empty content containers. */
+.ceph-pg-scene .pg-stage{position:relative;width:1168px;height:438px;overflow:hidden;background:#fff;isolation:isolate;justify-self:center;align-self:center}
+.ceph-pg-scene .pg-page h2{font-size:38px;line-height:1.15;letter-spacing:-.035em;margin:0}
+.ceph-pg-scene .pg-page{grid-template-rows:24px 56px 34px 480px 1fr}
+.ceph-pg-scene .cp-icon{width:36px;height:36px;border-radius:9px;padding:6px;flex:none;background:white;border:1px solid #0f172a14;display:grid;place-items:center;box-shadow:0 3px 10px #0f172a0b;color:#16a34a}
+.ceph-pg-scene .cp-icon img,.ceph-pg-scene .cp-icon svg{width:100%;height:100%;object-fit:contain;display:block;margin:0}
+.ceph-pg-scene .cp-workers{position:absolute;inset:0;pointer-events:none}
+.ceph-pg-scene .cp-worker{position:absolute;width:358px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:6px 12px;z-index:4;box-sizing:border-box}
+.ceph-pg-scene .cp-worker-head{height:26px;display:flex;gap:8px;align-items:center;font-size:17px;font-weight:700;color:#0f172a}
+.ceph-pg-scene .cp-worker-head .cp-icon{width:24px;height:24px;padding:3px;background:transparent;border:0;box-shadow:none}
+.ceph-pg-scene .pg-osd-card{position:absolute;top:38px;left:12px;right:12px;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;padding:6px 10px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;color:#0f172a;overflow:hidden}
+.ceph-pg-scene .pg-standby{background:#ffffffb8;border-color:#e2e8f0}
+.ceph-pg-scene .pg-osd-heading{height:24px;min-height:24px;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.ceph-pg-scene .pg-osd-heading b{font-size:17px;font-weight:750;line-height:1.15;letter-spacing:-.02em}
+.ceph-pg-scene .pg-osd-heading .cp-icon{width:24px;height:24px;padding:3px;box-shadow:none;background:none;border:0}
+.ceph-pg-scene .cp-pill{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--tone) 9%,white);color:var(--tone);font-size:14px;font-weight:700;line-height:1.15}
+.ceph-pg-scene .pg-role-pill{height:20px;min-height:20px;box-sizing:border-box;padding:2px 9px;font-size:12px;line-height:16px;justify-content:flex-start;border-radius:6px}
+.ceph-pg-scene .pg-primary{background:color-mix(in srgb,var(--tone) 13%,white);font-weight:750}
+.ceph-pg-scene .cp-note{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:650;color:#64748b;background:white;padding:5px 10px;border-radius:8px;z-index:5}
+.ceph-pg-scene .cp-wires{position:absolute;inset:0;width:1168px;height:438px;z-index:3;pointer-events:none}
+.ceph-pg-scene .cp-route path{stroke:var(--wire);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ceph-pg-scene .cp-rail{stroke-width:1.8;opacity:.5}
+.ceph-pg-scene .cp-trail,.ceph-pg-scene .cp-packet{opacity:0;stroke-dasharray:1.6 2 1.6 2 1.6 91.2;stroke-dashoffset:11}
+.ceph-pg-scene .cp-trail{stroke-width:8;stroke-opacity:.18}.ceph-pg-scene .cp-packet{stroke-width:4}
+.ceph-pg-scene.present .cp-hash-flow :is(.cp-trail,.cp-packet){animation:pg-hash-flow 2.4s linear var(--delay,0s) infinite}
+@keyframes pg-hash-flow{0%{opacity:0;stroke-dashoffset:11}12%{opacity:1}90%{opacity:1}100%{opacity:0;stroke-dashoffset:-99}}
+.ceph-pg-scene .cp-placement .cp-rail{stroke-dasharray:5 5}
+.ceph-pg-scene .cp-placement :is(.cp-trail,.cp-packet){animation:none!important;opacity:0!important}
+.ceph-pg-scene .cp-stream{position:absolute;left:20px;right:20px;top:9px;height:77px;z-index:5}
+.ceph-pg-scene .cp-stream-label{display:block;font-size:13px;font-weight:700;color:#64748b;margin-bottom:8px}
+.ceph-pg-scene .cp-stream-row{display:flex;gap:7px;align-items:center;justify-content:space-between}
+.ceph-pg-scene .cp-stream-chip{min-width:90px;font-size:14px;padding:9px 10px}
+.ceph-pg-scene .cp-millions{font-size:15px;font-weight:700;color:#64748b;white-space:nowrap}
+.ceph-pg-scene.present .cp-stream-wide .cp-stream-chip{animation:pg-chip-wave 3s ease-in-out infinite}
+.ceph-pg-scene .cp-stream-chip:nth-child(3n+2){animation-delay:.2s!important}.ceph-pg-scene .cp-stream-chip:nth-child(3n){animation-delay:.4s!important}
+@keyframes pg-chip-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.ceph-pg-scene .cp-pg{position:absolute;top:124px;width:358px;height:90px;padding:9px 12px;box-sizing:border-box;border-radius:13px;background:color-mix(in srgb,var(--tone) 8%,white);border:1px solid color-mix(in srgb,var(--tone) 28%,white);color:var(--tone);z-index:4}
+.ceph-pg-scene .cp-pg-head{display:flex;align-items:center;gap:9px}
+.ceph-pg-scene .cp-folder{height:32px;width:32px;display:grid;place-items:center;flex:none;background:#fff;border-radius:8px;padding:5px}
+.ceph-pg-scene .cp-folder svg{width:100%;height:100%}
+.ceph-pg-scene .cp-pg b{display:block;font-size:19px;line-height:1.13;font-weight:750}
+.ceph-pg-scene .cp-pg small{display:block;font-size:11px;line-height:1.2;color:#64748b;margin-top:1px}
+.ceph-pg-scene .cp-pg-objects{display:flex;gap:5px;align-items:center;margin-top:7px}
+.ceph-pg-scene .cp-in-box{padding:4px 8px;font-size:12px;background:#ffffffb8}
+.ceph-pg-scene .cp-hash-label{position:absolute;left:50%;transform:translateX(-50%);top:90px;font:600 13px ui-monospace,monospace;color:#475569;background:white;border-radius:7px;padding:4px 8px;z-index:5}
+.ceph-pg-scene .pg-takeaway{font-size:23px;line-height:1.2;max-width:1120px;text-align:center;text-wrap:balance;color:#0f172a;font-weight:700;margin:0;justify-self:center}
+.ceph-pg-scene .pg-takeaway strong{color:#b91c1c}
+@media(prefers-reduced-motion:reduce){.ceph-pg-scene .cp-stream-chip,.ceph-pg-scene .cp-trail,.ceph-pg-scene .cp-packet{animation:none!important}}
