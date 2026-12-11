@@ -61,10 +61,10 @@ layers.background=group("boundary",rect(18,132,1084,285,24,"cine-boundary")+txt(
 layers.background+=group("client",rect(72,10,242,77,13,"cine-client")+icon("pod",82,17,28)+txt(121,31,"Ceph client","cine-title")+[["A",120],["B",176],["C",232]].map(([l,x])=>group("client-"+l,token(x,67,l,colors[l]))).join("")+group("client-result",token(288,67,"B",colors.B)),{opacity:0});
 for(let i=0;i<3;i++){
  const x=24+i*380;
- layers.enclosure+=group("worker-"+i,rect(x,160,312,252,19,"cine-worker")+icon("node",x+12,169,25)+txt(x+46,187,"Worker "+(i+1),"cine-title"),{"data-worker":i});
+ layers.enclosure+=group("worker-"+i,group("shell-"+i,rect(x,160,312,252,19,"cine-worker"),{"clip-path":"url(#cine-shell-mask-"+i+")"})+icon("node",x+12,169,25)+txt(x+46,187,"Worker "+(i+1),"cine-title"),{"data-worker":i});
  for(let j=0;j<2;j++){
   const k=2*i+j,c=centers[k],dx=c-65;
-  layers.software+=group("osd-"+k,rect(dx,222,130,42,10,"cine-osd")+chip(dx+9,229)+txt(dx+46,248,"osd."+k,"cine-osd-label")+group("input-"+k,rect(dx+104,232,16,20,4,"cine-input")),{"data-worker":i,"data-osd":k});
+  layers.software+=group("osd-"+k,rect(dx,222,130,42,10,"cine-osd")+chip(dx+9,229)+txt(dx+46,248,"osd."+k,"cine-osd-label")+group("input-"+k,rect(dx+104,232,16,20,4,"cine-input")),{"data-worker":i,"data-osd":k,"clip-path":"url(#cine-osd-mask-"+k+")"});
   layers.storage+=group("disk-"+k,rect(dx,310,130,76,11,"cine-disk")+group("art-"+k,drive(c-43,319))+group("cut-"+k,rect(dx+7,319,116,58,8,"cine-cut")+txt(c,375,"Stored data","cine-small",{"text-anchor":"middle"})+["A","B","C"].map((l,z)=>group("stored-"+k+"-"+l,token(c-34+34*z,355,l,colors[l],28))).join(""),{"clip-path":"url(#cine-cut-mask-"+k+")",opacity:0})+txt(c,401,"Disk "+(k+1)+" · 1 TiB","cine-disk-label",{"text-anchor":"middle"}),{"data-worker":i});
   layers.network+=group("pipe-"+k,S("path",{d:"M"+c+" 264V310",class:"cine-pipe"}),{"data-worker":i});
  }
@@ -75,7 +75,7 @@ for(const k of [0,2,4])layers.activity+=group("activity-"+k,rect(centers[k]-67,2
 layers.activity+=group("read-highlight",rect(92,341,30,28,5,"cine-read-highlight"),{opacity:0});
 layers.activity+=group("pending-A",token(148,243,"A",colors.A,25),{opacity:0});
 for(const f of flights)layers.data+=group("flight-"+f.k,token(0,0,f.label,f.color,f.label==="READ B"?60:30),{opacity:0});
-const defs=S("defs",{},centers.map((x,k)=>S("clipPath",{id:"cine-cut-mask-"+k},rect(x-58,319,116,58,8,"",{"data-mask":k}))).join(""));
+const defs=S("defs",{},centers.map((x,k)=>S("clipPath",{id:"cine-cut-mask-"+k},rect(x-58,319,116,58,8,"",{"data-mask":k}))+S("clipPath",{id:"cine-osd-mask-"+k},rect(x-65,222,130,42,10,"",{"data-osd-mask":k}))).join("")+[0,1,2].map(i=>S("clipPath",{id:"cine-shell-mask-"+i},rect(24+i*380,160,312,252,19,"",{"data-shell-mask":i}))).join(""));
 const world=document.createElementNS("http://www.w3.org/2000/svg","svg");
 world.setAttribute("viewBox","0 0 1120 430");world.setAttribute("class","cine-world");world.setAttribute("role","img");world.setAttribute("aria-label","Three Kubernetes workers with six OSD processes and six physical disks");
 world.innerHTML=defs+S("g",{"data-camera":""},Object.entries(layers).map(([k,v])=>S("g",{"data-layer":k},v)).join(""));
@@ -96,7 +96,7 @@ function render(t){
   const focus=t<2?1:t<4?1-.62*ramp(t,2,4):t<32?.22:t<33.7?.22+.78*ramp(t,32,33.7):1;
   const dim=i===0?1:focus;
   world.querySelectorAll('[data-worker="'+i+'"]').forEach(e=>e.setAttribute("opacity",dim));
-  const worker=parts.get("worker-"+i);worker.setAttribute("opacity",dim*(i===0&&t>=4&&t<9?1-.6*ramp(t,4,6):1));
+  const worker=parts.get("worker-"+i);worker.setAttribute("opacity",dim);const shell=parts.get("shell-"+i);shell.setAttribute("opacity",i===0&&t>=4&&t<9?1-.6*ramp(t,4,6):1);world.querySelector('[data-shell-mask="'+i+'"]').setAttribute("height",String(i===0&&t>=4&&t<9?252-32*ramp(t,4,6):252));
  }
  for(let k=0;k<6;k++){
   const shown=k<2?ramp(t,5.1+k*.6,6.2+k*.6):ramp(t,42,45);
@@ -105,7 +105,7 @@ function render(t){
   // Replica processes must already be visible during their copy operations.
   const reveal=k===2||k===4?Math.max(shown,ramp(t,32,33.7)):shown;
   sw.setAttribute("opacity",reveal*dim);pipe.setAttribute("opacity",reveal*dim);
-  sw.setAttribute("transform","translate(0 "+(18*(1-reveal))+")");
+  sw.setAttribute("transform","translate(0 "+(12*(1-reveal))+")");world.querySelector('[data-osd-mask="'+k+'"]').setAttribute("height",String(42*reveal));
   const cut=k===0?ramp(t,15.2,16.9):k===2?ramp(t,36,37.1):k===4?ramp(t,38.2,39.4):0;
   opacity("art-"+k,1-cut);opacity("cut-"+k,cut);
   const mask=world.querySelector('[data-mask="'+k+'"]');mask.setAttribute("width",String(116*cut));
