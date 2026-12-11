@@ -1,2 +1,2 @@
 window.StorageLessons=window.StorageLessons||{};
-window.StorageLessons["ceph-osd-test"]={steps:["The complete Ceph cluster","Enter the worker","Follow an incoming write","Enter the storage device","Follow the reverse journey","The network journey","Return to the complete architecture"]};
+window.StorageLessons["ceph-osd-test"]={steps:["A familiar application","Discover the OSD","Follow the write","Write to the physical disk","Read the stored data","OSDs work together"]};
