@@ -8,7 +8,7 @@
   stage.querySelectorAll(".arrived").forEach(e=>e.classList.remove("arrived"));
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){stage.dataset.flow="settled";return}
   const run=++epoch;
-  if(step===3)stage.dataset.flow="running";
+  if(step===3)stage.dataset.flow="preparing";
   timer=setTimeout(()=>{if(epoch!==run||Reveal.getCurrentSlide()!==s)return;stage.dataset.flow="running";
    if(step===3){stage.querySelectorAll("animateMotion").forEach(m=>{const dest=m.dataset.copyMotion,g=m.closest(".obj-flight");g.setAttribute("visibility","visible");const arrive=()=>{if(epoch!==run)return;g.setAttribute("visibility","hidden");stage.querySelector('[data-copy="'+dest+'"]')?.classList.add("arrived");stage.querySelector('[data-role="'+dest+'"]')?.classList.add("arrived");stage.querySelector('[data-obj-slot="'+dest+'"]')?.classList.add("arrived")};m.addEventListener("endEvent",arrive,{once:true});try{m.beginElement()}catch{arrive()}})}
    finishTimer=setTimeout(()=>{if(epoch!==run)return;stage.querySelectorAll(".obj-flight").forEach(g=>g.setAttribute("visibility","hidden"));stage.dataset.flow="settled"},2250);
