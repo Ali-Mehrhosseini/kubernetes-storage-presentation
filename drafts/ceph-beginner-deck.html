@@ -1177,17 +1177,17 @@ function geometry(root){
 }
 function position(pts,u){const lengths=pts.slice(1).map((b,i)=>Math.hypot(b[0]-pts[i][0],b[1]-pts[i][1]));let distance=Math.max(0,Math.min(1,u))*lengths.reduce((a,b)=>a+b,0),i=0;while(i<lengths.length-1&&distance>lengths[i])distance-=lengths[i++];const a=pts[i],b=pts[i+1],f=lengths[i]?distance/lengths[i]:0;return{x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f}}
 function paint(root,t,draw=true){
- const beat=t<2200?1:t<4500?2:3,ready=t>=4500,selected=t>=4500,packet=q(root,"[data-ml-packet]"),cache=q(root,"[data-ml-cache]"),map=q(root,"[data-vr-map]"),result=q(root,"[data-vr-result]"),status=q(root,"[data-vr-map-status]");
- root.dataset.beat=String(beat);cache.dataset.ready=String(ready);status.textContent=ready?"1. Cluster Map (Epoch 42) ✓":"1. Map cache: empty…";status.setAttribute("aria-label",ready?"Map cached · primary selected locally":status.textContent);
- result.dataset.selected=String(selected);result.textContent=selected?"2. CRUSH: Object → PG → osd.0 ✓":"2. CRUSH: waiting for map…";
+ const beat=t<2200?1:t<4500?2:3,ready=t>=4200,selected=t>=4500,packet=q(root,"[data-ml-packet]"),cache=q(root,"[data-ml-cache]"),map=q(root,"[data-vr-map]"),result=q(root,"[data-vr-result]"),status=q(root,"[data-vr-map-status]");
+ root.dataset.beat=String(beat);cache.dataset.ready=String(ready);status.textContent=ready?"1. Cluster Map (Epoch 42) ✓":"1. Map cache: empty…";status.setAttribute("aria-label",selected?"Map cached · primary selected locally":status.textContent);
+ result.dataset.selected=String(selected);result.textContent=selected?"2. CRUSH: Object → PG → Primary: osd.0 ✓":ready?"2. CRUSH: computing placement locally…":"2. CRUSH: waiting for map…";
  all(map,"span").forEach((el,i)=>{el.dataset.available=String(ready);el.dataset.primary=String(selected&&i===0)});
  all(root,"[data-ml-osd]").forEach((el,i)=>{el.dataset.available=String(ready);el.dataset.ccActive=String(selected&&i===0)});
  q(root,"[data-ml-primary]").hidden=!selected;q(root,"[data-ml-target-label]").hidden=!selected;
  q(root,"[data-ml-monitor]").dataset.active=String(beat===2);
  all(root,"[data-ml-beat]").forEach(el=>el.dataset.current=String(Number(el.dataset.mlBeat)===beat));
  all(root,"[data-ml-route]").forEach(el=>el.dataset.lit=String(el.dataset.mlRoute===["request","reply","target"][beat-1]));
- packet.hidden=beat===3||!draw||!paths;
- if(packet.hidden)return;const key=beat===1?"request":"reply",u=beat===1?t/2200:(t-2200)/2300,p=position(paths[key],u),compact=p.x<887||p.y<95||p.y>205;
+ packet.hidden=beat===3||ready||!draw||!paths;
+ if(packet.hidden)return;const key=beat===1?"request":"reply",u=beat===1?t/2200:(t-2200)/2000,p=position(paths[key],u),compact=p.x<887||p.y<95||p.y>205;
  packet.dataset.compact=String(compact);packet.textContent=beat===1?"1. GET Cluster Map":"2. Cluster Map · Epoch 42";packet.style.setProperty("--packet",beat===1?"#dc2626":"#d97706");packet.style.transform="translate3d("+p.x+"px,"+p.y+"px,0) translate(-50%,-50%)"
 }
 function stopLocal(){cancelAnimationFrame(frame);frame=0;if(active)q(active,"[data-ml-packet]").hidden=true;active=null;origin=null;paths=null}
