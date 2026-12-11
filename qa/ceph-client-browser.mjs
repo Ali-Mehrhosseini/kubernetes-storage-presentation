@@ -32,21 +32,21 @@ try{
  for(let i=0;i<8;i++){
  if(i)await step(i);
  const report=await page.evaluate(()=>{
- const s=Reveal.getCurrentSlide(),stage=s.querySelector(".cc-stage").getBoundingClientRect(),p=s.querySelector(".cc-page").getBoundingClientRect(),f=s.querySelector(".cc-caption").getBoundingClientRect();
+ const s=Reveal.getCurrentSlide(),stage=s.querySelector(".cc-stage").getBoundingClientRect(),p=s.querySelector(".cc-page").getBoundingClientRect(),footer=s.querySelector(".cc-caption"),f=(footer||s.querySelector(".cc-side-takeaway")).getBoundingClientRect();
  const inside=(a,b)=>a.left>=b.left-2&&a.top>=b.top-2&&a.right<=b.right+2&&a.bottom<=b.bottom+2;
  const overlaps=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
  const cards=[...s.querySelectorAll(".cc-node")],issues=[];
  for(const a of cards){if(!inside(a.getBoundingClientRect(),stage))issues.push("overflow "+a.dataset.id)}
  for(let j=0;j<cards.length;j++)for(let k=j+1;k<cards.length;k++)if(overlaps(cards[j].getBoundingClientRect(),cards[k].getBoundingClientRect()))issues.push("overlap "+cards[j].dataset.id+" "+cards[k].dataset.id);
- if(!inside(f,p)||f.top<stage.bottom-2)issues.push("footer collision");
+ if(!inside(f,p)||(footer&&f.top<stage.bottom-2))issues.push("takeaway collision");
  const rail=document.querySelector(".slide-step-rail").getBoundingClientRect();if(rail.left<0||rail.right>innerWidth+1)issues.push("rail clipped");
- return {issues,step:document.querySelector(".step-count").textContent,disks:s.querySelectorAll(".cc-disk").length,client:!!s.querySelector('[data-cc-part="rbd"]'),caption:s.querySelector(".cc-caption").textContent};
+ return {issues,step:document.querySelector(".step-count").textContent,disks:s.querySelectorAll(".cc-disk").length,client:!!s.querySelector('[data-cc-part="rbd"]'),caption:(s.querySelector(".cc-caption")||s.querySelector(".cc-side-takeaway")).textContent};
  });
  assert.deepEqual(report.issues,[],mode+" step "+i);assert.equal(report.step,(i+1)+"/8");assert.ok(report.caption.trim());
  if([0,4,5,6,7].includes(i))assert.equal(report.disks,6);if(i===0)assert.equal(report.client,false);
  if(i===1)await page.waitForTimeout(1500);
  if(i===2)await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector('[data-cc-op-title]').textContent==="Offset 6 MiB");
- if(i===3){for(const [offset,obj,within] of [[1,0,1],[6,1,2],[11,2,3],[6,1,2]]){await active().locator('[data-cc-offset="'+offset+'"]').click();await page.waitForFunction(([obj,within])=>{const s=Reveal.getCurrentSlide();return s.querySelector("[data-cc-out]").textContent==="Object "+obj&&s.querySelector("[data-cc-out-offset]").textContent==="Object offset "+within+" MiB"},[obj,within])}}
+ if(i===3){assert.equal(await active().locator("[data-cc-offset]").count(),0);assert.equal(await active().locator(".cc-single-ruler").count(),1);await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector(".cc-stage").dataset.mapped==="true");assert.equal(await active().locator("[data-cc-out]").textContent(),"Object 1");assert.equal(await active().locator("[data-cc-out-offset]").textContent(),"Object offset 2 MiB")}
  if(i===4)await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector("[data-cc-map]").textContent.includes("Selected primary"));
  if(i===5)await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector("[data-cc-stored]").dataset.ccStored==="true");
  if(i===6){await page.waitForFunction(()=>Reveal.getCurrentSlide().querySelector('[data-cc-route="return"]').dataset.done==="true");assert.equal(await active().locator("[data-cc-stored]").getAttribute("data-cc-stored"),"true")}
