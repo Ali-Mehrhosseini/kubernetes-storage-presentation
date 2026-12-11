@@ -80,3 +80,19 @@
 .ceph-client-scene .cc-caption{margin:0;align-self:center;text-align:center;font-size:24px;font-weight:720;line-height:1.18;letter-spacing:-.025em;text-wrap:balance;color:#0f172a}
 .ceph-client-scene .cc-caption strong{color:#b91c1c}
 @media(prefers-reduced-motion:reduce){.ceph-client-scene .cc-packet,.ceph-client-scene .cc-core,.ceph-client-scene .cc-trail{display:none!important}}
+
+.ceph-client-scene .cc-local-rail,.ceph-client-scene .cc-layer-rail{fill:none;stroke:#94a3b8;stroke-width:1.5;stroke-opacity:.55;stroke-linecap:round}
+.ceph-client-scene .cc-linux-boundary:not(.cc-linux-large) .cc-linux-label{top:-5px;font-size:10px;line-height:1.1}
+.ceph-client-scene .cc-full-image{position:absolute;left:480px;top:18px;width:264px;z-index:5;pointer-events:none;color:#64748b;font-size:10px;line-height:1.15}
+.ceph-client-scene .cc-full-image b{font-size:10px}
+.ceph-client-scene .cc-full-image>div{height:6px;border-radius:4px;background:#dbe3ee;position:relative;margin:3px 0}
+.ceph-client-scene .cc-full-image i{position:absolute;left:0;top:0;width:3px;height:6px;background:#2563eb;border-radius:2px}
+.ceph-client-scene .cc-full-image small{font-size:10px}
+.ceph-client-scene .cc-map-title small{font-size:10px}
+.ceph-client-scene .cc-transform{position:relative;min-height:110px;padding-right:98px}
+.ceph-client-scene .cc-op-shape{position:absolute;right:17px;top:24px;width:58px;height:62px;border:2px solid #93c5fd;border-radius:9px;background:#fff;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px;transition:all .35s ease}
+.ceph-client-scene .cc-op-shape i{height:5px;border-radius:3px;background:#60a5fa;display:block;transition:all .35s ease}
+.ceph-client-scene .cc-transform[data-kind="FILESYSTEM WRITE"] .cc-op-shape{border-radius:3px 14px 5px 5px;width:50px}
+.ceph-client-scene .cc-transform[data-kind="BLOCK WRITE"] .cc-op-shape{height:38px;top:34px;width:65px;flex-direction:row;gap:3px;padding:5px;border-radius:4px}
+.ceph-client-scene .cc-transform[data-kind="BLOCK WRITE"] .cc-op-shape i{flex:1;height:100%;border-radius:2px;background:#2563eb}
+.ceph-client-scene .cc-transform[data-kind="BLOCK WRITE"] .cc-op-shape i:not(:nth-child(2)){background:#dbeafe}
