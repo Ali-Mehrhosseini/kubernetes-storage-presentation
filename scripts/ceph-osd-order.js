@@ -27,7 +27,7 @@ function activity(s,i,on,text=""){
 function stopPacket(g){
  const packet=q(g,".ord-motion-packet");if(!packet)return;
  packet.setAttribute("visibility","hidden");
- try{q(packet,"animateMotion")?.endElement()}catch{}
+ try{q(packet,"animateMotion,[data-px-legacy-motion]")?.endElement()}catch{}
 }
 function clean(s,rails=false){
  qa(s,".ord-route").forEach(e=>{stopPacket(e);e.classList.remove("ord-on");e.classList.toggle("ord-done",rails&&e.dataset.orderRoute!=="readDown"&&e.dataset.orderRoute!=="readUp"&&e.dataset.orderRoute!=="response"&&e.dataset.orderRoute!=="dbReturn"&&e.dataset.orderRoute!=="shopReturn"&&e.dataset.orderRoute!=="request")});
@@ -45,7 +45,7 @@ function start(s,delay=780){
   if(!valid())return;const g=q(s,'[data-order-route="'+k+'"]');if(!g){done();return}
   g.classList.remove("ord-on");g.style.setProperty("--ord-duration",ms+"ms");
   void g.getBoundingClientRect();g.classList.add("ord-on");
-  const packet=q(g,".ord-motion-packet"),motion=packet&&q(packet,"animateMotion");
+  const packet=q(g,".ord-motion-packet"),motion=packet&&q(packet,"animateMotion,[data-px-legacy-motion]");
   if(motion){motion.setAttribute("dur",ms+"ms");packet.setAttribute("visibility","visible");try{motion.beginElement()}catch{packet.setAttribute("visibility","hidden")}}
   later(()=>{stopPacket(g);g.classList.remove("ord-on");g.classList.add("ord-done");done()},ms);
  }
