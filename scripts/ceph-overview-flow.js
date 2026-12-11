@@ -11,7 +11,7 @@ function clear(g){g.dataset.running="false";q(g,".ov-packet")?.setAttribute("vis
 function stop(){epoch++;timers.forEach(clearTimeout);timers.clear();if(active){qa(active,".ov-route").forEach(clear);active.dataset.live="false";active=null}}
 function start(slide,delay=750){
  stop();const s=slide?.querySelector("[data-ov-stage]");if(!s)return;active=s;s.dataset.live="true";const n=Number(s.dataset.ovStage),id=++epoch;
- const valid=()=>epoch===id&&active===s&&Reveal.getCurrentSlide()===slide&&!document.hidden;
+ const valid=()=>epoch===id&&active===s&&(window.cephActiveScene?.()||Reveal.getCurrentSlide())===slide&&!document.hidden;
  const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(valid())fn()},ms);timers.add(t)};
  qa(s,".ov-route").forEach(g=>{clear(g);g.dataset.done="false"});
  qa(s,"[data-ov-part]").forEach(e=>e.dataset.active="false");qa(s,"[data-ov-store]").forEach(e=>e.dataset.saved=String(n===6&&[0,2,4].includes(+e.dataset.ovStore)));
@@ -32,6 +32,6 @@ function start(slide,delay=750){
  ];
  later(show[n],delay)
 }
-Reveal.on("ready",e=>start(e.currentSlide||Reveal.getCurrentSlide()));Reveal.on("slidechanged",e=>start(e.currentSlide));document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(Reveal.isReady())start(Reveal.getCurrentSlide(),300)});
+Reveal.on("ready",e=>{if(!window.cephActiveScene)start(e.currentSlide||Reveal.getCurrentSlide())});Reveal.on("slidechanged",e=>{if(!window.cephActiveScene)start(e.currentSlide)});document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(Reveal.isReady())start((window.cephActiveScene?.()||Reveal.getCurrentSlide()),300)});
 window.CephOverviewFlow={start,stop};
 })();
