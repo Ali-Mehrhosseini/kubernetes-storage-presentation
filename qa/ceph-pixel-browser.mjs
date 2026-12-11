@@ -68,7 +68,7 @@ try{
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-4","Explorer advances to concrete block translation");
- assert.equal(await page.locator(".step-count").textContent(),"5/8");
+ assert.equal(await page.locator(".step-count").textContent(),"5/7");
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-5","Translation advances to map lookup");
  await page.keyboard.press("ArrowUp");
@@ -98,6 +98,11 @@ try{
  await page.waitForFunction(()=>document.querySelector('[data-vr-scene="write"] [data-cc-stored]')?.dataset.ccStored==="true");
  assert.match(await page.locator('[data-vr-scene="write"] [data-vr-result]').textContent(),/Primary local write complete/);
  await page.screenshot({path:out+"/07-direct-write.png"});
+ assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),8)),false,"Read must be optional by default");
+ await page.evaluate(()=>document.activeElement?.blur());
+ await page.keyboard.press("ArrowDown");
+ await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="ceph-placement-bridge");
+ await open("ceph-client-step-7");
  await step(8);
  const read=page.locator('[data-vr-scene="read"]');
  await page.waitForFunction(()=>[...document.querySelectorAll('[data-vr-scene="read"] [data-vr-read-route]')].every(p=>p.getAttribute("d")));
