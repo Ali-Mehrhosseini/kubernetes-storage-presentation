@@ -68,7 +68,7 @@ try{
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-4","Explorer advances to concrete block translation");
- assert.equal(await page.locator(".step-count").textContent(),"5/7");
+ assert.equal(await page.locator(".step-count").textContent(),"4/7");
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.evaluate(()=>window.cephActiveScene()?.id),"ceph-client-step-5","Translation advances to map lookup");
  await page.keyboard.press("ArrowUp");
@@ -98,11 +98,10 @@ try{
  await page.waitForFunction(()=>document.querySelector('[data-vr-scene="write"] [data-cc-stored]')?.dataset.ccStored==="true");
  assert.match(await page.locator('[data-vr-scene="write"] [data-vr-result]').textContent(),/Primary local write complete/);
  await page.screenshot({path:out+"/07-direct-write.png"});
- assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),8)),false,"Read must be optional by default");
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
- await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-select-three-osds");
- await open("ceph-client-step-7");
+ await page.waitForFunction(()=>window.cephActiveScene()?.id==="ceph-client-step-7");
+ assert.equal(await page.locator(".step-count").textContent(),"7/7");
  await step(8);
  const read=page.locator('[data-vr-scene="read"]');
  await page.waitForFunction(()=>[...document.querySelectorAll('[data-vr-scene="read"] [data-vr-read-route]')].every(p=>p.getAttribute("d")));
@@ -156,11 +155,22 @@ try{
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"8");
  assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),9)),false,"Recap should be optional");
- for(const n of [1,2,3,4,5,6,7,8]){
+ for(const n of [2,3,4,5,6,7,8]){
   await step(n);
   const clipped=await page.evaluate(()=>{const panel=window.cephActiveScene(),stage=panel.querySelector(".px-stage");if(!stage)return [];const b=stage.getBoundingClientRect();return [...stage.querySelectorAll(".px-card")].filter(e=>{const r=e.getBoundingClientRect();return r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1||e.scrollHeight>e.clientHeight+2}).map(e=>e.textContent)});
   assert.deepEqual(clipped,[],"Clipped cards in client step "+n);
  }
+ await page.evaluate(()=>document.activeElement?.blur());
+ await page.keyboard.press("ArrowDown");
+ await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-select-three-osds");
+ await open("slide-ceph-architecture");
+ await page.waitForFunction(()=>window.cephActiveScene()?.id==="ceph-client-step-2");
+ assert.equal(await page.locator(".step-count").textContent(),"1/7");
+ assert.equal(await page.evaluate(()=>window.setSlideStep(Reveal.getCurrentSlide(),1)),false,"Overview hidden by default");
+ await open("ceph-client");
+ await page.waitForFunction(()=>window.cephActiveScene()?.id==="ceph-client");
+ assert.equal(await page.locator(".step-count").textContent(),"1/8");
+ await page.screenshot({path:out+"/01-optional-overview.png"});
  await open("ceph-client-step-4");
  await page.waitForFunction(()=>window.cephActiveScene()?.id==="ceph-client-step-4");
  await step(5);
