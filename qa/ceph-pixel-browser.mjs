@@ -351,21 +351,33 @@ try{
  await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"3/4");
  await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-mystery-box");
+ {
+ await page.waitForFunction(()=>window.cephActiveScene()?.id==="crush-mystery-unknown");
+ assert.equal(await page.locator(".step-count").textContent(),"1/4");
+ const mysteryUnknown=page.locator(".mb-scene.present");
+ assert.match(await mysteryUnknown.locator(".ceph-footer-sentence").textContent(),/do not know their physical locations/);
+ assert.equal(await mysteryUnknown.locator(".mb-clue.mb-locked").count(),3);
+ assert.equal(await mysteryUnknown.locator(".mb-osd").count(),6);
+ await page.waitForFunction(()=>getComputedStyle(window.cephActiveScene().querySelector(".mb-osd")).animationIterationCount==="infinite");
+ await page.waitForTimeout(6500);
+ assert.equal(await page.locator(".step-count").textContent(),"1/4","No automatic reveal");
+ assert.equal(await mysteryUnknown.locator(".mb-puzzle-question").isVisible(),true);
+ assert.equal(await mysteryUnknown.locator(".mb-panel-head").isVisible(),false);
+ const firstGuess=await mysteryUnknown.locator(".mb-osd").evaluateAll(es=>es.map(e=>getComputedStyle(e).transform));
+ await page.waitForFunction(before=>{const es=[...window.cephActiveScene().querySelectorAll(".mb-osd")];return es.some((e,i)=>getComputedStyle(e).transform!==before[i])},firstGuess);
+ await page.screenshot({path:out+"/crush-topology-unknown.png"});
+ }
  for(let clue=1;clue<=3;clue++){
-  if(clue>1)await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
   await page.waitForFunction(n=>window.cephActiveScene()?.querySelector("[data-mb-stage]")?.dataset.mbStage===String(n),clue);
   const scene=page.locator(".mb-scene.present"),stage=scene.locator(".mb-stage");
   assert.equal(await scene.locator(".mb-clue.mb-unlocked").count(),clue-1);
   assert.equal(await scene.locator(".mb-clue.mb-current").count(),1);
   if(clue===1){
-   await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-puzzle="true"]');return root&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="visible"&&[...root.querySelectorAll(".mb-osd")].some(e=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).m41)>10)});
-   assert.equal(await stage.locator("[data-mb-osd]").count(),6);
-   const guessed=await stage.evaluate(root=>[...root.querySelectorAll(".mb-osd")].map(e=>({id:e.dataset.mbOsd,x:new DOMMatrixReadOnly(getComputedStyle(e).transform).m41})));
-   assert.equal(new Set(guessed.map(e=>e.id)).size,6);
-   await page.screenshot({path:out+"/crush-topology-unknown.png"});
-   await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-puzzle="true"]');return root&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="hidden"&&[...root.querySelectorAll(".mb-osd")].every(e=>{const transform=getComputedStyle(e).transform,m=transform==="none"?new DOMMatrixReadOnly():new DOMMatrixReadOnly(transform);return Math.abs(m.m41)<.1&&Math.abs(m.m42)<.1&&Math.abs(m.m11-1)<.01})});
-   const fixed=await stage.locator(".mb-host").evaluateAll(es=>es.map(e=>[...e.querySelectorAll("[data-mb-osd]")].map(o=>Number(o.dataset.mbOsd))));
-   assert.deepEqual(fixed,[[0,1],[2,3],[4,5]]);
+   await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-mb-resolving="true"]'));
+   await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-mode="known"]');return root&&[...root.querySelectorAll(".mb-reveal .mb-osd")].every(e=>{const t=getComputedStyle(e).transform,m=t==="none"?new DOMMatrixReadOnly():new DOMMatrixReadOnly(t);return Math.abs(m.m41)<.1&&Math.abs(m.m42)<.1&&Math.abs(m.m11-1)<.01})});
+   assert.match(await scene.locator(".ceph-footer-sentence").textContent(),/which worker contains each OSD/);
+   assert.deepEqual(await stage.locator(".mb-host").evaluateAll(es=>es.map(e=>[...e.querySelectorAll("[data-mb-osd]")].map(o=>Number(o.dataset.mbOsd)))),[[0,1],[2,3],[4,5]]);
   }
   if(clue>1){
    await page.waitForFunction(()=>window.cephActiveScene()?.querySelector(".mb-return-panel"));
@@ -383,15 +395,16 @@ try{
   if(clue===3){assert.equal(await stage.locator(".mb-picked").count(),3);assert.equal(await stage.locator(".mb-host:has(.mb-picked)").count(),3)}
   await page.screenshot({path:out+"/crush-mystery-clue-"+clue+".png"});
  }
- await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"2/3");
- await page.waitForFunction(()=>window.cephActiveScene()?.querySelector(".mb-return-panel h3")?.textContent==="Placement rules");
+ await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"3/4");
  await page.waitForFunction(()=>!window.cephActiveScene()?.querySelector(".mb-return-panel"));
  await page.waitForTimeout(1400);
- await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"1/3");
- await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-stage="1"][data-mb-exchange="true"][data-mb-puzzle="true"]'),card=root?.querySelector(".mb-reveal");return card&&Number(getComputedStyle(card).opacity)>.98&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="visible"&&[...root.querySelectorAll(".mb-reveal .mb-osd")].some(e=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).m41)>10)});
- await page.screenshot({path:out+"/crush-topology-reverse-puzzle.png"});
- await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-puzzle="true"]');return root&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="hidden"&&[...root.querySelectorAll(".mb-reveal .mb-osd")].every(e=>{const t=getComputedStyle(e).transform,m=t==="none"?new DOMMatrixReadOnly():new DOMMatrixReadOnly(t);return Math.abs(m.m41)<.1&&Math.abs(m.m42)<.1&&Math.abs(m.m11-1)<.01})});
- await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");
+ await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"2/4");
+ await page.waitForFunction(()=>!window.cephActiveScene()?.querySelector(".mb-return-panel"));
+ await page.waitForTimeout(1400);
+ await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"1/4");
+ await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-mb-mode="unknown"] .mb-osd')&&getComputedStyle(window.cephActiveScene().querySelector('[data-mb-mode="unknown"] .mb-osd')).animationIterationCount==="infinite");
+ assert.match(await page.locator(".mb-scene.present .ceph-footer-sentence").textContent(),/do not know their physical locations/);
+ await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-map");
  assert.equal(await page.locator(".mb-return-panel").count(),0,"No orphaned clue window after navigation");
  assert.equal(await page.locator(".step-count").textContent(),"1/4");
