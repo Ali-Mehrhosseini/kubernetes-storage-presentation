@@ -472,7 +472,7 @@ try{
   assert.equal(await world.locator(".trip-worker").count(),3);
   assert.equal(await world.locator('[data-trip-copy][data-stored=true]').count(),n<5?0:n===5?1:3);
   assert.match(await world.locator("[data-trip-ack]").textContent(),n===7?/Confirmed/:/Pending/);
-  if(n<=4)assert.equal(await world.locator("[data-uj-held]").textContent(),"4 KiB · held");
+  if(n<=4)assert.equal(await world.locator("[data-uj-held]").textContent(),n===1?"4 KiB @ 6 MiB":"4 KiB · held");
   if(n>=4)assert.match(await world.locator("[data-uj-set]").textContent(),/\[2, 4, 6\]/);
   if(n>=3)assert.match(await world.locator('[data-uj-calc="3"]').textContent(),/12 mod 8 = 4PG 4/);
   const fit=await scene.evaluate(el=>{const s=el.querySelector(".trip-stage").getBoundingClientRect(),f=el.querySelector(".trip-footer").getBoundingClientRect(),m=el.querySelector("main").getBoundingClientRect();return s.bottom<=f.top+1&&f.bottom<=m.bottom+1&&s.right<=m.right+1});assert.ok(fit,"Trip stage/footer fit");
