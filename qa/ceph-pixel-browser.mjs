@@ -474,10 +474,11 @@ try{
   assert.match(await world.locator("[data-trip-ack]").textContent(),n===7?/Confirmed/:/Pending/);
   if(n<=4)assert.equal(await world.locator("[data-uj-held]").textContent(),n===1?"4 KiB @ 6 MiB":"4 KiB · held");
   if(n>=4)assert.match(await world.locator("[data-uj-set]").textContent(),/\[2, 4, 6\]/);
-  if(n>=3)assert.match(await world.locator('[data-uj-calc="3"]').textContent(),/12 mod 8 = 4PG 4/);
+  if(n>=3)assert.match(await world.locator('[data-uj-calc="3"]').textContent(),/12 mod 8 = 4\s*PG 4/);
   const fit=await scene.evaluate(el=>{const s=el.querySelector(".trip-stage").getBoundingClientRect(),f=el.querySelector(".trip-footer").getBoundingClientRect(),m=el.querySelector("main").getBoundingClientRect();return s.bottom<=f.top+1&&f.bottom<=m.bottom+1&&s.right<=m.right+1});assert.ok(fit,"Trip stage/footer fit");
   const camera=await world.evaluate(e=>{const m=new DOMMatrix(getComputedStyle(e).transform),eps=1;return m.e<=eps&&m.f<=eps&&m.e>=1184*(1-m.a)-eps&&m.f>=420*(1-m.d)-eps});
   assert.ok(camera,"Camera clamped to world");
+  if(n>=5){await page.waitForFunction(()=>[...document.querySelectorAll("#trip-camera-world [data-trip-packet]:not([hidden])")].some(e=>e.style.transform.includes("translate3d(")));assert.equal(await world.locator('[data-trip-copy][data-stored=true]').count(),n===5?1:3,"Replayed motion must not reset durable copy state");}
   await page.screenshot({path:out+"/write-trip-"+n+".png"});
  }
  await page.evaluate(()=>document.activeElement?.blur());
