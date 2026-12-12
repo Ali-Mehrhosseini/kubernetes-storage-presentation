@@ -2042,9 +2042,7 @@ function cinematic(w,step,t,staticMode){all(w,"[data-uj-lens]").forEach(l=>l.hid
 // One focus handoff per scroll step; packets keep their own repeatable timeline.
 if(step===1&&t>=800&&t<2200)lens(w,0,"driver","driver",1,"blue",Math.min(clamp((t-800)/250),clamp((2200-t)/300)));
 if(step===3&&t<2550){if(t<1150)lens(w,0,"driver","monitor",clamp(t/1150),"amber",.8);else lens(w,0,"monitor","driver",clamp((t-1150)/1400),"amber",.8)}
-if(step===6&&t<2100){if(t<1155)lens(w,0,"driver","osd0",clamp(t/1155),"blue",.8);else lens(w,0,"osd0","disk0",clamp((t-1155)/945),"blue",.8)}
-if(step===7&&t<2350){for(let i=1;i<=2;i++){if(t<1692)lens(w,i-1,"osd0","osd"+i,clamp(t/1692),"green",.7);else lens(w,i-1,"osd"+i,"disk"+i,clamp((t-1692)/658),"green",.7)}}
-if(step===8&&t<2900){if(t<1700){for(let i=1;i<=2;i++)lens(w,i-1,"osd"+i,"osd0",clamp(t/1700),"green",.7)}else lens(w,0,"osd0","driver",clamp((t-1700)/1200),"green",.8)}
+// Storage and ACK steps use stationary paths and endpoint state changes only.
 }
 function paint(w,p,step,t,staticMode=false,elapsed=t,submitted=true){const mapStep=step===3,n=step>=4?step-1:mapStep?2:step,end=durations[step-1],s=state(n,mapStep?STAMP:t,staticMode),m=staticMode?end:elapsed%(end+700);const cached=step>3||mapStep&&(staticMode||t>=2550);all(w,"[data-trip-packet]").forEach(e=>e.hidden=true);all(w,"[data-uj-route]").forEach(e=>e.setAttribute("opacity","0"));
 all(w,"[data-uj-calc]").forEach(e=>{let k=Number(e.dataset.ujCalc);e.dataset.done=String(k===2?s.object:k===3?s.pg:s.set)});
@@ -2059,9 +2057,10 @@ cluster.style.opacity=String(mix(1,.22,u));overlay.style.transformOrigin="0 0";o
 cinematic(w,step,t,staticMode);
 if(mapStep){draw(w,p,"mapReq","amber");draw(w,p,"mapResp","amber");if(!staticMode&&m<1150)packet(w,"map",p.mapReq,m/1150,"Request map","amber");else if(!staticMode&&m>=1150&&m<2550)packet(w,"map",p.mapResp,(m-1150)/1400,"OSD map + CRUSH","amber")}
 if(n===1&&submitted){draw(w,p,"enter","blue");if(!staticMode&&m<1450)packet(w,"calc",p.enter,m/1450,"4 KiB @ 6 MiB","blue")}
-if(n===5){draw(w,p,"primary","blue");draw(w,p,"disk0","blue");if(!staticMode&&m<2100){const u=m/2100;if(u<.55)packet(w,"primary",p.primary,u/.55,"Object 1 · 4 KiB","blue");else packet(w,"primary",p.disk0,(u-.55)/.45,"4 KiB","blue",true)}}
-if(n===6){for(let i=1;i<=2;i++){draw(w,p,"rep"+i,"green");draw(w,p,"disk"+i,"green");if(!staticMode&&m<2350){const u=m/2350;if(u<.72)packet(w,"rep"+i,p["rep"+i],u/.72,"Copy "+(i+1),"green");else packet(w,"rep"+i,p["disk"+i],(u-.72)/.28,"4 KiB","green",true)}}}
-if(n===7){for(let i=1;i<=2;i++){draw(w,p,"ack"+i,"green");if(!staticMode&&m<1700)packet(w,"ack"+i,p["ack"+i],m/1700,"✓ ACK","green")}draw(w,p,"done","green");if(!staticMode&&m>=1700&&m<2900)packet(w,"done",p.done,(m-1700)/1200,"✓ Write complete","green")}
+if(n===5){draw(w,p,"primary","blue");draw(w,p,"disk0","blue")}
+if(n===6){for(let i=1;i<=2;i++){draw(w,p,"rep"+i,"green");draw(w,p,"disk"+i,"green")}}
+if(n===7){for(let i=1;i<=2;i++)draw(w,p,"ack"+i,"green");if(staticMode||t>=1700)draw(w,p,"done","green")}
+
 w.dataset.ujStep=String(step);w.dataset.ujComplete=String(submitted&&(staticMode||t>=end));w.dataset.ujSubmitted=String(submitted)}
 function stop(){cancelAnimationFrame(frame);frame=0;if(active)all(active.world,"[data-trip-packet],[data-uj-lens]").forEach(e=>e.hidden=true);active=null}
 function start(panel){stop();const stage=panel?.querySelector("[data-trip-stage]");if(!stage)return;const viewport=document.getElementById("trip-camera-viewport"),world=document.getElementById("trip-camera-world");if(!viewport||!world)return;const moved=viewport.parentElement!==stage;stage.append(viewport);const n=Number(stage.dataset.tripStage),overlay=q(world,"[data-uj-deep]"),cluster=q(world,".uj-cluster");let origin=null,p=null,exitFrom=null,exitOrigin=null;const button=q(panel,"[data-uj-submit]"),entry=q(panel,"[data-uj-entry-status]");active={world,panel,n,submitted:n!==1,launch:null};
@@ -2073,7 +2072,7 @@ if(exitFrom){const v=ease((now-exitOrigin)/EXIT),to=localBox(world,q(world,'[dat
 if(n===1&&!a.submitted){paint(world,p,n,0,true,0,false);return}
 if(origin===null)origin=now;const t=reduce.matches?durations[n-1]:Math.min(now-origin,durations[n-1]);paint(world,p,n,t,reduce.matches,now-origin,true);
 if(entry)entry.textContent=t>=1450?"Write received by RBD ✓ · scroll to see what happens inside.":"Order submitted · MySQL is writing…";
-if(!reduce.matches&&(![2,4,5].includes(n)||t<durations[n-1]))frame=requestAnimationFrame(tick)}
+if(!reduce.matches&&([1,3].includes(n)||t<durations[n-1]))frame=requestAnimationFrame(tick)}
 a.launch=()=>{if(active!==a||a.submitted)return;a.submitted=true;origin=null;if(button){button.disabled=true;button.textContent="Submitted ✓";button.blur()}if(entry)entry.textContent="Order submitted · MySQL is writing…";cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)};
 if(button)button.onclick=a.launch;frame=requestAnimationFrame(tick)}
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.("button,input,textarea,select,[contenteditable]"))return;if(active?.n===1&&!active.submitted&&window.cephActiveScene?.()===active.panel){e.preventDefault();e.stopPropagation();active.launch?.()}},true);
