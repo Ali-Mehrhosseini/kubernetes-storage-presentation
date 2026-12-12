@@ -296,6 +296,13 @@ try{
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.locator(".step-count").textContent(),"2/4");
  await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cm-mode=funnel]")?.dataset.cmCount==="3");
+ const placement=page.locator("#slide-crush-map-step-2 [data-cm-mode=funnel]");
+ assert.equal(await placement.locator("[data-cm-choice-osd]").count(),6);
+ assert.deepEqual(await placement.locator("[data-cm-choice-osd][data-active=true]").evaluateAll(es=>es.map(e=>Number(e.dataset.cmChoiceOsd))),[2,4,6]);
+ assert.equal(await placement.locator("[data-cm-choice-osd][data-skipped=true]").count(),3);
+ assert.equal(await placement.locator("[data-cm-output]").textContent(),"[ 2, 4, 6 ]");
+ await page.waitForTimeout(2100);assert.equal(await placement.getAttribute("data-cm-count"),"3","selection remains visible rather than resetting");
+ const placementFit=await placement.evaluate(root=>{const a=root.getBoundingClientRect();return [...root.querySelectorAll(".cm-select-input,.cm-select-worker,.cm-select-osd,.cm-select-result")].every(e=>{const b=e.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})});assert.ok(placementFit,"placement cards stay within stage");
  await page.screenshot({path:out+"/crush-map-funnel.png"});
  await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cm-tree]")?.dataset.cmProgress==="1");
