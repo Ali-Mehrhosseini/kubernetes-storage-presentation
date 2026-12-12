@@ -253,7 +253,7 @@ try{
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.locator(".step-count").textContent(),"3/4");
  await page.waitForFunction(()=>document.querySelector(".bp-scene.present [data-pgv-hash]")?.dataset.pgvHashPhase==="1");
- assert.match(await page.locator(".bp-scene.present .pgc-formula").last().textContent(),/11 ÷ 4 = 2 · 11 − 8 = 3/);
+ assert.match(await page.locator(".bp-scene.present .pgc-formula").last().textContent(),/11 ÷ 4 = 2 · 2 × 4 = 8\s*11 − 8 = 3/);
  await page.waitForFunction(()=>document.querySelector('.bp-scene.present [data-bp-pg="3"]')?.dataset.pgvArrived==="true");
  assert.equal(await page.locator(".bp-scene.present [data-bp-pg='3'] [data-bp-object='1']").count(),1);
  await page.screenshot({path:out+"/pg-basics-hash.png"});
