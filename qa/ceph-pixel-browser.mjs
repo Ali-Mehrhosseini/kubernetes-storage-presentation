@@ -285,6 +285,9 @@ try{
     await page.waitForTimeout(250);assert.notEqual(await p.evaluate(e=>e.style.transform),before);
     assert.equal(await stage.locator('[data-candidate=true]').count(),1);
     assert.equal(await stage.locator('.cp4-copy').count(),0);
+    await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-cp-disk][data-docking="true"]'));
+    const dock=await stage.evaluate(root=>{const p=root.querySelector('[data-cp-packet]:not([hidden])'),d=root.querySelector('[data-cp-disk][data-docking=true]'),line=root.querySelector('.cp4-routes>path[marker-end]');const a=p.getBoundingClientRect(),b=d.getBoundingClientRect();return {distance:Math.hypot(a.left+a.width/2-b.left-b.width/2,a.top+a.height/2-b.top-b.height/2),arrow:line?.getAttribute("marker-end"),stored:root.querySelectorAll('.cp4-copy').length}});
+    assert.ok(dock.arrow==="url(#cp4-scan-arrow)"&&dock.stored===0&&dock.distance<35,JSON.stringify(dock));
     const sampled=await stage.evaluate(async root=>{let count=0,min=Infinity,collision=0;const start=performance.now();while(performance.now()-start<18000){await new Promise(requestAnimationFrame);const bounds=root.getBoundingClientRect(),labels=[...root.querySelectorAll('.cp4-osd-head,.cp4-host-heading,.cp4-host-state,.cp4-policy')].map(e=>e.getBoundingClientRect());for(const p of root.querySelectorAll('[data-cp-packet]:not([hidden])')){const b=p.getBoundingClientRect();count++;min=Math.min(min,b.left-bounds.left,bounds.right-b.right,b.top-bounds.top,bounds.bottom-b.bottom);if(labels.some(r=>b.left<r.right-1&&b.right>r.left+1&&b.top<r.bottom-1&&b.bottom>r.top+1))collision++}}return{count,min,collision}});
     assert.ok(sampled.count>0&&sampled.min>=-1&&sampled.collision===0,JSON.stringify(sampled));
    }
