@@ -357,7 +357,14 @@ try{
   const scene=page.locator(".mb-scene.present"),stage=scene.locator(".mb-stage");
   assert.equal(await scene.locator(".mb-clue.mb-unlocked").count(),clue-1);
   assert.equal(await scene.locator(".mb-clue.mb-current").count(),1);
-  await page.waitForFunction(()=>{const root=window.cephActiveScene(),p=root?.querySelector(".mb-panel");return p&&Number(getComputedStyle(p).opacity)>.98});
+  if(clue>1){
+   await page.waitForFunction(()=>window.cephActiveScene()?.querySelector(".mb-return-panel"));
+   const returning=await stage.evaluate(root=>{const out=root.querySelector(".mb-return-panel"),incoming=root.querySelector(".mb-reveal");return {name:out.querySelector("h3").textContent,animation:getComputedStyle(out).animationName,enter:getComputedStyle(incoming).animationName,hidden:out.getAttribute("aria-hidden"),width:out.getBoundingClientRect().width}});
+   assert.equal(returning.name,clue===2?"Topology":"Weights");assert.equal(returning.animation,"mb-window-return");assert.equal(returning.enter,"mb-window-emerge");assert.equal(returning.hidden,"true");
+   await page.waitForFunction(w=>{const el=window.cephActiveScene()?.querySelector(".mb-return-panel");return el&&el.getBoundingClientRect().width<w*.7},returning.width);
+   await page.waitForFunction(()=>!window.cephActiveScene()?.querySelector(".mb-return-panel"));
+  }
+  await page.waitForFunction(()=>{const root=window.cephActiveScene(),p=root?.querySelector(".mb-reveal");return p&&Number(getComputedStyle(p).opacity)>.98&&(!root.querySelector("[data-mb-exchange]")||Math.abs(p.getBoundingClientRect().width/root.querySelector(".mb-stage").getBoundingClientRect().width-850/1184)<.005)});
   await page.waitForTimeout(2000);
   const issues=await stage.evaluate(root=>{const bounds=root.getBoundingClientRect(),issues=[];for(const e of root.querySelectorAll(".mb-left,.mb-panel,.mb-clue,.mb-host,.mb-osd,.mb-weight-card,.mb-detail,.mb-rule-banner")){const b=e.getBoundingClientRect();if(b.left<bounds.left-1||b.right>bounds.right+1||b.top<bounds.top-1||b.bottom>bounds.bottom+1||e.scrollHeight>e.clientHeight+3||e.scrollWidth>e.clientWidth+3)issues.push(e.className+":"+e.textContent)}return issues});
   assert.deepEqual(issues,[],"Mystery box layout fits");
@@ -367,8 +374,10 @@ try{
   await page.screenshot({path:out+"/crush-mystery-clue-"+clue+".png"});
  }
  await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"2/3");
+ await page.waitForFunction(()=>window.cephActiveScene()?.querySelector(".mb-return-panel h3")?.textContent==="Placement rules");
  await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-map");
+ assert.equal(await page.locator(".mb-return-panel").count(),0,"No orphaned clue window after navigation");
  assert.equal(await page.locator(".step-count").textContent(),"1/4");
  assert.equal(await page.locator(".bp-scene.present [data-cm-leaf]").count(),6);
  await page.screenshot({path:out+"/crush-map-blueprint.png"});
