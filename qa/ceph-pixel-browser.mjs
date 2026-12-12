@@ -369,8 +369,8 @@ try{
   }
   if(clue>1){
    await page.waitForFunction(()=>window.cephActiveScene()?.querySelector(".mb-return-panel"));
-   const returning=await stage.evaluate(root=>{const out=root.querySelector(".mb-return-panel"),incoming=root.querySelector(".mb-reveal");return {name:out.querySelector("h3").textContent,animation:getComputedStyle(out).animationName,enter:getComputedStyle(incoming).animationName,hidden:out.getAttribute("aria-hidden"),width:out.getBoundingClientRect().width}});
-   assert.equal(returning.name,clue===2?"Topology":"Weights");assert.equal(returning.animation,"mb-window-return");assert.equal(returning.enter,"mb-window-emerge");assert.equal(returning.hidden,"true");
+   const returning=await stage.evaluate(root=>{const out=root.querySelector(".mb-return-panel"),incoming=root.querySelector(".mb-reveal");return {name:out.querySelector("h3").textContent,animation:getComputedStyle(out).animationName,enter:getComputedStyle(incoming).animationName,hidden:out.getAttribute("aria-hidden"),width:out.getBoundingClientRect().width,position:getComputedStyle(out).position,top:out.offsetTop,incomingTop:incoming.offsetTop}});
+   assert.equal(returning.name,clue===2?"Topology":"Weights");assert.equal(returning.animation,"mb-window-return");assert.equal(returning.enter,"mb-window-emerge");assert.equal(returning.hidden,"true");assert.equal(returning.position,"absolute");assert.equal(returning.top,returning.incomingTop,"Returning window begins in the same grid row");
    await page.waitForFunction(w=>{const el=window.cephActiveScene()?.querySelector(".mb-return-panel");return el&&el.getBoundingClientRect().width<w*.7},returning.width);
    await page.waitForFunction(()=>!window.cephActiveScene()?.querySelector(".mb-return-panel"));
   }
@@ -385,7 +385,13 @@ try{
  }
  await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"2/3");
  await page.waitForFunction(()=>window.cephActiveScene()?.querySelector(".mb-return-panel h3")?.textContent==="Placement rules");
- await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");
+ await page.waitForFunction(()=>!window.cephActiveScene()?.querySelector(".mb-return-panel"));
+ await page.waitForTimeout(1400);
+ await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"1/3");
+ await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-stage="1"][data-mb-exchange="true"][data-mb-puzzle="true"]'),card=root?.querySelector(".mb-reveal");return card&&Number(getComputedStyle(card).opacity)>.98&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="visible"&&[...root.querySelectorAll(".mb-reveal .mb-osd")].some(e=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).m41)>10)});
+ await page.screenshot({path:out+"/crush-topology-reverse-puzzle.png"});
+ await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-puzzle="true"]');return root&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="hidden"&&[...root.querySelectorAll(".mb-reveal .mb-osd")].every(e=>{const t=getComputedStyle(e).transform,m=t==="none"?new DOMMatrixReadOnly():new DOMMatrixReadOnly(t);return Math.abs(m.m41)<.1&&Math.abs(m.m42)<.1&&Math.abs(m.m11-1)<.01})});
+ await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-map");
  assert.equal(await page.locator(".mb-return-panel").count(),0,"No orphaned clue window after navigation");
  assert.equal(await page.locator(".step-count").textContent(),"1/4");
