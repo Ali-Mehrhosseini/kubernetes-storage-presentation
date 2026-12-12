@@ -324,15 +324,15 @@ try{
  await page.screenshot({path:out+"/09-optional-recap.png"});
  await open("ceph-placement-bridge");
  assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-select-three-osds");
- for(const n of [1,2,3,4]){
+ for(const n of [1,2,3,4,5]){
   await step(n);
   const state=await page.evaluate(()=>{
-   const root=Reveal.getCurrentSlide(),p=window.cephActiveScene(),stage=p.querySelector(".object-camera-viewport"),panel=p.querySelector(".object-camera-narrative"),canvas=p.querySelector("main"),a=stage.getBoundingClientRect(),b=panel.getBoundingClientRect(),c=canvas.getBoundingClientRect();
+   const root=Reveal.getCurrentSlide(),p=window.cephActiveScene(),stage=p.querySelector(".bridge-wide-stage,.object-camera-viewport"),panel=p.querySelector(".bridge-wide-footer,.object-camera-narrative"),canvas=p.querySelector("main"),a=stage.getBoundingClientRect(),b=panel.getBoundingClientRect(),c=canvas.getBoundingClientRect();
    const slots=[...stage.querySelectorAll("[data-bridge-slot]")].map(e=>[...e.querySelectorAll("text")].map(t=>t.textContent));
-   return {id:p.id,step:root.dataset.step,slots,workers:stage.querySelectorAll("[data-worker]").length,copies:stage.querySelectorAll('[data-bridge-copy][opacity="1"]').length,fit:a.right<=b.left+1&&a.bottom<=c.bottom+1&&b.bottom<=c.bottom+1,visible:!p.hidden,width:stage.offsetWidth,height:stage.offsetHeight,caption:p.querySelector(".object-camera-phase")?.textContent,visual:stage.textContent};
+   return {id:p.id,step:root.dataset.step,slots,workers:stage.querySelectorAll("[data-worker]").length,copies:stage.querySelectorAll('[data-bridge-copy][opacity="1"]').length,fit:(stage.matches(".bridge-wide-stage")?a.bottom<=b.top+1:a.right<=b.left+1)&&a.bottom<=c.bottom+1&&b.bottom<=c.bottom+1&&a.right<=c.right+1&&b.right<=c.right+1,visible:!p.hidden,width:stage.offsetWidth,height:stage.offsetHeight,caption:p.querySelector(".bridge-wide-footer,.object-camera-phase")?.textContent,visual:stage.textContent};
   });
-  assert.equal(state.id,"ceph-placement-bridge-step-"+n);assert.equal(state.step,String(n));assert.equal(state.workers,n===2?0:3);assert.equal(state.copies,0);assert.ok(state.visible&&state.fit&&state.width===690&&state.height===(n===1?520:540)&&state.caption);
-  assert.deepEqual(state.slots.map(x=>x[0]),n<=2?[]:["osd.2","osd.4","osd.6"]);
+  assert.equal(state.id,n===4?"ceph-placement-bridge-pg7":"ceph-placement-bridge-step-"+(n===5?4:n));assert.equal(state.step,String(n));assert.equal(state.workers,n===2?0:3);assert.equal(state.copies,0);assert.ok(state.visible&&state.fit&&state.width===([3,4].includes(n)?1184:690)&&state.height===(n===1?520:[3,4].includes(n)?464:540)&&state.caption);
+  assert.deepEqual(state.slots.map(x=>x[0]),n<=3?[]:["osd.2","osd.4","osd.6"]);
   if(n===1){
    assert.match(state.visual,/Pool rule: keep 3 copies/);
    await page.waitForFunction(()=>document.querySelector('[data-protect-packet="input"]:not([hidden])')?.style.transform.includes("translate3d("));
@@ -348,25 +348,33 @@ try{
   }
   if(n===2)assert.equal(await page.locator('[data-protect-packet]:not([hidden])').count(),0);
   if(n===2){assert.match(state.visual,/PG 7/);assert.match(state.visual,/PG 8/)}
-  if(n===3){
-   assert.deepEqual(state.slots.map(x=>x[1]),["Selected ✓","Selected ✓","Selected ✓"]);assert.match(state.visual,/osd\.7/);
-   assert.match(state.visual,/PG 7/);assert.match(state.visual,/Object A · member/);assert.match(state.visual,/PG 7 → OSDs \[2, 4, 6\]/);
-   const pg=page.locator("#ceph-placement-bridge-step-3");
-   await page.waitForFunction(()=>[...document.querySelectorAll("#ceph-placement-bridge-step-3 [data-bridge-choice-line]")].every(e=>parseFloat(getComputedStyle(e).strokeDashoffset)===0));
-   const routes=await pg.evaluate(root=>[...root.querySelectorAll("[data-bridge-choice-line]")].map((p,i)=>{
-    const start=p.getPointAtLength(0),end=p.getPointAtLength(p.getTotalLength()),slot=root.querySelectorAll("[data-bridge-slot] rect")[i].getBBox(),crush=root.querySelector("[data-bridge-crush] rect").getBBox();
-    const labels=[...root.querySelectorAll("svg text")].map(t=>t.getBBox());let collisions=0;
-    for(let d=0;d<p.getTotalLength();d+=2){const z=p.getPointAtLength(d);if(labels.some(b=>z.x>b.x-2&&z.x<b.x+b.width+2&&z.y>b.y-2&&z.y<b.y+b.height+2))collisions++}
-    return {osd:p.dataset.bridgeChoiceLine,source:start.y===crush.y+crush.height&&start.x>=crush.x&&start.x<=crush.x+crush.width,target:end.y===slot.y-5&&end.x>slot.x&&end.x<slot.x+slot.width,collisions};
-   }));
-   assert.deepEqual(routes.map(r=>r.osd),["2","4","6"]);assert.ok(routes.every(r=>r.source&&r.target&&r.collisions===0),JSON.stringify(routes));
+  if(n===3||n===4){
+   const pg=page.locator(n===3?"#ceph-placement-bridge-step-3":"#ceph-placement-bridge-pg7");
+   assert.match(state.visual,/PG 7/);assert.match(state.visual,/PG 8/);assert.match(state.visual,/PG 9/);assert.match(state.visual,/Object A/);assert.match(state.visual,/Object B/);
+   assert.equal(await pg.locator("[data-bridge-pg]").count(),3);assert.equal(await pg.locator("[data-bridge-osd]").count(),6);
+   const memberships=await pg.evaluate(root=>[...root.querySelectorAll("[data-bridge-osd]")].map(o=>[Number(o.dataset.bridgeOsd),[...o.querySelectorAll("[data-bridge-membership]")].map(t=>Number(t.dataset.bridgeMembership))]));
+   assert.deepEqual(memberships,[[2,[7,9]],[3,[8]],[4,[7,8]],[5,[9]],[6,[7]],[7,[8,9]]]);
+   assert.equal(await pg.locator("[data-pg-focus]").count(),n===4?1:0);
+   assert.equal(await pg.locator("[data-bridge-choice-line]").count(),n===4?3:0);
+   if(n===4){
+    assert.match(state.visual,/PG 7 → \[2, 4, 6\]/);
+    await page.waitForFunction(()=>[...document.querySelectorAll("#ceph-placement-bridge-pg7 [data-bridge-choice-line]")].every(e=>parseFloat(getComputedStyle(e).strokeDashoffset)===0));
+    const routes=await pg.evaluate(root=>[...root.querySelectorAll("[data-bridge-choice-line]")].map((p,i)=>{
+     const start=p.getPointAtLength(0),end=p.getPointAtLength(p.getTotalLength());
+     const targetBox=root.querySelector('[data-bridge-osd="'+p.dataset.bridgeChoiceLine+'"] > rect').getBBox(),crush=root.querySelector("[data-bridge-crush] rect").getBBox();
+     const labels=[...root.querySelectorAll("svg text")].map(t=>t.getBBox());let collisions=0;
+     for(let d=0;d<p.getTotalLength();d+=2){const z=p.getPointAtLength(d);if(labels.some(b=>z.x>b.x-2&&z.x<b.x+b.width+2&&z.y>b.y-2&&z.y<b.y+b.height+2))collisions++}
+     return {osd:p.dataset.bridgeChoiceLine,source:start.y===crush.y+crush.height&&start.x>=crush.x&&start.x<=crush.x+crush.width,target:end.y===targetBox.y-5&&end.x>targetBox.x&&end.x<targetBox.x+targetBox.width,collisions};
+    }));
+    assert.deepEqual(routes.map(r=>r.osd),["2","4","6"]);assert.ok(routes.every(r=>r.source&&r.target&&r.collisions===0),JSON.stringify(routes));
+   }
   }
-  if(n===4)assert.deepEqual(state.slots.map(x=>x[1]),["1st · Primary","2nd · Replica","3rd · Replica"]);
+  if(n===5)assert.deepEqual(state.slots.map(x=>x[1]),["1st · Primary","2nd · Replica","3rd · Replica"]);
   await page.screenshot({path:out+"/placement-bridge-"+n+".png"});
  }
  await page.evaluate(()=>document.activeElement?.blur());
- await page.keyboard.press("ArrowUp");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"3");
- await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"4");
+ await page.keyboard.press("ArrowUp");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"4");
+ await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"5");
  await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-acting-set-246");
  await open("slide-acting-set-246");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-acting-set-246");
