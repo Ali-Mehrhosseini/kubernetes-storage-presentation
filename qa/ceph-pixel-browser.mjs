@@ -239,6 +239,7 @@ try{
  for(const i of [0,1,2]){
   await page.waitForFunction(i=>{const s=window.cephActiveScene()?.querySelector("[data-pgx-motion=single]");return s?.dataset.cameraFocus===String(i)&&s.querySelector('[data-pgx-calc="'+i+'"]').dataset.revealed==="true"},i);
   await page.waitForFunction(i=>{const s=window.cephActiveScene()?.querySelector("[data-pgx-motion=single]"),c=s?.querySelector('[data-pgx-card="'+i+'"]');if(!s||!c)return false;const a=s.getBoundingClientRect(),b=c.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(s.querySelector("#pg-camera-stage")).transform);return Math.abs(m.a-1.24)<.01&&Math.abs((b.left+b.right-a.left-a.right)/2)<3&&Math.abs((b.top+b.bottom-a.top-a.bottom)/2)<3&&b.left>=a.left&&b.right<=a.right&&b.top>=a.top&&b.bottom<=a.bottom},i);
+  if(i===2)await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-pgx-remainder-line]")?.dataset.revealed==="true");
   await page.screenshot({path:out+"/pg-camera-"+(i+1)+".png"});
  }
  await page.waitForFunction(()=>{const e=window.cephActiveScene()?.querySelector("[data-bp-object]");return e&&!e.hidden});
