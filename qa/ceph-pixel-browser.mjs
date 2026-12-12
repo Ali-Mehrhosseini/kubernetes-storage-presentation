@@ -275,7 +275,11 @@ try{
  assert.equal(await page.locator(".bp-scene.present [data-bp-role='candidate']").count(),6);
  await step(2);
  await page.waitForFunction(()=>{const e=window.cephActiveScene().querySelector("[data-bp-result]");return Number(getComputedStyle(e).opacity)>.98});
+ await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-crush-simple]")?.dataset.csCount==="3");
  await auditBeginnerPlacement("crush",2);
+ assert.deepEqual(await page.locator(".bp-scene.present [data-cs-result-slot]").allTextContents(),["0","2","4"]);
+ assert.equal(await page.locator(".bp-scene.present [data-cs-osd]").count(),6);
+ assert.equal(await page.locator(".bp-scene.present [data-skipped=true]").count(),3);
  assert.deepEqual(await page.locator(".bp-scene.present [data-bp-role='selected']").evaluateAll(es=>es.map(e=>Number(e.dataset.bpOsd))),[0,2,4]);
  assert.equal(await page.locator(".bp-scene.present [data-bp-worker]:has([data-bp-role='selected'])").count(),3);
  await page.screenshot({path:out+"/crush-basics-selection.png"});
