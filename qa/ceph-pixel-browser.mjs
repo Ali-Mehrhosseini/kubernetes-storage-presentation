@@ -297,6 +297,9 @@ try{
     assert.ok(sampled.count>0&&sampled.min>=-1&&sampled.collision===0,JSON.stringify(sampled));
    }
   if(n===2){
+   await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-cp-disk][data-wrong-dock="true"]'));
+   const docking=await stage.evaluate(root=>{const p=root.querySelector('[data-cp-packet]:not([hidden])'),d=root.querySelector('[data-cp-disk][data-wrong-dock=true]'),line=root.querySelector('.cp4-routes>path[marker-end]');const a=p.getBoundingClientRect(),b=d.getBoundingClientRect();return{arrow:line?.getAttribute("marker-end"),y:Math.abs(a.top+a.height/2-b.top-b.height/2)}});
+   assert.equal(docking.arrow,"url(#cp4-wrong-arrow)");assert.ok(docking.y<20,JSON.stringify(docking));
    await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-cp-stage]')?.dataset.cpStored==="3");
    assert.equal(await stage.locator('[data-cp-host="1"] .cp4-copy').count(),3);
    assert.equal(await stage.locator('[data-cp-host="2"] .cp4-copy,[data-cp-host="3"] .cp4-copy').count(),0);
