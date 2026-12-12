@@ -448,10 +448,35 @@ try{
   await page.screenshot({path:out+"/acting-step-"+n+".png"});
  }
  if(process.env.CEPH_LONG_TEST==="1"){await page.waitForTimeout(41000);assert.ok((await visiblePacket()).length,"Acting-set packets stopped after 40 seconds")}
+ // Six-stop end-to-end write trip.
+ await open("slide-complete-write-trip");
+ assert.equal(await page.locator("#slide-complete-write-trip > [data-local-scene]").count(),6);
+ for(let n=1;n<=6;n++){
+  await step(n);
+  const scene=page.locator("#ceph-write-trip-"+n);
+  const stage=scene.locator("[data-trip-stage]");
+  assert.equal(await scene.locator(".trip-station").count(),6);
+  assert.equal(await scene.locator(".trip-done").count(),n-1);
+  assert.equal(await scene.locator(".trip-current").count(),1);
+  assert.equal(await stage.evaluate(e=>e.offsetWidth),1184);
+  assert.equal(await stage.evaluate(e=>e.offsetHeight),380);
+  await page.waitForFunction(n=>[...document.querySelectorAll("#ceph-write-trip-"+n+" [data-trip-packet]:not([hidden])")].some(e=>e.style.transform.includes("translate3d(")),n);
+  if(n>=4){
+   assert.equal(await scene.locator(".trip-worker").count(),3);
+   await page.waitForFunction(n=>document.querySelector("#ceph-write-trip-"+n+" [data-trip-count]").textContent.includes((n===4?1:3)+" / 3"),n);
+   if(n===6)await page.waitForFunction(()=>document.querySelector("#ceph-write-trip-6 [data-trip-ack]").textContent.includes("Confirmed"));
+   else assert.match(await scene.locator("[data-trip-ack]").textContent(),/Pending/);
+  }
+  await page.screenshot({path:out+"/write-trip-"+n+".png"});
+ }
+ await page.evaluate(()=>document.activeElement?.blur());
+ await page.keyboard.press("ArrowUp");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"5");
+ await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"6");
+ await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="ceph-pg-chapter");
  // Check every top-level entry for a nonblank active scene at three viewports.
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
    await page.setViewportSize(viewport);
-   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-placement-group","slide-crush-map","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
+   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-placement-group","slide-crush-map","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","slide-complete-write-trip","ceph-pg-chapter","ceph-crush-chapter"]){
      await open(id);
      const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
      assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
