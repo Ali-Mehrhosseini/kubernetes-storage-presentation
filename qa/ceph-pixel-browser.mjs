@@ -299,7 +299,7 @@ try{
    assert.equal(await stage.getAttribute("data-cp-accessible"),"0");assert.ok(await stage.locator("[data-cp-blast]").isVisible());
    await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-cp-stage]')?.dataset.cpPhase==="failed");
    assert.equal(await stage.getAttribute("data-cp-accessible"),"0");assert.equal(await stage.getAttribute("data-cp-stored"),"0");
-   assert.equal(await stage.locator(".cp4-copy").count(),0);assert.ok(await stage.locator("[data-cp-ruin]").isVisible());
+   assert.equal(await stage.locator(".cp4-copy").count(),0);assert.ok(await stage.locator("[data-cp-ruin]").isVisible());assert.equal(await stage.locator(".cp4-source-tray").isVisible(),false);assert.equal(await stage.locator("[data-cp-packet]:not([hidden])").count(),0);
    assert.match(await stage.locator("[data-cp-ruin]").textContent(),/OBJECT A LOST/);
    await page.waitForTimeout(3000);assert.equal(await stage.getAttribute("data-cp-phase"),"failed","Destroyed worker must stay destroyed until navigation");
   }
