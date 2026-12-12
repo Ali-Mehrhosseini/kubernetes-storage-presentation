@@ -216,7 +216,7 @@ try{
  }
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
- await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-pg-basics");
+ await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-placement-group");
  async function auditBeginnerPlacement(kind,phase){
    await page.waitForFunction(({kind,phase})=>{const s=window.cephActiveScene()?.querySelector("[data-bp-stage]");return s?.dataset.bpKind===kind&&s?.dataset.bpPhase===String(phase)},{kind,phase});
    const issues=await page.evaluate(()=>{
@@ -224,7 +224,7 @@ try{
      const box=e=>e.getBoundingClientRect(),outside=(a,b)=>a.left<b.left-1||a.right>b.right+1||a.top<b.top-1||a.bottom>b.bottom+1;
      if(stage.offsetWidth!==1184||stage.offsetHeight!==430)issues.push("Wrong beginner placement stage geometry");
      if(outside(box(stage),box(canvas))||outside(box(foot),box(canvas))||box(stage).bottom>box(foot).top+1)issues.push("Stage/footer overlap or outside slide");
-     for(const e of stage.querySelectorAll(".bp-box,.bp-bin,.bp-object-chip,.bp-map-row,.bp-worker,.bp-osd,.bp-disk")){
+     for(const e of stage.querySelectorAll(".bp-box,.bp-bin,.bp-object-chip,.bp-map-row,.bp-worker,.bp-osd,.bp-disk,.pgx-group-bin,.pgx-object")){if(e.hidden)continue;
        if(outside(box(e),box(stage))||e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2)issues.push("Clipped beginner placement card: "+e.textContent);
      }
      return issues;
@@ -235,14 +235,14 @@ try{
  assert.equal(await page.locator(".bp-scene.present [data-bp-pg]").count(),4);
  assert.equal(await page.locator(".bp-scene.present [data-bp-object]").count(),0);
  await step(2);
- await page.waitForFunction(()=>{const e=window.cephActiveScene()?.querySelector("[data-bp-object]");return e&&Number(getComputedStyle(e).opacity)>.98});
+ await page.waitForFunction(()=>{const e=window.cephActiveScene()?.querySelector("[data-bp-object]");return e&&!e.hidden});
  await auditBeginnerPlacement("pg",2);
  assert.equal(await page.locator(".bp-scene.present [data-bp-pg='3'] [data-bp-object='1']").count(),1);
  await page.screenshot({path:out+"/pg-basics-hash.png"});
  await step(3);
- await page.waitForFunction(()=>[...window.cephActiveScene().querySelectorAll("[data-bp-object]")].every(e=>Number(getComputedStyle(e).opacity)>.98));
+ await page.waitForFunction(()=>[...window.cephActiveScene().querySelectorAll("[data-bp-object]")].every(e=>!e.hidden));
  await auditBeginnerPlacement("pg",3);
- assert.deepEqual(await page.locator(".bp-scene.present [data-bp-object]").evaluateAll(es=>es.map(e=>[Number(e.dataset.bpObject),Number(e.closest("[data-bp-pg]").dataset.bpPg)]).sort((a,b)=>a[0]-b[0])),[[1,3],[2,3],[3,0],[4,2]]);
+ assert.deepEqual(await page.locator(".bp-scene.present [data-bp-object]").evaluateAll(es=>es.map(e=>[Number(e.dataset.bpObject),Number(e.closest("[data-bp-pg]").dataset.bpPg)]).sort((a,b)=>a[0]-b[0])),[[1,3],[2,0],[3,2]]);
  await page.screenshot({path:out+"/pg-basics-groups.png"});
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
@@ -372,7 +372,7 @@ try{
  // Check every top-level entry for a nonblank active scene at three viewports.
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
    await page.setViewportSize(viewport);
-   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-pg-basics","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
+   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-placement-group","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
      await open(id);
      const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
      assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
