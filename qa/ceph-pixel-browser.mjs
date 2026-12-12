@@ -407,11 +407,11 @@ try{
  await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-map");
  assert.equal(await page.locator(".mb-return-panel").count(),0,"No orphaned clue window after navigation");
- assert.equal(await page.locator(".step-count").textContent(),"1/4");
+ assert.equal(await page.locator(".step-count").textContent(),"1/3");
  assert.equal(await page.locator(".bp-scene.present [data-cm-leaf]").count(),6);
  await page.screenshot({path:out+"/crush-map-blueprint.png"});
  await page.keyboard.press("ArrowDown");
- assert.equal(await page.locator(".step-count").textContent(),"2/4");
+ assert.equal(await page.locator(".step-count").textContent(),"2/3");
  await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cm-mode=funnel]")?.dataset.cmCount==="3");
  const placement=page.locator("#slide-crush-map-step-2 [data-cm-mode=funnel]");
  assert.equal(await placement.locator("[data-cm-choice-osd]").count(),6);
@@ -426,13 +426,11 @@ try{
  assert.deepEqual(await page.locator(".bp-scene.present [data-cm-leaf][data-selected=true]").evaluateAll(es=>es.map(e=>Number(e.dataset.cmLeaf))),[2,4,6]);
  await page.screenshot({path:out+"/crush-map-tree.png"});
  await page.keyboard.press("ArrowUp");
- assert.equal(await page.locator(".step-count").textContent(),"2/4");
+ assert.equal(await page.locator(".step-count").textContent(),"2/3");
  await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cm-reverse]")?.hidden===true);
  await page.keyboard.press("ArrowDown");
- await page.keyboard.press("ArrowDown");
- await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cm-mode=arch]")?.dataset.cmProgress==="1");
- assert.deepEqual(await page.locator(".bp-scene.present [data-cm-arch-osd][data-selected=true]").evaluateAll(es=>es.map(e=>Number(e.dataset.cmArchOsd))),[2,4,6]);
- await page.screenshot({path:out+"/crush-map-architecture.png"});
+ assert.equal(await page.locator(".step-count").textContent(),"3/3");
+ assert.notEqual(await page.locator("#slide-crush-map-step-4").getAttribute("hidden"),null);
  await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-basics");
 
