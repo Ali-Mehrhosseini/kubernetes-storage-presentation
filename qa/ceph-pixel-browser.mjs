@@ -348,7 +348,19 @@ try{
   }
   if(n===2)assert.equal(await page.locator('[data-protect-packet]:not([hidden])').count(),0);
   if(n===2){assert.match(state.visual,/PG 7/);assert.match(state.visual,/PG 8/)}
-  if(n===3){assert.deepEqual(state.slots.map(x=>x[1]),["Selected ✓","Selected ✓","Selected ✓"]);assert.match(state.visual,/osd\.7/)}
+  if(n===3){
+   assert.deepEqual(state.slots.map(x=>x[1]),["Selected ✓","Selected ✓","Selected ✓"]);assert.match(state.visual,/osd\.7/);
+   assert.match(state.visual,/PG 7/);assert.match(state.visual,/Object A · member/);assert.match(state.visual,/PG 7 → OSDs \[2, 4, 6\]/);
+   const pg=page.locator("#ceph-placement-bridge-step-3");
+   await page.waitForFunction(()=>[...document.querySelectorAll("#ceph-placement-bridge-step-3 [data-bridge-choice-line]")].every(e=>parseFloat(getComputedStyle(e).strokeDashoffset)===0));
+   const routes=await pg.evaluate(root=>[...root.querySelectorAll("[data-bridge-choice-line]")].map((p,i)=>{
+    const start=p.getPointAtLength(0),end=p.getPointAtLength(p.getTotalLength()),slot=root.querySelectorAll("[data-bridge-slot] rect")[i].getBBox(),crush=root.querySelector("[data-bridge-crush] rect").getBBox();
+    const labels=[...root.querySelectorAll("svg text")].map(t=>t.getBBox());let collisions=0;
+    for(let d=0;d<p.getTotalLength();d+=2){const z=p.getPointAtLength(d);if(labels.some(b=>z.x>b.x-2&&z.x<b.x+b.width+2&&z.y>b.y-2&&z.y<b.y+b.height+2))collisions++}
+    return {osd:p.dataset.bridgeChoiceLine,source:start.y===crush.y+crush.height&&start.x>=crush.x&&start.x<=crush.x+crush.width,target:end.y===slot.y-5&&end.x>slot.x&&end.x<slot.x+slot.width,collisions};
+   }));
+   assert.deepEqual(routes.map(r=>r.osd),["2","4","6"]);assert.ok(routes.every(r=>r.source&&r.target&&r.collisions===0),JSON.stringify(routes));
+  }
   if(n===4)assert.deepEqual(state.slots.map(x=>x[1]),["1st · Primary","2nd · Replica","3rd · Replica"]);
   await page.screenshot({path:out+"/placement-bridge-"+n+".png"});
  }
