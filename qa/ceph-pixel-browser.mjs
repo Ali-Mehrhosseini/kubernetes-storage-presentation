@@ -281,7 +281,7 @@ try{
  assert.equal(await page.locator(".bp-scene.present [data-cs-osd]").count(),6);
  assert.equal(await page.locator(".bp-scene.present [data-skipped=true]").count(),3);
  const choiceLines=await page.locator(".bp-scene.present [data-crush-simple]").evaluate(root=>{
-  const issues=[],paths=[...root.querySelectorAll("[data-cs-route]")],textNodes=[...root.querySelectorAll(".bp-worker-head b,.bp-worker-head small,.cs-host-status,.cs-osd b,.cs-osd small")].map(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()});
+  const issues=[],paths=[...root.querySelectorAll("[data-cs-route]")],textNodes=[...root.querySelectorAll(".bp-worker-head b,.bp-worker-head small,.cr-host-status,.cr-osd b,.cr-osd small")].map(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()});
   for(const path of paths){const n=path.dataset.csRoute,source=root.querySelector('[data-cs-output="'+n+'"]').getBoundingClientRect(),target=root.querySelector('[data-cs-osd="'+n+'"]').getBoundingClientRect(),m=path.getScreenCTM(),length=path.getTotalLength();if(!m||length<=0){issues.push("Missing route "+n);continue}const a=path.getPointAtLength(0).matrixTransform(m),b=path.getPointAtLength(length).matrixTransform(m);if(Math.abs(a.x-(source.left+source.width/2))>2||Math.abs(a.y-source.bottom)>2||Math.abs(b.x-target.right)>2||Math.abs(b.y-(target.top+target.height/2))>2)issues.push("Wrong endpoints "+n);if(path.getAttribute("stroke-dashoffset")!=="0"||path.getAttribute("opacity")!=="1")issues.push("Incomplete route "+n);
    for(let i=2;i<length-2;i+=2){const p=path.getPointAtLength(i).matrixTransform(m);if(textNodes.some(r=>p.x>r.left+1&&p.x<r.right-1&&p.y>r.top+1&&p.y<r.bottom-1))issues.push("Route crosses text "+n)}
   }return {count:paths.length,issues:[...new Set(issues)]}
@@ -295,6 +295,10 @@ try{
  await auditBeginnerPlacement("crush",3);
  assert.equal(await page.locator(".bp-scene.present [data-bp-role='primary']").getAttribute("data-bp-osd"),"0");
  assert.deepEqual(await page.locator(".bp-scene.present [data-bp-role='replica']").evaluateAll(es=>es.map(e=>Number(e.dataset.bpOsd))),[2,4]);
+ await page.waitForFunction(()=>[...window.cephActiveScene().querySelectorAll("[data-cs-route]")].every(e=>e.getAttribute("opacity")==="1"&&e.getAttribute("stroke-dashoffset")==="0"));
+ assert.equal(await page.locator(".bp-scene.present [data-cs-route]").count(),3);
+ assert.equal(await page.locator(".bp-scene.present .bp-disk").count(),6);
+ assert.match(await page.locator(".bp-scene.present [data-bp-result]").textContent(),/\[0, 2, 4\]/);
  await page.screenshot({path:out+"/crush-basics-acting-set.png"});
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
