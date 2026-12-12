@@ -270,28 +270,23 @@ try{
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-map-lesson");
- assert.equal(await page.locator(".step-count").textContent(),"1/8");
- assert.equal(await page.locator(".cml-scene.present [data-cml-osd]").count(),6);
- for(let n=2;n<=8;n++){
-  await page.keyboard.press("ArrowDown");
+ assert.equal(await page.locator(".step-count").textContent(),"1/6");
+ for(let n=1;n<=6;n++){
+  if(n>1)await page.keyboard.press("ArrowDown");
   await page.waitForFunction(n=>window.cephActiveScene()?.id==="crush-map-lesson-step-"+n,n);
-  if(n>=3&&n<=6)assert.equal(await page.locator(".cml-scene.present [data-cml-ready=true]").count(),n-2);
-  if(n===6)assert.deepEqual(await page.locator(".cml-scene.present [data-cml-selected=true]").evaluateAll(es=>es.map(e=>Number(e.dataset.cmlOsd))),[0,2,4]);
-  if(n===7)assert.equal(await page.locator(".cml-scene.present .cml-terminal code").count(),3);
-  if(n===8){
-   await page.locator(".cml-scene.present [data-cml-answer=A]").click();
-   assert.match(await page.locator(".cml-scene.present [data-cml-feedback]").textContent(),/Try again/);
-   await page.locator(".cml-scene.present [data-cml-answer=D]").click();
-   assert.equal(await page.locator(".cml-scene.present .cml-quiz").getAttribute("data-cml-failure"),"true");
-   assert.match(await page.locator(".cml-scene.present [data-cml-feedback]").textContent(),/two copies become unavailable/);
-  }
-  const fit=await page.locator(".cml-scene.present .cml-stage").evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll("article,.cml-terminal,.cml-role-panel,.cml-feedback,.cml-pipe,.cml-osd")].every(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1})});
+  const scene=page.locator(".cml-scene.present");
+  assert.equal(await scene.locator("[data-cml-osd]").count(),6);
+  assert.equal(await scene.locator("[data-cml-host]").count(),3);
+  assert.equal(await scene.locator("[data-cml-host-selected=true]").count(),n>=4?3:0);
+  assert.equal(await scene.locator(".cml-chip.pg").count(),n>=3?1:0);
+  assert.deepEqual(await scene.locator("[data-cml-selected=true]").evaluateAll(es=>es.map(e=>Number(e.dataset.cmlOsd))),n>=5?[0,2,4]:[]);
+  if(n===6){assert.equal(await scene.locator(".cml-osd.primary").count(),1);assert.equal(await scene.locator(".cml-osd.replica").count(),2);}
+  const fit=await scene.locator(".cml-stage").evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll("article,.cml-osd")].every(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1})});
   assert.ok(fit,"CRUSH map lesson scene exceeds its stage: "+n);
   await page.screenshot({path:out+"/crush-map-lesson-"+n+".png"});
  }
- await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowUp");
- assert.equal(await page.locator(".step-count").textContent(),"7/8");
+ assert.equal(await page.locator(".step-count").textContent(),"5/6");
  await page.keyboard.press("ArrowDown");
  await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-map");
