@@ -288,7 +288,21 @@ try{
     const sampled=await stage.evaluate(async root=>{let count=0,min=Infinity,collision=0;const start=performance.now();while(performance.now()-start<18000){await new Promise(requestAnimationFrame);const bounds=root.getBoundingClientRect(),labels=[...root.querySelectorAll('.cp4-osd-head,.cp4-host-heading,.cp4-host-state,.cp4-policy')].map(e=>e.getBoundingClientRect());for(const p of root.querySelectorAll('[data-cp-packet]:not([hidden])')){const b=p.getBoundingClientRect();count++;min=Math.min(min,b.left-bounds.left,bounds.right-b.right,b.top-bounds.top,bounds.bottom-b.bottom);if(labels.some(r=>b.left<r.right-1&&b.right>r.left+1&&b.top<r.bottom-1&&b.bottom>r.top+1))collision++}}return{count,min,collision}});
     assert.ok(sampled.count>0&&sampled.min>=-1&&sampled.collision===0,JSON.stringify(sampled));
    }
-  if(n===2){await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="failed");assert.equal(await stage.getAttribute("data-cp-accessible"),"0");assert.equal(await stage.locator('[data-cp-host="1"] .cp4-copy').count(),3);assert.equal(await stage.locator('[data-cp-host="2"] .cp4-copy,[data-cp-host="3"] .cp4-copy').count(),0);}
+  if(n===2){
+   await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-cp-stage]')?.dataset.cpStored==="3");
+   assert.equal(await stage.locator('[data-cp-host="1"] .cp4-copy').count(),3);
+   assert.equal(await stage.locator('[data-cp-host="2"] .cp4-copy,[data-cp-host="3"] .cp4-copy').count(),0);
+   const routes=await stage.evaluate(root=>[...root.querySelectorAll('[data-cp-route]')].filter(e=>Number(e.getAttribute("opacity"))>0).map(e=>({d:e.getAttribute("d"),marker:e.getAttribute("marker-end")})));
+   assert.equal(routes.length,1);assert.equal(routes[0].marker,"url(#cp4-wrong-arrow)");
+   await page.screenshot({path:out+"/three-copies-wrong-full.png"});
+   await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-cp-stage]')?.dataset.cpPhase==="destroy");
+   assert.equal(await stage.getAttribute("data-cp-accessible"),"0");assert.ok(await stage.locator("[data-cp-blast]").isVisible());
+   await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-cp-stage]')?.dataset.cpPhase==="failed");
+   assert.equal(await stage.getAttribute("data-cp-accessible"),"0");assert.equal(await stage.getAttribute("data-cp-stored"),"0");
+   assert.equal(await stage.locator(".cp4-copy").count(),0);assert.ok(await stage.locator("[data-cp-ruin]").isVisible());
+   assert.match(await stage.locator("[data-cp-ruin]").textContent(),/OBJECT A LOST/);
+   await page.waitForTimeout(3000);assert.equal(await stage.getAttribute("data-cp-phase"),"failed","Destroyed worker must stay destroyed until navigation");
+  }
   if(n===3){await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="rule");assert.equal(await stage.locator('[data-host-tone="amber"]').count(),3);assert.equal(await stage.locator(".cp4-copy").count(),0);}
   if(n===4){await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="survive");assert.equal(await stage.getAttribute("data-cp-accessible"),"2");assert.deepEqual(await stage.locator('[data-cp-osd] .cp4-copy').evaluateAll(es=>es.map(e=>Number(e.closest("[data-cp-osd]").dataset.cpOsd))),[0,2,4]);assert.equal(await stage.locator('[data-host-tone="green"] .cp4-copy').count(),2);}
   const fit=await scene.evaluate(el=>{const s=el.querySelector(".cp4-stage").getBoundingClientRect(),r=el.querySelector(".cp4-editorial").getBoundingClientRect(),m=el.querySelector("main").getBoundingClientRect();return s.right<=r.left+1&&r.right<=m.right+1&&r.bottom<=m.bottom+1&&[...el.querySelectorAll(".cp4-host,.cp4-osd")].every(e=>{const b=e.getBoundingClientRect();return b.left>=s.left-1&&b.right<=s.right+1&&b.top>=s.top-1&&b.bottom<=s.bottom+1})});assert.ok(fit,"CRUSH split layout "+n);
