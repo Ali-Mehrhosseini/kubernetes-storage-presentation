@@ -460,6 +460,7 @@ try{
   assert.equal(await scene.locator(".trip-current").count(),1);
   assert.equal(await stage.evaluate(e=>e.offsetWidth),1184);
   assert.equal(await stage.evaluate(e=>e.offsetHeight),380);
+  const fit=await scene.evaluate(el=>{const s=el.querySelector(".trip-stage").getBoundingClientRect(),f=el.querySelector(".trip-footer").getBoundingClientRect(),m=el.querySelector("main").getBoundingClientRect();return s.bottom<=f.top+1&&f.bottom<=m.bottom+1&&s.right<=m.right+1});assert.ok(fit,"Trip stage/footer fit");
   await page.waitForFunction(n=>[...document.querySelectorAll("#ceph-write-trip-"+n+" [data-trip-packet]:not([hidden])")].some(e=>e.style.transform.includes("translate3d(")),n);
   if(n>=4){
    assert.equal(await scene.locator(".trip-worker").count(),3);
