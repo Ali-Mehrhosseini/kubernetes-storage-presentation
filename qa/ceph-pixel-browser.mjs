@@ -356,7 +356,7 @@ try{
    const slots=[...stage.querySelectorAll("[data-bridge-slot]")].map(e=>[...e.querySelectorAll("text")].map(t=>t.textContent));
    return {id:p.id,step:root.dataset.step,slots,workers:stage.querySelectorAll("[data-worker]").length,copies:stage.querySelectorAll('[data-bridge-copy][opacity="1"]').length,fit:(stage.matches(".bridge-wide-stage")?a.bottom<=b.top+1:a.right<=b.left+1)&&a.bottom<=c.bottom+1&&b.bottom<=c.bottom+1&&a.right<=c.right+1&&b.right<=c.right+1,visible:!p.hidden,width:stage.offsetWidth,height:stage.offsetHeight,caption:p.querySelector(".bridge-wide-footer,.object-camera-phase")?.textContent,visual:stage.textContent};
   });
-  assert.equal(state.id,n===4?"ceph-placement-bridge-pg7":"ceph-placement-bridge-step-"+(n===5?4:n));assert.equal(state.step,String(n));assert.equal(state.workers,n===2?0:3);assert.equal(state.copies,0);assert.ok(state.visible&&state.fit&&state.width===([3,4].includes(n)?1184:690)&&state.height===(n===1?520:[3,4].includes(n)?464:540)&&state.caption);
+  assert.equal(state.id,n===4?"ceph-placement-bridge-pg7":"ceph-placement-bridge-step-"+(n===5?4:n));assert.equal(state.step,String(n));assert.equal(state.workers,n===2?0:3);assert.equal(state.copies,0);assert.ok(state.visible&&state.fit&&state.width===([3,4].includes(n)?1184:690)&&state.height===(n===1?520:n===3?430:n===4?464:540)&&state.caption);
   assert.deepEqual(state.slots.map(x=>x[0]),n<=3?[]:["osd.2","osd.4","osd.6"]);
   if(n===1){
    assert.match(state.visual,/Pool rule: keep 3 copies/);
@@ -381,6 +381,15 @@ try{
    assert.deepEqual(memberships,[[2,[7,9]],[3,[8]],[4,[7,8]],[5,[9]],[6,[7]],[7,[8,9]]]);
    assert.equal(await pg.locator("[data-pg-focus]").count(),n===4?1:0);
    assert.equal(await pg.locator("[data-bridge-choice-line]").count(),n===4?3:0);
+   if(n===3){
+    await page.waitForFunction(()=>document.querySelector("#ceph-placement-bridge-step-3 [data-sh-phase='pg7'] [data-sh-packet]:not([hidden])"));
+    await page.waitForFunction(()=>document.querySelectorAll("#ceph-placement-bridge-step-3 [data-bridge-membership][data-arrived=true]").length===3);
+    await page.waitForFunction(()=>document.querySelectorAll("#ceph-placement-bridge-step-3 [data-bridge-membership][data-arrived=true]").length===6);
+    await page.waitForFunction(()=>document.querySelectorAll("#ceph-placement-bridge-step-3 [data-sh-highlight=true]").length===3);
+    assert.deepEqual(await pg.locator("[data-sh-highlight=true]").evaluateAll(es=>es.map(e=>Number(e.dataset.bridgeOsd))),[2,4,7]);
+    assert.equal(await pg.locator("[data-bridge-membership][data-arrived=true]").count(),9);
+    await page.screenshot({path:out+"/shared-pg-final.png"});
+   }
    if(n===4){
     assert.match(state.visual,/PG 7 → \[2, 4, 6\]/);
     await page.waitForFunction(()=>[...document.querySelectorAll("#ceph-placement-bridge-pg7 [data-bridge-choice-line]")].every(e=>parseFloat(getComputedStyle(e).strokeDashoffset)===0));
