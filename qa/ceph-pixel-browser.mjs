@@ -269,6 +269,27 @@ try{
  await auditBeginnerPlacement("pg",3);
  await page.evaluate(()=>document.activeElement?.blur());
  await page.keyboard.press("ArrowDown");
+ await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-map");
+ assert.equal(await page.locator(".step-count").textContent(),"1/4");
+ assert.equal(await page.locator(".bp-scene.present [data-cm-leaf]").count(),6);
+ await page.screenshot({path:out+"/crush-map-blueprint.png"});
+ await page.keyboard.press("ArrowDown");
+ assert.equal(await page.locator(".step-count").textContent(),"2/4");
+ await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cm-mode=funnel]")?.dataset.cmCount==="3");
+ await page.screenshot({path:out+"/crush-map-funnel.png"});
+ await page.keyboard.press("ArrowDown");
+ await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cm-tree]")?.dataset.cmProgress==="1");
+ assert.deepEqual(await page.locator(".bp-scene.present [data-cm-leaf][data-selected=true]").evaluateAll(es=>es.map(e=>Number(e.dataset.cmLeaf))),[2,4,6]);
+ await page.screenshot({path:out+"/crush-map-tree.png"});
+ await page.keyboard.press("ArrowUp");
+ assert.equal(await page.locator(".step-count").textContent(),"2/4");
+ await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cm-reverse]")?.hidden===true);
+ await page.keyboard.press("ArrowDown");
+ await page.keyboard.press("ArrowDown");
+ await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cm-mode=arch]")?.dataset.cmProgress==="1");
+ assert.deepEqual(await page.locator(".bp-scene.present [data-cm-arch-osd][data-selected=true]").evaluateAll(es=>es.map(e=>Number(e.dataset.cmArchOsd))),[2,4,6]);
+ await page.screenshot({path:out+"/crush-map-architecture.png"});
+ await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-basics");
  await auditBeginnerPlacement("crush",1);
  assert.equal(await page.locator(".bp-scene.present [data-bp-osd]").count(),6);
@@ -430,7 +451,7 @@ try{
  // Check every top-level entry for a nonblank active scene at three viewports.
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
    await page.setViewportSize(viewport);
-   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-placement-group","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
+   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-placement-group","slide-crush-map","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","ceph-pg-chapter","ceph-crush-chapter"]){
      await open(id);
      const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
      assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
