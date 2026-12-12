@@ -464,8 +464,10 @@ try{
  for(let n=1;n<=7;n++){
   await step(n);
   const scene=page.locator("#ceph-write-trip-"+n),stage=scene.locator("[data-trip-stage]"),world=scene.locator("#trip-camera-world");
-  assert.equal(await scene.locator(".trip-station").count(),7);assert.equal(await scene.locator(".trip-done").count(),n-1);assert.equal(await scene.locator(".uj-progress .filled").count(),n);
-  assert.equal(await stage.evaluate(e=>e.offsetWidth),740);assert.equal(await stage.evaluate(e=>e.offsetHeight),510);
+  assert.equal(await scene.locator(".trip-station").count(),0);assert.equal(await scene.locator(".uj-progress .filled").count(),n);
+  assert.equal(await scene.locator(".uj-title-step").textContent(),["Enter RBD","Make Object 1","Select PG 4","CRUSH placement","Primary write","Parallel replication","Return ACKs"][n-1]);
+  const titleFit=await scene.locator(".uj-title-row").evaluate(e=>{const a=e.getBoundingClientRect(),h=e.querySelector("h2").getBoundingClientRect(),s=e.querySelector(".uj-title-step").getBoundingClientRect();return h.right<=s.left+1&&s.right<=a.right+1&&s.bottom<=a.bottom+1});assert.ok(titleFit,"Trip title and current step must fit on one line");
+  assert.equal(await stage.evaluate(e=>e.offsetWidth),740);assert.equal(await stage.evaluate(e=>e.offsetHeight),558);
   assert.equal(await scene.locator(".trip-footer").count(),0);
   if(n>=2&&n<=4){await page.waitForFunction(()=>!document.querySelector("#trip-camera-world [data-uj-deep]").hidden);assert.equal(await world.locator("[data-uj-deep]").evaluate(e=>e.offsetWidth),660);assert.equal(await world.locator("[data-uj-deep]").evaluate(e=>e.offsetHeight),280);await page.screenshot({path:out+"/write-trip-deep-"+n+".png"})}
   await page.waitForFunction(n=>document.querySelector("#trip-camera-world")?.dataset.ujStep===String(n)&&document.querySelector("#trip-camera-world")?.dataset.ujComplete==="true",n);
