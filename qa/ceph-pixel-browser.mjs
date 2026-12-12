@@ -316,13 +316,24 @@ try{
  await page.screenshot({path:out+"/crush-map-architecture.png"});
  await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-basics");
+
+ const auditCrushCardFit=async()=>{
+  const issues=await page.evaluate(()=>{const root=window.cephActiveScene(),engine=root.querySelector(".cr-engine"),e=engine.getBoundingClientRect(),scale=e.width/engine.offsetWidth,errors=[];
+   const within=(a,b,pad=0)=>a.left>=b.left+pad-1&&a.right<=b.right-pad+1&&a.top>=b.top+pad-1&&a.bottom<=b.bottom-pad+1;
+   for(const node of root.querySelectorAll(".cr-output")){if(!within(node.getBoundingClientRect(),e,8*scale))errors.push("Choice not inset");}
+   for(const node of root.querySelectorAll(".cr-top .bp-box,.cr-output,.cr-osd,.cr-pair .bp-disk")){const b=node.getBoundingClientRect();for(const t of node.querySelectorAll("b,small,strong,.cr-kicker,.cr-output span")){const r=document.createRange();r.selectNodeContents(t);if(!within(r.getBoundingClientRect(),b,2*scale))errors.push("Text outside card: "+t.textContent);}}
+   const h=root.querySelector(".cr-engine-head").getBoundingClientRect(),row=root.querySelector(".cr-output-row").getBoundingClientRect();if(h.bottom+5*scale>row.top+1)errors.push("Header and choices overlap");return errors;});
+  assert.deepEqual(issues,[],"CRUSH cards must contain their labels and inset choice boxes");
+ };
  await auditBeginnerPlacement("crush",1);
+ await auditCrushCardFit();
  assert.equal(await page.locator(".bp-scene.present [data-bp-osd]").count(),6);
  assert.equal(await page.locator(".bp-scene.present [data-bp-role='candidate']").count(),6);
  await step(2);
  await page.waitForFunction(()=>{const e=window.cephActiveScene().querySelector("[data-bp-result]");return Number(getComputedStyle(e).opacity)>.98});
  await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-crush-simple]")?.dataset.csCount==="3");
  await auditBeginnerPlacement("crush",2);
+ await auditCrushCardFit();
  assert.deepEqual(await page.locator(".bp-scene.present [data-cs-result-slot]").allTextContents(),["0","2","4"]);
  assert.equal(await page.locator(".bp-scene.present [data-cs-osd]").count(),6);
  assert.equal(await page.locator(".bp-scene.present [data-skipped=true]").count(),3);
@@ -339,6 +350,7 @@ try{
  await step(3);
  await page.waitForFunction(()=>{const e=window.cephActiveScene().querySelector("[data-bp-result]");return Number(getComputedStyle(e).opacity)>.98});
  await auditBeginnerPlacement("crush",3);
+ await auditCrushCardFit();
  assert.equal(await page.locator(".bp-scene.present [data-bp-role='primary']").getAttribute("data-bp-osd"),"0");
  assert.deepEqual(await page.locator(".bp-scene.present [data-bp-role='replica']").evaluateAll(es=>es.map(e=>Number(e.dataset.bpOsd))),[2,4]);
  await page.waitForFunction(()=>[...window.cephActiveScene().querySelectorAll("[data-cs-route]")].every(e=>e.getAttribute("opacity")==="1"&&e.getAttribute("stroke-dashoffset")==="0"));
