@@ -457,38 +457,34 @@ try{
   await page.screenshot({path:out+"/acting-step-"+n+".png"});
  }
  if(process.env.CEPH_LONG_TEST==="1"){await page.waitForTimeout(41000);assert.ok((await visiblePacket()).length,"Acting-set packets stopped after 40 seconds")}
- // Seven-stop unified write trip: one real camera world shared by all panels.
- await open("slide-complete-write-trip");
- assert.equal(await page.locator("#slide-complete-write-trip > [data-local-scene]").count(),7);
+ // Seven-stop split-layout write trip, one persistent architecture world.
+ await open("slide-complete-write-trip");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().id),"slide-ceph-write-trip");
+ assert.equal(await page.locator("#slide-ceph-write-trip > [data-local-scene]").count(),7);
  assert.equal(await page.locator("#trip-camera-world").count(),1);
  for(let n=1;n<=7;n++){
   await step(n);
   const scene=page.locator("#ceph-write-trip-"+n),stage=scene.locator("[data-trip-stage]"),world=scene.locator("#trip-camera-world");
-  assert.equal(await scene.locator(".trip-station").count(),7);
-  assert.equal(await scene.locator(".trip-done").count(),n-1);
-  assert.equal(await stage.evaluate(e=>e.offsetWidth),1184);
-  assert.equal(await stage.evaluate(e=>e.offsetHeight),420);
+  assert.equal(await scene.locator(".trip-station").count(),7);assert.equal(await scene.locator(".trip-done").count(),n-1);assert.equal(await scene.locator(".uj-progress .filled").count(),n);
+  assert.equal(await stage.evaluate(e=>e.offsetWidth),740);assert.equal(await stage.evaluate(e=>e.offsetHeight),510);
+  assert.equal(await scene.locator(".trip-footer").count(),0);
+  if(n>=2&&n<=4){await page.waitForFunction(()=>!document.querySelector("#trip-camera-world [data-uj-deep]").hidden);assert.equal(await world.locator("[data-uj-deep]").evaluate(e=>e.offsetWidth),660);assert.equal(await world.locator("[data-uj-deep]").evaluate(e=>e.offsetHeight),280);await page.screenshot({path:out+"/write-trip-deep-"+n+".png"})}
   await page.waitForFunction(n=>document.querySelector("#trip-camera-world")?.dataset.ujStep===String(n)&&document.querySelector("#trip-camera-world")?.dataset.ujComplete==="true",n);
-  assert.equal(await world.locator(".trip-worker").count(),3);
+  assert.equal(await world.locator(".trip-worker").count(),3);assert.equal(await world.locator(".uj-replica-info").count(),0);
+  assert.equal(await world.locator('[data-uj-calc][data-done=true]').count(),Math.min(3,Math.max(0,n-1)));
+  assert.equal(await world.locator('[data-selected=true]').count(),n>=4?3:0);
   assert.equal(await world.locator('[data-trip-copy][data-stored=true]').count(),n<5?0:n===5?1:3);
   assert.match(await world.locator("[data-trip-ack]").textContent(),n===7?/Confirmed/:/Pending/);
-  if(n<=4)assert.equal(await world.locator("[data-uj-held]").textContent(),n===1?"4 KiB @ 6 MiB":"4 KiB · held");
   if(n>=4)assert.match(await world.locator("[data-uj-set]").textContent(),/\[2, 4, 6\]/);
-  if(n>=3)assert.match(await world.locator('[data-uj-calc="3"]').textContent(),/12 mod 8 = 4\s*PG 4/);
-  const fit=await scene.evaluate(el=>{const s=el.querySelector(".trip-stage").getBoundingClientRect(),f=el.querySelector(".trip-footer").getBoundingClientRect(),m=el.querySelector("main").getBoundingClientRect();return s.bottom<=f.top+1&&f.bottom<=m.bottom+1&&s.right<=m.right+1});assert.ok(fit,"Trip stage/footer fit");
-  const camera=await world.evaluate(e=>{const m=new DOMMatrix(getComputedStyle(e).transform),eps=1;return m.e<=eps&&m.f<=eps&&m.e>=1184*(1-m.a)-eps&&m.f>=420*(1-m.d)-eps});
-  assert.ok(camera,"Camera clamped to world");
-  if(n>=5){await page.waitForFunction(()=>[...document.querySelectorAll("#trip-camera-world [data-trip-packet]:not([hidden])")].some(e=>e.style.transform.includes("translate3d(")));assert.equal(await world.locator('[data-trip-copy][data-stored=true]').count(),n===5?1:3,"Replayed motion must not reset durable copy state");}
+  if(n>=3)assert.match(await world.locator("[data-uj-pg]").textContent(),/PG: 4/);
+  const fit=await scene.evaluate(el=>{const s=el.querySelector(".trip-stage").getBoundingClientRect(),f=el.querySelector(".uj-editorial").getBoundingClientRect(),m=el.querySelector("main").getBoundingClientRect();return s.right<=f.left+1&&f.right<=m.right+1&&f.bottom<=m.bottom+1&&s.bottom<=m.bottom+1});assert.ok(fit,"Trip split fit");
+  if(n>=5){await page.waitForFunction(()=>[...document.querySelectorAll("#trip-camera-world [data-trip-packet]:not([hidden])")].some(e=>e.style.transform.includes("translate3d(")));assert.equal(await world.locator('[data-trip-copy][data-stored=true]').count(),n===5?1:3);}
   await page.screenshot({path:out+"/write-trip-"+n+".png"});
  }
- await page.evaluate(()=>document.activeElement?.blur());
- await page.keyboard.press("ArrowUp");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"6");
- await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"7");
- await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="ceph-pg-chapter");
+ await page.evaluate(()=>document.activeElement?.blur());await page.keyboard.press("ArrowUp");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"6");await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"7");await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="ceph-pg-chapter");
  // Check every top-level entry for a nonblank active scene at three viewports.
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
    await page.setViewportSize(viewport);
-   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-placement-group","slide-crush-map","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","slide-complete-write-trip","ceph-pg-chapter","ceph-crush-chapter"]){
+   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-placement-group","slide-crush-map","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","slide-ceph-write-trip","ceph-pg-chapter","ceph-crush-chapter"]){
      await open(id);
      const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
      assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
