@@ -469,9 +469,11 @@ try{
   const titleFit=await scene.locator(".uj-title-row").evaluate(e=>{const a=e.getBoundingClientRect(),h=e.querySelector("h2").getBoundingClientRect(),s=e.querySelector(".uj-title-step").getBoundingClientRect();return h.right<=s.left+1&&s.right<=a.right+1&&s.bottom<=a.bottom+1});assert.ok(titleFit,"Trip title and current step must fit on one line");
   assert.equal(await stage.evaluate(e=>e.offsetWidth),740);assert.equal(await stage.evaluate(e=>e.offsetHeight),558);
   assert.equal(await scene.locator(".trip-footer").count(),0);
-  if(n===2||n===4||n===5){await page.waitForFunction(()=>!document.querySelector("#trip-camera-world [data-uj-deep]").hidden);assert.equal(await world.locator("[data-uj-deep]").evaluate(e=>e.offsetWidth),660);assert.equal(await world.locator("[data-uj-deep]").evaluate(e=>e.offsetHeight),280);await page.screenshot({path:out+"/write-trip-deep-"+n+".png"})}
+  if(n===2||n===4||n===5){await page.waitForFunction(()=>{const e=document.querySelector("#trip-camera-world [data-uj-deep]");return !e.hidden&&e.dataset.cinema==="inside"});assert.equal(await world.locator("[data-uj-deep]").evaluate(e=>e.offsetWidth),660);assert.equal(await world.locator("[data-uj-deep]").evaluate(e=>e.offsetHeight),280);await page.screenshot({path:out+"/write-trip-deep-"+n+".png"});await page.waitForFunction(()=>document.querySelector("#trip-camera-world [data-uj-deep]").dataset.cinema==="returning")}
   await page.waitForFunction(n=>document.querySelector("#trip-camera-world")?.dataset.ujStep===String(n)&&document.querySelector("#trip-camera-world")?.dataset.ujComplete==="true",n);
   assert.equal(await world.locator(".trip-worker").count(),3);
+  assert.equal(await world.locator("[data-uj-lens]:not([hidden])").count(),0);
+  assert.equal(await world.locator("[data-uj-deep]").getAttribute("data-cinema"),"wide");
   assert.equal(await world.locator("[data-uj-cache]").getAttribute("data-good"),String(n>=3));
   if(n===3){assert.equal(await world.locator('[data-uj-route="mapReq"][opacity="1"],[data-uj-route="mapResp"][opacity="1"]').count(),2);assert.equal(await world.locator('[data-trip-copy][data-stored=true]').count(),0);assert.equal(await world.locator('[data-uj-node][data-selected=true]').count(),0);}
   else assert.equal(await world.locator('[data-uj-route="mapReq"][opacity="1"],[data-uj-route="mapResp"][opacity="1"]').count(),0);assert.equal(await world.locator(".uj-replica-info").count(),0);
