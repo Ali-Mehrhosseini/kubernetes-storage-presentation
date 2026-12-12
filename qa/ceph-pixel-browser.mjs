@@ -328,7 +328,23 @@ try{
    assert.equal(await stage.locator('[data-host-tone="amber"]').count(),3);assert.equal(await stage.locator(".cp4-copy").count(),0);
    assert.equal(await stage.locator('[data-cp-route][marker-end]').count(),0);
   }
-  if(n===4){await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="survive");assert.equal(await stage.getAttribute("data-cp-accessible"),"2");assert.deepEqual(await stage.locator('[data-cp-osd] .cp4-copy').evaluateAll(es=>es.map(e=>Number(e.closest("[data-cp-osd]").dataset.cpOsd))),[0,2,4]);assert.equal(await stage.locator('[data-host-tone="green"] .cp4-copy').count(),2);}
+  if(n===4){
+   // Verify each active route is singular and has the correct source/destination ports.
+   for(let i=0;i<3;i++){
+    await page.waitForFunction(i=>{const root=window.cephActiveScene()?.querySelector('[data-cp-stage="4"]');return root?.querySelector('[data-cp-route="'+i+'"][marker-end]')&&root?.querySelector('[data-cp-packet="'+i+'"]:not([hidden])')},i);
+    const routeCheck=await stage.evaluate((root,i)=>{
+     const lines=[...root.querySelectorAll('[data-cp-route]')].filter(e=>Number(e.getAttribute("opacity"))>0),p=lines[0],r=root.getBoundingClientRect();
+     const native=(x,y)=>[(x-r.left)*740/r.width,(y-r.top)*530/r.height];
+     const src=root.querySelector(i===0?'[data-cp-source="0"]':'[data-cp-osd="0"]').getBoundingClientRect(),dst=root.querySelector('[data-cp-osd="'+[0,2,4][i]+'"]').getBoundingClientRect(),disk=root.querySelector('[data-cp-disk="'+[0,2,4][i]+'"]').getBoundingClientRect();
+     const expectedStart=i===0?native(src.left+src.width/2,src.bottom):native(src.right,root.querySelector('[data-cp-disk="0"]').getBoundingClientRect().top+root.querySelector('[data-cp-disk="0"]').getBoundingClientRect().height/2);
+     const expectedEnd=native(i===0?disk.left:dst.left,disk.top+disk.height/2);
+     const a=p.getPointAtLength(0),b=p.getPointAtLength(p.getTotalLength());
+     return{count:lines.length,id:Number(p.dataset.cpRoute),marker:p.getAttribute("marker-end"),startError:Math.hypot(a.x-expectedStart[0],a.y-expectedStart[1]),endError:Math.hypot(b.x-expectedEnd[0],b.y-expectedEnd[1])};
+    },i);
+    assert.equal(routeCheck.count,1);assert.equal(routeCheck.id,i);assert.equal(routeCheck.marker,i===0?"url(#cp4-primary-arrow)":"url(#cp4-replica-arrow)");assert.ok(routeCheck.startError<4&&routeCheck.endError<4,JSON.stringify(routeCheck));
+   }
+   await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="survive");
+   assert.equal(await stage.locator('[data-cp-route][marker-end]').count(),0);assert.equal(await stage.getAttribute("data-cp-accessible"),"2");assert.deepEqual(await stage.locator('[data-cp-osd] .cp4-copy').evaluateAll(es=>es.map(e=>Number(e.closest("[data-cp-osd]").dataset.cpOsd))),[0,2,4]);assert.equal(await stage.locator('[data-host-tone="green"] .cp4-copy').count(),2);}
   const fit=await scene.evaluate(el=>{const s=el.querySelector(".cp4-stage").getBoundingClientRect(),r=el.querySelector(".cp4-editorial").getBoundingClientRect(),m=el.querySelector("main").getBoundingClientRect();return s.right<=r.left+1&&r.right<=m.right+1&&r.bottom<=m.bottom+1&&[...el.querySelectorAll(".cp4-host,.cp4-osd")].every(e=>{const b=e.getBoundingClientRect();return b.left>=s.left-1&&b.right<=s.right+1&&b.top>=s.top-1&&b.bottom<=s.bottom+1})});assert.ok(fit,"CRUSH split layout "+n);
   await page.screenshot({path:out+"/three-copies-scene-"+n+".png"});
  }
