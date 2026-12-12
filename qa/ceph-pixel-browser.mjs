@@ -280,6 +280,26 @@ try{
   assert.equal(await scene.locator("[data-cml-host-selected=true]").count(),n>=4?3:0);
   assert.equal(await scene.locator(".cml-chip.pg").count(),n>=3?1:0);
   assert.deepEqual(await scene.locator("[data-cml-selected=true]").evaluateAll(es=>es.map(e=>Number(e.dataset.cmlOsd))),n>=5?[0,2,4]:[]);
+  if(n===1){
+   const film=scene.locator(".cml-film");
+   assert.equal(await film.getAttribute("data-film-phase"),"question");
+   await page.waitForFunction(()=>document.querySelector(".cml-film")?.dataset.filmPhase==="wrong");
+   await page.waitForFunction(()=>!document.querySelector("[data-film-token]").hidden);
+   const p1=await scene.locator("[data-film-token]").evaluate(e=>e.style.transform);
+   await page.waitForTimeout(300);
+   assert.notEqual(await scene.locator("[data-film-token]").evaluate(e=>e.style.transform),p1);
+   await page.waitForFunction(()=>document.querySelector(".cml-film")?.dataset.filmPhase==="blocked",null,{timeout:15000});
+   assert.equal(await scene.locator("[data-film-stored=true]").count(),2);
+   assert.equal(await scene.locator("[data-film-block]").isVisible(),true);
+   assert.equal(await scene.locator('[data-film-disk="2"]').textContent(),"Empty");
+   await page.screenshot({path:out+"/crush-problem-blocked.png"});
+   await page.waitForFunction(()=>document.querySelector(".cml-film")?.dataset.filmComplete==="true");
+   assert.equal(await scene.locator("[data-film-stored=true]").count(),2);
+   assert.deepEqual(await scene.locator('[data-cml-host="1"] [data-film-disk]').allTextContents(),["Unavailable","Unavailable"]);
+   assert.equal(await scene.locator("[data-film-token]").isVisible(),false);
+   await page.waitForTimeout(600);
+   assert.equal(await film.getAttribute("data-film-phase"),"failed");
+  }
   if(n===6){assert.equal(await scene.locator(".cml-osd.primary").count(),1);assert.equal(await scene.locator(".cml-osd.replica").count(),2);}
   const fit=await scene.locator(".cml-stage").evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll("article,.cml-osd")].every(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1})});
   assert.ok(fit,"CRUSH map lesson scene exceeds its stage: "+n);
