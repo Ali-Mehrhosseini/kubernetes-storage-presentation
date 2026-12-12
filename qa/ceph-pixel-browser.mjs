@@ -314,7 +314,20 @@ try{
    assert.match(await stage.locator("[data-cp-ruin]").textContent(),/OBJECT A LOST/);
    await page.waitForTimeout(3000);assert.equal(await stage.getAttribute("data-cp-phase"),"failed","Destroyed worker must stay destroyed until navigation");
   }
-  if(n===3){await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="rule");assert.equal(await stage.locator('[data-host-tone="amber"]').count(),3);assert.equal(await stage.locator(".cp4-copy").count(),0);}
+  if(n===3){
+   // During rewind there is exactly one active arrow, pointing to the matching copy's source slot.
+   await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-cp-stage="3"] .cp4-routes>path[marker-end]'));
+   const rewind=await stage.evaluate(root=>{
+    const lines=[...root.querySelectorAll('[data-cp-route]')].filter(e=>Number(e.getAttribute("opacity"))>0);
+    const line=lines[0],source=root.querySelector('[data-cp-source="'+line.dataset.cpRoute+'"]');
+    const stageRect=root.getBoundingClientRect(),r=source.getBoundingClientRect(),end=line.getPointAtLength(line.getTotalLength());
+    return {count:lines.length,arrow:line.getAttribute("marker-end"),dx:Math.abs(end.x-(r.left+r.width/2-stageRect.left)*740/stageRect.width),dy:Math.abs(end.y-((r.bottom-stageRect.top)*530/stageRect.height+2))};
+   });
+   assert.equal(rewind.count,1);assert.equal(rewind.arrow,"url(#cp4-rewind-arrow)");assert.ok(rewind.dx<2&&rewind.dy<2,JSON.stringify(rewind));
+   await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="rule");
+   assert.equal(await stage.locator('[data-host-tone="amber"]').count(),3);assert.equal(await stage.locator(".cp4-copy").count(),0);
+   assert.equal(await stage.locator('[data-cp-route][marker-end]').count(),0);
+  }
   if(n===4){await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="survive");assert.equal(await stage.getAttribute("data-cp-accessible"),"2");assert.deepEqual(await stage.locator('[data-cp-osd] .cp4-copy').evaluateAll(es=>es.map(e=>Number(e.closest("[data-cp-osd]").dataset.cpOsd))),[0,2,4]);assert.equal(await stage.locator('[data-host-tone="green"] .cp4-copy').count(),2);}
   const fit=await scene.evaluate(el=>{const s=el.querySelector(".cp4-stage").getBoundingClientRect(),r=el.querySelector(".cp4-editorial").getBoundingClientRect(),m=el.querySelector("main").getBoundingClientRect();return s.right<=r.left+1&&r.right<=m.right+1&&r.bottom<=m.bottom+1&&[...el.querySelectorAll(".cp4-host,.cp4-osd")].every(e=>{const b=e.getBoundingClientRect();return b.left>=s.left-1&&b.right<=s.right+1&&b.top>=s.top-1&&b.bottom<=s.bottom+1})});assert.ok(fit,"CRUSH split layout "+n);
   await page.screenshot({path:out+"/three-copies-scene-"+n+".png"});
