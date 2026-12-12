@@ -357,6 +357,16 @@ try{
   const scene=page.locator(".mb-scene.present"),stage=scene.locator(".mb-stage");
   assert.equal(await scene.locator(".mb-clue.mb-unlocked").count(),clue-1);
   assert.equal(await scene.locator(".mb-clue.mb-current").count(),1);
+  if(clue===1){
+   await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-puzzle="true"]');return root&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="visible"&&[...root.querySelectorAll(".mb-osd")].some(e=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).m41)>10)});
+   assert.equal(await stage.locator("[data-mb-osd]").count(),6);
+   const guessed=await stage.evaluate(root=>[...root.querySelectorAll(".mb-osd")].map(e=>({id:e.dataset.mbOsd,x:new DOMMatrixReadOnly(getComputedStyle(e).transform).m41})));
+   assert.equal(new Set(guessed.map(e=>e.id)).size,6);
+   await page.screenshot({path:out+"/crush-topology-unknown.png"});
+   await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-puzzle="true"]');return root&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="hidden"&&[...root.querySelectorAll(".mb-osd")].every(e=>{const m=new DOMMatrixReadOnly(getComputedStyle(e).transform);return Math.abs(m.m41)<.1&&Math.abs(m.m42)<.1&&Math.abs(m.m11-1)<.01})});
+   const fixed=await stage.locator(".mb-host").evaluateAll(es=>es.map(e=>[...e.querySelectorAll("[data-mb-osd]")].map(o=>Number(o.dataset.mbOsd))));
+   assert.deepEqual(fixed,[[0,1],[2,3],[4,5]]);
+  }
   if(clue>1){
    await page.waitForFunction(()=>window.cephActiveScene()?.querySelector(".mb-return-panel"));
    const returning=await stage.evaluate(root=>{const out=root.querySelector(".mb-return-panel"),incoming=root.querySelector(".mb-reveal");return {name:out.querySelector("h3").textContent,animation:getComputedStyle(out).animationName,enter:getComputedStyle(incoming).animationName,hidden:out.getAttribute("aria-hidden"),width:out.getBoundingClientRect().width}});
