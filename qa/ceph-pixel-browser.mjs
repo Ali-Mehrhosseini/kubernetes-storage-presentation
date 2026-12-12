@@ -457,31 +457,32 @@ try{
   await page.screenshot({path:out+"/acting-step-"+n+".png"});
  }
  if(process.env.CEPH_LONG_TEST==="1"){await page.waitForTimeout(41000);assert.ok((await visiblePacket()).length,"Acting-set packets stopped after 40 seconds")}
- // Six-stop end-to-end write trip.
+ // Seven-stop unified write trip: one real camera world shared by all panels.
  await open("slide-complete-write-trip");
- assert.equal(await page.locator("#slide-complete-write-trip > [data-local-scene]").count(),6);
- for(let n=1;n<=6;n++){
+ assert.equal(await page.locator("#slide-complete-write-trip > [data-local-scene]").count(),7);
+ assert.equal(await page.locator("#trip-camera-world").count(),1);
+ for(let n=1;n<=7;n++){
   await step(n);
-  const scene=page.locator("#ceph-write-trip-"+n);
-  const stage=scene.locator("[data-trip-stage]");
-  assert.equal(await scene.locator(".trip-station").count(),6);
+  const scene=page.locator("#ceph-write-trip-"+n),stage=scene.locator("[data-trip-stage]"),world=scene.locator("#trip-camera-world");
+  assert.equal(await scene.locator(".trip-station").count(),7);
   assert.equal(await scene.locator(".trip-done").count(),n-1);
-  assert.equal(await scene.locator(".trip-current").count(),1);
   assert.equal(await stage.evaluate(e=>e.offsetWidth),1184);
-  assert.equal(await stage.evaluate(e=>e.offsetHeight),380);
+  assert.equal(await stage.evaluate(e=>e.offsetHeight),420);
+  await page.waitForFunction(n=>document.querySelector("#trip-camera-world")?.dataset.ujStep===String(n)&&document.querySelector("#trip-camera-world")?.dataset.ujComplete==="true",n);
+  assert.equal(await world.locator(".trip-worker").count(),3);
+  assert.equal(await world.locator('[data-trip-copy][data-stored=true]').count(),n<5?0:n===5?1:3);
+  assert.match(await world.locator("[data-trip-ack]").textContent(),n===7?/Confirmed/:/Pending/);
+  if(n<=4)assert.equal(await world.locator("[data-uj-held]").textContent(),"4 KiB · held");
+  if(n>=4)assert.match(await world.locator("[data-uj-set]").textContent(),/\[2, 4, 6\]/);
+  if(n>=3)assert.match(await world.locator('[data-uj-calc="3"]').textContent(),/12 mod 8 = 4PG 4/);
   const fit=await scene.evaluate(el=>{const s=el.querySelector(".trip-stage").getBoundingClientRect(),f=el.querySelector(".trip-footer").getBoundingClientRect(),m=el.querySelector("main").getBoundingClientRect();return s.bottom<=f.top+1&&f.bottom<=m.bottom+1&&s.right<=m.right+1});assert.ok(fit,"Trip stage/footer fit");
-  await page.waitForFunction(n=>[...document.querySelectorAll("#ceph-write-trip-"+n+" [data-trip-packet]:not([hidden])")].some(e=>e.style.transform.includes("translate3d(")),n);
-  if(n>=4){
-   assert.equal(await scene.locator(".trip-worker").count(),3);
-   await page.waitForFunction(n=>document.querySelector("#ceph-write-trip-"+n+" [data-trip-count]").textContent.includes((n===4?1:3)+" / 3"),n);
-   if(n===6)await page.waitForFunction(()=>document.querySelector("#ceph-write-trip-6 [data-trip-ack]").textContent.includes("Confirmed"));
-   else assert.match(await scene.locator("[data-trip-ack]").textContent(),/Pending/);
-  }
+  const camera=await world.evaluate(e=>{const m=new DOMMatrix(getComputedStyle(e).transform),eps=1;return m.e<=eps&&m.f<=eps&&m.e>=1184*(1-m.a)-eps&&m.f>=420*(1-m.d)-eps});
+  assert.ok(camera,"Camera clamped to world");
   await page.screenshot({path:out+"/write-trip-"+n+".png"});
  }
  await page.evaluate(()=>document.activeElement?.blur());
- await page.keyboard.press("ArrowUp");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"5");
- await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"6");
+ await page.keyboard.press("ArrowUp");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"6");
+ await page.keyboard.press("ArrowDown");assert.equal(await page.evaluate(()=>Reveal.getCurrentSlide().dataset.step),"7");
  await page.keyboard.press("ArrowDown");await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="ceph-pg-chapter");
  // Check every top-level entry for a nonblank active scene at three viewports.
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
