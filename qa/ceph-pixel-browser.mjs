@@ -222,7 +222,7 @@ try{
    const issues=await page.evaluate(()=>{
      const p=window.cephActiveScene(),stage=p.querySelector("[data-bp-stage]"),foot=p.querySelector(".bp-footer"),canvas=p.querySelector(".bp-page"),issues=[];
      const box=e=>e.getBoundingClientRect(),outside=(a,b)=>a.left<b.left-1||a.right>b.right+1||a.top<b.top-1||a.bottom>b.bottom+1;
-     if(stage.offsetWidth!==1184||stage.offsetHeight!==430)issues.push("Wrong beginner placement stage geometry");
+     if(stage.offsetWidth!==1184||stage.offsetHeight!==(stage.dataset.pgxMotion==="single"?395:430))issues.push("Wrong beginner placement stage geometry");
      if(outside(box(stage),box(canvas))||outside(box(foot),box(canvas))||box(stage).bottom>box(foot).top+1)issues.push("Stage/footer overlap or outside slide");
      for(const e of stage.querySelectorAll(".bp-box,.bp-bin,.bp-object-chip,.bp-map-row,.bp-worker,.bp-osd,.bp-disk,.pgx-group-bin,.pgx-object")){if(e.hidden)continue;
        if(outside(box(e),box(stage))||e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2)issues.push("Clipped beginner placement card: "+e.textContent);
@@ -235,8 +235,18 @@ try{
  assert.equal(await page.locator(".bp-scene.present [data-bp-pg]").count(),4);
  assert.equal(await page.locator(".bp-scene.present [data-bp-object]").count(),0);
  await step(2);
+ const pgCamera=page.locator(".bp-scene.present [data-pgx-motion=single]");
+ for(const i of [0,1,2]){
+  await page.waitForFunction(i=>{const s=window.cephActiveScene()?.querySelector("[data-pgx-motion=single]");return s?.dataset.cameraFocus===String(i)&&s.querySelector('[data-pgx-calc="'+i+'"]').dataset.revealed==="true"},i);
+  await page.waitForFunction(i=>{const s=window.cephActiveScene()?.querySelector("[data-pgx-motion=single]"),c=s?.querySelector('[data-pgx-card="'+i+'"]');if(!s||!c)return false;const a=s.getBoundingClientRect(),b=c.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(s.querySelector("#pg-camera-stage")).transform);return Math.abs(m.a-1.24)<.01&&Math.abs((b.left+b.right-a.left-a.right)/2)<3&&Math.abs((b.top+b.bottom-a.top-a.bottom)/2)<3&&b.left>=a.left&&b.right<=a.right&&b.top>=a.top&&b.bottom<=a.bottom},i);
+  await page.screenshot({path:out+"/pg-camera-"+(i+1)+".png"});
+ }
  await page.waitForFunction(()=>{const e=window.cephActiveScene()?.querySelector("[data-bp-object]");return e&&!e.hidden});
  await auditBeginnerPlacement("pg",2);
+ assert.equal(await pgCamera.getAttribute("data-camera-focus"),"none");
+ assert.equal(await pgCamera.locator("[data-pgx-calc][data-revealed=true]").count(),3);
+ const routeIssues=await pgCamera.evaluate(s=>{const cards=[...s.querySelectorAll("[data-pgx-card]")].map(e=>e.getBoundingClientRect()),issues=[];for(const p of s.querySelectorAll("[data-pgx-route]")){const m=p.getScreenCTM();for(let i=1;i<p.getTotalLength()-1;i+=2){const z=p.getPointAtLength(i).matrixTransform(m);if(cards.some(b=>z.x>b.left+1&&z.x<b.right-1&&z.y>b.top+1&&z.y<b.bottom-1))issues.push(p.dataset.pgxRoute)}}return [...new Set(issues)]});
+ assert.deepEqual(routeIssues,[],"PG connectors must stay outside calculation cards");
  assert.equal(await page.locator(".bp-scene.present [data-bp-pg='3'] [data-bp-object='1']").count(),1);
  await page.screenshot({path:out+"/pg-basics-hash.png"});
  await step(3);
