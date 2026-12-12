@@ -278,7 +278,16 @@ try{
   assert.equal(await scene.locator("[data-cp-osd]").count(),6);
   assert.equal(await scene.locator("[data-cp-host]").count(),3);
   assert.equal(await scene.locator(".cp4-progress .filled").count(),n);
-  if(n===1){const p=scene.locator('[data-cp-packet="0"]');const before=await p.evaluate(e=>e.style.transform);await page.waitForTimeout(300);assert.notEqual(await p.evaluate(e=>e.style.transform),before);}
+  if(n===1){
+    assert.equal(await stage.locator("[data-cp-source]").count(),3);
+    await page.waitForFunction(()=>window.cephActiveScene()?.querySelector('[data-cp-packet]:not([hidden])')?.style.transform.includes("translate3d"));
+    const p=scene.locator('[data-cp-packet]:not([hidden])').first(),before=await p.evaluate(e=>e.style.transform);
+    await page.waitForTimeout(250);assert.notEqual(await p.evaluate(e=>e.style.transform),before);
+    assert.equal(await stage.locator('[data-candidate=true]').count(),1);
+    assert.equal(await stage.locator('.cp4-copy').count(),0);
+    const sampled=await stage.evaluate(async root=>{let count=0,min=Infinity,collision=0;const start=performance.now();while(performance.now()-start<18000){await new Promise(requestAnimationFrame);const bounds=root.getBoundingClientRect(),labels=[...root.querySelectorAll('.cp4-osd-head,.cp4-host-heading,.cp4-host-state,.cp4-policy')].map(e=>e.getBoundingClientRect());for(const p of root.querySelectorAll('[data-cp-packet]:not([hidden])')){const b=p.getBoundingClientRect();count++;min=Math.min(min,b.left-bounds.left,bounds.right-b.right,b.top-bounds.top,bounds.bottom-b.bottom);if(labels.some(r=>b.left<r.right-1&&b.right>r.left+1&&b.top<r.bottom-1&&b.bottom>r.top+1))collision++}}return{count,min,collision}});
+    assert.ok(sampled.count>0&&sampled.min>=-1&&sampled.collision===0,JSON.stringify(sampled));
+   }
   if(n===2){await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="failed");assert.equal(await stage.getAttribute("data-cp-accessible"),"0");assert.equal(await stage.locator('[data-cp-host="1"] .cp4-copy').count(),3);assert.equal(await stage.locator('[data-cp-host="2"] .cp4-copy,[data-cp-host="3"] .cp4-copy').count(),0);}
   if(n===3){await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="rule");assert.equal(await stage.locator('[data-host-tone="amber"]').count(),3);assert.equal(await stage.locator(".cp4-copy").count(),0);}
   if(n===4){await page.waitForFunction(()=>window.cephActiveScene()?.querySelector("[data-cp-stage]")?.dataset.cpPhase==="survive");assert.equal(await stage.getAttribute("data-cp-accessible"),"2");assert.deepEqual(await stage.locator('[data-cp-osd] .cp4-copy').evaluateAll(es=>es.map(e=>Number(e.closest("[data-cp-osd]").dataset.cpOsd))),[0,2,4]);assert.equal(await stage.locator('[data-host-tone="green"] .cp4-copy').count(),2);}
