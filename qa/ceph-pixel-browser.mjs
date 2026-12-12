@@ -409,6 +409,15 @@ try{
  assert.equal(await page.locator(".mb-return-panel").count(),0,"No orphaned clue window after navigation");
  assert.equal(await page.locator(".step-count").textContent(),"1/3");
  assert.equal(await page.locator(".bp-scene.present [data-cm-leaf]").count(),6);
+ const mapFit=await page.locator("#slide-crush-map-step-1 .cm-clear-map").evaluate(root=>{
+ const inside=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+ const hosts=[...root.querySelectorAll(".cm-clear-worker")],ids=hosts.map(h=>[...h.querySelectorAll("[data-cm-leaf]")].map(e=>Number(e.dataset.cmLeaf)));
+ const issues=[];for(const h of hosts){const b=h.getBoundingClientRect();for(const e of h.querySelectorAll(".cm-clear-osd")){const a=e.getBoundingClientRect();if(!inside(a,b))issues.push("OSD outside host");for(const label of e.querySelectorAll("b,small,.cm-clear-weight")){const r=document.createRange();r.selectNodeContents(label);if(!inside(r.getBoundingClientRect(),a))issues.push("Label outside OSD: "+label.textContent)}}}
+ const map=root.getBoundingClientRect();for(const el of root.querySelectorAll(".cm-clear-root,.cm-clear-worker,.cm-clear-rule"))if(!inside(el.getBoundingClientRect(),map))issues.push("Map overflow");
+ return{ids,issues};
+ });
+ assert.deepEqual(mapFit,{ids:[[2,3],[4,5],[6,7]],issues:[]});
+ assert.equal(await page.locator("#slide-crush-map-step-1 .cm-clear-weight").count(),6);
  await page.screenshot({path:out+"/crush-map-blueprint.png"});
  await page.keyboard.press("ArrowDown");
  assert.equal(await page.locator(".step-count").textContent(),"2/3");
