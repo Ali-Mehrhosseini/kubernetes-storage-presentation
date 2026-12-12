@@ -1,0 +1,36 @@
+/* AWS slide regression. Run from repository root: node qa/aws-experiments-browser.mjs */
+import {chromium} from "playwright";
+import {createServer} from "node:http";
+import {readFile,mkdir} from "node:fs/promises";
+import {resolve,extname,sep} from "node:path";
+import assert from "node:assert/strict";
+const root=resolve("."),out=resolve("visual-qa/aws-experiments");
+await mkdir(out,{recursive:true});
+const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"application/javascript; charset=utf-8",".svg":"image/svg+xml"};
+const server=createServer(async(req,res)=>{try{const p=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(!p.startsWith(root+sep)){res.writeHead(403);res.end();return}const bytes=await readFile(p);res.writeHead(200,{"content-type":mime[extname(p)]||"application/octet-stream"});res.end(bytes)}catch{res.writeHead(404);res.end()}});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+const sizes=[2,2,8,6,6,5,7,6,6,7],issues=[];
+try{
+ for(const engine of ["offline","native"]){
+  const page=await browser.newPage({viewport:{width:1600,height:1000},reducedMotion:"no-preference"});page.on("pageerror",e=>issues.push(engine+": "+e.message));
+  const url="http://127.0.0.1:"+server.address().port+"/drafts/aws-experiments.html"+(engine==="offline"?"?engine=offline":"");
+  await page.goto(url+"#1/1");if(engine==="native")await page.waitForFunction(()=>document.body.classList.contains("native-engine"),null,{timeout:20000});
+  await page.evaluate(()=>document.fonts.ready);
+  for(let h=0;h<sizes.length;h++)for(let v=0;v<sizes[h];v++){
+   await page.evaluate(hash=>location.hash=hash,"#"+(h+1)+"/"+(v+1));
+   await page.waitForFunction(([h,v])=>{const p=document.querySelector(document.body.classList.contains("native-engine")?".reveal .slides section.present>section.present .page":"#stage>.page");return p?.dataset.slide===String(h)&&p?.dataset.step===String(v)},[h,v]);
+   await page.waitForTimeout(730);
+   const p=page.locator(engine==="native"?".reveal .slides section.present>section.present .page":"#stage>.page");
+   const fit=await p.evaluate(el=>{const main=el.querySelector(".main"),foot=el.querySelector(".take"),a=main.getBoundingClientRect(),b=foot.getBoundingClientRect(),bad=[];for(const e of main.children){const r=e.getBoundingClientRect();if(r.bottom>b.top+1||r.top<a.top-1||r.left<a.left-1||r.right>a.right+1)bad.push(e.className?.baseVal||e.className)}for(const w of el.querySelectorAll(".rp-worker,.aws-lab-worker")){const a=w.getBoundingClientRect();for(const t of w.querySelectorAll("b,small,.rp-status")){const r=document.createRange();r.selectNodeContents(t);const x=r.getBoundingClientRect();if(x.left<a.left-1||x.right>a.right+1||x.top<a.top-1||x.bottom>a.bottom+1)bad.push(t.textContent)}}return{bad,workers:el.querySelectorAll(".rp-worker").length,broken:[...el.querySelectorAll("img")].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src)}});
+   if(fit.bad.length||fit.broken.length||fit.workers&&fit.workers!==4)issues.push(engine+" "+(h+1)+"/"+(v+1)+" "+JSON.stringify(fit));
+   assert.equal(await page.locator("#counter").textContent(),"Step "+(v+1)+" / "+sizes[h]);
+   await page.screenshot({path:out+"/"+engine+"-"+(h+1)+"-"+(v+1)+".png"});
+  }
+  await page.keyboard.press("e");assert.ok(await page.locator("#notes").isVisible());await page.keyboard.press("Escape");assert.ok(!(await page.locator("#notes").isVisible()));
+  await page.keyboard.press("d");assert.ok(await page.locator("body.dark").count());await page.keyboard.press("d");
+  await page.close();
+ }
+ const reduced=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});await reduced.goto("http://127.0.0.1:"+server.address().port+"/drafts/aws-experiments.html?engine=offline#3/2");await reduced.waitForSelector(".rp-packet");assert.equal(await reduced.locator(".rp-packet:visible").count(),0);await reduced.close();
+ assert.deepEqual(issues,[]);console.log("AWS: all 55 steps checked in both engines; evidence drawer, theme and reduced motion checked.");
+}finally{await browser.close();await new Promise(r=>server.close(r))}
