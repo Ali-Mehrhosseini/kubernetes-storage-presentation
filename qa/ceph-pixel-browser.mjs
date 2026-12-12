@@ -363,7 +363,7 @@ try{
    const guessed=await stage.evaluate(root=>[...root.querySelectorAll(".mb-osd")].map(e=>({id:e.dataset.mbOsd,x:new DOMMatrixReadOnly(getComputedStyle(e).transform).m41})));
    assert.equal(new Set(guessed.map(e=>e.id)).size,6);
    await page.screenshot({path:out+"/crush-topology-unknown.png"});
-   await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-puzzle="true"]');return root&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="hidden"&&[...root.querySelectorAll(".mb-osd")].every(e=>{const m=new DOMMatrixReadOnly(getComputedStyle(e).transform);return Math.abs(m.m41)<.1&&Math.abs(m.m42)<.1&&Math.abs(m.m11-1)<.01})});
+   await page.waitForFunction(()=>{const root=window.cephActiveScene()?.querySelector('[data-mb-puzzle="true"]');return root&&getComputedStyle(root.querySelector(".mb-puzzle-question")).visibility==="hidden"&&[...root.querySelectorAll(".mb-osd")].every(e=>{const transform=getComputedStyle(e).transform,m=transform==="none"?new DOMMatrixReadOnly():new DOMMatrixReadOnly(transform);return Math.abs(m.m41)<.1&&Math.abs(m.m42)<.1&&Math.abs(m.m11-1)<.01})});
    const fixed=await stage.locator(".mb-host").evaluateAll(es=>es.map(e=>[...e.querySelectorAll("[data-mb-osd]")].map(o=>Number(o.dataset.mbOsd))));
    assert.deepEqual(fixed,[[0,1],[2,3],[4,5]]);
   }
