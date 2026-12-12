@@ -334,6 +334,24 @@ try{
  }
  await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"3/4");
  await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");
+ await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-mystery-box");
+ for(let clue=1;clue<=3;clue++){
+  if(clue>1)await page.keyboard.press("ArrowDown");
+  await page.waitForFunction(n=>window.cephActiveScene()?.querySelector("[data-mb-stage]")?.dataset.mbStage===String(n),clue);
+  const scene=page.locator(".mb-scene.present"),stage=scene.locator(".mb-stage");
+  assert.equal(await scene.locator(".mb-clue.mb-unlocked").count(),clue-1);
+  assert.equal(await scene.locator(".mb-clue.mb-current").count(),1);
+  await page.waitForFunction(()=>{const root=window.cephActiveScene(),p=root?.querySelector(".mb-panel");return p&&Number(getComputedStyle(p).opacity)>.98});
+  await page.waitForTimeout(2000);
+  const issues=await stage.evaluate(root=>{const bounds=root.getBoundingClientRect(),issues=[];for(const e of root.querySelectorAll(".mb-left,.mb-panel,.mb-clue,.mb-host,.mb-osd,.mb-weight-card,.mb-detail,.mb-rule-banner")){const b=e.getBoundingClientRect();if(b.left<bounds.left-1||b.right>bounds.right+1||b.top<bounds.top-1||b.bottom>bounds.bottom+1||e.scrollHeight>e.clientHeight+3||e.scrollWidth>e.clientWidth+3)issues.push(e.className+":"+e.textContent)}return issues});
+  assert.deepEqual(issues,[],"Mystery box layout fits");
+  if(clue===1)assert.equal(await stage.locator("[data-mb-osd]").count(),6);
+  if(clue===2){assert.equal(await stage.locator(".mb-weight-card").count(),2);assert.equal(await stage.locator(".mb-weight-dot-on").count(),9)}
+  if(clue===3){assert.equal(await stage.locator(".mb-picked").count(),3);assert.equal(await stage.locator(".mb-host:has(.mb-picked)").count(),3)}
+  await page.screenshot({path:out+"/crush-mystery-clue-"+clue+".png"});
+ }
+ await page.keyboard.press("ArrowUp");assert.equal(await page.locator(".step-count").textContent(),"2/3");
+ await page.keyboard.press("ArrowDown");await page.keyboard.press("ArrowDown");
  await page.waitForFunction(()=>Reveal.getCurrentSlide()?.id==="slide-crush-map");
  assert.equal(await page.locator(".step-count").textContent(),"1/4");
  assert.equal(await page.locator(".bp-scene.present [data-cm-leaf]").count(),6);
@@ -585,7 +603,7 @@ try{
  // Check every top-level entry for a nonblank active scene at three viewports.
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080},{width:375,height:812}]){
    await page.setViewportSize(viewport);
-   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-placement-group","slide-three-copies-six-osds","slide-crush-map","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","slide-ceph-write-trip","ceph-pg-chapter","ceph-crush-chapter"]){
+   for(const id of ["slide-cluster-overview","meet-ceph","ceph-osd","slide-ceph-architecture","slide-placement-group","slide-three-copies-six-osds","slide-crush-mystery-box","slide-crush-map","slide-crush-basics","slide-select-three-osds","slide-acting-set-246","slide-ceph-write-trip","ceph-pg-chapter","ceph-crush-chapter"]){
      await open(id);
      const state=await page.evaluate(()=>{const s=Reveal.getCurrentSlide(),p=window.cephActiveScene?.()||s,r=p.getBoundingClientRect();return {id:s.id,hidden:p.hidden,width:r.width,height:r.height,title:p.querySelector("h2")?.textContent?.trim()}});
      assert.equal(state.id,id);assert.ok(!state.hidden&&state.width>0&&state.height>0&&state.title,"Blank scene: "+JSON.stringify(state));
