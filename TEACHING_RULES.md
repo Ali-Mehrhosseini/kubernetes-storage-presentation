@@ -16,3 +16,6 @@
 
 ## Fidelity and scope
 Use official project documentation matched to the implementation version when technical claims need verification. Keep illustrative values separate from real lab measurements. Do not modify the separate private Kubernetes storage knowledge repository. Never remove approved teaching content without permission; hide redundant scenes non-destructively using profiles where supported.
+
+### Student-facing experiment names
+Use plain descriptions of test conditions throughout presentations and explanations. Keep internal experiment codes in source references and link destinations only. Motion should connect measurements to what changed in the experiment. Avoid decorative vortex transitions.
