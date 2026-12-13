@@ -251,7 +251,7 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 }
 
 /* Checkout camera: overview and one full-size teaching scene, separate scroll stops. */
-.checkout-lab{width:1168px;max-width:100%;height:390px;display:grid;align-content:center;gap:14px;position:relative;overflow:hidden;text-align:left;line-height:1.25}
+.checkout-lab{width:1168px;max-width:100%;height:390px;display:grid;align-content:center;gap:10px;position:relative;overflow:hidden;text-align:left;line-height:1.25}
 .checkout-lab .q-order{display:flex;align-items:center;gap:12px;font-size:19px;color:var(--muted);justify-content:center}
 .checkout-lab .q-order svg{width:40px;height:36px}
 .checkout-lab .q-order b{color:var(--ink);font-size:21px}
@@ -265,31 +265,31 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .checkout-lab .q-mini span{display:grid;place-items:center;height:32px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:6px;font-weight:700;font-size:16px}
 .checkout-lab .q-mini .enabled{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
 .checkout-lab .q-mini .complete{background:#dcfce7;border-color:#86d3a6;color:#166534}
-.checkout-lab .q-detail{width:100%;padding:16px 24px;border:2px solid var(--line);border-radius:16px;display:grid;gap:11px;background:var(--bg);transform-origin:center}
+.checkout-lab .q-detail{width:100%;padding:12px 24px;border:2px solid var(--line);border-radius:16px;display:grid;gap:8px;background:var(--bg);transform-origin:center}
 .checkout-lab .q-head{display:flex;align-items:center;gap:18px;font-size:22px;font-weight:650}
-.checkout-lab .q-head b{font-size:33px;color:var(--ink)}
+.checkout-lab .q-head b{font-size:29px;color:var(--ink)}
 .checkout-lab .q-head strong{margin-left:auto;font-size:23px;color:var(--blue)}
 .checkout-lab .q-cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
 .checkout-lab .q-cells span,.checkout-lab .q-key span{display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--muted);font-weight:750}
-.checkout-lab .q-cells span{height:43px;font-size:21px}
+.checkout-lab .q-cells span{height:38px;font-size:20px}
 .checkout-lab .q-cells .q-blocked{border:2px solid #d97706;color:#92400e;background:#fef3c7}
 .checkout-lab .pending{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important}
 .checkout-lab .done{background:#dcfce7!important;color:#166534!important;border-color:#86d3a6!important}
-.checkout-lab .q-flow{display:grid;grid-template-columns:148px minmax(0,1fr) 148px;align-items:center;gap:16px;height:112px}
-.checkout-lab .q-end{display:grid;place-items:center;align-content:center;gap:5px;height:106px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:750;font-size:20px}
+.checkout-lab .q-flow{display:grid;grid-template-columns:148px minmax(0,1fr) 148px;align-items:center;gap:16px;height:96px}
+.checkout-lab .q-end{display:grid;place-items:center;align-content:center;gap:5px;height:90px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:750;font-size:20px}
 .checkout-lab .q-end svg{width:49px;height:39px;display:block}
-.checkout-lab .q-channel{position:relative;height:112px;min-width:0}
+.checkout-lab .q-channel{position:relative;height:96px;min-width:0}
 .checkout-lab .q-line{position:absolute;left:2px;right:2px;height:2px;background:var(--line)}
-.checkout-lab .q-line.send{top:26px;background:#2563eb}
-.checkout-lab .q-line.reply{bottom:26px;background:#16a34a}
+.checkout-lab .q-line.send{top:22px;background:#2563eb}
+.checkout-lab .q-line.reply{bottom:22px;background:#16a34a}
 .checkout-lab .q-line.send:after,.checkout-lab .q-line.reply:before{content:"";position:absolute;top:-5px;border-top:6px solid transparent;border-bottom:6px solid transparent}
 .checkout-lab .q-line.send:after{right:0;border-left:10px solid #2563eb}
 .checkout-lab .q-line.reply:before{left:0;border-right:10px solid #16a34a}
 .checkout-lab .q-lane-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:14px;color:var(--muted);background:var(--bg);padding:0 10px}
-.checkout-lab .q-packet{position:absolute;z-index:2;display:grid;place-items:center;width:46px;height:32px;border-radius:7px;left:0;top:11px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:800;pointer-events:none}
-.checkout-lab .q-packet.ack{top:auto;bottom:11px;background:#166534}
+.checkout-lab .q-packet{position:absolute;z-index:2;display:grid;place-items:center;width:46px;height:32px;border-radius:7px;left:0;top:7px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:800;pointer-events:none}
+.checkout-lab .q-packet.ack{top:auto;bottom:7px;background:#166534}
 .checkout-lab .q-detail output{display:block;font-size:19px;font-weight:750;color:var(--muted);min-height:24px}
-.checkout-lab .q-guide{font-size:22px;font-weight:750;color:var(--ink);min-height:28px}
+.checkout-lab .q-guide{font-size:22px;font-weight:750;color:var(--ink);min-height:27px}
 .checkout-lab .q-key{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px}
 .checkout-lab .q-key span{padding:5px 12px}
 .page .aws-bar-label{pointer-events:none}
@@ -1494,7 +1494,7 @@ document.addEventListener('wheel',e=>{
  const dir=Math.sign(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX);if(!dir)return;
  e.preventDefault();const now=performance.now(),fresh=now-lastEvent>120||dir!==wheelDir;wheelDir=dir;lastEvent=now;
  if(now-lastWheelStep<450||(!fresh&&e.deltaMode===0))return;lastWheelStep=now;scroll(dir);
-},{passive:false});let touchStart=null;viewport.addEventListener('touchstart',e=>touchStart=e.target.closest('.decision-lab')?null:e.touches[0].clientY,{passive:true});viewport.addEventListener('touchend',e=>{if(touchStart!==null){let d=touchStart-e.changedTouches[0].clientY;if(Math.abs(d)>45)scroll(Math.sign(d));touchStart=null}},{passive:true});window.addEventListener('resize',scale);document.addEventListener('visibilitychange',()=>updateClocks());motionPreference.addEventListener('change',()=>{if(nativeReady)nativeDeck.configure({autoAnimate:!motionPreference.matches,transition:motionPreference.matches?'none':'fade'});updateClocks()});
+},{passive:false});let touchStart=null;viewport.addEventListener('touchstart',e=>touchStart=e.target.closest('.decision-lab')?null:e.touches[0].clientY,{passive:true});viewport.addEventListener('touchend',e=>{if(touchStart!==null){let d=touchStart-e.changedTouches[0].clientY;if(Math.abs(d)>45)scroll(Math.sign(d));touchStart=null}},{passive:true});window.addEventListener('resize',scale);document.addEventListener('visibilitychange',()=>updateClocks());motionPreference.addEventListener('change',()=>{if(nativeReady)nativeDeck.configure({autoAnimate:!motionPreference.matches,transition:motionPreference.matches?'none':'fade'});updateClocks(!!activePage()?.querySelector('.checkout-lab'))});
 function fromHash(){const hash=location.hash.match(/^#(\d+)\/(\d+)$/);if(hash)go(+hash[1]-1,+hash[2]-1)}window.addEventListener('hashchange',fromHash);const hash=location.hash.match(/^#(\d+)\/(\d+)$/);go(hash?+hash[1]-1:0,hash?+hash[2]-1:0);
 function loadAsset(tag,url){return new Promise((resolve,reject)=>{const el=document.createElement(tag);let timer;const done=(ok)=>{clearTimeout(timer);el.onload=el.onerror=null;if(ok)resolve(el);else{el.remove();reject(new Error('Unavailable: '+url))}};el.onload=()=>done(true);el.onerror=()=>done(false);if(tag==='link'){el.rel='stylesheet';el.href=url}else el.src=url;timer=setTimeout(()=>done(false),6000);document.head.append(el)})}
 async function bootReveal(){if(new URLSearchParams(location.search).get('engine')==='offline'){engineLabel.textContent='Offline preview · selected';return}engineLabel.textContent='Offline preview · loading Reveal.js';const sources=['../vendor/reveal-5.2.1/','./vendor/reveal-5.2.1/','https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/'];for(const path of sources){let css;try{css=await loadAsset('link',path+'reveal.css');await loadAsset('script',path+'reveal.js');if(await startReveal(css))return}catch{css?.remove()}}engineLabel.textContent='Offline preview · native Reveal.js unavailable';}
