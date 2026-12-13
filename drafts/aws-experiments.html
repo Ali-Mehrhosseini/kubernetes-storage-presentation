@@ -281,7 +281,31 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page .aws-control small{font-size:16px}
 .page .lab-layout .lab-kpi{padding:5px 14px}
 .page .lab-layout .lab-kpis{gap:16px}
-</style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
+.plot-active .main>:not(.focus-chart){display:none!important}
+.focus-chart{display:grid;grid-template-columns:766px 364px;gap:38px;align-items:center;text-align:left;line-height:1.28}
+.fc-key,.fc-nav,.fc-num,.fc-pods,.fc-pods span{display:flex;align-items:center}
+.fc-key{gap:26px;font-size:17px}
+.fc-key span{margin-left:auto;color:var(--muted);font-size:15px;font-weight:650}
+.focus-chart canvas{display:block;width:766px!important;height:304px!important;margin:8px 0}
+.fc-nav{gap:6px;justify-content:center}
+.fc-nav button{padding:9px 11px;font-size:15px;white-space:nowrap;font-weight:700}
+.fc-nav button[aria-pressed=true]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.focus-chart aside small{font-size:14px;color:var(--blue);font-weight:750}
+.focus-chart aside strong{display:block;font-size:29px;letter-spacing:-.03em;line-height:1.15;margin:12px 0 18px}
+.fc-num{justify-content:space-between;font-size:18px;font-weight:700;border-bottom:1px solid var(--line);padding:8px 0}
+.fc-num b{font-size:27px}
+.focus-chart aside p{font-size:18px;color:var(--muted);margin:16px 0 0;line-height:1.4}
+.fc-slots{display:grid;grid-template-columns:repeat(16,1fr);gap:5px;margin-bottom:12px}
+.fc-slots i{height:20px;border-radius:4px;background:var(--line)}
+.fc-slots .busy{background:var(--blue)}
+.fc-pods{justify-content:space-between;font-size:14px;font-weight:700}
+.fc-pods>div{width:115px;padding:8px;background:var(--panel);border-radius:8px}
+.fc-pods span{height:30px}
+.fc-pods img{width:24px}
+@media(prefers-reduced-motion:no-preference){.fc-slots .busy,.fc-pods img{animation:lesson-in .35s ease-out both}}
+.page .heat{background:color-mix(in srgb,var(--blue) var(--heat),var(--bg));padding:14px;border-radius:10px}
+.page .heat b{font-size:21px}
+</style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
 const rec=(n)=>`experiments/records/AWS-${String(n).padStart(2,'0')}.md`;
@@ -421,7 +445,7 @@ const reverseMulti=[['1 pod',1787.892422+764.930347,2091.762079+895.021916,16.18
 slides[6].steps=[R('Baseline: one fio pod, one independent 1 GiB RWO PVC.',()=>replayScene({layout:[1,0,0,0],pattern:'70% read / 30% write',caption:'Single-client baseline · mixed 4 KiB I/O.'})+metrics(multi[0][1],multi[0][2],'IOPS','Longhorn led')),R('Run four independent fio clients on Worker 1.',()=>replayScene({layout:[4,0,0,0],pattern:'70% read / 30% write',caption:'Four clients, four distinct PVCs. Not a shared volume.'})+metrics(multi[1][1],multi[1][2],'IOPS','Ceph led')),R('Distribute the four clients as 2 + 1 + 1 across workers.',()=>replayScene({layout:[2,1,1,0],pattern:'70% read / 30% write',caption:'Separate distributed test · animation compares layouts, not live pod migration. Exact per-PVC storage placement not recovered.'})+metrics(multi[2][1],multi[2][2],'IOPS','Longhorn led')),R('Reversing the co-located test order reproduces the ranking.',()=>legend()+chart(reverseMulti,'Combined IOPS',false,6000)+note('Independent reverse-order comparison. One client favors Longhorn; four co-located clients favor Ceph.')),R('Both distributed rounds also reproduce the ranking.',()=>legend()+chart(multi.slice(2),'Combined IOPS',false,6500)+note('The two distributed rounds are separate runs with the same client layout.')),R('Combined IOPS and worst individual write p99 are different performance measures.',()=>legend()+chart(multi,'Max pod write p99 · ms',true,50)+note('Worst individual pod p99 is not a pooled percentile. Placement influences the results; exact bottleneck remains open.'))];
 slides[6].refs.push(rec(30));slides[6].notes+=' Incomplete initial preparation is retained in references but excluded from performance results. Reverse-order run reproduced one-client and four-client results.';
 const counters={spread:{cpu:[95.3626,92.7079,87.1996],net:[17.4439,16.7371,17.0999],disk:[6.6988,6.6274,6.6257]},same:{cpu:[97.8541,35.9431,30.1216],net:[12.7031,6.3863,6.3883],disk:[3.3168,3.3042,3.3033]}};
-function hostChart(key,title,unit,max){let s=`<div class="host-legend"><span><i style="background:var(--blue)"></i>Co-located</span><span><i style="background:var(--lh)"></i>Distributed</span><b>${title} · ${unit}</b></div><div class="host-bars">`;for(let k=0;k<3;k++){s+=`<div class="host-chart"><h3>Worker ${k+1}</h3>${['same','spread'].map(m=>`<div class="host-bar"><div class="meter"><span style="width:${counters[m][key][k]/max*100}%;background:${m==='same'?'var(--blue)':'var(--lh)'}"></span></div><b>${counters[m][key][k].toFixed(1)}${unit==='%'?'%':''}</b></div>`).join('')}</div>`}return s+'</div>'}
+function hostChart(key,title,unit,max){let s=`<div class="host-legend"><span><i style="background:var(--blue)"></i>Co-located</span><span><i style="background:var(--lh)"></i>Distributed</span><b>${title} · ${unit}</b></div><div class="host-bars">`;for(let k=0;k<3;k++){s+=`<div class="host-chart"><h3>Worker ${k+1}</h3>${['same','spread'].map(m=>`<div class="host-bar ${key==='cpu'?'heat':''}" style="--heat:${Math.round(counters[m][key][k]/max*28)}%"><div class="meter"><span style="width:${counters[m][key][k]/max*100}%;background:${m==='same'?'var(--blue)':'var(--lh)'}"></span></div><b>${counters[m][key][k].toFixed(1)}${unit==='%'?'%':''}</b></div>`).join('')}</div>`}return s+'</div>'}
 slides[7].steps=[R('Repeat the Longhorn placement experiment while sampling CPU, network and disk counters.',()=>replayScene({backend:'lh',layout:[4,0,0,0],pattern:'70% read / 30% write',telemetry:true,caption:'Co-located repeat · three workers sampled · 59-second endpoint interval within fio window.'})+`<div class="scale-result"><div><span>Combined IOPS</span><strong>2,850</strong></div><div><span>Client placement</span><strong>4 + 0 + 0</strong></div></div>`),R('Distributing the clients roughly doubles Longhorn combined IOPS in the follow-up.',()=>replayScene({backend:'lh',layout:[2,1,1,0],pattern:'70% read / 30% write',telemetry:true,caption:'Distributed repeat · same mixed profile · independent host-counter captures.'})+`<div class="scale-result"><div><span>Combined IOPS</span><strong>5,721</strong></div><div><span>Client placement</span><strong>2 + 1 + 1</strong></div></div>`),R('CPU activity is concentrated on Worker 1 when clients are co-located.',()=>hostChart('cpu','Host active CPU','%',100)+note('Co-located Worker 1 is about 98% active; Workers 2 and 3 are much less active. Distributed workloads use all three hosts more heavily. This suggests host processing contention, but does not prove which process is limiting performance.')),R('Network traffic rises across all three workers in the distributed run.',()=>hostChart('net','Host ens5 receive + transmit','MiB/s',20)+note('Physical interface counters include all host traffic; no link capacity or per-flow attribution is established.')),R('The distributed run also writes more bytes per second to the dedicated data devices.',()=>hostChart('disk','Combined 50 GiB NVMe device writes','MiB/s',8)+note('Sum of sector-write deltas on the two 50 GiB NVMe data devices per host. Not a measure of device saturation; includes all activity.')),R('The placement effect is reproducible. The exact limiting subsystem is still unresolved.',()=>`<div class="two"><div class="panel"><h3>Measured</h3><p>CPU activity, physical-interface traffic, data-device writes and application IOPS.</p></div><div class="panel"><h3>Not measured</h3><p>Per-process CPU, memory, independent EBS limits, and exact per-volume placement.</p></div></div>${note('Initial host-counter collection was incomplete. Repeat runs cover all three workers; this follow-up measured Longhorn only.')}`)];
 slides[7].refs.push(...['P0268--worker-1.log','P0344--worker-2.log','P0551--worker-3.log','P0661--worker-1.log','P0087--worker-2.log','P0701--worker-3.log'].map(p=>'evidence/telemetry/'+p));slides[7].notes+=' Derived counter charts use timestamp endpoints 15:24:39–15:25:38 UTC (distributed) and 15:34:59–15:35:58 UTC (co-located), both 59 seconds. CPU active=(total first eight /proc/stat counters minus idle, iowait and steal)/total using endpoint differences; network=(ens5 RX+TX byte delta)/seconds/1048576; disk=sum nvme1n1 and nvme2n1 write-sector delta ×512/seconds/1048576. Counts 59–60 samples per host; max gap 2 s. Includes all host activity, not process attribution. Original raw logs linked below.';
 // Keep the conclusion visual, with concise architectural context rather than a table.
@@ -474,6 +498,9 @@ slides[1].steps.push(R('Queue depth limits how many writes can be waiting for a 
 <div class="q-key"><b>Each tile is one 4 KiB write</b><span>Waiting</span><span class="pending">In flight</span><span class="done">Completed</span></div></div></div>`));
 lessonQuestions[1].push('Can we send write 2 before write 1 finishes?');
 slides[1].refs.push(rec(7));slides[1].notes+=' Order #1042 is an analogy. The two rows illustrate requested queue capacity, not an actual database trace or elapsed time. AWS-07 and AWS-09 used separate fio jobs.';
+slides[6].steps.push(R('The recorded status events do not establish which system recovered faster.',()=>'<div class="two"><div class="panel"><h3>Ceph RBD</h3><p>Worker 3 rebooted at 74 seconds. A gap in status polling hides the exact recovery time.</p></div><div class="panel"><h3>Longhorn</h3><p>Degraded at 105 seconds and healthy at 295 seconds. The exact reboot time is unavailable.</p></div></div>'));
+lessonQuestions[6].push('What happened during the two write tests?');
+slides[6].notes+=' AWS-23 and AWS-24. Plot means of available one-second fio rates in each 30-second window from recorded job start. Missing samples are not zeros. Hover for sample counts. The two jobs ran separately. Longhorn status times are observations.';
 const traceScene=()=>`<div class="trace-scene">
 <div class="trace-chain">${[['fio pod','Worker 1'],['PVC','fio-ceph-rbd-data'],['PV','CSI volume handle'],['RBD image','Ceph dashboard']].map(([a,b],k)=>`<div class="trace-item" data-id="trace-${k}">${k===0?'<img src="../icons/official/kubernetes/pod.svg" alt="">':k===3?'<img src="../icons/official/storage-providers/ceph.svg" alt="">':diskIcon}<div><b>${a}</b><small>${b}</small></div></div>`).join('<div class="trace-arrow">→</div>')}</div>
 <div class="trace-bottom"><div><b>Cluster → OSDs</b><div class="trace-disks">${[1,2,3,4].map(i=>`<div>${diskIcon}Worker ${i}<small>50 GiB EBS</small></div>`).join('')}</div></div>
@@ -694,6 +721,93 @@ const awsCinema=(()=>{
  return {id:'aws-cinema',init(deck){deck.on('slidechanged',()=>{if(nativeReady)play(activePage(),false)})},destroy:reset,play,pause}
 })();
 // Activate the plot pair under the pointer or keyboard focus without changing a value.
+// The Reveal step owns a single Chart instance. Retain the source SVG for fallback and export.
+let livePlot=null;
+const traceBins=[[[28,1064],[30,1163],[21,1065],[29,1207],[30,1353],[30,1407],[30,1515],[30,1586],[29,1063],[30,283],[30,809],[30,1416],[30,1498],[30,1506],[30,1496],[30,1500],[30,1445],[30,1501],[30,1445],[30,1448],[30,1445],[30,1376],[30,1420],[30,1446]],[[29,959],[30,969],[30,956],[30,966],[30,1698],[30,2765],[30,2792],[30,2796],[30,2777],[30,747],[30,402],[30,977],[30,971],[30,969],[30,955],[30,2186],[30,2519],[30,2599],[30,2625],[29,2641],[30,2575],[30,2645],[30,2615],[30,2559]]];
+function releasePlot(){
+ if(!livePlot)return;
+ const {page,chart,box,caption,sub}=livePlot;
+ chart?.destroy();box.remove();page.classList.remove('plot-active');
+ page.querySelector('.take>div').innerHTML=caption;page.querySelector('.sub').textContent=sub;livePlot=null;
+}
+function plotStep(dir){
+ const l=livePlot;if(!l||l.page!==activePage())return false;
+ const k=l.k+dir;if(k<0||k>=l.stops.length)return false;
+ l.paint(k);return true
+}
+function startPlot(page){
+ if(!page||!window.Chart)return;
+ const id=(+page.dataset.slide+1)+'/'+(+page.dataset.step+1);
+ const svg=page.querySelector('.aws-measured-chart'),timeline=id==='7/8',queue=id==='3/7'||id==='3/8',blocks=id.startsWith('5/'),placement=id.startsWith('8/');
+ if(!svg&&!timeline)return;
+ let labels=timeline?Array.from({length:24},(_,j)=>String(15+30*j)):Array.from(svg.querySelectorAll('.aws-group-label'),e=>e.textContent.trim());
+ const values=timeline?traceBins.map(s=>s.map(p=>p[1])):[0,1].map(k=>Array.from(svg.querySelectorAll('.aws-bar')).filter((e,j)=>j%2===k).map(e=>Number(e.dataset.exact)));
+ if(labels.length!==values[0].length||!labels.length)return;
+ const unit=timeline?'Write IOPS':svg.dataset.metric,tail=unit.includes('p99'),line=queue||blocks||timeline;
+ if(queue)labels=qd.map(r=>r[0].replace(' · ',' '));
+ const stops=timeline?[2,10,24]:labels.map((_,j)=>j+1);
+ if(id==='3/7')stops.push(labels.length);
+ const main=page.querySelector('.main'),foot=page.querySelector('.take>div'),sub=page.querySelector('.sub');
+ const box=document.createElement('div');box.className='focus-chart';
+ box.innerHTML='<div class="fc-left"><div class="fc-key"><b class="ceph">●  Ceph RBD</b><b class="lh">◆  Longhorn</b><span></span></div><canvas width="766" height="304" role="img"></canvas><div class="fc-nav"></div></div><aside aria-live="polite"></aside></div>';
+ const oldSub=sub.textContent,oldCaption=foot.innerHTML;
+ const panel=box.querySelector('aside'),nav=box.querySelector('.fc-nav'),canvas=box.querySelector('canvas'),css=getComputedStyle(page);
+ const color=n=>css.getPropertyValue('--'+n).trim(),colors=[color('ceph'),color('lh')];
+ box.querySelector('.fc-key span').textContent=unit+' · '+(tail?'lower':'higher')+' is better';
+ const limit=Math.max(...values.flat()),max=Math.ceil(limit*1.08/(limit<60?5:limit<200?20:limit<1600?200:500))*(limit<60?5:limit<200?20:limit<1600?200:500);
+ main.append(box);page.classList.add('plot-active');
+ const state=livePlot={page,box,sub:oldSub,caption:oldCaption,k:0,stops,paint};
+ const events=[[74,'Reboot · Ceph',0],[105,'Degraded · LH',1],[295,'Healthy · LH',1]];
+ const chart=state.chart=new Chart(canvas,{type:line?'line':'bar',data:{labels,datasets:values.map((a,j)=>({label:['Ceph RBD','Longhorn'][j],data:a.map(()=>null),borderColor:colors[j],backgroundColor:colors[j],borderWidth:line?3:0,pointStyle:j?'rectRot':'circle',pointRadius:timeline?2:5,pointHoverRadius:8,borderRadius:5,maxBarThickness:66,tension:0}))},
+ options:{responsive:false,devicePixelRatio:2,animation:false,interaction:{mode:'index',intersect:false},layout:{padding:{right:20,top:timeline?48:15}},plugins:{legend:{display:false},tooltip:{enabled:true,callbacks:{title:items=>timeline?('Seconds '+items[0].dataIndex*30+'–'+(items[0].dataIndex+1)*30):items[0].label,label:c=>c.dataset.label+'  '+fmt(c.raw,unit.includes('IOPS')?0:2)+(timeline?'  ('+traceBins[c.datasetIndex][c.dataIndex][0]+' samples)':'')}}},
+ scales:{x:{offset:true,grid:{display:false},ticks:{color:color('ink'),font:{size:13,weight:'bold'},maxRotation:0,autoSkip:false,callback:(v,k)=>timeline?(k%4===0?labels[k]+'s':''):labels[k]}},y:{beginAtZero:true,max,ticks:{color:color('muted'),font:{size:14},maxTicksLimit:6},grid:{color:color('line')}}}},
+ plugins:[{id:'experiment-focus',beforeDatasetsDraw(c){
+ const {ctx,chartArea:a,scales:{x}}=c,n=stops[state.k],w=a.width/labels.length;
+ ctx.save();ctx.fillStyle=color('blue');ctx.globalAlpha=.07;
+ const span=id==='3/7'&&state.k===7?2:1;
+ ctx.fillRect(a.left+(n-span)*w,a.top,w*span,a.height);ctx.restore();
+ if(!timeline)return;
+ events.forEach(([sec,label,j],k)=>{if(sec>n*30)return;const pos=a.left+sec/720*a.width;
+ ctx.save();ctx.strokeStyle=ctx.fillStyle=colors[j];ctx.font='bold 13px system-ui';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(pos,a.top);ctx.lineTo(pos,a.bottom);ctx.stroke();ctx.fillText(label,pos-30,a.top-(k===1?10:29));ctx.restore()})
+ }}]});
+ const buttons=stops.map((n,k)=>{const b=document.createElement('button');b.textContent=timeline?['Start','Reboot','Full run'][k]:k===labels.length?'Compare':labels[n-1];b.onclick=()=>paint(k);nav.append(b);return b});
+ const note=page.querySelector('.hypothesis')?.textContent||'';
+ function paint(k){
+  state.k=k;const n=stops[k],idx=n-1,compare=id==='3/7'&&k===7;
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));
+  chart.data.datasets.forEach((ds,j)=>{ds.data=values[j].map((v,i)=>i<n?v:null);ds.pointRadius=values[j].map((_,i)=>timeline?2:i===idx||compare&&i===idx-1?7:4)});
+  chart.options.animation=motionPreference.matches?false:{duration:600,easing:'easeOutCubic'};
+  chart.update();
+  const a=values[0][idx],b=values[1][idx],focus=labels[idx],depth=queue?parseInt(focus.slice(2)):0;
+  let head=focus,body=note,take=oldCaption.replace(/<div class="sources"[\s\S]*/,'');
+  if(queue){
+   head='Up to '+depth+' '+(depth===1?'write':'writes')+' in flight';
+   body=tail?'99% of writes finished within the reported p99 for each trial. The plot shows the median of those trial percentiles.':'Each blue slot represents one outstanding 4 KiB request allowed by the test.';
+   take=tail?'At '+focus+', Longhorn had the lower completion p99.':'At '+focus+', Longhorn completed '+Math.round((b/a-1)*100)+'% more writes per second.';
+   if(!tail&&idx===5)take='If we double the queue to 32, will Longhorn double its write rate?';
+   if(!tail&&idx===6)take='Longhorn gained only 14 IOPS. Select Compare to see the latency cost.';
+   if(compare){head='Twice the queue';body='Longhorn went from 3,022 to 3,036 IOPS. Its p99 rose from 13.30 to 24.25 ms.';take='Doubling queue depth added 0.45% more IOPS and raised Longhorn’s p99 by 82%.'}
+   if(tail&&idx===6)take='For these small writes, Longhorn at QD16 offered nearly the same rate with a lower p99 than QD32.';
+  }else if(blocks){
+   head=focus+' writes';take=(tail?a<b:a>b)?'Ceph led at '+focus+(tail?' with lower write p99.':' with higher throughput.'):'Longhorn led at '+focus+(tail?' with lower write p99.':' with higher throughput.');
+   if(id==='5/4'&&idx===3)take='Longhorn led at 16 KiB. Ceph led at 64 KiB. The next test checks 32 KiB separately.';
+  }else if(placement||id==='4/5'||id==='7/6'){
+   if(idx<labels.length-1)take='Compare '+focus+' first, then advance to the next measured condition.';
+  }
+  sub.textContent=(timeline?'Separate 720-second runs · Mean of available 1-second samples per 30-second window':queue?'4 KiB random writes · QD1 repeated twice · Separate campaigns':blocks?'Random writes · QD16 · Tested sizes shown at equal spacing':oldSub);
+  if(timeline){
+   head=['Before the restart','Two different clocks','After the restart'][k];
+   body=['Both clients ran on Worker 1. The two jobs started at different times.','Ceph reboot at 74 s. Longhorn first reported degraded at 105 s and healthy at 295 s. Its reboot time is unknown.','The same dip can have several causes. Ceph status polling has a gap and Longhorn lacks a reboot timestamp.'][k];
+   take=['The horizontal axis measures seconds since each job began.','The markers show recorded events. They cannot establish comparable recovery times.','Use these traces to study application I/O. Recovery speed remains unresolved.'][k]
+  }
+  const slots=queue?'<div class="fc-slots">'+Array.from({length:32},(_,i)=>'<i class="'+(i<depth?'busy':'')+'" style="animation-delay:'+i*26+'ms"></i>').join('')+'</div>':'';
+  const pods=placement?'<div class="fc-pods">'+(focus.includes('spread')?[2,1,1]:[focus.startsWith('1')?1:4,0,0]).map((n,i)=>'<div>W'+(i+1)+'<span>'+('<img src="../icons/official/kubernetes/pod.svg" alt="pod">').repeat(n)+'</span></div>').join('')+'</div>':'';
+  panel.innerHTML='<small>STEP '+(k+1)+' / '+stops.length+' · '+(timeline?'ELAPSED TIME':unit)+'</small><strong>'+head+'</strong>'+slots+pods+(timeline?'':values.map((v,j)=>'<div class="fc-num '+(j?'lh':'ceph')+'">'+(j?'Longhorn':'Ceph RBD')+'<b>'+fmt(v[idx],unit.includes('IOPS')?0:2)+'</b></div>').join(''))+'<p>'+body+'</p>';
+  foot.textContent=take;canvas.setAttribute('aria-label',panel.innerText);
+ }
+ paint(0);
+}
+
 const awsPlots={id:'aws-plots',init(deck){deck.on('ready',()=>inspectPlots(deck.getCurrentSlide()))}};
 function inspectPlots(parent){
  if(!parent)return;
@@ -708,7 +822,8 @@ function inspectPlots(parent){
 }
 stage.addEventListener('change',e=>{const lab=e.target.closest('.decision-lab');if(lab)drawDecision(lab)});
 stage.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(!b)return;const lab=b.closest('.decision-lab');lab.querySelectorAll('select').forEach((el,k)=>el.value=presets[+b.dataset.case][k+1]);drawDecision(lab)});
-function updateClocks(reset=false){const page=activePage();if(reset)inspectPlots(page);awsCinema.play(page,reset);awsCinema.pause(document.hidden||notes.classList.contains('open'));document.body.classList.toggle('aws-motion-paused',document.hidden||notes.classList.contains('open')||motionPreference.matches);for(const svg of stage.querySelectorAll('svg.arch,svg.rp-overlay')){try{const active=page?.contains(svg)&&!document.hidden&&!motionPreference.matches&&!notes.classList.contains('open');if(active){if(reset)svg.setCurrentTime(0);svg.unpauseAnimations()}else svg.pauseAnimations()}catch{}}}
+function updateClocks(reset=false){const page=activePage();if(reset)inspectPlots(page);awsCinema.play(page,reset);
+ if(livePlot?.page!==page||reset){releasePlot();try{startPlot(page)}catch(error){console.warn('Using static AWS evidence plot',error);releasePlot()}}awsCinema.pause(document.hidden||notes.classList.contains('open'));document.body.classList.toggle('aws-motion-paused',document.hidden||notes.classList.contains('open')||motionPreference.matches);for(const svg of stage.querySelectorAll('svg.arch,svg.rp-overlay')){try{const active=page?.contains(svg)&&!document.hidden&&!motionPreference.matches&&!notes.classList.contains('open');if(active){if(reset)svg.setCurrentTime(0);svg.unpauseAnimations()}else svg.pauseAnimations()}catch{}}}
 function syncUi(){const d=slides[i];jump.value=String(i);$('counter').textContent=(s+1)+'/'+d.steps.length;
 $('chapterLabel').textContent=String(i+1).padStart(2,'0')+' / '+slides.length;
 const pills=$('pills');
@@ -722,8 +837,8 @@ function render(){if(nativeReady){const current=nativeDeck.getIndices();if(curre
 function nativeMarkup(){return '<div class="reveal" aria-label="Reveal.js presentation"><div class="slides">'+slides.map((d,h)=>'<section>'+d.steps.map((p,v)=>{const markup=pageMarkup(h,v),arch=markup.includes('class="rp-stage"');return `<section data-chapter="${h}" data-state="${v}" ${arch?`data-auto-animate data-auto-animate-id="chapter-${h}"`:'data-transition="fade"'} data-transition-speed="fast">${markup}</section>`}).join('')+'</section>').join('')+'</div></div>'}
 async function startReveal(css){if(!window.Reveal||nativeReady||nativePending)return false;nativePending=true;let root;try{const temp=document.createElement('template');temp.innerHTML=nativeMarkup();root=temp.content.firstElementChild;root.style.visibility='hidden';stage.append(root);document.body.classList.add('native-loading');const reduced=motionPreference.matches;nativeDeck=new Reveal(root,{plugins:[awsCinema,awsPlots],embedded:true,width:1280,height:720,margin:0,disableLayout:true,controls:false,progress:false,keyboard:false,touch:false,hash:false,respondToHashChanges:false,history:false,transition:reduced?'none':'fade',backgroundTransition:'none',autoAnimate:!reduced,autoAnimateDuration:.65,autoAnimateEasing:'ease-in-out',autoAnimateUnmatched:false,overview:false,center:false,mouseWheel:false,autoSlide:0,viewDistance:1,hideInactiveCursor:false});await nativeDeck.initialize();nativeDeck.on('slidechanged',e=>{if(!nativeReady)return;i=e.indexh;s=e.indexv;syncUi();updateClocks(true)});nativeDeck.slide(i,s);nativeReady=true;stage.querySelector(':scope > .page')?.remove();document.body.classList.remove('native-loading');document.body.classList.add('native-engine');root.style.visibility='';syncUi();updateClocks(true);engineLabel.textContent=`Reveal.js ${nativeDeck.VERSION||window.Reveal.VERSION||'native'} · Auto-Animate`;return true}catch(err){console.warn('Reveal.js initialization failed; retaining offline preview.',err);try{nativeDeck?.destroy()}catch{}root?.remove();css?.remove();nativeReady=false;nativeDeck=null;document.body.classList.remove('native-loading','native-engine');renderOffline();return false}finally{nativePending=false}}
 function go(n,step=0){const next=Math.max(0,Math.min(slides.length-1,n)),v=Math.max(0,Math.min(slides[next].steps.length-1,step));if(activePage()&&next===i&&v===s)return;i=next;s=v;render()}
-function step(d){go(i,s+d)}function scroll(d){if(d>0){if(s<slides[i].steps.length-1)step(1);else if(i<slides.length-1)go(i+1)}else{if(s>0)step(-1);else if(i>0)go(i-1,slides[i-1].steps.length-1)}}
-$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('backStep').onclick=()=>scroll(-1);$('nextStep').onclick=()=>scroll(1);jump.onchange=()=>go(+jump.value);$('settingsBtn').onclick=()=>settings.classList.toggle('open');$('theme').onclick=()=>document.body.classList.toggle('dark');$('hide').onclick=$('focus').onclick=()=>{document.body.classList.toggle('focus');scale();settings.classList.remove('open')};$('explain').onclick=()=>{notes.classList.add('open');settings.classList.remove('open');updateClocks();$('closeNotes').focus()};$('closeNotes').onclick=()=>{notes.classList.remove('open');updateClocks();$('settingsBtn').focus()};$('replay').onclick=()=>{updateClocks(true);settings.classList.remove('open')};
+function step(d){go(i,s+d)}function scroll(d){if(plotStep(d))return;if(d>0){if(s<slides[i].steps.length-1)step(1);else if(i<slides.length-1)go(i+1)}else{if(s>0)step(-1);else if(i>0)go(i-1,slides[i-1].steps.length-1)}}
+$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('backStep').onclick=()=>scroll(-1);$('nextStep').onclick=()=>scroll(1);jump.onchange=()=>go(+jump.value);$('settingsBtn').onclick=()=>settings.classList.toggle('open');$('theme').onclick=()=>{document.body.classList.toggle('dark');if(livePlot){const k=livePlot.k;releasePlot();startPlot(activePage());livePlot?.paint(k)}};$('hide').onclick=$('focus').onclick=()=>{document.body.classList.toggle('focus');scale();settings.classList.remove('open')};$('explain').onclick=()=>{notes.classList.add('open');settings.classList.remove('open');updateClocks();$('closeNotes').focus()};$('closeNotes').onclick=()=>{notes.classList.remove('open');updateClocks();$('settingsBtn').focus()};$('replay').onclick=()=>{updateClocks(true);settings.classList.remove('open')};
 window.addEventListener('keydown',e=>{if(notes.classList.contains('open')){if(e.key==='Escape')$('closeNotes').click();return}if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input,textarea')||(e.key===' '&&e.target.matches('button,a')))return;if(e.repeat&&['ArrowUp','ArrowDown','PageUp','PageDown',' ','c','h','f'].includes(e.key))return;let handled=true;switch(e.key){case'Enter':if(e.target.closest('button,a')||!activePage()?.querySelector('.order-run'))return;activePage().querySelector('.order-run').click();break;case'ArrowLeft':go(i-1);break;case'ArrowRight':go(i+1);break;case'ArrowUp':case'PageUp':scroll(-1);break;case'ArrowDown':case'PageDown':case' ':scroll(1);break;case'Home':go(0);break;case'd':case'D':$('theme').click();break;case'c':case'C':case'h':case'H':case'f':case'F':$('focus').click();break;case'e':case'E':$('explain').click();break;case'Escape':settings.classList.remove('open');break;default:handled=false}if(handled)e.preventDefault()});
 // One state change per wheel gesture; inertial tail cannot skip multiple steps.
 let lastWheelStep=-Infinity,lastEvent=-Infinity,wheelDir=0;
