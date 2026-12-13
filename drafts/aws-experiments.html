@@ -255,21 +255,22 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .order-shop b{display:block;font-size:25px}
 .order-shop small,.request-bank small{font-size:16px;color:var(--muted);display:block;margin:7px 0}
 .order-shop button{background:var(--blue);color:var(--bg);font-size:18px;font-weight:750;width:100%;margin-top:16px}
-.request-bank{position:relative;height:366px;padding-top:6px}
-.request-bank b{font-size:24px}
-.order-slots{display:flex;gap:12px;margin:18px 0 0}
-.order-slots span{display:grid;place-items:center;width:88px;height:53px;color:var(--muted);border:1px dashed var(--line-strong);font-size:16px;border-radius:9px;font-weight:750}
-.order-slots i{position:absolute;display:grid;place-items:center;width:82px;height:47px;font-style:normal;color:var(--bg);background:var(--blue);border-radius:8px;z-index:2}
-.order-target{position:absolute;top:237px;height:69px;width:788px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--panel);border-radius:13px;font-size:19px;font-weight:750}
-.order-target svg{width:44px;color:var(--blue)}
-.order-target em{margin-left:auto;font-style:normal;color:var(--lh)}
-.order-track{display:flex;gap:12px;height:107px}
-.order-track div{width:88px;display:flex;justify-content:center}
-.order-track div:after{content:"";width:2px;background:var(--line-strong)}
-.request-bank output{position:absolute;top:322px;font-size:18px;color:var(--blue);font-weight:750}
+.request-bank{display:grid;gap:22px}
+.q-head,.q-key,.q-cells{display:flex;align-items:center;gap:12px}
+.q-head{font-size:21px;font-weight:600}
+.q-head b{font-size:26px;min-width:76px}
+.q-cells{margin:12px 0;gap:10px}
+.q-cells span,.q-key span{display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-weight:750}
+.q-cells span{height:56px;flex:1;font-size:23px}
+.q-key{font-size:17px;border-top:1px solid var(--line);padding-top:17px}
+.q-key b{margin-right:auto}
+.q-key span{padding:7px 14px}
+.request-bank .pending{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.request-bank .done{background:#dcfce7;color:#166534;border-color:#86d3a6}
+.q-row output{font-size:18px;font-weight:700;color:var(--muted)}
+.q-row+.q-row{margin-bottom:2px}
 .page .aws-bar-label{pointer-events:none}
-@media(prefers-reduced-motion:reduce){.order-run{display:none}.order-slots i{position:static}.order-slots span{font-size:0}}
-.order-slots span{position:relative}
+@media(prefers-reduced-motion:reduce){.order-run{display:none}}
 .page .aws-lab{height:362px}
 .page .aws-lab-worker{height:273px;justify-content:space-between;padding:17px 14px}
 .page .aws-lab-worker header{height:44px}
@@ -437,6 +438,7 @@ const lessonQuestions=[["How did we make the comparison fair?","How does each sy
 // Each new scene links an illustrated application question to recorded evidence.
 Object.assign(names,{1:'Before Ceph expansion',2:'After Ceph expansion',37:'Dashboard and PVC mapping'});
 const interpretations={
+ '1/2':'Same eight writes, two queue depths. Blue means the request was sent and storage has not replied yet.',
  '2/7':'Possible explanation · More requests can spend time waiting once the storage path is busy.',
  '4/5':'Possible explanation · Fixed work per request matters less when each request carries more data.',
  '7/5':'Why check placement? Several clients can compete for the same worker’s CPU and network.',
@@ -466,13 +468,12 @@ const outcomes=[
  'Four clients favored Ceph together and Longhorn when spread across three workers.',
  'CPU contention is one possibility. Host counters alone cannot identify the limiting process.'
 ];
-slides[1].steps.push(R('QD8 lets fio keep up to eight requests in flight. One customer order can involve many writes.',()=>`<div class="checkout-lab">
-<div class="order-shop"><svg viewBox="0 0 110 96" aria-label="Headphones"><path d="M17 66V47a38 38 0 0 1 76 0v19" stroke="var(--blue)" stroke-width="9" fill="none"/><g fill="var(--ink)"><rect x="7" y="46" width="27" height="41" rx="11"/><rect x="76" y="46" width="27" height="41" rx="11"/></g><path d="M30 54V79M80 54V79" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/></svg><b>Order #1042</b><small>Online shop · Headphones</small><button type="button" class="order-run">Place order ↵</button></div>
-<div class="request-bank"><b>From checkout to a storage test</b><small>Illustrative 4 KiB requests · Separate fio runs at QD1 and QD8</small>
-<div class="order-slots">${Array.from({length:8},(_,k)=>`<span>${k+1}<i>4 KiB</i></span>`).join('')}</div>
-<div class="order-track">${'<div></div>'.repeat(8)}</div><div class="order-target">${diskIcon}Test volume<em>8 requests received</em></div><output>QD8 allows eight outstanding requests.</output></div></div>`));
-lessonQuestions[1].push('What happens when more writes arrive?');
-slides[1].refs.push(rec(7));slides[1].notes+=' Order #1042 is a teaching analogy. The moving tiles compare requested queue capacity, not measured concurrency or a trace of a database.';
+slides[1].steps.push(R('Queue depth limits how many writes can be waiting for a reply at the same time.',()=>`<div class="checkout-lab">
+<div class="order-shop"><svg viewBox="0 0 110 96" aria-label="Headphones"><path d="M17 66V47a38 38 0 0 1 76 0v19" stroke="var(--blue)" stroke-width="9" fill="none"/><g fill="var(--ink)"><rect x="7" y="46" width="27" height="41" rx="11"/><rect x="76" y="46" width="27" height="41" rx="11"/></g><path d="M30 54V79M80 54V79" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/></svg><b>Order #1042</b><small>Imagine checkout needs eight small writes.</small><button type="button" class="order-run">Send writes ↵</button></div>
+<div class="request-bank">${[1,8].map(q=>`<div class="q-row"><div class="q-head"><b>QD${q}</b> ${q===1?'Send one, then wait for its reply.':'Send all eight before the first reply.'}</div><div class="q-cells">${Array.from({length:8},(_,k)=>`<span class="${k<q?'pending':''}">${k+1}</span>`).join('')}</div><output>${q===1?'1 in flight · 7 waiting':'8 in flight · 0 waiting'}</output></div>`).join('')}
+<div class="q-key"><b>Each tile is one 4 KiB write</b><span>Waiting</span><span class="pending">In flight</span><span class="done">Completed</span></div></div></div>`));
+lessonQuestions[1].push('Can we send write 2 before write 1 finishes?');
+slides[1].refs.push(rec(7));slides[1].notes+=' Order #1042 is an analogy. The two rows illustrate requested queue capacity, not an actual database trace or elapsed time. AWS-07 and AWS-09 used separate fio jobs.';
 const traceScene=()=>`<div class="trace-scene">
 <div class="trace-chain">${[['fio pod','Worker 1'],['PVC','fio-ceph-rbd-data'],['PV','CSI volume handle'],['RBD image','Ceph dashboard']].map(([a,b],k)=>`<div class="trace-item" data-id="trace-${k}">${k===0?'<img src="../icons/official/kubernetes/pod.svg" alt="">':k===3?'<img src="../icons/official/storage-providers/ceph.svg" alt="">':diskIcon}<div><b>${a}</b><small>${b}</small></div></div>`).join('<div class="trace-arrow">→</div>')}</div>
 <div class="trace-bottom"><div><b>Cluster → OSDs</b><div class="trace-disks">${[1,2,3,4].map(i=>`<div>${diskIcon}Worker ${i}<small>50 GiB EBS</small></div>`).join('')}</div></div>
@@ -609,28 +610,23 @@ const awsCinema=(()=>{
   all('.expand-row').forEach((el,k)=>rise(el,800+k*1900));rise(one('.expansion aside'),3700);
   const shop=one('.checkout-lab');
   if(shop){
-   const btn=one('.order-run'),line=one('.request-bank output'),state=one('.order-target em'),tiles=all('.order-slots i');
-   const original=[btn.textContent,line.textContent,state.textContent];
-   const say=(delay,msg,count)=>{const a=run(line,[{color:'var(--blue)'},{color:'var(--blue)'}],1,delay);a.onfinish=()=>{if(page===p){line.textContent=msg;state.textContent=count}};undo.push(()=>a.onfinish=null)};
-   line.textContent='Place the order to compare two queue depths.';state.textContent='Waiting for a write';
-   tiles.forEach(el=>el.style.visibility='hidden');
-   undo.push(()=>{tiles.forEach(el=>el.style.visibility='');btn.onclick=null;btn.disabled=false;btn.textContent=original[0];line.textContent=original[1];state.textContent=original[2]});
-   btn.onclick=()=>{
-    if(btn.disabled)return;
-    if(btn.dataset.ran){btn.removeAttribute('data-ran');updateClocks(true);btn.click();return}
-    btn.disabled=true;btn.textContent='Running comparison…';line.textContent='QD1 · Submit one write and wait for completion.';state.textContent='1 in flight';
-    tiles.forEach((el,k)=>{
-     el.style.visibility='visible';
-     const frames=[{opacity:0,translate:'0 -12px'},{opacity:1,translate:'0 0',offset:.17},{opacity:1,translate:'0 0',offset:.42},{opacity:1,translate:'0 112px',offset:.9},{opacity:0,translate:'0 140px'}];
-     if(!k)run(el,frames,2150,0,1,'linear');
-     const a=run(el,frames,2350,3200+k*105,1,'linear');a.effect.updateTiming({fill:k?'both':'forwards'});
-     if(k===7){a.onfinish=()=>{if(page===p){btn.disabled=false;btn.textContent='Replay ↵';btn.dataset.ran='yes';line.textContent='QD8 · All eight example writes reached the volume.';state.textContent='8 received'}};undo.push(()=>{a.onfinish=null;delete btn.dataset.ran})}
+   const btn=one('.order-run'),rows=all('.q-row'),original=rows.map(r=>r.innerHTML);
+   let phase=0;
+   function show(n){
+    rows.forEach((row,i)=>{
+     const cells=[...row.querySelectorAll('.q-cells span')];
+     cells.forEach((el,k)=>{
+      const state=n>=2&&!k?'done':n&& (i||k===(n===2?1:0))?'pending':'';
+      const changed=el.className!==state;
+      el.className=state;el.textContent=state==='done'?'✓ 1':String(k+1);
+      if(n&&changed)run(el,[{translate:'0 -12px',opacity:.25},{translate:'0 0',opacity:1}],420,n===1?k*105:!i&&k===1?450:0)
+     });
+     row.querySelector('output').textContent=n===0?'8 writes ready':n===1?(i?'8 in flight · No reply needed yet':'1 in flight · Write 2 must wait'):(i?'Write 2 was already in flight. Seven writes remain in flight.':'Write 1 finished. Only now can write 2 start.');
     });
-    say(2100,'The first write completed. Now try the same size at QD8.','1 received');
-    say(3250,'QD8 · Submit the next writes before the first one completes.','QD8 run');
-    for(let k=1;k<8;k++)say(5550+(k-1)*105,'QD8 · Requests reach the volume.',k+' received');
-    flash(one('.order-target'),2050,'var(--lh)');flash(one('.order-target'),5540,'var(--lh)')
-   };
+    btn.textContent=['Send writes ↵','Finish write 1 ↵','Replay ↵'][n];
+   }
+   show(0);btn.onclick=()=>{phase=phase===1?2:1;show(phase)};
+   undo.push(()=>{btn.onclick=null;btn.textContent='Send writes ↵';rows.forEach((r,k)=>r.innerHTML=original[k])});
   }
   const workers=all('.aws-lab-worker');
   if(workers.length){
