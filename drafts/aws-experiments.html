@@ -335,13 +335,25 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .recap .wr-art{position:absolute;width:670px;height:670px;top:16px;right:-46px;pointer-events:none;animation:wrPop 1.1s cubic-bezier(.2,.86,.27,1.08) both}
 .recap .wr-spin{transform-origin:320px 320px;animation:wrSpin 38s linear infinite}
 .recap .wr-spin.reverse{animation-direction:reverse;animation-duration:26s}
-.recap .wr-copy{position:absolute;left:62px;top:131px;width:675px}
-.recap .wr-copy>*{animation:wrLine .72s cubic-bezier(.15,.83,.28,1) both}
-.recap .wr-copy .wr-topic{font-size:30px;font-weight:730;letter-spacing:-.7px;animation-delay:.09s}
-.recap .wr-copy .wr-stat{font-size:154px;font-weight:950;letter-spacing:-9px;line-height:1.07;margin:12px 0 15px;animation-delay:.24s;color:var(--accent);white-space:nowrap}
-.recap .wr-copy .wr-stat.words{font-size:90px;letter-spacing:-5px;white-space:normal}
-.recap .wr-copy .wr-head{font-size:45px;font-weight:850;letter-spacing:-1.7px;line-height:1.06;animation-delay:.42s;max-width:640px}
-.recap .wr-copy .wr-note{font-size:24px;line-height:1.36;max-width:620px;margin-top:22px;animation-delay:.58s;font-weight:540}
+.recap .wr-pin{position:absolute;width:118px;height:118px;right:60px;top:50px;animation:wrPop .9s both}
+.recap .wr-topic,.recap .wr-method,.recap .wr-verdict,.recap .wr-lesson,.recap .wr-data{position:absolute;left:62px;animation:wrLine .56s both}
+.recap .wr-topic{top:116px;font-size:56px;font-weight:840;letter-spacing:-2px}
+.recap .wr-method{top:194px;font-size:24px;line-height:1.32;width:1080px;animation-delay:.1s}
+.recap .wr-verdict{top:304px;width:539px;font-size:44px;font-weight:860;letter-spacing:-1.55px;line-height:1.08;color:var(--accent);animation-delay:1.05s}
+.recap .wr-lesson{top:468px;width:530px;font-size:23px;line-height:1.32;animation-delay:1.23s}
+.recap .wr-data{left:660px;width:548px;top:272px;height:330px;display:flex;flex-direction:column;justify-content:center;gap:24px;animation-delay:.25s}
+.wr-unit{font-size:22px;font-weight:720}
+.wr-l{color:#006944}.wr-c{color:#ac3022}
+.wr-pair>div:first-child{display:flex;align-items:baseline;justify-content:space-between;font-size:25px;font-weight:760}
+.wr-pair b{font-size:34px;font-variant-numeric:tabular-nums}
+.wr-track{height:25px;background:#14284015;border-radius:6px;margin-top:8px;overflow:hidden}
+.wr-track i{height:100%;display:block;background:currentColor;transform-origin:left;border-radius:6px;animation:wrGrow .86s .35s cubic-bezier(.2,.8,.2,1) both}
+.wr-workers{display:flex;gap:12px}
+.wr-workers>div{flex:1;background:#ffffffa8;padding:10px 0;text-align:center;border-radius:12px;font-size:17px;font-weight:750}
+.wr-workers span{display:flex;height:35px;align-items:center;justify-content:center;gap:3px;margin-top:5px;font-weight:500}
+.wr-workers img{width:32px;height:32px;animation:wrLine .55s both}
+.wr-fact{font-size:22px;line-height:1.3;border-left:5px solid currentColor;padding-left:22px}
+.wr-fact b{font-size:28px;display:block;margin-bottom:5px}
 .page button.wr-toggle{position:absolute;bottom:67px;left:62px;border-radius:60px;background:var(--fg);color:var(--paper);font-family:inherit;font-size:18px;font-weight:750;border:none;padding:14px 23px;z-index:12;cursor:pointer}
 .page button.wr-return{position:absolute;right:211px;top:19px;z-index:14;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;padding:8px 14px;border-radius:30px}
 .recap .wr-next{position:absolute;left:305px;bottom:82px;font-size:18px;font-weight:700}
@@ -960,22 +972,25 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(!b
 const awsRecap={id:'aws-recap',init(deck){deck.on('ready',()=>this.show(deck.getCurrentSlide()?.querySelector('.page')))},show(page){
  if(!page||page.dataset.slide!=='9'||+page.dataset.step>=7||page.querySelector('.recap,.wr-return'))return;
  const k=+page.dataset.step;
- const [paper,fg,accent,alt,topic,stat,head,note]=[
- ['#c5ff57','#102c24','#093e30','#ff638f','Small random writes · 4 KiB','+86%','Longhorn finished more writes per second.','With up to 8 writes in flight, Longhorn completed 2,689 writes per second. Ceph completed 1,444.'],
- ['#321361','#fff5dc','#ffba49','#ff517c','Large random writes · 128 KiB','+27%','Ceph moved more data per second.','With up to 16 writes in flight, Ceph wrote 123 MiB/s. Longhorn wrote 97 MiB/s.'],
- ['#ffb8dc','#2c124c','#451b92','#ff572e','Sequential writes · 1 MiB','<1%','The two systems nearly tied.','Writing in order, Ceph reached 126.6 MiB/s and Longhorn reached 127.2 MiB/s. Speed alone gives us little reason to choose.'],
- ['#ff693b','#240f31','#260e43','#faff82','Four apps on one worker','+52%','Ceph handled more operations per second.','Each app had its own volume. Across all four apps, Ceph reached 4,381 operations per second and Longhorn reached 2,874.'],
- ['#172d69','#fff7dc','#cbff5c','#b48bff','Four apps across three workers','+28%','Longhorn took the lead.','We placed two apps on one worker and one on each of the others. In round one, Longhorn reached 5,726 operations per second and Ceph reached 4,472.'],
- ['#ffdf55','#241539','#461a81','#ff6056','Worker 3 restarted','Who recovered<br>first?','We still need better timing data.','The tests recorded writes across the whole run. We lack a Longhorn reboot timestamp and have a gap in Ceph status checks.'],
- ['#241244','#fff4e3','#c5ff57','#ff70b6','The AWS storage decision','Match the<br>workload.','Which test looks like your app?','Longhorn led for small random writes and distributed clients. Ceph led for larger random writes and four clients on one worker. Check your own workload next.']
+ const [topic,method,head,note]=[
+ ['Small random writes','We wrote 4 KiB at a time to random locations, with up to 8 writes in progress.','Longhorn finished 86% more writes per second.','For many small updates like these, Longhorn was faster.'],
+ ['Larger random writes','We wrote 128 KiB at a time to random locations, with up to 16 writes in progress.','Ceph wrote 27% more data per second.','Both the write size and the queue limit changed from the previous test.'],
+ ['Sequential writes','We wrote 1 MiB chunks in order, with up to 8 writes in progress.','The difference was under 1%.','For this workload, speed alone gives us little reason to choose one system.'],
+ ['Four apps on one worker','Each app used its own volume. About 70% of requests were reads and 30% were writes.','Ceph handled 52% more operations per second.','We added the reads and writes completed by all four apps.'],
+ ['Four apps across three workers','We kept the same read and write mix. Two apps ran on one worker and one ran on each of the others.','Longhorn handled 28% more operations per second.','The lead changed when we spread the apps across workers. The bars show the first distributed run.'],
+ ['A worker restarted','We kept writing from Worker 1 while Worker 3 restarted. We tracked the two systems in separate runs.','Which system recovered first?','We cannot tell. Counting writes over the whole run does not tell us how long recovery took.'],
+ ['Choosing storage','Start with how your application writes data and where its pods run.','Which test looks like your app?','These are leads from our AWS tests. Check the storage features you need, then benchmark your own workload.']
  ][k];
- const box=document.createElement('div');box.className='recap';box.style.cssText='--paper:'+paper+';--fg:'+fg+';--accent:'+accent+';--alt:'+alt;
- const ring=(n,r,w,h,c,tilt)=>Array.from({length:n},(_,j)=>'<g transform="rotate('+j*360/n+' 320 320)"><rect x="'+(320-w/2)+'" y="'+(320-r-h/2)+'" width="'+w+'" height="'+h+'" rx="'+(w/2)+'" fill="'+c+'" transform="rotate('+tilt+' 320 '+(320-r)+')"/></g>').join('');
- const petals=[18,9,24,12,16,12,20][k],ink=k===0||k===1||k===4||k===6?accent:fg;
- const symbol=k===2?'≈':k===5?'?':k===6?'↗':k===3?'4':k===4?'2·1·1':k===1?'128':'4';
- const unit=['KiB','KiB','','APPS','APPS','',''][k];
- const art='<svg class="wr-art" viewBox="0 0 640 640" aria-hidden="true"><g class="wr-spin">'+ring(petals,195,k===1?116:54,190,alt,k%2?34:-24)+'</g><g class="wr-spin reverse">'+ring(petals,148,k===1?64:32,145,ink,k%2?-26:36)+'</g><circle cx="320" cy="320" r="118" fill="'+fg+'"/><text text-anchor="middle" x="320" y="'+(unit?342:357)+'" font-size="'+(k===4?66:k===1?89:116)+'" font-weight="950" letter-spacing="-5" fill="'+paper+'">'+symbol+'</text><text x="320" y="382" font-size="24" font-weight="800" text-anchor="middle" fill="'+paper+'">'+unit+'</text></svg>';
- box.innerHTML='<div class="wr-progress" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<i class="'+(i<k?'past':i===k?'now':'')+'"></i>').join('')+'</div><div class="wr-tag">AWS  /  Storage recap &nbsp; • &nbsp; 0'+(k+1)+' / 07</div>'+art+'<div class="wr-copy"><div class="wr-topic">'+topic+'</div><div class="wr-stat '+(k>=5?'words':'')+'">'+stat+'</div><div class="wr-head" role="heading" aria-level="2">'+head+'</div><div class="wr-note">'+note+'</div></div><button class="wr-toggle">View evidence ↗</button><span class="wr-next">'+(k===6?'Scroll to test your workload ↓':'Scroll for the next finding ↓')+'</span>';
+ const box=document.createElement('div');box.className='recap';
+ const fg='#142840',paper=['#ecfaf3','#fff2eb','#f0f3ff','#fff2eb','#ecfaf3','#fff7db','#edf3ff'][k],accent=['#006944','#ad3026','#383ca8','#ad3026','#006944','#724108','#2245ae'][k];
+ box.style.cssText='--paper:'+paper+';--fg:'+fg+';--accent:'+accent;
+ const data=[[2688.727043,1444.276028],[97.231349,123.064071],[127.217629,126.605367],[2874.344204,4381.249472],[5725.632495,4471.852256]][k];
+ const unit=['Writes completed per second','Data written per second (MiB/s)','Data written per second (MiB/s)','Total operations per second','Total operations per second'][k];
+ const workers=k===3||k===4?'<div class="wr-workers">'+(k===3?[4,0,0]:[2,1,1]).map((n,j)=>'<div>Worker '+(j+1)+'<span>'+Array.from({length:n},(_,m)=>'<img alt="App" style="animation-delay:'+(m+j)*.12+'s" src="../icons/official/kubernetes/pod.svg">').join('')+(n?'':'No apps')+'</span></div>').join('')+'</div>':'';
+ const result=data?workers+'<div class="wr-unit">'+unit+'</div>'+data.map((v,j)=>'<div class="wr-pair '+(j?'wr-c':'wr-l')+'"><div>'+(j?'Ceph RBD':'Longhorn')+'<b>'+fmt(v,k===1||k===2?1:0)+'</b></div><div class="wr-track"><i style="width:'+100*v/Math.max(...data)+'%"></i></div></div>').join('') :
+ (k===5?[['Longhorn','We saw the volume become degraded, but the exact reboot time is missing.'],['Ceph RBD','A gap in the status checks leaves the recovery time uncertain.']]:[['Longhorn','Small random writes or four apps spread across three workers.'],['Ceph RBD','Larger random writes or four apps sharing one worker.']]).map(([name,desc],j)=>'<div class="wr-fact '+(j?'wr-c':'wr-l')+'"><b>'+name+'</b>'+desc+'</div>').join('');
+ const pin='<svg class="wr-pin" viewBox="0 0 640 640" aria-hidden="true"><g class="wr-spin">'+Array.from({length:16},(_,j)=>'<rect x="293" y="36" width="54" height="202" rx="27" fill="'+accent+'" transform="rotate('+j*22.5+' 320 320)"/>').join('')+'</g></svg>';
+ box.innerHTML='<div class="wr-progress" aria-hidden="true">'+Array.from({length:7},(_,i)=>'<i class="'+(i<k?'past':i===k?'now':'')+'"></i>').join('')+'</div><div class="wr-tag">AWS  /  Storage results &nbsp; • &nbsp; 0'+(k+1)+' / 07</div>'+pin+'<div class="wr-topic" role="heading" aria-level="2">'+topic+'</div><div class="wr-method">'+method+'</div><div class="wr-data">'+result+'</div><div class="wr-verdict">'+head+'</div><div class="wr-lesson">'+note+'</div><button class="wr-toggle">View evidence ↗</button><span class="wr-next">'+(k===6?'Scroll to test your workload ↓':'Scroll for the next finding ↓')+'</span>';
  const back=document.createElement('button');back.className='wr-return';back.textContent='↩ Recap';back.hidden=true;
  box.querySelector('button').onclick=()=>{box.hidden=true;page.classList.remove('recap-on');back.hidden=false;back.focus({preventScroll:true});awsCinema.play(page,true)};
  back.onclick=()=>{back.hidden=true;box.hidden=false;page.classList.add('recap-on');box.querySelector('button').focus({preventScroll:true})};
