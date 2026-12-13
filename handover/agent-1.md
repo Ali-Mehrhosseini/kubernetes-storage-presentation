@@ -234,3 +234,6 @@ Local native browser 59 URL/fit sweep passed, visual review of new scenes, order
 
 ## 2026-12-13 — AWS #1/1 proportions
 Preview review/longhorn-intro-18-slides 4944e37b → a63a635dd71d2df694a49498d8e4dc02bd4de838, drafts/aws-experiments.html. Increased worker height 217 to 273, enlarged node/disk icons, Ireland · eu-west-1c. Attachment unavailable. Verified generated markup and live 1280×720 slide, labels and connections clear. Owner preview http://localhost:8082/drafts/aws-experiments.html#1/1 . No main merge.
+
+## 2026-12-13 — Simplify checkout #2/3
+Preview review/longhorn-intro-18-slides a63a635d → 0f1a274d88c8bcdf15736f158cee383f2179a6b9, drafts/aws-experiments.html. Same eight illustrative writes in parallel QD1/QD8 rows, manual Send and Finish write 1 with replay. Keep both outcomes visible. Script parse and live browser send/completion/replay verified. No benchmark or main changes. Owner review http://localhost:8082/drafts/aws-experiments.html#2/3 . Full QA deferred.
