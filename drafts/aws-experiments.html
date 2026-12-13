@@ -1077,7 +1077,7 @@ const awsCinema=(()=>{
    const times=[0,2100,4900,7400,9900,12600,15100],cycle=times.at(-1);
    queueDemo.querySelectorAll('.write-beat').forEach((beat,k)=>{
     const a=times[k]/cycle,b=times[k+1]/cycle;
-    run(beat,[...(k?[{opacity:0,offset:0}]:[]),{opacity:1,offset:a},{opacity:0,offset:b},{opacity:0,offset:1}],cycle,0,Infinity,'steps(1,end)');
+    run(beat,[...(k?[{opacity:0,offset:0}]:[]),{opacity:1,offset:a},{opacity:0,offset:b},{opacity:0,offset:1}].map(frame=>({...frame,easing:'steps(1,end)'})),cycle,0,Infinity,'linear');
     const token=beat.querySelector('.write-trip b');
     if(!token)return;
     const ends=['0%','calc(100% - 78px)'];
