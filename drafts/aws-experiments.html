@@ -465,7 +465,7 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page .qd-cluster .rp-storage svg{width:26px;height:26px;flex:none}
 .page .qd-cluster .rp-storage b{font-size:12px;line-height:1.15}
 .page .qd-cluster .rp-storage small,.page .qd-cluster .rp-storage .rp-status{font-size:10px;line-height:1.15}
-.qd-flow{margin-top:5px;height:236px;display:grid;grid-template-rows:43px 1fr;gap:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 12px;text-align:left;line-height:1.15}
+.qd-flow{margin-top:5px;height:250px;display:grid;grid-template-rows:43px 1fr;gap:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 12px;text-align:left;line-height:1.15}
 .qd-status{position:relative;background:var(--panel);border-radius:8px;border-left:4px solid var(--blue);min-width:0}
 .qd-phase{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:6px 12px;opacity:0}
 .qd-phase:first-child{opacity:1}
@@ -1005,7 +1005,7 @@ const awsCinema=(()=>{
    const send=queueDemo.querySelector('.qd-token'),ack=queueDemo.querySelector('.qd-ack'),slot=queueDemo.querySelector('.qd-example');
    // One completion is followed in real order: return, free, resubmit.
    const cycle=9000;
-   const discrete=(el,frames)=>run(el,frames.map(([ms,style])=>({...style,offset:ms/cycle})),cycle,0,Infinity,'steps(1,end)');
+   const discrete=(el,frames)=>run(el,frames.map(([ms,style])=>({...style,offset:ms/cycle,easing:'steps(1,end)'})),cycle,0,Infinity,'linear');
    const fade=(el,frames)=>discrete(el,frames.map(([ms,opacity])=>[ms,{opacity}]));
    const windows=[[0,1800,8000],[1800,3900],[3900,6000],[6000,8000]];
    queueDemo.querySelectorAll('.qd-phase').forEach((el,k)=>{
