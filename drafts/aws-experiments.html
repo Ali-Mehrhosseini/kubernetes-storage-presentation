@@ -451,6 +451,33 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @keyframes dcFlow{to{stroke-dashoffset:-54}}
 @media(prefers-reduced-motion:no-preference){.dc-stream{animation:dcFlow 2.4s linear infinite}}
 .aws-motion-paused .dc-stream{animation-play-state:paused}
+
+/* Queue-depth comparison only: retain physical worker positions and show a separate logical flow. */
+.qd-comparison{align-items:center}
+.page .qd-cluster .rp-stage{height:240px;margin-top:8px}
+.page .qd-cluster .rp-worker{height:240px}
+.page .qd-cluster .rp-apps{top:54px;height:53px}
+.page .qd-cluster .rp-storage{top:113px;height:117px;gap:5px}
+.page .qd-cluster .rp-storage svg{width:37px;height:37px}
+.qd-flow{margin-top:5px;display:grid;grid-template-columns:218px minmax(0,1fr) 190px;gap:12px;align-items:center;height:108px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel);text-align:left;line-height:1.15}
+.qd-source,.qd-target{display:grid;gap:5px;min-width:0}
+.qd-flow strong{font-size:14px;font-weight:800;line-height:1.15}
+.qd-flow small{font-size:11px;color:var(--muted);line-height:1.15}
+.qd-slots{display:grid;grid-template-columns:repeat(8,12px);grid-template-rows:repeat(4,12px);gap:3px}
+.qd-slot{display:grid;place-items:center;width:12px;height:12px;border-radius:3px;border:1px solid var(--line)}
+.qd-enabled{background:var(--blue);border-color:var(--blue)}
+.qd-disabled{background:var(--bg)}
+.qd-slot i{font-style:normal;font-size:10px;font-weight:800;color:#fff;opacity:0;line-height:1}
+.qd-target{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px}
+.qd-target>div{font-size:16px;font-weight:800;white-space:nowrap}
+.qd-exchange{display:grid;gap:4px;min-width:0}
+.qd-lane{display:grid;grid-template-columns:103px minmax(0,1fr);align-items:center;gap:5px;height:28px;font-size:12px;font-weight:750;color:var(--blue)}
+.qd-return{color:var(--lh)}
+.qd-track{position:relative;height:2px;background:currentColor;margin:0 6px}
+.qd-track:after{content:'';position:absolute;right:-1px;top:-3px;border-left:7px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.qd-return .qd-track:after{right:auto;left:-1px;border-left:0;border-right:7px solid currentColor}
+.qd-token,.qd-ack{position:absolute;left:0;top:-10px;width:30px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--blue);color:white;font-style:normal;font-size:12px;font-weight:800;opacity:0}
+.qd-ack{background:var(--lh)}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -557,7 +584,7 @@ const note=(s)=>`<div class="hypothesis">${s}</div>`;
 slides[1].steps[0]=R('Seven questions connect our benchmark campaign to storage selection.',()=>`<div class="test-list compact-test-list">${[['Queue depth','More outstanding small requests'],['I/O pattern','Mixed random and sequential I/O'],['Block size','Small to large random writes'],['Ceph OSD scaling','Four → three → four eligible devices'],['Worker failure','Reboot a participating storage worker'],['Multiple applications','One, co-located and distributed clients'],['Resource utilization','CPU, network and disk counters']].map(([h,p],i)=>`<div class="test-tile"><div class="test-symbol">${i+1}</div><div><h3>${h}</h3><p>${p}</p></div></div>`).join('')}</div>`);
 slides[1].steps[1]=R('Measure operations per second, bytes per second and tail completion latency.',()=>`<div class="protocol"><div class="protocol-card"><span class="pill">Prepare</span><b>Same workload</b><p>512 MiB for typical random I/O; 4 GiB for sequential writes.</p></div><div class="protocol-card"><span class="pill">Run</span><b>fio 3.36</b><p>Direct I/O, libaio, repeated trials; alternate backend order.</p></div><div class="protocol-card"><span class="pill">Measure</span><b>Three metrics</b><p>IOPS: operations/s<br>Throughput: MiB/s<br>p99: tail completion latency</p></div></div>${note('<b>Scope:</b> 34 recent experimental records, including four Ceph-only placement runs, an overlapping reboot attempt and incomplete preparation. Most trials lasted 60 seconds; reboot jobs lasted 720 seconds.')}`);
 // Four-worker cards retain the same geometry across all conceptual states.
-slides[2].steps=[slides[2].steps[0],...slides[2].steps.slice(1,3),...[[8,4],[16,5],[32,6]].map(([depth,k])=>R(`At queue depth ${depth}, compare the measured results for the same 4 KiB random-write profile.`,()=>replayScene({backend:'both',qd:depth,caption:`${qd[k][0]} · 4 KiB random write · separate backend runs; ${depth===32?'overnight campaign':'matched queue-depth campaign'}.`})+metrics(qd[k][1],qd[k][2],'IOPS',depth===32?'Small gain vs QD16':'Longhorn led'))),R('Longhorn led all tested 4 KiB random-write profiles. The queue-depth points span separate campaigns.',()=>legend()+chart(qd,'IOPS',false,4000)+note('<b>Selection:</b> Longhorn for comparable small random writes. At QD32, Longhorn gained little IOPS versus QD16 while tail latency rose.')),R('Tail latency increases at higher queue depths. Longhorn has lower p99 at every tested point.',()=>legend()+chart(qd,'Completion p99 · ms',true,30)+note('p99 is the median of per-job completion p99 values, not a pooled percentile.'))];
+slides[2].steps=[slides[2].steps[0],...slides[2].steps.slice(1,3),...[[4,3],[8,4],[16,5],[32,6]].map(([depth,k])=>R(depth===4?'Up to four small writes can remain unfinished; each completion frees a slot.':depth===8?'Doubling the queue allows eight unfinished writes without changing the three-copy storage setup.':depth===16?'Sixteen outstanding writes expose more concurrency, but also more possible waiting.':'Thirty-two slots allow twice as many unfinished writes as QD16; extra concurrency does not guarantee extra throughput.',()=>replayScene({backend:'both',qd:depth,caption:`${qd[k][0]} · 4 KiB random write · separate backend runs; ${[4,32].includes(depth)?'overnight campaign':'matched queue-depth campaign'}.`})+metrics(qd[k][1],qd[k][2],'IOPS',depth===32?'Small gain vs QD16':'Longhorn led'))),R('Longhorn led all tested 4 KiB random-write profiles. The queue-depth points span separate campaigns.',()=>legend()+chart(qd,'IOPS',false,4000)+note('<b>Selection:</b> Longhorn for comparable small random writes. At QD32, Longhorn gained little IOPS versus QD16 while tail latency rose.')),R('Tail latency increases at higher queue depths. Longhorn has lower p99 at every tested point.',()=>legend()+chart(qd,'Completion p99 · ms',true,30)+note('p99 is the median of per-job completion p99 values, not a pooled percentile.'))];
 slides[3].steps=[...slides[3].steps.slice(0,3),R('Mixed I/O: Longhorn led read and write IOPS; Ceph had slightly lower read p99.',()=>replayScene({pattern:'70% read / 30% write',caption:'Mixed random I/O · 4 KiB · QD8 · six trials per backend.'})+metrics(2200.269982+940.253983,2439.369579+1043.231121,'IOPS','Sum of read/write medians')),R('Read and write results need to be interpreted separately.',()=>legend()+chart(mix,'IOPS',false,3000)+note('Write p99: Ceph 11.67 ms, Longhorn 7.01 ms. Read p99: Ceph 5.34 ms, Longhorn 5.87 ms.')),R('For 1 MiB sequential writes, both systems had nearly identical measured throughput.',()=>replayScene({pattern:'Sequential write',bs:'1 MiB',qd:8,caption:'Sequential profile · 4 GiB working set · 8 GiB PVCs.'})+metrics(126.605367,127.217629,'MiB/s','No clear performance winner'))];
 slides[4].steps=[...slides[4].steps.slice(0,3),R('In the overnight request-size tests, the ranking changes at 64 KiB.',()=>legend()+chart(sizes,'MiB/s',false,110)+note('4 KiB reference comes from the earlier matched test. The 8, 16 and 64 KiB results are from the overnight suite.')),R('The independent large-request sweep confirms a Ceph advantage for these larger random writes.',()=>legend()+chart(sweep,'MiB/s',false,150)+note('At 128 KiB: 123.06 vs 97.23 MiB/s; p99 35.91 vs 47.97 ms (Ceph vs Longhorn). The two 64 KiB campaigns remain separate.')),R('At the largest tested requests, both approach the provisioned per-disk throughput figure.',()=>legend()+chart(sweep,'Completion p99 · ms',true,80)+note('The 125 MiB/s gp3 provisioned figure is context, not proof of device clipping. Independent EBS counters are missing.'))];
 const scaleVals=[220.188991,239.746004,252.237388,251.458285];
@@ -604,12 +631,12 @@ function cleanTeaching(str){return str.replace(/AWS-\d{2}(?:\s*[–-]\s*(?:AWS-)
 // Ceph-style architecture and result treatments use the same existing chapter/step data.
 const awEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const awsType=html=>html.includes('aws-measured-chart')?'chart':html.includes('rp-stage')?'architecture':html.includes('host-bars')||html.includes('scale-bars')?'telemetry':html.includes('lab-layout')?'infrastructure':'concept';
-const lessonQuestions=[["How did we make the comparison fair?","How does each system write three copies?"],["What changes between tests?","How do we measure performance?"],["What does queue depth mean?","How does Longhorn handle a write?","How does Ceph handle the same write?","What happens with 8 requests in flight?","What changes at 16 requests?","Does doubling the queue again help?","When does throughput level off?","What happens to the slowest requests?"],["How do random and sequential I/O differ?","What does a mixed workload look like?","What changes for sequential writes?","Which system handles more mixed I/O?","How do reads and writes compare?","Who leads on large sequential writes?"],["How much data travels in one request?","How does Longhorn handle larger writes?","How does Ceph handle larger writes?","When does the ranking change?","Does the crossover repeat?","Where does throughput level off?"],[],["Which worker will we restart?","What happens when Worker 3 reboots?","What can we tell when Worker 3 returns?","How many writes finished during the test?","How did random reads compare?","What changed for mixed I/O?","Can we tell which system recovered first?"],["How does one application perform?","What if four clients share one worker?","What if we spread the same four clients?","Does the test order change the ranking?","Do the distributed runs agree?","Which client experienced the longest tail?"],["Where is the work concentrated?","What changes when clients spread out?","Which workers use more CPU?","How does network traffic change?","How much data reaches the disks?","Did we isolate the bottleneck?"],["Which system fits small random writes?","Which system fits larger random writes?","What if the workload writes sequentially?","What if clients share one worker?","What if clients run on different workers?","Can we recommend a faster recovery?","Which storage system fits the application?"]];
+const lessonQuestions=[["How did we make the comparison fair?","How does each system write three copies?"],["What changes between tests?","How do we measure performance?"],["What does queue depth mean?","How does Longhorn handle a write?","How does Ceph handle the same write?","What changes with 4 requests in flight?","What happens with 8 requests in flight?","What changes at 16 requests?","Does doubling the queue again help?","When does throughput level off?","What happens to the slowest requests?"],["How do random and sequential I/O differ?","What does a mixed workload look like?","What changes for sequential writes?","Which system handles more mixed I/O?","How do reads and writes compare?","Who leads on large sequential writes?"],["How much data travels in one request?","How does Longhorn handle larger writes?","How does Ceph handle larger writes?","When does the ranking change?","Does the crossover repeat?","Where does throughput level off?"],[],["Which worker will we restart?","What happens when Worker 3 reboots?","What can we tell when Worker 3 returns?","How many writes finished during the test?","How did random reads compare?","What changed for mixed I/O?","Can we tell which system recovered first?"],["How does one application perform?","What if four clients share one worker?","What if we spread the same four clients?","Does the test order change the ranking?","Do the distributed runs agree?","Which client experienced the longest tail?"],["Where is the work concentrated?","What changes when clients spread out?","Which workers use more CPU?","How does network traffic change?","How much data reaches the disks?","Did we isolate the bottleneck?"],["Which system fits small random writes?","Which system fits larger random writes?","What if the workload writes sequentially?","What if clients share one worker?","What if clients run on different workers?","Can we recommend a faster recovery?","Which storage system fits the application?"]];
 // Each new scene links an illustrated application question to recorded evidence.
 Object.assign(names,{1:'Before Ceph expansion',2:'After Ceph expansion',37:'Dashboard and PVC mapping'});
 const interpretations={
  '1/2':'Same eight writes, two queue depths. Blue means the request was sent and storage has not replied yet.',
- '2/7':'Possible explanation · More requests can spend time waiting once the storage path is busy.',
+ '2/8':'Possible explanation · More requests can spend time waiting once the storage path is busy.',
  '4/5':'Possible explanation · Fixed work per request matters less when each request carries more data.',
  '7/5':'Why check placement? Several clients can compete for the same worker’s CPU and network.',
  '8/5':'Next test · Measure process CPU, memory and EBS activity alongside the host counters.',
@@ -725,14 +752,24 @@ lessonQuestions[9].push('Which backend fits your workload?');
 slides[9].refs=[...new Set([...slides[9].refs,...seq(7,22)])];
 slides[9].notes+=' Selector uses job medians for single volumes and sums for concurrent clients. Mixed IOPS sum read and write rates. Convert MiB/s using the selected fixed block size. Presets are illustrative application analogies. The first QD1 round and follow-up 64 KiB series are shown separately from other campaigns.';
 
+// A queue slot represents an unfinished application I/O, not a physical replica.
+function queueFlow(depth){
+ return '<div class="qd-source"><strong>fio · up to '+depth+' unfinished writes</strong><div class="qd-slots" aria-label="'+depth+' allowed outstanding requests out of 32 comparison slots">'+Array.from({length:32},(_,i)=>'<span class="qd-slot '+(i<depth?'qd-enabled':'qd-disabled')+(i===0?' qd-example':'')+'">'+(i===0?'<i>✓</i>':'')+'</span>').join('')+'</div><small>Blue = submitted, not completed</small></div><div class="qd-exchange"><div class="qd-lane qd-send"><span>Submit 4 KiB →</span><div class="qd-track"><i class="qd-token">4K</i></div></div><div class="qd-lane qd-return"><span>← Completion</span><div class="qd-track"><i class="qd-ack">✓</i></div></div><small>Completion frees a slot for the next write.</small></div><div class="qd-target"><strong>Storage backend</strong><div><span class="ceph">Ceph</span> <small>OR</small> <span class="lh">Longhorn</span></div><small>Separate runs · same three-copy setup</small></div>';
+}
 function directScene(tmp,h,v){
  const root=tmp.content,stage=root.querySelector('.rp-stage'),meta=root.querySelector('.rp-meta');
  if(meta && stage && !stage.querySelector('.aws-wire')){
   const layout=document.createElement('div'),left=document.createElement('div'),right=document.createElement('aside');
   layout.className='lesson-lab';left.className='lesson-cluster';
   left.append(meta,stage);
+  if(h===2&&v>=3&&v<=6){
+   const depth=[4,8,16,32][v-3];
+   layout.classList.add('qd-comparison');left.classList.add('qd-cluster');
+   const demo=document.createElement('div');demo.className='qd-flow';demo.dataset.depth=String(depth);demo.innerHTML=queueFlow(depth);
+   left.insertBefore(demo,stage);left.querySelector('.rp-queue')?.remove();
+  }
   const title=document.createElement('div');title.className='lesson-focus';
-  title.textContent=({2:['','','','8 requests','16 requests','32 requests'],3:['','70% reads, 30% writes','Sequential writes','Mixed random I/O','','Sequential writes'],6:['Before the reboot','Worker 3 offline','Worker 3 returns','Random writes','Random reads'],7:['One client','Four on one worker','Clients per worker: 2 + 1 + 1'],8:['One busy worker','Three active workers'],9:['','','Sequential writes','Co-located clients','Distributed clients','Worker reboot']})[h]?.[v]||'Test conditions';
+  title.textContent=({2:['','','','4 requests','8 requests','16 requests','32 requests'],3:['','70% reads, 30% writes','Sequential writes','Mixed random I/O','','Sequential writes'],6:['Before the reboot','Worker 3 offline','Worker 3 returns','Random writes','Random reads'],7:['One client','Four on one worker','Clients per worker: 2 + 1 + 1'],8:['One busy worker','Three active workers'],9:['','','Sequential writes','Co-located clients','Distributed clients','Worker reboot']})[h]?.[v]||'Test conditions';
   right.append(title,...Array.from(root.children));layout.append(left,right);root.append(layout);
  }
  for(const group of root.querySelectorAll('.rp-apps,.pattern-grid,.req-row,.size-blocks,.architecture-word,.compact-test-list,.protocol,.aws-lab-workers,.rp-numbers,.host-bars,.scale-bars,.two,.rp-final')){
@@ -914,6 +951,15 @@ const awsCinema=(()=>{
    order.forEach((cell,k)=>run(cell,[{opacity:.22,scale:.85},{opacity:1,scale:1,offset:.10},{opacity:1,scale:1,offset:.65},{opacity:.22,scale:.85}],4600,k*240,Infinity))
   });
   all('.size-blocks').forEach(row=>[...row.children].forEach((e,k)=>run(e,[{scale:'0 1',opacity:.1},{scale:'1 1',opacity:1}],480,k*165+300)));
+  const queueDemo=one('.qd-flow');
+  if(queueDemo){
+   const send=queueDemo.querySelector('.qd-token'),ack=queueDemo.querySelector('.qd-ack'),slot=queueDemo.querySelector('.qd-example'),check=slot.querySelector('i');
+   const cycle=5400;
+   run(send,[{left:'0%',opacity:0,offset:0},{left:'0%',opacity:1,offset:.06},{left:'calc(100% - 30px)',opacity:1,offset:.38},{left:'calc(100% - 30px)',opacity:0,offset:.45},{left:'calc(100% - 30px)',opacity:0}],cycle,0,Infinity,'linear');
+   run(ack,[{left:'calc(100% - 30px)',opacity:0,offset:0},{left:'calc(100% - 30px)',opacity:0,offset:.43},{left:'calc(100% - 30px)',opacity:1,offset:.48},{left:'0%',opacity:1,offset:.70},{left:'0%',opacity:0,offset:.76},{left:'0%',opacity:0}],cycle,0,Infinity,'linear');
+   run(slot,[{background:'var(--blue)',offset:0},{background:'var(--blue)',offset:.70},{background:'var(--lh)',offset:.72},{background:'var(--lh)',offset:.83},{background:'var(--bg)',offset:.85},{background:'var(--bg)',offset:.91},{background:'var(--blue)',offset:.94},{background:'var(--blue)'}],cycle,0,Infinity,'linear');
+   run(check,[{opacity:0,offset:0},{opacity:0,offset:.70},{opacity:1,offset:.72},{opacity:1,offset:.83},{opacity:0,offset:.85},{opacity:0}],cycle,0,Infinity,'linear');
+  }
   all('.rp-queue i').forEach((e,k)=>run(e,[{opacity:.22},{opacity:1,offset:.18},{opacity:1,offset:.72},{opacity:.22}],2200,k*68,Infinity));
   all('.osd-choice').forEach((e,k)=>{const t=e.closest('.osd-zero')?0:680+k*550;rise(e,t);flash(e.previousElementSibling,t,e.closest('.osd-picked')?'var(--lh)':'var(--amber)')});
   all('.osd-tree path').forEach((e,k)=>run(e,[{opacity:.14},{opacity:1}],450,k*210));
@@ -1045,7 +1091,7 @@ function plotStep(dir){
 }
 function startPlot(page){
  if(!page||!window.Chart||(guided&&!(page.dataset.slide==='6'&&page.dataset.step==='3')))return;
- const id=guided?'7/8':(+page.dataset.slide+1)+'/'+(+page.dataset.step+1);
+ const id=guided?'7/8':(+page.dataset.slide+1)+'/'+(+page.dataset.step+1-(page.dataset.slide==='2'&&+page.dataset.step>=7?1:0));
  const svg=page.querySelector('.aws-measured-chart'),timeline=id==='7/8',queue=id==='3/7'||id==='3/8',blocks=id.startsWith('5/'),placement=id.startsWith('8/');
  if(!svg&&!timeline)return;
  let labels=timeline?Array.from({length:24},(_,j)=>String(15+30*j)):Array.from(svg.querySelectorAll('.aws-group-label'),e=>e.textContent.trim());

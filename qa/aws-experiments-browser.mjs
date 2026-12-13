@@ -10,7 +10,7 @@ const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",
 const server=createServer(async(req,res)=>{try{const p=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(!p.startsWith(root+sep)){res.writeHead(403);res.end();return}const bytes=await readFile(p);res.writeHead(200,{"content-type":mime[extname(p)]||"application/octet-stream"});res.end(bytes)}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
-const sizes=[3,3,8,6,6,6,8,6,6,8],issues=[];
+const sizes=[3,3,9,6,6,6,8,6,6,8],issues=[];
 try{
  for(const engine of ["offline","native"]){
   const page=await browser.newPage({viewport:{width:1600,height:1000},reducedMotion:"no-preference"});page.on("pageerror",e=>issues.push(engine+": "+e.message));
@@ -25,9 +25,22 @@ try{
    const fit=await p.evaluate(el=>{const main=el.querySelector(".main"),foot=el.querySelector(".take"),a=main.getBoundingClientRect(),b=foot.getBoundingClientRect(),bad=[];for(const e of main.children){const r=e.getBoundingClientRect();if(r.bottom>b.top+1||r.top<a.top-1||r.left<a.left-1||r.right>a.right+1)bad.push(e.className?.baseVal||e.className)}for(const w of el.querySelectorAll(".rp-worker,.aws-lab-worker")){const a=w.getBoundingClientRect();for(const t of w.querySelectorAll("b,small,.rp-status")){const r=document.createRange();r.selectNodeContents(t);const x=r.getBoundingClientRect();if(x.left<a.left-1||x.right>a.right+1||x.top<a.top-1||x.bottom>a.bottom+1)bad.push(t.textContent)}}return{bad,workers:el.querySelectorAll(".rp-worker").length,broken:[...el.querySelectorAll("img")].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src)}});
    if(fit.bad.length||fit.broken.length||fit.workers&&fit.workers!==4)issues.push(engine+" "+(h+1)+"/"+(v+1)+" "+JSON.stringify(fit));
    assert.equal(await page.locator("#counter").textContent(),(v+1)+"/"+sizes[h]);
+   if(h===2&&v>=3&&v<=6){
+    const depth=[4,8,16,32][v-3],flow=p.locator(".qd-flow");
+    assert.equal(await flow.getAttribute("data-depth"),String(depth));
+    assert.equal(await flow.locator(".qd-enabled").count(),depth);
+    assert.equal(await flow.locator(".qd-disabled").count(),32-depth);
+    assert.equal(await p.locator(".rp-excluded").count(),1);
+    const before=await flow.locator(".qd-token").evaluate(e=>e.getAnimations()[0]?.currentTime);
+    await page.waitForTimeout(300);
+    const after=await flow.locator(".qd-token").evaluate(e=>e.getAnimations()[0]?.currentTime);
+    assert.ok(typeof before==="number"&&after>before,"queue flow clock must advance");
+    const contained=await flow.evaluate(e=>{const a=e.getBoundingClientRect();return [...e.querySelectorAll(".qd-source,.qd-exchange,.qd-target,.qd-slot")].every(n=>{const b=n.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})});
+    assert.ok(contained,"queue visualization must fit");
+   }
    const collision=await p.evaluate(el=>{const a=el.querySelector(".take>div").getBoundingClientRect(),b=document.querySelector("#rail").getBoundingClientRect();return a.bottom>b.top&&a.left<b.right});
    if(collision)issues.push(engine+" "+(h+1)+"/"+(v+1)+" caption overlaps dock");
-   if(["3/7","3/8","4/5","5/4","5/5","5/6","7/6","7/8","8/4","8/5","8/6"].includes((h+1)+"/"+(v+1))){
+   if(["3/8","3/9","4/5","5/4","5/5","5/6","7/6","7/8","8/4","8/5","8/6"].includes((h+1)+"/"+(v+1))){
     const scene=p.locator(".experiment-intro"),plot=p.locator(".focus-chart canvas");
     await scene.waitFor({state:"visible",timeout:3000});
     assert.equal(await plot.isVisible(),false);
@@ -55,5 +68,5 @@ try{
   await page.close();
  }
  const reduced=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});await reduced.goto("http://127.0.0.1:"+server.address().port+"/drafts/aws-experiments.html?engine=offline#3/2");await reduced.waitForSelector(".rp-packet",{state:"attached"});assert.equal(await reduced.locator(".rp-packet:visible").count(),0);await reduced.close();
- assert.deepEqual(issues,[]);console.log("AWS: all 60 steps checked in both engines; evidence drawer, theme and reduced motion checked.");
+ assert.deepEqual(issues,[]);console.log("AWS: all 61 steps checked in both engines; evidence drawer, theme and reduced motion checked.");
 }finally{await browser.close();await new Promise(r=>server.close(r))}
