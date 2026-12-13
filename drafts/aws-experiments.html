@@ -843,7 +843,7 @@ function startPlot(page){
  function paint(k){
   const before=state.k;state.k=k;
   intro.hidden=k!==-1;box.hidden=k===-1;
-  heading.textContent=k<0?lesson.title:title;
+  state.heading.textContent=k<0?lesson.title:title;
   if(k<0){sub.textContent=lesson.sub;foot.textContent=lesson.take;return}
   if(before<0&&!motionPreference.matches)box.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
   const n=stops[k],idx=n-1,compare=id==='3/7'&&k===7;
