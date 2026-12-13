@@ -258,3 +258,6 @@ Preview bbe18e2353e987fffaaa3b5a5c3bae4973dd2301, drafts/aws-experiments.html. S
 
 ## 2026-12-13 — Ceph scaling camera
 Preview 26bb2e356b3f551d80b4bc10420c3c7142704921, drafts/aws-experiments.html #6/6. Reveal scaleCamera begins wide, zooms to a scalingScene for each selected bar and returns to the highlighted result. Four placement conditions, three copies throughout. Placement illustrative. Scroll, arrows and clickable row labels. Script parse, local overview and Fresh 4 screenshot, Worker 4 skipped, four returns, chapter advance and reverse scroll checked. Full QA deferred. Preview http://localhost:8082/drafts/aws-experiments.html#6/6 . No main merge.
+
+## 2026-12-13 — Test purpose and Ceph scaling zoom
+Shared preview eba20054 and eafedb009e5c7e5f3f7b38454570f3f8e71e395d. Seven AWS chapter openings 3–9 now explain purpose, variable and measurement. Start the test or scroll. #6/6 uses a radial dive and return, selected bar, A/B/C illustrative three-copy placement across four workers or three eligible workers. Worker 4 stays online at zero weight. AWS-03 to AWS-06. Syntax, intro layouts, launch, 3 eligible → overview → restored 4 and final bar widths verified locally. Full QA deferred. Preview http://localhost:8082/drafts/aws-experiments.html#6/1 and #6/6. Main untouched.
