@@ -305,6 +305,29 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @media(prefers-reduced-motion:no-preference){.fc-slots .busy,.fc-pods img{animation:lesson-in .35s ease-out both}}
 .page .heat{background:color-mix(in srgb,var(--blue) var(--heat),var(--bg));padding:14px;border-radius:10px}
 .page .heat b{font-size:21px}
+ 
+.fc-left{position:relative}
+.fc-key button{font-size:16px;font-weight:700;color:var(--blue);padding:6px 12px}
+.fc-left .duel{position:absolute;inset:44px 0 46px;display:grid;align-content:center;gap:32px;background:var(--bg)}
+.fc-left .duel[hidden]{display:none}
+.duel header{display:flex;align-items:baseline;justify-content:space-between;font-size:26px;font-weight:750;margin-bottom:9px}
+.duel header b{font-size:34px;font-variant-numeric:tabular-nums}
+.duel header small{font-size:18px}
+.duel .distance{height:32px;border-radius:6px;background:var(--line);overflow:hidden}
+.duel .distance i{display:block;height:100%;background:currentColor;border-radius:6px;transform-origin:left;transition:transform .95s cubic-bezier(.22,.7,.2,1)}
+.focus-chart .scene{display:block;width:100%;height:146px;margin:6px 0;color:var(--ink)}
+.focus-chart .scene text{fill:currentColor;font:700 15px system-ui}
+.focus-chart .scene .parcel{animation:deliver 3.2s ease-in-out infinite}
+@keyframes deliver{0%,12%{transform:translateX(0)}70%,100%{transform:translateX(202px)}0%,100%{opacity:0}10%,78%{opacity:1}}
+.focus-chart .scene .returning{animation-direction:reverse}
+.focus-chart .scene .boot{animation:bootSignal 2s ease-in-out infinite alternate}
+@keyframes bootSignal{to{opacity:.35}}
+.focus-chart .fc-pods{margin:28px 0}
+.focus-chart .fc-pods span{height:48px;display:grid;grid-template-columns:repeat(2,1fr)}
+.focus-chart .fc-pods img{width:26px}
+.focus-chart .fc-pods>div{height:100px}
+.focus-chart aside p{font-size:20px;line-height:1.35}
+@media(prefers-reduced-motion:reduce){.focus-chart *{animation:none!important;transition:none!important}}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -771,11 +794,28 @@ function startPlot(page){
  ctx.save();ctx.strokeStyle=ctx.fillStyle=colors[j];ctx.font='bold 13px system-ui';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(pos,a.top);ctx.lineTo(pos,a.bottom);ctx.stroke();ctx.fillText(label,pos-30,a.top-(k===1?10:29));ctx.restore()})
  }}]});
  const buttons=stops.map((n,k)=>{const b=document.createElement('button');b.textContent=timeline?['Start','Reboot','Full run'][k]:k===labels.length?'Compare':labels[n-1];b.onclick=()=>paint(k);nav.append(b);return b});
+ const left=box.querySelector('.fc-left'),key=box.querySelector('.fc-key');
+ const duel=document.createElement('div'),toggle=document.createElement('button');
+ duel.className='duel';duel.hidden=true;let trend=false;
+ const suffix=tail?'ms':unit.includes('IOPS')?'IOPS':'MiB/s';
+ const metric=tail?'Time for 99% of requests · shorter is better':suffix==='MiB/s'?'Data per second · longer is better':'Operations per second · longer is better';
+ if(!timeline){
+  left.append(duel);key.append(toggle);
+  duel.innerHTML=['Ceph RBD','Longhorn'].map((name,j)=>'<div class="'+(j?'lh':'ceph')+'"><header>'+name+'<b></b></header><div class="distance"><i style="transform:scaleX(0)"></i></div></div>').join('');
+
+ }
+ function story(depth,focus,k){
+  const read=/read/i.test(focus),blue=color('blue'),line=color('line'),size=blocks?parseInt(focus):4;
+  const title=timeline?['Worker 3 online','Worker 3 restarts','Watch the write rate'][k]:queue?depth+' of 32 slots open':blocks?'One write carries '+focus:read?'Read from storage':'Write to storage';
+  const cells=queue?Array.from({length:32},(_,i)=>'<rect x="'+(42+i%16*18)+'" y="'+(81+Math.floor(i/16)*16)+'" width="13" height="12" rx="3" fill="'+(i<depth?blue:line)+'"/>').join(''):'';
+  const width=blocks?12+Math.log2(size/4)*9:24;
+  return '<svg class="scene" viewBox="0 0 364 146" aria-hidden="true"><path d="M56 35H310" stroke="'+line+'" stroke-width="5"/><g fill="'+blue+'"><rect x="9" y="12" width="54" height="40" rx="6"/><path d="M19 58H53" stroke="'+blue+'" stroke-width="5"/></g><path d="M19 23l8 8-8 8m13 0h15" stroke="white" fill="none" stroke-width="3"/><g fill="'+(timeline&&k===1?colors[0]:blue)+'" class="'+(timeline&&k===1?'boot':'')+'"><path d="M300 19v31a26 9 0 0 0 52 0V19Z"/><ellipse cx="326" cy="19" rx="26" ry="9"/><path d="M300 20q26 16 52 0M300 35q26 16 52 0" fill="none" stroke="white" stroke-width="2"/></g><rect class="parcel '+(read?'returning':'')+'" x="'+(81-width/2)+'" y="23" width="'+width+'" height="24" rx="4" fill="'+blue+'"/><text x="36" y="76" text-anchor="middle">App</text><text x="326" y="76" text-anchor="middle">'+(timeline?'Cluster':'Storage')+'</text>'+cells+'<text x="182" y="135" text-anchor="middle">'+title+'</text></svg>'
+ }
  const note=page.querySelector('.hypothesis')?.textContent||'';
  function paint(k){
   state.k=k;const n=stops[k],idx=n-1,compare=id==='3/7'&&k===7;
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));
-  chart.data.datasets.forEach((ds,j)=>{ds.data=values[j].map((v,i)=>i<n?v:null);ds.pointRadius=values[j].map((_,i)=>timeline?2:i===idx||compare&&i===idx-1?7:4)});
+  chart.data.datasets.forEach((ds,j)=>{ds.data=values[j].map((v,i)=>trend||i<n?v:null);ds.pointRadius=values[j].map((_,i)=>timeline?2:i===idx||compare&&i===idx-1?7:4)});
   chart.options.animation=motionPreference.matches?false:{duration:600,easing:'easeOutCubic'};
   chart.update();
   const a=values[0][idx],b=values[1][idx],focus=labels[idx],depth=queue?parseInt(focus.slice(2)):0;
@@ -800,9 +840,51 @@ function startPlot(page){
    body=['Both clients ran on Worker 1. The two jobs started at different times.','Ceph reboot at 74 s. Longhorn first reported degraded at 105 s and healthy at 295 s. Its reboot time is unknown.','The same dip can have several causes. Ceph status polling has a gap and Longhorn lacks a reboot timestamp.'][k];
    take=['The horizontal axis measures seconds since each job began.','The markers show recorded events. They cannot establish comparable recovery times.','Use these traces to study application I/O. Recovery speed remains unresolved.'][k]
   }
-  const slots=queue?'<div class="fc-slots">'+Array.from({length:32},(_,i)=>'<i class="'+(i<depth?'busy':'')+'" style="animation-delay:'+i*26+'ms"></i>').join('')+'</div>':'';
   const pods=placement?'<div class="fc-pods">'+(focus.includes('spread')?[2,1,1]:[focus.startsWith('1')?1:4,0,0]).map((n,i)=>'<div>W'+(i+1)+'<span>'+('<img src="../icons/official/kubernetes/pod.svg" alt="pod">').repeat(n)+'</span></div>').join('')+'</div>':'';
-  panel.innerHTML='<small>STEP '+(k+1)+' / '+stops.length+' · '+(timeline?'ELAPSED TIME':unit)+'</small><strong>'+head+'</strong>'+slots+pods+(timeline?'':values.map((v,j)=>'<div class="fc-num '+(j?'lh':'ceph')+'">'+(j?'Longhorn':'Ceph RBD')+'<b>'+fmt(v[idx],unit.includes('IOPS')?0:2)+'</b></div>').join(''))+'<p>'+body+'</p>';
+  panel.innerHTML='<small>STEP '+(k+1)+' / '+stops.length+' · '+(timeline?'ELAPSED TIME':unit)+'</small><strong>'+head+'</strong>'+pods+'<p>'+body+'</p>';
+  const still=motionPreference.matches||document.body.classList.contains('reduced');
+  if(!timeline){
+   const show=trend||compare&&!trend&&toggle.dataset.compare!=='off';
+   if(!compare)delete toggle.dataset.compare;
+   toggle.onclick=()=>{trend=!show;toggle.dataset.compare=trend?'on':'off';paint(k)};
+   toggle.textContent=show?'One test':'Trend';
+   duel.hidden=show;canvas.style.opacity=show?'1':'0';canvas.style.pointerEvents=show?'auto':'none';
+   canvas.setAttribute('aria-hidden',String(!show));
+   key.querySelectorAll('b').forEach(e=>e.style.display=show?'':'none');
+   key.querySelector('span').style.marginLeft='0';toggle.style.marginLeft='auto';
+   key.querySelector('span').textContent=show?unit+' · '+(tail?'lower':'higher')+' is better':metric;
+   Array.from(duel.children).forEach((row,j)=>{
+    const val=values[j][idx],bar=row.querySelector('i');
+    row.querySelector('b').innerHTML=fmt(val,suffix==='IOPS'?0:2)+' <small>'+suffix+'</small>';
+    if(still)bar.style.transition='none';
+    bar.getBoundingClientRect();bar.style.transform='scaleX('+val/max+')';
+   });
+   if(queue&&!compare){
+    head=depth===1?'One write at a time':depth+' writes at once';
+    body=tail?'Imagine 100 writes. The time shown is the cutoff for the first 99 to finish, summarized across trials.':'The app can have up to '+depth+' unfinished '+(depth===1?'write':'writes')+'. Each time one finishes, it can send another.';
+    if(depth===1&&!tail)body=k===0?'The app sends a write and waits for it to finish. How many times can it do that in one second?':'We repeated the same test. The numbers changed slightly. Did the faster system change?';
+   }else if(blocks){
+    body=tail?'Each write carries '+focus+'. A shorter time means 99% of writes finished sooner.':'Each request carries '+focus+'. The bars show how much data each system wrote in one second.';
+    if(show&&!tail)body='Follow the two lines as each write gets larger. The higher point moved more data per second.';
+   }else if(placement){
+    head=focus.startsWith('1')?'One app':focus.includes('spread')?'Four apps across three workers':'Four apps on one worker';
+    body=tail?'Compare the slowest pod on each system. A shorter bar means a lower write delay at the 99th percentile.':'We add up the operations per second from all the apps. Each app has its own volume.';
+   }else if(!compare){
+    head=/read/i.test(focus)?'Reading data':'Writing data';
+    body='The apps read and write in the same test. Here we count only '+(/read/i.test(focus)?'reads':'writes')+' completed per second.'+(id==='7/6'?' The rate includes the restart.':'');
+   }
+   if(!queue&&!blocks){
+    const who=(tail?a<b:a>b)?'Ceph RBD':'Longhorn';
+    take=tail?who+' had the lower worst-pod write p99 for this layout.':who+' completed '+fmt(Math.abs(a-b))+' more '+(placement?'operations':/read/i.test(focus)?'reads':'writes')+' per second in this test.';
+   }
+   if(compare)head='Twice as many slots';
+  }else if(!still)canvas.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:1600,easing:'ease-in-out'});
+  panel.querySelector('strong').textContent=head;
+  panel.querySelector('p').textContent=body;
+  panel.querySelectorAll('.fc-num,.fc-slots').forEach(e=>e.remove());
+  if(!placement&&!compare)panel.querySelector('strong').insertAdjacentHTML('afterend',story(depth,focus,k));
+  if(compare)panel.querySelector('strong').insertAdjacentHTML('afterend','<div class="fc-num lh">Writes/s <b>+0.45%</b></div><div class="fc-num ceph">Delay (p99) <b>+82%</b></div>');
+  if(!still){panel.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:380});foot.animate([{opacity:0},{opacity:1}],{duration:450,delay:550,fill:'backwards'})}
   foot.textContent=take;canvas.setAttribute('aria-label',panel.innerText);
  }
  paint(0);
