@@ -395,6 +395,14 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @media(prefers-reduced-motion:no-preference){.scale-camera .obj-chip{animation:clientEntry .46s backwards}.why-test .why-pair>div{animation:wrLine .52s .15s backwards}.why-test .why-pair>div+div{animation-delay:.33s}}
 .warp-frame *{animation:none!important;transition:none!important}
 .warp-frame .meter span,.warp-frame .obj-chip,.warp-frame .osd-choice{opacity:1!important;transform:none!important}
+.scale-tour .scale-bars>div{grid-template-columns:276px 1fr 154px}
+.scale-tour .scale-bars button{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.scale-tour .condition-id{display:inline-block;background:var(--blue);color:white;padding:7px 10px;font-size:16px;border-radius:7px;letter-spacing:.3px}
+.scale-tour .scale-seen{outline:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--bg))}
+.warp-shot .spotlight .scale-bars>div:not(.scale-seen),.warp-shot .spotlight .hypothesis{opacity:.17}
+.warp-shot .spotlight .scale-seen{outline-width:4px}
+.warp-shot .shot-id{position:absolute;z-index:3;top:38px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#102859;color:#fff;border-radius:16px;padding:18px 34px;font-weight:780;font-size:33px;letter-spacing:-.7px;line-height:1.2}
+.scale-tour.scale-detail h2{color:var(--blue)}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -1046,7 +1054,7 @@ const testPurpose={id:'aws-test-purpose',init(deck){deck.on('ready',()=>this.mou
  page._purpose=on=>{page.classList.toggle('why-open',on);panel.hidden=!on;if(!on)awsCinema.play(page,true)};
  panel.querySelector('button').onclick=()=>page._purpose(false);page._purpose(true)
 },step(dir){const p=activePage();if(!p?._purpose||p.classList.contains('why-open')!==(dir>0))return false;p._purpose(dir<0);return true}};
-function diveScale(main,row,enter){
+function diveScale(main,row,enter,label){
  const page=main.closest('.page');page.querySelector('.warp-shot')?.remove();
  if(motionPreference.matches)return;
  const rect=page.getBoundingClientRect(),r=row.getBoundingClientRect();
@@ -1056,12 +1064,14 @@ function diveScale(main,row,enter){
  frame.classList.add('warp-frame');frame.style.cssText='position:absolute;left:'+main.offsetLeft+'px;top:'+main.offsetTop+'px;width:'+main.offsetWidth+'px;height:'+main.offsetHeight+'px;transform-origin:'+(x-main.offsetLeft)+'px '+(y-main.offsetTop)+'px';
  if(enter){frame.querySelector('.scale-camera')?.remove();frame.querySelectorAll('.scale-bars>div').forEach((el,j)=>el.classList.toggle('scale-seen',main.querySelectorAll('.scale-bars>div')[j]===row))}else Array.from(frame.children).forEach(e=>{if(!e.classList.contains('scale-camera'))e.remove()});
  const hole=document.createElement('div');hole.className='warp-hole';hole.style.left=x+'px';hole.style.top=y+'px';
- layer.append(frame,hole);page.append(layer);
- const timing={duration:1120,fill:'both',easing:'cubic-bezier(.45,.02,.28,1)'};
+ const tag=document.createElement('div');tag.className='shot-id';tag.textContent=(enter?'Entering  ·  ':'Returning from  ·  ')+label;
+ layer.append(frame,hole,tag);page.append(layer);
+ if(enter)frame.classList.add('spotlight');
+ const timing={duration:1180,delay:enter?1050:400,fill:'both',easing:'cubic-bezier(.45,.02,.28,1)'};
  frame.animate([{transform:'scale(1)',opacity:1},{transform:enter?'scale(2.5)':'scale(.14)',filter:'blur(4px)',opacity:0,offset:.54},{opacity:0}],timing);
  const dx=enter?640-x:0,dy=enter?345-y:0;
- hole.animate([{transform:'translate(-50%,-50%) scale(.02) rotate(0deg)'},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(2.4) rotate(175deg)',offset:.52},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(6) rotate(330deg)'}],timing);
- layer.animate([{opacity:1},{opacity:1,offset:.49},{opacity:0}],timing).onfinish=()=>layer.remove()
+ hole.animate([{transform:'translate(-50%,-50%) scale(0) rotate(0deg)'},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(2.4) rotate(175deg)',offset:.52},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(6) rotate(330deg)'}],timing);
+ layer.animate([{backgroundColor:getComputedStyle(page).backgroundColor},{backgroundColor:getComputedStyle(page).backgroundColor,offset:.48},{backgroundColor:'transparent'}],timing);hole.animate([{opacity:1},{opacity:1,offset:.48},{opacity:0}],timing);tag.animate([{opacity:1},{opacity:1,offset:.82},{opacity:0}],timing).onfinish=()=>layer.remove()
 }
 
 const scaleCamera={id:'aws-scale-camera',init(deck){deck.on('ready',()=>this.mount(deck.getCurrentSlide()?.querySelector('.page')))},mount(page,reset=false){
@@ -1070,25 +1080,25 @@ const scaleCamera={id:'aws-scale-camera',init(deck){deck.on('ready',()=>this.mou
  if(page._shot){if(reset)page._shot.draw(0);return}
  const main=page.querySelector('.main'),sub=page.querySelector('.sub'),foot=page.querySelector('.take>div'),heading=page.querySelector('h2'),original=heading.textContent;
  const names=['Fresh 4','3 eligible','Restored 4','Stable 4'];
- const titles=['Fresh 4 · The first run with four eligible OSDs','3 eligible · Worker 4 stays online','Restored 4 · Worker 4 can store copies again','Stable 4 · We repeat the same test'];
+ const titles=names.map((name,j)=>'AWS-0'+(j+3)+'  ·  '+name+'  ·  '+scaleVals[j].toFixed(1)+' IOPS');
  const explains=['We started with four storage devices, one per worker. Ceph chooses three for each object.','We set the fourth OSD’s CRUSH weight to zero. It stayed online, but new placements skipped it.','We restored the fourth OSD’s weight. Ceph could choose among four devices again.','We kept all four devices eligible and ran the same workload again to check the previous result.'];
  const captions=['Each object uses three workers. Across different objects, all four workers can store data.','With only three eligible OSDs, every object needs a copy on each of them.','Restoring the fourth OSD gave Ceph another placement choice. The number of copies stayed at three.','The repeat reached 251.5 writes per second, close to the previous 252.2.'];
  const wide=['We compared four conditions using the same small-write test. Start with Fresh 4.','Fresh 4 was our starting point. Next we excluded one OSD from new placements.','The three-OSD run reached 239.7 writes per second. What happened when we restored the fourth?','Restoring the fourth OSD gave us 252.2 writes per second. Would a repeat give a similar result?','The two later four-OSD tests beat the first one. OSD count alone cannot explain the difference.'];
  const view=document.createElement('div'),action=document.createElement('button');
  view.className='scale-camera';action.className='scale-jump';action.type='button';page.classList.add('scale-tour');main.append(view);sub.after(action);
- const rows=Array.from(bars.children);rows.forEach((row,j)=>{const b=document.createElement('button');b.type='button';b.textContent=names[j]+' ↗';b.onclick=()=>draw(j*2+1);row.querySelector('b').replaceWith(b)});
+ const rows=Array.from(bars.children);rows.forEach((row,j)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<span class="condition-id">AWS-0'+(j+3)+'</span>'+names[j]+' ↗';b.onclick=()=>draw(j*2+1);row.querySelector('b').replaceWith(b)});
  const st=page._shot={n:0,draw};
  function draw(n){
   const prev=st.n;st.n=n;const close=n%2===1,k=Math.floor(n/2),from=close?k:Math.floor(prev/2);
   const pivot='48% '+[20,39,58,77][Math.min(3,from)]+'%';
-  if(n!==prev&&(close||prev%2))diveScale(main,rows[from],close);
+  if(n!==prev&&(close||prev%2))diveScale(main,rows[from],close,titles[from]);
   page.classList.toggle('scale-detail',close);view.hidden=!close;
   heading.textContent=close?titles[k]:original;
   action.textContent=close?'↙ All results':n===8?'Replay Fresh 4 ↗':'Explore '+names[k]+' ↗';
   action.onclick=()=>draw(close?n+1:n===8?1:n+1);
   sub.textContent=close?'Follow objects A, B and C. Each has three copies. These example placements illustrate how CRUSH works.':'4 KiB random writes · One write at a time · Median writes per second across three trials per condition';
   foot.textContent=close?captions[k]:wide[k];
-  rows.forEach((row,j)=>row.classList.toggle('scale-seen',!close&&n>0&&j===k-1));
+  rows.forEach((row,j)=>row.classList.toggle('scale-seen',!close&&n>0&&j===(prev%2?from:k-1)));
   const animate=(e,frames,duration,delay=0)=>{if(!motionPreference.matches)e.animate(frames,{duration,delay,fill:'backwards',easing:'cubic-bezier(.22,.74,.24,1)'})};
   if(close){
    view.innerHTML=scalingScene(k===1?3:4,k);
@@ -1097,19 +1107,19 @@ const scaleCamera={id:'aws-scale-camera',init(deck){deck.on('ready',()=>this.mou
     const choice=w.querySelector('.osd-choice');
     if(k===1&&j===3){choice.textContent='Online · skipped';return}
     w.classList.remove('osd-spare');w.classList.add('osd-picked');
-    choice.innerHTML=map.map((hosts,t)=>'<span class="obj-chip '+(hosts.includes(j)?'chip-'+t:'chip-empty')+'" style="animation-delay:'+(1.45+t*.86)+'s">'+(hosts.includes(j)?'ABC'[t]:'–')+'</span>').join('')
+    choice.innerHTML=map.map((hosts,t)=>'<span class="obj-chip '+(hosts.includes(j)?'chip-'+t:'chip-empty')+'" style="animation-delay:'+(2.5+t*.86)+'s">'+(hosts.includes(j)?'ABC'[t]:'–')+'</span>').join('')
    });
    view.querySelectorAll('.osd-tree path').forEach(p=>{if(k!==1){p.removeAttribute('stroke-dasharray');p.setAttribute('stroke','var(--blue)')}});
    view.querySelector('.osd-caption').textContent='Example objects A, B and C · Each letter appears on three workers.';
    view.querySelector('.osd-root small').textContent=(k===1?3:4)+' eligible OSDs · 3 copies';
    const name=view.querySelector('.osd-heading');name.textContent=['Four choices, three copies','Three choices, three copies','Four choices again','Same setup, another run'][k];name.nextElementSibling.textContent=explains[k];
    view.style.transformOrigin=pivot;
-   animate(view,[{opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1)'}],720,560);
-   view.querySelectorAll('.osd-tree path').forEach((el,j)=>animate(el,[{opacity:0},{opacity:1}],330,970+j*95));
-   view.querySelectorAll('.osd-choice').forEach((el,j)=>animate(el,[{opacity:0,transform:'translateY(-13px)'},{opacity:1,transform:'none'}],390,1220+j*90));
-   animate(view.querySelector('.osd-result'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],440,2350);
+   animate(view,[{opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1)'}],720,1610);
+   view.querySelectorAll('.osd-tree path').forEach((el,j)=>animate(el,[{opacity:0},{opacity:1}],330,2020+j*95));
+   view.querySelectorAll('.osd-choice').forEach((el,j)=>animate(el,[{opacity:0,transform:'translateY(-13px)'},{opacity:1,transform:'none'}],390,2270+j*90));
+   animate(view.querySelector('.osd-result'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],440,3400);
   }else if(prev%2){
-   bars.style.transformOrigin=pivot;animate(bars,[{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(1)'}],720,490);
+   bars.style.transformOrigin=pivot;animate(bars,[{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(1)'}],720,890);
   }
   if(action.matches(':focus')||page.contains(document.activeElement)&&document.activeElement.closest('.scale-bars'))action.focus({preventScroll:true})
  }
