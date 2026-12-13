@@ -583,6 +583,20 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .write-trip b{position:absolute;top:-19px;left:0;width:78px;background:currentColor;border-radius:9px;padding:10px 0;background:var(--blue);color:white}
 .write-beat:is([data-beat="2"],[data-beat="3"]) .write-trip{color:var(--lh)}
 .write-beat[data-beat="2"] .write-trip b{background:#147443}
+.queue-film{display:none}
+.qd-comparison.watching>:not(.queue-film){display:none}
+.qd-comparison.watching .queue-film{display:block;grid-column:1/-1;animation:approach .55s ease-out}
+.queue-film svg{display:block;width:100%;height:auto}
+.queue-film .flight{animation:sendBatch 8s linear var(--delay) infinite backwards}
+.queue-film .leading-write .flight{animation-name:firstWrite}
+.queue-film .reply-one{animation:returnOne 8s linear infinite}
+.qd-comparison:not(.watching) aside{animation:approach .5s ease-out}
+@keyframes approach{from{opacity:0;transform:scale(.91)}to{opacity:1;transform:scale(1)}}
+@keyframes sendBatch{0%,4%{opacity:0;transform:translateX(var(--dx))}9%{opacity:1}40%,82%{opacity:1;transform:translateX(0)}85%,100%{opacity:0;transform:translateX(0)}}
+@keyframes firstWrite{0%,4%{opacity:0;transform:translateX(var(--dx))}9%{opacity:1}40%,60%{opacity:1;transform:translateX(0)}69%,100%{opacity:0;transform:translateX(98px)}}
+@keyframes returnOne{0%,70%{opacity:0;transform:translateX(490px)}73%{opacity:1}93%,97%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(0)}}
+.aws-motion-paused .queue-film *{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.queue-film *{animation:none!important}}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -884,24 +898,42 @@ slides[9].notes+=' Selector uses job medians for single volumes and sums for con
 // A queue slot represents an unfinished application I/O, not a physical replica.
 // The queue tracks submitted but unfinished application writes, not physical replica copies.
 function queueFlow(depth){
- const other=depth-1;
- const phases=[
- [other,'fio has room for one more write.','Free','Ready to send',''],
- [depth,'fio sends write A. Every slot is now busy.','A','Write A →','4 KiB'],
- [depth,'Storage sends a reply for A. fio is still waiting.','A','← Reply for A','Done'],
- [other,'fio received the reply. One slot is free again.','Free','A finished ✓',''],
- [depth,'fio reuses the same slot for write B.','B','Write B →','4 KiB'],
- [depth,'The limit stays at '+depth+'. Each write is still 4 KiB.','B','B is pending','']
- ];
- return '<div class="write-bank"><b>fio · Worker 1</b><div style="--cols:'+Math.min(8,depth)+'">'+
- Array.from({length:other},()=>'<i></i>').join('')+'</div><span>'+other+' other pending writes</span></div>'+
- '<div class="qd-target"><strong>Storage</strong><div class="qd-backends"><span class="ceph">Ceph RBD</span><em>OR</em><span class="lh">Longhorn</span></div><small>3 copies per run</small></div>'+
- phases.map(([n,msg,slot,label,packet],k)=>`<div class="write-beat" data-beat="${k}">
- <div class="write-count"><b>${n} / ${depth} pending</b>${msg}</div>
- <div class="write-focus"><span>Last slot</span><b class="${slot==='Free'?'vacant':''}">${slot}</b></div>
- <div class="write-trip"><strong>${label}</strong><div>${packet?'<b>'+packet+'</b>':''}</div></div></div>`).join('');
+ const cols=Math.min(8,depth),rows=depth/cols;
+ const packets=Array.from({length:depth},(_,k)=>{
+  const x=810-(k%cols)*64,y=185+(Math.floor(k/cols)-(rows-1)/2)*51;
+  return `<g transform="translate(${x} ${y})" class="${k===0?'leading-write':''}"><g class="flight" style="--dx:${260-x}px;--delay:${(k%cols)*1.25/cols}s"><rect x="-26" y="-20" width="52" height="40" rx="8" fill="#265bdc"/><text y="7" fill="white" font-size="21">${k+1}</text></g></g>`
+ }).join('');
+ return `<svg viewBox="0 0 1168 390" width="1168" height="390" role="img" aria-label="QD ${depth}. Up to ${depth} unfinished writes. Each blue tile represents one 4 KiB write." text-anchor="middle" font-weight="700">
+ <text x="584" y="40" font-size="27" fill="var(--ink)">QD ${depth} · ${depth===1?'One write at a time':'Up to '+depth+' unfinished writes'}</text>
+ <path d="M225 185H937m-13 -10 14 10 -14 10" stroke="var(--line)" stroke-width="5" fill="none"/>
+ <g fill="var(--panel)" stroke="var(--line)" stroke-width="2"><rect x="10" y="99" width="218" height="200" rx="24"/><rect x="940" y="99" width="218" height="200" rx="24"/></g>
+ <g fill="var(--ink)" font-size="25"><text x="119" y="204">fio</text><text x="1049" y="204">Storage</text></g>
+ <g fill="var(--muted)" font-size="18"><text x="119" y="238">Worker 1</text><text x="1049" y="235">Ceph or Longhorn</text><text x="1049" y="261">Separate runs</text></g>
+ <g stroke="var(--blue)" stroke-width="4" fill="none"><rect x="89" y="130" width="60" height="39" rx="6"/><path d="M100 141l9 8 -9 8m16 0h15M104 177h30"/><path d="M1019 137v31c0 14 60 14 60 0v-31M1019 153c0 14 60 14 60 0"/><ellipse cx="1049" cy="137" rx="30" ry="10"/></g>
+ ${packets}
+ <g class="reply-one"><rect x="262" y="293" width="154" height="42" rx="21" fill="#107449"/><text x="339" y="321" font-size="19" fill="white">← 1 finished</text></g>
+ <text x="584" y="379" font-size="19" fill="var(--muted)">Each blue tile is one 4 KiB write · Illustrative timing</text></svg>`
 }
-// A deliberately small sample of logical volume offsets, not a physical disk map or fio trace.
+function queueFrame(page,index){
+ const lab=page.querySelector('.qd-comparison'),scene=lab.querySelector('.queue-film');
+ const depth=+scene.dataset.depth,steps=depth===4?[1,4,0]:[depth,0],n=steps[index];
+ if(n===undefined)return false;
+ const title=page.querySelector('h2'),take=page.querySelector('.take>div'),sub=page.querySelector('.sub');
+ if(!scene.original)scene.original=[title.innerHTML,take.innerHTML,sub.innerHTML];
+ scene.dataset.index=index;
+ lab.classList.toggle('watching',!!n);
+ scene.innerHTML=n?queueFlow(n):'';
+ if(n){
+  title.textContent=n===1?'When can fio send the next write?':'How many writes can fio send before a reply?';
+  sub.textContent='Same workers · Same three copies · 4 KiB random writes';
+  take.textContent=n===1?'At QD1, fio waits for the reply before sending another write.':'At QD'+n+', fio can have up to '+n+' writes pending. Each reply lets it send one more.';
+ }else [title.innerHTML,take.innerHTML,sub.innerHTML]=scene.original;
+ return true
+}
+function queueAdvance(dir){
+ const p=activePage(),el=p?.querySelector('.queue-film');
+ return !!el&&queueFrame(p,Number(el.dataset.index)+dir)
+}
 function ioPatternPlan(mode){
  return mode==='mixed'?[[11,'R'],[2,'R'],[14,'W'],[5,'R'],[0,'R'],[9,'W'],[3,'R'],[12,'R'],[6,'W'],[1,'R']]:Array.from({length:8},(_,k)=>[k,'W']);
 }
@@ -953,9 +985,7 @@ function directScene(tmp,h,v){
   if(h===2&&v>=3&&v<=6){
    const depth=[4,8,16,32][v-3];
    layout.classList.add('qd-comparison');left.classList.add('qd-cluster');
-   const demo=document.createElement('div');demo.className='qd-flow';demo.dataset.depth=String(depth);demo.innerHTML=queueFlow(depth);
-   demo.setAttribute('aria-label','Illustrative queue depth: '+depth+' unfinished writes. A completion frees one slot, then fio submits another write. Animation is not measured timing.');
-   left.insertBefore(demo,stage);
+   layout.insertAdjacentHTML('beforeend','<div class="queue-film" data-depth="'+depth+'"></div>');
    left.querySelector('.rp-mode').textContent='Same hardware · separate runs';
    left.querySelector('.rp-queue')?.remove();
    stage.querySelectorAll('.rp-worker').forEach((worker,i)=>{
@@ -1235,20 +1265,6 @@ const awsCinema=(()=>{
    order.forEach((cell,k)=>run(cell,[{opacity:.22,scale:.85},{opacity:1,scale:1,offset:.10},{opacity:1,scale:1,offset:.65},{opacity:.22,scale:.85}],4600,k*240,Infinity))
   });
   all('.size-blocks').forEach(row=>[...row.children].forEach((e,k)=>run(e,[{scale:'0 1',opacity:.1},{scale:'1 1',opacity:1}],480,k*165+300)));
-  const queueDemo=one('.qd-flow');
-  if(queueDemo){
-   // One tracked slot. All other writes stay pending for this illustration.
-   const times=[0,2100,4900,7400,9900,12600,15100],cycle=times.at(-1);
-   queueDemo.querySelectorAll('.write-beat').forEach((beat,k)=>{
-    const a=times[k]/cycle,b=times[k+1]/cycle;
-    run(beat,[...(k?[{opacity:0,offset:0}]:[]),{opacity:1,offset:a},{opacity:0,offset:b},{opacity:0,offset:1}].map(frame=>({...frame,easing:'steps(1,end)'})),cycle,0,Infinity,'linear');
-    const token=beat.querySelector('.write-trip b');
-    if(!token)return;
-    const ends=['0%','calc(100% - 78px)'];
-    if(k===2)ends.reverse();
-    run(token,[{left:ends[0],offset:0},{left:ends[0],offset:a+.025},{left:ends[1],offset:b-.02},{left:ends[1],offset:1}],cycle,0,Infinity,'linear');
-   });
-  }
   all('.rp-queue i').forEach((e,k)=>run(e,[{opacity:.22},{opacity:1,offset:.18},{opacity:1,offset:.72},{opacity:.22}],2200,k*68,Infinity));
   all('.osd-choice').forEach((e,k)=>{const t=e.closest('.osd-zero')?0:680+k*550;rise(e,t);flash(e.previousElementSibling,t,e.closest('.osd-picked')?'var(--lh)':'var(--amber)')});
   all('.osd-tree path').forEach((e,k)=>run(e,[{opacity:.14},{opacity:1}],450,k*210));
@@ -1585,7 +1601,7 @@ const scaleCamera={id:'aws-scale-camera',init(deck){deck.on('ready',()=>this.mou
  }
  draw(0)
 },step(dir){const st=activePage()?._shot;if(!st||st.n+dir<0||st.n+dir>8)return false;st.draw(st.n+dir);return true}};
-function updateClocks(reset=false){const page=activePage();testPurpose.mount(page,reset);scaleCamera.mount(page,reset);if(reset){page?.querySelectorAll('.recap,.wr-return').forEach(e=>e.remove());page?.classList.remove('recap-on')}awsRecap.show(page);if(reset)inspectPlots(page);awsCinema.play(page,reset);
+function updateClocks(reset=false){const page=activePage();const film=page?.querySelector('.queue-film');if(film&&(reset||!film.dataset.index))queueFrame(page,0);testPurpose.mount(page,reset);scaleCamera.mount(page,reset);if(reset){page?.querySelectorAll('.recap,.wr-return').forEach(e=>e.remove());page?.classList.remove('recap-on')}awsRecap.show(page);if(reset)inspectPlots(page);awsCinema.play(page,reset);
  if(livePlot?.page!==page||reset){releasePlot();try{startPlot(page)}catch(error){console.warn('Using static AWS evidence plot',error);releasePlot()}}awsCinema.pause(document.hidden||notes.classList.contains('open'));document.body.classList.toggle('aws-motion-paused',document.hidden||notes.classList.contains('open')||motionPreference.matches);for(const svg of stage.querySelectorAll('svg.arch,svg.rp-overlay')){try{const active=page?.contains(svg)&&!document.hidden&&!motionPreference.matches&&!notes.classList.contains('open');if(active){if(reset)svg.setCurrentTime(0);svg.unpauseAnimations()}else svg.pauseAnimations()}catch{}}}
 function syncUi(){const d=slides[i];jump.value=String(i);$('counter').textContent=(s+1)+'/'+d.steps.length;
 $('chapterLabel').textContent=String(i+1).padStart(2,'0')+' / '+slides.length;
@@ -1600,7 +1616,7 @@ function render(){if(nativeReady){const current=nativeDeck.getIndices();if(curre
 function nativeMarkup(){return '<div class="reveal" aria-label="Reveal.js presentation"><div class="slides">'+slides.map((d,h)=>'<section>'+d.steps.map((p,v)=>{const markup=pageMarkup(h,v),arch=markup.includes('class="rp-stage"');return `<section data-chapter="${h}" data-state="${v}" ${arch?`data-auto-animate data-auto-animate-id="chapter-${h}"`:'data-transition="fade"'} data-transition-speed="fast">${markup}</section>`}).join('')+'</section>').join('')+'</div></div>'}
 async function startReveal(css){if(!window.Reveal||nativeReady||nativePending)return false;nativePending=true;let root;try{const temp=document.createElement('template');temp.innerHTML=nativeMarkup();root=temp.content.firstElementChild;root.style.visibility='hidden';stage.append(root);document.body.classList.add('native-loading');const reduced=motionPreference.matches;nativeDeck=new Reveal(root,{plugins:[awsCinema,awsPlots,awsRecap,scaleCamera,testPurpose],embedded:true,width:1280,height:720,margin:0,disableLayout:true,controls:false,progress:false,keyboard:false,touch:false,hash:false,respondToHashChanges:false,history:false,transition:reduced?'none':'fade',backgroundTransition:'none',autoAnimate:!reduced,autoAnimateDuration:.65,autoAnimateEasing:'ease-in-out',autoAnimateUnmatched:false,overview:false,center:false,mouseWheel:false,autoSlide:0,viewDistance:1,hideInactiveCursor:false});await nativeDeck.initialize();nativeDeck.on('slidechanged',e=>{if(!nativeReady)return;i=e.indexh;s=e.indexv;syncUi();updateClocks(true)});nativeDeck.slide(i,s);nativeReady=true;stage.querySelector(':scope > .page')?.remove();document.body.classList.remove('native-loading');document.body.classList.add('native-engine');root.style.visibility='';syncUi();updateClocks(true);engineLabel.textContent=`Reveal.js ${nativeDeck.VERSION||window.Reveal.VERSION||'native'} · Auto-Animate`;return true}catch(err){console.warn('Reveal.js initialization failed; retaining offline preview.',err);try{nativeDeck?.destroy()}catch{}root?.remove();css?.remove();nativeReady=false;nativeDeck=null;document.body.classList.remove('native-loading','native-engine');renderOffline();return false}finally{nativePending=false}}
 function go(n,step=0){const next=Math.max(0,Math.min(slides.length-1,n)),v=Math.max(0,Math.min(slides[next].steps.length-1,step));if(activePage()&&next===i&&v===s)return;i=next;s=v;render()}
-function step(d){go(i,s+d)}function scroll(d){if(testPurpose.step(d)||scaleCamera.step(d)||plotStep(d))return;if(d>0){if(s<slides[i].steps.length-1)step(1);else if(i<slides.length-1)go(i+1)}else{if(s>0)step(-1);else if(i>0)go(i-1,slides[i-1].steps.length-1)}}
+function step(d){go(i,s+d)}function scroll(d){if(queueAdvance(d)||testPurpose.step(d)||scaleCamera.step(d)||plotStep(d))return;if(d>0){if(s<slides[i].steps.length-1)step(1);else if(i<slides.length-1)go(i+1)}else{if(s>0)step(-1);else if(i>0)go(i-1,slides[i-1].steps.length-1)}}
 $('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('backStep').onclick=()=>scroll(-1);$('nextStep').onclick=()=>scroll(1);jump.onchange=()=>go(+jump.value);$('settingsBtn').onclick=()=>settings.classList.toggle('open');$('theme').onclick=()=>{document.body.classList.toggle('dark');if(livePlot){const k=livePlot.k;releasePlot();startPlot(activePage());livePlot?.paint(k)}};$('hide').onclick=$('focus').onclick=()=>{document.body.classList.toggle('focus');scale();settings.classList.remove('open')};$('explain').onclick=()=>{notes.classList.add('open');settings.classList.remove('open');updateClocks();$('closeNotes').focus()};$('closeNotes').onclick=()=>{notes.classList.remove('open');updateClocks();$('settingsBtn').focus()};$('replay').onclick=()=>{updateClocks(true);settings.classList.remove('open')};
 window.addEventListener('keydown',e=>{if(notes.classList.contains('open')){if(e.key==='Escape')$('closeNotes').click();return}if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input,textarea')||(e.key===' '&&e.target.matches('button,a')))return;if(e.repeat&&['ArrowUp','ArrowDown','PageUp','PageDown',' ','c','h','f'].includes(e.key))return;let handled=true;switch(e.key){case'Enter':return;case'ArrowLeft':go(i-1);break;case'ArrowRight':go(i+1);break;case'ArrowUp':case'PageUp':scroll(-1);break;case'ArrowDown':case'PageDown':case' ':scroll(1);break;case'Home':go(0);break;case'd':case'D':$('theme').click();break;case'c':case'C':case'h':case'H':case'f':case'F':$('focus').click();break;case'e':case'E':$('explain').click();break;case'Escape':settings.classList.remove('open');break;default:handled=false}if(handled)e.preventDefault()});
 // One state change per wheel gesture; inertial tail cannot skip multiple steps.
