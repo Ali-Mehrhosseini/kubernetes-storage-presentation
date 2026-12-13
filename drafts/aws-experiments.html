@@ -168,6 +168,47 @@ body,#shell{background:var(--bg)}
 body.focus .slide-step-rail,body.focus #rail>:not(#settingsBtn){display:none}
 #settings{left:12px;right:auto;bottom:68px}
 @media(max-width:500px){#rail{gap:0;bottom:4px;left:4px;max-width:calc(100vw - 8px)}#rail button,#rail a,#rail label{padding:5px;font-size:11px}.slide-step-rail{right:2px;padding:8px 4px}}
+/* Edge-to-edge Reveal canvas; reserve only the real control footprint. */
+html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal .slides,.page{border:0!important;box-shadow:none!important;border-radius:0!important;background:var(--bg)}
+#shell{overflow:hidden}
+.page .sources{display:none}
+.page .take{font-size:28px;line-height:1.13;letter-spacing:-.035em;align-items:flex-start;padding-top:4px}
+.page .take>div{max-width:1130px;text-wrap:balance}
+.page .take.long-line{font-size:23px}
+.page .take b{color:var(--blue)}
+.page .panel,.page .protocol-card,.page .host-chart,.page .test-tile,.page .rp-final-card,.page .rp-result,.page .lab-kpi,.page .setupstrip>div{border:0;background:transparent;box-shadow:none}
+.page .panel+.panel,.page .protocol-card+.protocol-card,.page .host-chart+.host-chart,.page .rp-final-card+.rp-final-card{border-left:1px solid var(--line)}
+.page .aws-lab-worker{border:0;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.page .aws-control{background:transparent;border:0}
+.page .aws-lab-worker .aws-lab-device{border:0;box-shadow:0 3px 14px #0f172a0b}
+.page .aws-lab-worker .aws-host-state{font-size:14px}
+.page .aws-lab-worker .aws-lab-device svg{width:42px;height:42px}
+.page .aws-lab-worker .aws-lab-role{border:none}
+.page .aws-lab-worker .aws-lab-device b{font-size:18px}
+.page .aws-lab-worker .aws-lab-device small{font-size:13px}
+.page .aws-lab-worker .aws-lab-device{padding:7px}
+.page .aws-control b{font-size:21px}
+.page .aws-control img{width:40px;height:40px}
+.page .rp-status{font-size:12px}
+.page .rp-storage.arrived .rp-status{color:var(--lh)}
+.page .rp-storage.arrived{box-shadow:inset 0 -4px var(--lh)}
+.page .rp-storage.arrived svg{color:var(--lh)}
+.page .lesson-lab .rp-excluded .rp-status{color:var(--muted)}
+.page .lesson-lab .rp-worker:not(.rp-excluded):not(.rp-failed){border:0}
+.page .lesson-lab .rp-storage:not(.rp-inactive){border:0;box-shadow:0 3px 14px #0f172a0b}
+.page .rp-config span{border:none}
+.page .lesson-lab .rp-config span{background:none}
+.page .rp-caption{font-size:15px}
+.page .aws-bar,.page .req.on,.page .size-blocks i,.page .pattern-grid span,.page .osd-choice,.page .rp-failed .rp-storage,.page .aws-lab-worker{animation:none!important}
+.page .req-row,.page .size-blocks{position:relative}
+.page .req{z-index:1}
+.page .rp-packet text{font-size:12px}
+.page .aws-bar{transform-box:fill-box;transform-origin:center bottom}
+.page .rp-queue i{animation:none}
+.page .lesson-lab .rp-failed .rp-storage{background:var(--bg)}
+.page .rp-overlay{overflow:visible}
+@media(max-width:950px){.slide-step-rail{right:2px;padding:8px 3px}.step-pill{width:6px}.slide-step-rail #counter{font-size:9px}}
+@media(max-height:650px){#rail{bottom:2px;left:2px;padding:1px;gap:2px}#rail button,#rail a,#rail label{font-size:11px;padding:4px}}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -356,10 +397,90 @@ const $=id=>document.getElementById(id),stage=$('stage'),jump=$('jump'),viewport
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const engineLabel=document.createElement('span');engineLabel.id='engineLabel';engineLabel.className='engine-label';engineLabel.textContent='Offline preview';$('rail').append(engineLabel);
 jump.innerHTML=slides.map((d,k)=>`<option value="${k}">${String(k+1).padStart(2,'0')} · ${d.tag.split('·').pop().trim()}</option>`).join('');
-function scale(){const hidden=document.body.classList.contains('focus');const w=Math.min(innerWidth-(hidden?0:innerWidth<501?48:64),(innerHeight-(hidden?0:64))*1280/720);const sc=Math.max(.12,w/1280);viewport.style.width=`${1280*sc}px`;viewport.style.height=`${720*sc}px`;stage.style.transform=`scale(${sc})`}
-function pageMarkup(h,v){const d=slides[h],p=d.steps[v];const tmp=document.createElement('template');tmp.innerHTML=cleanTeaching(p.html());const visualType=awsLayout(tmp);directScene(tmp,h,v);const map=new Map();let n=0;for(const el of tmp.content.querySelectorAll('[id]')){const old=el.id;const id=`scene-${h}-${v}-${++n}-${old}`;map.set(old,id);el.id=id;}for(const el of tmp.content.querySelectorAll('*')){for(const a of [...el.attributes]){let value=a.value.replace(/url\(#([^\)]+)\)/g,(m,id)=>map.has(id)?`url(#${map.get(id)})`:m);if((a.name==='href'||a.name==='xlink:href')&&value[0]==='#'&&map.has(value.slice(1)))value='#'+map.get(value.slice(1));if(value!==a.value)el.setAttribute(a.name,value)}}return `<article class="page" data-layout="${visualType}" data-slide="${h}" data-step="${v}"><header class="eyebrow"><span>${d.tag}</span><span class="num">${String(h+1).padStart(2,'0')} / ${slides.length} · STEP ${v+1} / ${d.steps.length}</span></header><div><h2>${lessonQuestions[h]?.[v]||d.title}</h2><p class="sub">${d.sub}</p></div><div class="main">${tmp.innerHTML}</div><footer class="take"><div>${cleanTeaching(p.take)}<div class="sources">${visualType==='chart'||visualType==='telemetry'?'Measured results':visualType==='architecture'?'Illustrative architecture · not a packet trace':'Experiment context'} · E for methodology and evidence</div></div></footer></article>`}
+function scale(){const hidden=document.body.classList.contains('focus');const w=Math.min(innerWidth, (innerHeight-(hidden?0:innerHeight<650?32:48))*1280/720);const sc=Math.max(.12,w/1280);viewport.style.width=`${1280*sc}px`;viewport.style.height=`${720*sc}px`;stage.style.transform=`scale(${sc})`}
+function pageMarkup(h,v){const d=slides[h],p=d.steps[v];const tmp=document.createElement('template');tmp.innerHTML=cleanTeaching(p.html());const visualType=awsLayout(tmp);directScene(tmp,h,v);const map=new Map();let n=0;for(const el of tmp.content.querySelectorAll('[id]')){const old=el.id;const id=`scene-${h}-${v}-${++n}-${old}`;map.set(old,id);el.id=id;}for(const el of tmp.content.querySelectorAll('*')){for(const a of [...el.attributes]){let value=a.value.replace(/url\(#([^\)]+)\)/g,(m,id)=>map.has(id)?`url(#${map.get(id)})`:m);if((a.name==='href'||a.name==='xlink:href')&&value[0]==='#'&&map.has(value.slice(1)))value='#'+map.get(value.slice(1));if(value!==a.value)el.setAttribute(a.name,value)}}return `<article class="page" data-layout="${visualType}" data-slide="${h}" data-step="${v}"><header class="eyebrow"><span>${d.tag}</span><span class="num">${String(h+1).padStart(2,'0')} / ${slides.length} · STEP ${v+1} / ${d.steps.length}</span></header><div><h2>${lessonQuestions[h]?.[v]||d.title}</h2><p class="sub">${d.sub}</p></div><div class="main">${tmp.innerHTML}</div><footer class="take ${p.take.length>92?'long-line':''}"><div>${cleanTeaching(p.take)}<div class="sources">${visualType==='chart'||visualType==='telemetry'?'Measured results':visualType==='architecture'?'Illustrative architecture · not a packet trace':'Experiment context'} · E for methodology and evidence</div></div></footer></article>`}
 function activePage(){return nativeReady?nativeDeck.getCurrentSlide()?.querySelector('.page'):stage.querySelector(':scope > .page')}
-function updateClocks(reset=false){const page=activePage();document.body.classList.toggle('aws-motion-paused',document.hidden||notes.classList.contains('open')||motionPreference.matches);for(const svg of stage.querySelectorAll('svg.arch,svg.rp-overlay')){try{const active=page?.contains(svg)&&!document.hidden&&!motionPreference.matches&&!notes.classList.contains('open');if(active){if(reset)svg.setCurrentTime(0);svg.unpauseAnimations()}else svg.pauseAnimations()}catch{}}}
+// A scene clock belongs to the active Reveal step. Offline mode uses the same director.
+const awsCinema=(()=>{
+ let page,tracks=[],undo=[],paused=false;
+ function reset(){tracks.forEach(a=>a.cancel());tracks=[];undo.forEach(f=>f());undo=[];page=null}
+ function run(el,frames,duration,delay=0,loops=1,easing='cubic-bezier(.22,.7,.25,1)'){
+  if(!el)return;
+  const a=el.animate(frames,{duration,delay,iterations:loops,easing,fill:'both'});tracks.push(a);return a
+ }
+ function play(p,restart){
+  if(!p||motionPreference.matches){reset();return}
+  if(page===p&&!restart)return;
+  reset();page=p;paused=false;
+  const all=q=>[...p.querySelectorAll(q)],one=q=>p.querySelector(q);
+  const flash=(el,t,color='var(--blue)')=>run(el,[{boxShadow:'none'},{boxShadow:'inset 0 0 0 2px '+color,offset:.3},{boxShadow:'none'}],1300,t);
+  const rise=(el,t)=>run(el,[{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],570,t);
+  const workers=all('.aws-lab-worker');
+  if(workers.length){
+   run(one('.aws-control'),[{opacity:0,scale:.84},{opacity:1,scale:1}],650);
+   const path=one('.aws-lab-links path');
+   path.setAttribute('pathLength','1');
+   run(path,[{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],1100,380);
+   workers.forEach((w,k)=>{
+    const start=620+245*k;
+    rise(w,start);rise(w.querySelector('.aws-lab-device'),start+500);
+    rise(w.querySelector('.aws-host-state'),start+1200);
+    flash(w,start+1150,k===3?'var(--amber)':'var(--blue)');
+   });
+   all('.lab-kpi').forEach((el,k)=>rise(el,2900+k*155))
+  }
+  // One request at a time versus a batch of eight. Each slot refills after completion.
+  all('.req-row').forEach(row=>{
+   const slots=[...row.querySelectorAll('.req.on')];
+   slots.forEach((el,k)=>run(el,[{translate:'0 0',opacity:1,offset:0},{translate:'0 0',opacity:1,offset:.2},{translate:'0 49px',opacity:1,offset:.5},{translate:'0 52px',opacity:0,offset:.58},{translate:'0 0',opacity:0,offset:.68},{translate:'0 0',opacity:1,offset:.85},{translate:'0 0',opacity:1}],3000,450+k*45,Infinity,'linear'));
+   run(row.parentElement.querySelector('.store'),[{background:'var(--bg)'},{background:'var(--bg)',offset:.52},{background:'color-mix(in srgb,var(--lh) 20%,var(--bg))',offset:.65},{background:'var(--bg)'}],3000,450,Infinity,'linear')
+  });
+  all('.pattern-grid').forEach((grid,j)=>{
+   const cells=[...grid.querySelectorAll('span:not(:empty)')];
+   const order=j?cells:cells.filter((_,k)=>k%2).reverse().concat(cells.filter((_,k)=>!(k%2)));
+   order.forEach((cell,k)=>run(cell,[{opacity:.22,scale:.85},{opacity:1,scale:1,offset:.10},{opacity:1,scale:1,offset:.65},{opacity:.22,scale:.85}],4600,k*240,Infinity))
+  });
+  all('.size-blocks').forEach(row=>[...row.children].forEach((e,k)=>run(e,[{scale:'0 1',opacity:.1},{scale:'1 1',opacity:1}],480,k*165+300)));
+  all('.rp-queue i').forEach((e,k)=>run(e,[{opacity:.22},{opacity:1,offset:.18},{opacity:1,offset:.72},{opacity:.22}],2200,k*68,Infinity));
+  all('.osd-choice').forEach((e,k)=>{const t=e.closest('.osd-zero')?0:680+k*550;rise(e,t);flash(e.previousElementSibling,t,e.closest('.osd-picked')?'var(--lh)':'var(--amber)')});
+  all('.osd-tree path').forEach((e,k)=>run(e,[{opacity:.14},{opacity:1}],450,k*210));
+  const failed=one('.rp-failed');
+  if(failed){
+   run(failed,[{translate:'0 0'},{translate:'-5px 0'},{translate:'4px 0'},{translate:'-2px 0'},{translate:'0 0'}],410,330);
+   run(failed.querySelector('.rp-storage svg'),[{opacity:1},{opacity:.28},{opacity:1}],2000,720,Infinity);
+   rise(failed.querySelector('.rp-status'),750);
+  }
+  if(p.dataset.slide==='6'&&p.dataset.step==='2')flash(all('.rp-storage')[2],450,'var(--lh)');
+  all('.aws-bar').forEach((el,k)=>{
+   const delay=220+Math.floor(k/2)*310;
+   run(el,[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],850,delay);
+   run(all('.aws-bar-label')[k],[{opacity:0},{opacity:1}],400,delay+650)
+  });
+  all('.rp-mini-track i,.meter span').forEach((el,k)=>run(el,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],1000,400+k*230));
+  all('.rp-outcome,.aws-chart-story').forEach(e=>rise(e,1450));
+  // The client reaches the primary before replica traffic begins.
+  const packets=all('.rp-packet'),ceph=!!one('.rp-runtime.ceph');
+  if(packets.length){
+   const disks=all('.rp-storage');
+   packets.forEach((g,k)=>{
+    const motion=g.querySelector('animateMotion'),path=motion.getAttribute('path');
+    const start=ceph?[250,2380,2380][k]:400;
+    const duration=ceph?[2000,1820,1820][k]:[1250,2200,2900][k];
+    const dest=disks[ceph?[1,0,2][k]:k],status=dest.querySelector('.rp-status'),old=status.textContent;
+    const nodes=[...g.querySelectorAll('set,animateMotion')];nodes.forEach(n=>n.remove());
+    g.style.offsetPath='path("'+path+'")';g.style.offsetRotate='0deg';g.style.offsetAnchor='0px 0px';
+    const a=start/5750,b=(start+duration)/5750;
+    run(g,[{offsetDistance:'0%',opacity:0},{offsetDistance:'0%',opacity:0,offset:a},{offsetDistance:'2%',opacity:1,offset:a+.012},{offsetDistance:'98%',opacity:1,offset:b-.012},{offsetDistance:'100%',opacity:0,offset:b},{offsetDistance:'100%',opacity:0}],5750,0,Infinity,'linear');
+    const arrival=run(dest,[{background:'var(--bg)'},{background:'color-mix(in srgb,var(--lh) 15%,var(--bg))'}],380,start+duration);
+    arrival.onfinish=()=>{if(page===p){dest.classList.add('arrived');status.textContent=g.querySelector('text').textContent+' · write received'}};
+    undo.push(()=>{arrival.onfinish=null;dest.classList.remove('arrived');status.textContent=old;g.style.removeProperty('offset-path');g.style.removeProperty('offset-rotate');g.style.removeProperty('offset-anchor');nodes.forEach(n=>g.append(n))})
+   })
+  }
+ }
+ function pause(value){if(value===paused)return;paused=value;for(const a of tracks)if(a.playState!=='finished')value?a.pause():a.play()}
+ return {id:'aws-cinema',init(deck){deck.on('slidechanged',()=>{if(nativeReady)play(activePage(),false)})},destroy:reset,play,pause}
+})();
+function updateClocks(reset=false){const page=activePage();awsCinema.play(page,reset);awsCinema.pause(document.hidden||notes.classList.contains('open'));document.body.classList.toggle('aws-motion-paused',document.hidden||notes.classList.contains('open')||motionPreference.matches);for(const svg of stage.querySelectorAll('svg.arch,svg.rp-overlay')){try{const active=page?.contains(svg)&&!document.hidden&&!motionPreference.matches&&!notes.classList.contains('open');if(active){if(reset)svg.setCurrentTime(0);svg.unpauseAnimations()}else svg.pauseAnimations()}catch{}}}
 function syncUi(){const d=slides[i];jump.value=String(i);$('counter').textContent=(s+1)+'/'+d.steps.length;
 $('chapterLabel').textContent=String(i+1).padStart(2,'0')+' / '+slides.length;
 const pills=$('pills');
@@ -371,7 +492,7 @@ Array.from(pills.children).forEach((b,k)=>k===s?b.setAttribute('aria-current','s
 function renderOffline(){const old=stage.querySelector(':scope > .page'),sameChapter=old&&+old.dataset.slide===i,positions=new Map();if(sameChapter&&!motionPreference.matches){for(const node of old.querySelectorAll('.rp-pod[data-id]'))positions.set(node.dataset.id,node.getBoundingClientRect())}const temp=document.createElement('template');temp.innerHTML=pageMarkup(i,s);const page=temp.content.firstElementChild;if(old)old.replaceWith(page);else stage.prepend(page);syncUi();updateClocks(true);if(positions.size){const sc=stage.getBoundingClientRect().width/1280;for(const node of page.querySelectorAll('.rp-pod[data-id]')){const a=positions.get(node.dataset.id);if(!a)continue;const b=node.getBoundingClientRect(),dx=(a.left-b.left)/sc,dy=(a.top-b.top)/sc;if(Math.abs(dx)+Math.abs(dy)>4)node.animate([{transform:`translate(${dx}px,${dy}px)`,zIndex:12},{transform:'none',zIndex:12}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})}}}
 function render(){if(nativeReady){const current=nativeDeck.getIndices();if(current.h!==i||current.v!==s)nativeDeck.slide(i,s);syncUi();updateClocks(false)}else renderOffline()}
 function nativeMarkup(){return '<div class="reveal" aria-label="Reveal.js presentation"><div class="slides">'+slides.map((d,h)=>'<section>'+d.steps.map((p,v)=>{const markup=pageMarkup(h,v),arch=markup.includes('class="rp-stage"');return `<section data-chapter="${h}" data-state="${v}" ${arch?`data-auto-animate data-auto-animate-id="chapter-${h}"`:'data-transition="fade"'} data-transition-speed="fast">${markup}</section>`}).join('')+'</section>').join('')+'</div></div>'}
-async function startReveal(css){if(!window.Reveal||nativeReady||nativePending)return false;nativePending=true;let root;try{const temp=document.createElement('template');temp.innerHTML=nativeMarkup();root=temp.content.firstElementChild;root.style.visibility='hidden';stage.append(root);document.body.classList.add('native-loading');const reduced=motionPreference.matches;nativeDeck=new Reveal(root,{embedded:true,width:1280,height:720,margin:0,disableLayout:true,controls:false,progress:false,keyboard:false,touch:false,hash:false,respondToHashChanges:false,history:false,transition:reduced?'none':'fade',backgroundTransition:'none',autoAnimate:!reduced,autoAnimateDuration:.65,autoAnimateEasing:'ease-in-out',autoAnimateUnmatched:false,overview:false,center:false,mouseWheel:false,autoSlide:0,viewDistance:1,hideInactiveCursor:false});await nativeDeck.initialize();nativeDeck.on('slidechanged',e=>{if(!nativeReady)return;i=e.indexh;s=e.indexv;syncUi();updateClocks(true)});nativeDeck.slide(i,s);nativeReady=true;stage.querySelector(':scope > .page')?.remove();document.body.classList.remove('native-loading');document.body.classList.add('native-engine');root.style.visibility='';syncUi();updateClocks(true);engineLabel.textContent=`Reveal.js ${nativeDeck.VERSION||window.Reveal.VERSION||'native'} · Auto-Animate`;return true}catch(err){console.warn('Reveal.js initialization failed; retaining offline preview.',err);try{nativeDeck?.destroy()}catch{}root?.remove();css?.remove();nativeReady=false;nativeDeck=null;document.body.classList.remove('native-loading','native-engine');renderOffline();return false}finally{nativePending=false}}
+async function startReveal(css){if(!window.Reveal||nativeReady||nativePending)return false;nativePending=true;let root;try{const temp=document.createElement('template');temp.innerHTML=nativeMarkup();root=temp.content.firstElementChild;root.style.visibility='hidden';stage.append(root);document.body.classList.add('native-loading');const reduced=motionPreference.matches;nativeDeck=new Reveal(root,{plugins:[awsCinema],embedded:true,width:1280,height:720,margin:0,disableLayout:true,controls:false,progress:false,keyboard:false,touch:false,hash:false,respondToHashChanges:false,history:false,transition:reduced?'none':'fade',backgroundTransition:'none',autoAnimate:!reduced,autoAnimateDuration:.65,autoAnimateEasing:'ease-in-out',autoAnimateUnmatched:false,overview:false,center:false,mouseWheel:false,autoSlide:0,viewDistance:1,hideInactiveCursor:false});await nativeDeck.initialize();nativeDeck.on('slidechanged',e=>{if(!nativeReady)return;i=e.indexh;s=e.indexv;syncUi();updateClocks(true)});nativeDeck.slide(i,s);nativeReady=true;stage.querySelector(':scope > .page')?.remove();document.body.classList.remove('native-loading');document.body.classList.add('native-engine');root.style.visibility='';syncUi();updateClocks(true);engineLabel.textContent=`Reveal.js ${nativeDeck.VERSION||window.Reveal.VERSION||'native'} · Auto-Animate`;return true}catch(err){console.warn('Reveal.js initialization failed; retaining offline preview.',err);try{nativeDeck?.destroy()}catch{}root?.remove();css?.remove();nativeReady=false;nativeDeck=null;document.body.classList.remove('native-loading','native-engine');renderOffline();return false}finally{nativePending=false}}
 function go(n,step=0){const next=Math.max(0,Math.min(slides.length-1,n)),v=Math.max(0,Math.min(slides[next].steps.length-1,step));if(activePage()&&next===i&&v===s)return;i=next;s=v;render()}
 function step(d){go(i,s+d)}function scroll(d){if(d>0){if(s<slides[i].steps.length-1)step(1);else if(i<slides.length-1)go(i+1)}else{if(s>0)step(-1);else if(i>0)go(i-1,slides[i-1].steps.length-1)}}
 $('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('backStep').onclick=()=>scroll(-1);$('nextStep').onclick=()=>scroll(1);jump.onchange=()=>go(+jump.value);$('settingsBtn').onclick=()=>settings.classList.toggle('open');$('theme').onclick=()=>document.body.classList.toggle('dark');$('hide').onclick=$('focus').onclick=()=>{document.body.classList.toggle('focus');scale();settings.classList.remove('open')};$('explain').onclick=()=>{notes.classList.add('open');settings.classList.remove('open');updateClocks();$('closeNotes').focus()};$('closeNotes').onclick=()=>{notes.classList.remove('open');updateClocks();$('settingsBtn').focus()};$('replay').onclick=()=>{updateClocks(true);settings.classList.remove('open')};
