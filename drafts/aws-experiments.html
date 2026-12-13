@@ -306,32 +306,12 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page .heat{background:color-mix(in srgb,var(--blue) var(--heat),var(--bg));padding:14px;border-radius:10px}
 .page .heat b{font-size:21px}
  
-.fc-left{position:relative}
-.fc-key button{font-size:16px;font-weight:700;color:var(--blue);padding:6px 12px}
-.fc-left .duel{position:absolute;inset:44px 0 46px;display:grid;align-content:center;gap:32px;background:var(--bg)}
-.fc-left .duel[hidden]{display:none}
-.duel header{display:flex;align-items:baseline;justify-content:space-between;font-size:26px;font-weight:750;margin-bottom:9px}
-.duel header b{font-size:34px;font-variant-numeric:tabular-nums}
-.duel header small{font-size:18px}
-.duel .distance{height:32px;border-radius:6px;background:var(--line);overflow:hidden}
-.duel .distance i{display:block;height:100%;background:currentColor;border-radius:6px;transform-origin:left;transition:transform .95s cubic-bezier(.22,.7,.2,1)}
-.focus-chart .scene{display:block;width:100%;height:146px;margin:6px 0;color:var(--ink)}
-.focus-chart .scene text{fill:currentColor;font:700 15px system-ui}
-.focus-chart .scene .parcel{animation:deliver 3.2s ease-in-out infinite}
-.focus-chart .scene .flight{animation:flight 3.8s ease-in-out infinite}
-.focus-chart .scene .done{animation:confirmation 3.8s ease-in-out infinite}
-@keyframes flight{0%,9%{transform:translateX(0)}52%,100%{transform:translateX(151px)}0%,64%,100%{opacity:0}9%,52%{opacity:1}}
-@keyframes confirmation{0%,56%{opacity:0;transform:translateX(0)}63%{opacity:1}90%{opacity:1;transform:translateX(-185px)}100%{opacity:0;transform:translateX(-185px)}}
-@keyframes deliver{0%,12%{transform:translateX(0)}70%,100%{transform:translateX(202px)}0%,100%{opacity:0}10%,78%{opacity:1}}
-.focus-chart .scene .returning{animation-direction:reverse}
-.focus-chart .scene .boot{animation:bootSignal 2s ease-in-out infinite alternate}
-@keyframes bootSignal{to{opacity:.35}}
-.focus-chart .fc-pods{margin:28px 0}
-.focus-chart .fc-pods span{height:48px;display:grid;grid-template-columns:repeat(2,1fr)}
-.focus-chart .fc-pods img{width:26px}
-.focus-chart .fc-pods>div{height:100px}
-.focus-chart aside p{font-size:20px;line-height:1.35}
-@media(prefers-reduced-motion:reduce){.focus-chart *{animation:none!important;transition:none!important}}
+.focus-chart aside .procedure{font-size:19px;color:var(--ink);margin:8px 0 16px}
+.focus-chart aside strong{font-size:25px;margin:6px 0}
+.focus-chart aside .reading{font-size:18px;margin:12px 0 0}
+.focus-chart .fc-key{gap:18px}
+.focus-chart .fc-key span{font-size:16px}
+.focus-chart .fc-num b{font-size:24px}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -785,12 +765,12 @@ function startPlot(page){
  main.append(box);page.classList.add('plot-active');
  const state=livePlot={page,box,sub:oldSub,caption:oldCaption,k:0,stops,paint};
  const events=[[74,'Reboot · Ceph',0],[105,'Degraded · LH',1],[295,'Healthy · LH',1]];
- const chart=state.chart=new Chart(canvas,{type:line?'line':'bar',data:{labels,datasets:values.map((a,j)=>({label:['Ceph RBD','Longhorn'][j],data:a.map(()=>null),borderColor:colors[j],backgroundColor:colors[j],borderWidth:line?3:0,pointStyle:j?'rectRot':'circle',pointRadius:timeline?2:5,pointHoverRadius:8,borderRadius:5,maxBarThickness:66,tension:0}))},
+ const chart=state.chart=new Chart(canvas,{type:line?'line':'bar',data:{labels,datasets:values.map((a,j)=>({label:['Ceph RBD','Longhorn'][j],data:a.map(()=>null),borderColor:colors[j],backgroundColor:colors[j],borderWidth:line?3:0,pointStyle:j?'rectRot':'circle',pointRadius:timeline?2:5,pointHoverRadius:9,borderRadius:5,maxBarThickness:66,tension:0}))},
  options:{responsive:false,devicePixelRatio:2,animation:false,interaction:{mode:'index',intersect:false},layout:{padding:{right:20,top:timeline?48:15}},plugins:{legend:{display:false},tooltip:{enabled:true,callbacks:{title:items=>timeline?('Seconds '+items[0].dataIndex*30+'–'+(items[0].dataIndex+1)*30):items[0].label,label:c=>c.dataset.label+'  '+fmt(c.raw,unit.includes('IOPS')?0:2)+(timeline?'  ('+traceBins[c.datasetIndex][c.dataIndex][0]+' samples)':'')}}},
  scales:{x:{offset:true,grid:{display:false},ticks:{color:color('ink'),font:{size:13,weight:'bold'},maxRotation:0,autoSkip:false,callback:(v,k)=>timeline?(k%4===0?labels[k]+'s':''):labels[k]}},y:{beginAtZero:true,max,ticks:{color:color('muted'),font:{size:14},maxTicksLimit:6},grid:{color:color('line')}}}},
  plugins:[{id:'experiment-focus',beforeDatasetsDraw(c){
  const {ctx,chartArea:a,scales:{x}}=c,n=stops[state.k],w=a.width/labels.length;
- ctx.save();ctx.fillStyle=color('blue');ctx.globalAlpha=.07;
+ ctx.save();ctx.fillStyle=color('blue');ctx.globalAlpha=.11;
  const span=id==='3/7'&&state.k===7?2:1;
  ctx.fillRect(a.left+(n-span)*w,a.top,w*span,a.height);ctx.restore();
  if(!timeline)return;
@@ -798,34 +778,14 @@ function startPlot(page){
  ctx.save();ctx.strokeStyle=ctx.fillStyle=colors[j];ctx.font='bold 13px system-ui';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(pos,a.top);ctx.lineTo(pos,a.bottom);ctx.stroke();ctx.fillText(label,pos-30,a.top-(k===1?10:29));ctx.restore()})
  }}]});
  const buttons=stops.map((n,k)=>{const b=document.createElement('button');b.textContent=timeline?['Start','Reboot','Full run'][k]:k===labels.length?'Compare':labels[n-1];b.onclick=()=>paint(k);nav.append(b);return b});
- const left=box.querySelector('.fc-left'),key=box.querySelector('.fc-key');
- const duel=document.createElement('div'),toggle=document.createElement('button');
- duel.className='duel';duel.hidden=true;let trend=false;
- const suffix=tail?'ms':unit.includes('IOPS')?'IOPS':'MiB/s';
- const metric=tail?'99% of requests finished within this time · shorter is better':suffix==='MiB/s'?'Data per second · longer is better':'Operations per second · longer is better';
- if(!timeline){
-  left.append(duel);key.append(toggle);
-  duel.innerHTML=['Ceph RBD','Longhorn'].map((name,j)=>'<div class="'+(j?'lh':'ceph')+'"><header>'+name+'<b></b></header><div class="distance"><i style="transform:scaleX(0)"></i></div></div>').join('');
-
- }
- function story(depth,focus,k){
-  const read=/read/i.test(focus),blue=color('blue'),line=color('line'),size=blocks?parseInt(focus):4;
-  const title=timeline?['Worker 3 online','Worker 3 restarts','Watch the write rate'][k]:queue?depth+' blue '+(depth===1?'tile = 1 write':'tiles = '+depth+' writes'):blocks?'One write carries '+focus:read?'Read from storage':'Write to storage';
-  const cells=queue?Array.from({length:32},(_,i)=>'<rect x="'+(42+i%16*18)+'" y="'+(81+Math.floor(i/16)*16)+'" width="13" height="12" rx="3" fill="'+(i<depth?blue:line)+'"/>').join(''):'';
-  const cols=Math.min(8,depth),rows=Math.ceil(depth/8),pitch=depth<=4?17:9;
-  const flight='<g class="flight">'+Array.from({length:depth},(_,i)=>'<rect x="'+(105+(i%8-cols/2)*pitch)+'" y="'+(35+(Math.floor(i/8)-rows/2)*pitch)+'" width="'+(pitch-2)+'" height="'+(pitch-2)+'" rx="2" fill="'+blue+'"/>').join('')+'</g><g class="done"><circle cx="275" cy="35" r="13" fill="'+colors[1]+'"/><path d="M268 35l5 5 9-11" stroke="white" fill="none" stroke-width="3"/></g>';
-  const width=blocks?12+Math.log2(size/4)*9:24;
-  return '<svg class="scene" viewBox="0 0 364 146" aria-hidden="true"><path d="M56 35H310" stroke="'+line+'" stroke-width="5"/><g fill="'+blue+'"><rect x="9" y="12" width="54" height="40" rx="6"/><path d="M19 58H53" stroke="'+blue+'" stroke-width="5"/></g><path d="M19 23l8 8-8 8m13 0h15" stroke="white" fill="none" stroke-width="3"/><g fill="'+(timeline&&k===1?colors[0]:blue)+'" class="'+(timeline&&k===1?'boot':'')+'"><path d="M300 19v31a26 9 0 0 0 52 0V19Z"/><ellipse cx="326" cy="19" rx="26" ry="9"/><path d="M300 20q26 16 52 0M300 35q26 16 52 0" fill="none" stroke="white" stroke-width="2"/></g>'+(queue?flight:'<rect class="parcel '+(read?'returning':'')+'" x="'+(81-width/2)+'" y="23" width="'+width+'" height="24" rx="4" fill="'+blue+'"/>')+'<text x="36" y="76" text-anchor="middle">App</text><text x="326" y="76" text-anchor="middle">'+(timeline?'Cluster':'Storage')+'</text>'+cells+'<text x="182" y="135" text-anchor="middle">'+title+'</text></svg>'
- }
- const note=page.querySelector('.hypothesis')?.textContent||'';
  function paint(k){
   state.k=k;const n=stops[k],idx=n-1,compare=id==='3/7'&&k===7;
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));
-  chart.data.datasets.forEach((ds,j)=>{ds.data=values[j].map((v,i)=>trend||i<n?v:null);ds.pointRadius=values[j].map((_,i)=>timeline?2:i===idx||compare&&i===idx-1?7:4)});
-  chart.options.animation=motionPreference.matches?false:{duration:600,easing:'easeOutCubic'};
+  chart.data.datasets.forEach((ds,j)=>{ds.data=values[j].map((v,i)=>!timeline||i<n?v:null);ds.pointRadius=values[j].map((_,i)=>timeline?2:i===idx||compare&&i===idx-1?8:4)});
+  chart.options.animation=motionPreference.matches?false:{duration:360,easing:'easeOutCubic'};
   chart.update();
   const a=values[0][idx],b=values[1][idx],focus=labels[idx],depth=queue?parseInt(focus.slice(2)):0;
-  let head=focus,body=note,take=oldCaption.replace(/<div class="sources"[\s\S]*/,'');
+  let head=focus,body='',take=oldCaption.replace(/<div class="sources"[\s\S]*/,'');
   if(queue){
    head='Up to '+depth+' '+(depth===1?'write':'writes')+' in flight';
    body=tail?'99% of writes finished within the reported p99 for each trial. The plot shows the median of those trial percentiles.':'Each blue slot represents one outstanding 4 KiB request allowed by the test.';
@@ -846,51 +806,43 @@ function startPlot(page){
    body=['Both clients ran on Worker 1. The two jobs started at different times.','Ceph reboot at 74 s. Longhorn first reported degraded at 105 s and healthy at 295 s. Its reboot time is unknown.','The same dip can have several causes. Ceph status polling has a gap and Longhorn lacks a reboot timestamp.'][k];
    take=['The horizontal axis measures seconds since each job began.','The markers show recorded events. They cannot establish comparable recovery times.','Use these traces to study application I/O. Recovery speed remains unresolved.'][k]
   }
-  const pods=placement?'<div class="fc-pods">'+(focus.includes('spread')?[2,1,1]:[focus.startsWith('1')?1:4,0,0]).map((n,i)=>'<div>W'+(i+1)+'<span>'+('<img src="../icons/official/kubernetes/pod.svg" alt="pod">').repeat(n)+'</span></div>').join('')+'</div>':'';
-  panel.innerHTML='<small>STEP '+(k+1)+' / '+stops.length+' · '+(timeline?'ELAPSED TIME':unit)+'</small><strong>'+head+'</strong>'+pods+'<p>'+body+'</p>';
-  const still=motionPreference.matches||document.body.classList.contains('reduced');
-  if(!timeline){
-   const show=trend||compare&&!trend&&toggle.dataset.compare!=='off';
-   if(!compare)delete toggle.dataset.compare;
-   toggle.onclick=()=>{trend=!show;toggle.dataset.compare=trend?'on':'off';paint(k)};
-   toggle.textContent=show?'One test':'Trend';
-   duel.hidden=show;canvas.style.opacity=show?'1':'0';canvas.style.pointerEvents=show?'auto':'none';
-   canvas.setAttribute('aria-hidden',String(!show));
-   key.querySelectorAll('b').forEach(e=>e.style.display=show?'':'none');
-   key.querySelector('span').style.marginLeft='0';toggle.style.marginLeft='auto';
-   key.querySelector('span').textContent=show?unit+' · '+(tail?'lower':'higher')+' is better':metric;
-   Array.from(duel.children).forEach((row,j)=>{
-    const val=values[j][idx],bar=row.querySelector('i');
-    row.querySelector('b').innerHTML=fmt(val,suffix==='IOPS'?0:2)+' <small>'+suffix+'</small>';
-    if(still)bar.style.transition='none';
-    bar.getBoundingClientRect();bar.style.transform='scaleX('+val/max+')';
-   });
-   if(queue&&!compare){
-    head=depth===1?'One write at a time':'Up to '+depth+' writes at once';
-    body=tail?'Imagine 100 writes. The time shown is the cutoff for the first 99 to finish, summarized across trials.':'The app can have up to '+depth+' unfinished '+(depth===1?'write':'writes')+'. A green check means a write finished and freed a slot.';
-    if(depth===1&&!tail)body=k===0?'The app sends one write and waits for the green check. How many times can it do that in one second?':'We repeated the same test. The numbers changed slightly. Did the faster system change?';
-   }else if(blocks){
-    body=tail?'Each write carries '+focus+'. A shorter time means 99% of writes finished sooner.':'Each request carries '+focus+'. The bars show how much data each system wrote in one second.';
-    if(show&&!tail)body='Follow the two lines as each write gets larger. The higher point moved more data per second.';
-   }else if(placement){
-    head=focus.startsWith('1')?'One app':focus.includes('spread')?'Four apps across three workers':'Four apps on one worker';
-    body=tail?'Compare the slowest pod on each system. A shorter bar means a lower write delay at the 99th percentile.':'We add up the operations per second from all the apps. Each app has its own volume.';
-   }else if(!compare){
-    head=/read/i.test(focus)?'Reading data':'Writing data';
-    body='The apps read and write in the same test. Here we count only '+(/read/i.test(focus)?'reads':'writes')+' completed per second.'+(id==='7/6'?' The rate includes the restart.':'');
-   }
-   if(!queue&&!blocks){
-    const who=(tail?a<b:a>b)?'Ceph RBD':'Longhorn';
-    take=tail?who+' had the lower worst-pod write p99 for this layout.':who+' completed '+fmt(Math.abs(a-b))+' more '+(placement?'operations':/read/i.test(focus)?'reads':'writes')+' per second in this test.';
-   }
-   if(compare)head='Twice as many slots';
-  }else if(!still)canvas.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:1600,easing:'ease-in-out'});
-  panel.querySelector('strong').textContent=head;
-  panel.querySelector('p').textContent=body;
-  panel.querySelectorAll('.fc-num,.fc-slots').forEach(e=>e.remove());
-  if(!placement&&!compare)panel.querySelector('strong').insertAdjacentHTML('afterend',story(depth,focus,k));
-  if(compare)panel.querySelector('strong').insertAdjacentHTML('afterend','<div class="fc-num lh">Writes/s <b>+0.45%</b></div><div class="fc-num ceph">Delay (p99) <b>+82%</b></div>');
-  if(!still){panel.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:380});foot.animate([{opacity:0},{opacity:1}],{duration:450,delay:550,fill:'backwards'})}
+  const suffix=tail?'ms':unit.includes('IOPS')?'IOPS':'MiB/s';
+  let method='',reading='',heading=focus;
+  if(queue){
+   method='We ran fio on each storage system separately. Each write went to a random location and carried 4 KiB.';
+   sub.textContent='We changed how many writes the app could leave unfinished at once. That limit is the queue depth (QD).';
+   heading=compare?'Longhorn · QD16 to QD32':depth===1?'One write at a time · Run '+(k+1):'Up to '+depth+' unfinished writes';
+   reading=compare?'Longhorn’s 99th percentile delay rose from 13.30 to 24.25 ms.':tail?'For each run, 99% of writes finished within its p99 time. We show the median of those times.':k<2?'The first two points repeat the same limit in separate tests. Each point counts writes completed per second.':'Read across to the next queue limit. A flatter line means extra requests added little speed.';
+   if(!tail&&k===0)take='With one write at a time, Longhorn finished 464 writes per second and Ceph finished 236.';
+   if(!tail&&k===1)take='We repeated the one-write test. Both rates changed slightly, and Longhorn still led.';
+   if(compare)take='Doubling the queue barely changed Longhorn’s write rate, but its p99 delay rose 82%.';
+  }else if(blocks){
+   method='We kept up to 16 random writes in flight on each system and changed the amount of data in each write.';
+   sub.textContent=id==='5/4'?'We used the earlier 4 KiB test as a reference, then tested 8, 16 and 64 KiB writes.':'We ran a separate test series with larger writes. Its 64 KiB result belongs to this series only.';
+   heading=focus+' per write';
+   reading=tail?'The lower point means a shorter wait for 99% of writes.': 'The higher point means more data written each second. The labels show the tested sizes, equally spaced.';
+   if(id==='5/4')take='Longhorn led through 16 KiB. Ceph led at 64 KiB. We did not test a size between them in this series.';
+  }else if(placement){
+   method='We ran fio in application pods. Each pod used its own volume and mixed 70% reads with 30% writes.';
+   sub.textContent=id==='8/4'?'We reversed the test order and compared one pod with four pods on the same worker.':id==='8/5'?'We repeated the same layout twice. Worker 1 ran two pods, and Workers 2 and 3 ran one each.':'We compared one pod, four on one worker and four across three workers. R1 and R2 repeat the spread layout.';
+   heading=focus.startsWith('1')?'One pod':focus.includes('spread')?'Four pods · 2 + 1 + 1':'Four pods on one worker';
+   reading=tail?'We took the highest write p99 among the pods. This describes the slowest pod.':'We added the completed reads and writes per second across all pods.';
+   take=tail?(a<b?'Ceph':'Longhorn')+' had the lower worst-pod write p99 in this layout.':id==='8/4'?'Longhorn led with one pod. Ceph led when all four shared a worker.':'Longhorn completed more operations per second in both distributed runs.';
+  }else if(!timeline){
+   method='We ran a mixed workload on each system. Out of every 100 requests, about 70 were reads and 30 were writes.';
+   heading=/read/i.test(focus)?'Reads per second':'Writes per second';
+   sub.textContent=id==='7/6'?'We rebooted Worker 3 during each run. These rates include the entire test, including the restart.':'The app read and wrote at the same time. We counted completed reads and writes separately.';
+   reading='Compare the two bars within each pair. The workload asked for more reads than writes.';
+   take=id==='7/6'?'The two systems differed by less than 2% for both reads and writes across these runs.':'Longhorn completed about 11% more reads and writes per second in this mixed workload.';
+  }
+  const numbers=values.map((v,j)=>'<div class="fc-num '+(j?'lh':'ceph')+'">'+(j?'◆ Longhorn':'● Ceph RBD')+'<b>'+fmt(v[idx],suffix==='IOPS'?0:2)+' '+suffix+'</b></div>').join('');
+  panel.innerHTML=timeline?'<small>WHAT WE DID</small><p class="procedure">We kept writing from Worker 1 while Worker 3 restarted in each test.</p><strong>'+head+'</strong><p class="reading">'+body+'</p>':'<small>WHAT WE DID</small><p class="procedure">'+method+'</p><strong>'+heading+'</strong>'+(compare?'<div class="fc-num lh">Writes/s <b>3,022 → 3,036</b></div>':numbers)+'<p class="reading">'+reading+'</p>';
+  if(!timeline)keyLabel();
+  function keyLabel(){box.querySelector('.fc-key span').textContent=tail?'Write p99 (ms) · lower is better':suffix==='MiB/s'?'MiB written per second · higher is better':queue?'Writes per second · higher is better':'Operations per second · higher is better'}
+  if(!motionPreference.matches){
+   panel.querySelector('strong').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280});
+   if(timeline)canvas.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:1050});
+  }
   foot.textContent=take;canvas.setAttribute('aria-label',panel.innerText);
  }
  paint(0);
