@@ -249,6 +249,27 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .pod-map img{animation:lesson-in .55s ease-out both}
 .choice-output strong{animation:lesson-in .4s ease-out both}
 }
+.checkout-lab{display:grid;grid-template-columns:322px 800px;align-items:center;gap:46px;line-height:1.28;text-align:left}
+.order-shop{background:var(--panel);padding:24px;border-radius:20px;text-align:center}
+.order-shop svg{height:96px;width:110px;display:block;margin:4px auto 16px}
+.order-shop b{display:block;font-size:25px}
+.order-shop small,.request-bank small{font-size:16px;color:var(--muted);display:block;margin:7px 0}
+.order-shop button{background:var(--blue);color:var(--bg);font-size:18px;font-weight:750;width:100%;margin-top:16px}
+.request-bank{position:relative;height:366px;padding-top:6px}
+.request-bank b{font-size:24px}
+.order-slots{display:flex;gap:12px;margin:18px 0 0}
+.order-slots span{display:grid;place-items:center;width:88px;height:53px;color:var(--muted);border:1px dashed var(--line-strong);font-size:16px;border-radius:9px;font-weight:750}
+.order-slots i{position:absolute;display:grid;place-items:center;width:82px;height:47px;font-style:normal;color:var(--bg);background:var(--blue);border-radius:8px;z-index:2}
+.order-target{position:absolute;top:237px;height:69px;width:788px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--panel);border-radius:13px;font-size:19px;font-weight:750}
+.order-target svg{width:44px;color:var(--blue)}
+.order-target em{margin-left:auto;font-style:normal;color:var(--lh)}
+.order-track{display:flex;gap:12px;height:107px}
+.order-track div{width:88px;display:flex;justify-content:center}
+.order-track div:after{content:"";width:2px;background:var(--line-strong)}
+.request-bank output{position:absolute;top:322px;font-size:18px;color:var(--blue);font-weight:750}
+.page .aws-bar-label{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.order-run{display:none}.order-slots i{position:static}.order-slots span{font-size:0}}
+.order-slots span{position:relative}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -428,6 +449,13 @@ const outcomes=[
  'Four clients favored Ceph together and Longhorn when spread across three workers.',
  'CPU contention is one possibility. Host counters alone cannot identify the limiting process.'
 ];
+slides[1].steps.push(R('QD8 lets fio keep up to eight requests in flight. One customer order can involve many writes.',()=>`<div class="checkout-lab">
+<div class="order-shop"><svg viewBox="0 0 110 96" aria-label="Headphones"><path d="M17 66V47a38 38 0 0 1 76 0v19" stroke="var(--blue)" stroke-width="9" fill="none"/><g fill="var(--ink)"><rect x="7" y="46" width="27" height="41" rx="11"/><rect x="76" y="46" width="27" height="41" rx="11"/></g><path d="M30 54V79M80 54V79" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/></svg><b>Order #1042</b><small>Online shop · Headphones</small><button type="button" class="order-run">Place order ↵</button></div>
+<div class="request-bank"><b>From checkout to a storage test</b><small>Illustrative 4 KiB requests · Separate fio runs at QD1 and QD8</small>
+<div class="order-slots">${Array.from({length:8},(_,k)=>`<span>${k+1}<i>4 KiB</i></span>`).join('')}</div>
+<div class="order-track">${'<div></div>'.repeat(8)}</div><div class="order-target">${diskIcon}Test volume<em>8 requests received</em></div><output>QD8 allows eight outstanding requests.</output></div></div>`));
+lessonQuestions[1].push('What happens when more writes arrive?');
+slides[1].refs.push(rec(7));slides[1].notes+=' Order #1042 is a teaching analogy. The moving tiles compare requested queue capacity, not measured concurrency or a trace of a database.';
 const traceScene=()=>`<div class="trace-scene">
 <div class="trace-chain">${[['fio pod','Worker 1'],['PVC','fio-ceph-rbd-data'],['PV','CSI volume handle'],['RBD image','Ceph dashboard']].map(([a,b],k)=>`<div class="trace-item" data-id="trace-${k}">${k===0?'<img src="../icons/official/kubernetes/pod.svg" alt="">':k===3?'<img src="../icons/official/storage-providers/ceph.svg" alt="">':diskIcon}<div><b>${a}</b><small>${b}</small></div></div>`).join('<div class="trace-arrow">→</div>')}</div>
 <div class="trace-bottom"><div><b>Cluster → OSDs</b><div class="trace-disks">${[1,2,3,4].map(i=>`<div>${diskIcon}Worker ${i}<small>50 GiB EBS</small></div>`).join('')}</div></div>
@@ -541,7 +569,7 @@ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const engineLabel=document.createElement('span');engineLabel.id='engineLabel';engineLabel.className='engine-label';engineLabel.textContent='Offline preview';$('rail').append(engineLabel);
 jump.innerHTML=slides.map((d,k)=>`<option value="${k}">${String(k+1).padStart(2,'0')} · ${d.tag.split('·').pop().trim()}</option>`).join('');
 function scale(){const hidden=document.body.classList.contains('focus');const w=Math.min(innerWidth, (innerHeight-(hidden?0:innerHeight<650?38:48))*1280/720);const sc=Math.max(.12,w/1280);viewport.style.width=`${1280*sc}px`;viewport.style.height=`${720*sc}px`;stage.style.transform=`scale(${sc})`}
-function pageMarkup(h,v){const d=slides[h],p=d.steps[v];const tmp=document.createElement('template');tmp.innerHTML=cleanTeaching(p.html());const visualType=awsLayout(tmp);directScene(tmp,h,v);const map=new Map();let n=0;for(const el of tmp.content.querySelectorAll('[id]')){const old=el.id;const id=`scene-${h}-${v}-${++n}-${old}`;map.set(old,id);el.id=id;}for(const el of tmp.content.querySelectorAll('*')){for(const a of [...el.attributes]){let value=a.value.replace(/url\(#([^\)]+)\)/g,(m,id)=>map.has(id)?`url(#${map.get(id)})`:m);if((a.name==='href'||a.name==='xlink:href')&&value[0]==='#'&&map.has(value.slice(1)))value='#'+map.get(value.slice(1));if(value!==a.value)el.setAttribute(a.name,value)}}return `<article class="page" data-layout="${visualType}" data-slide="${h}" data-step="${v}"><header class="eyebrow"><span>${d.tag}</span><span class="num">${String(h+1).padStart(2,'0')} / ${slides.length} · STEP ${v+1} / ${d.steps.length}</span></header><div><h2>${lessonQuestions[h]?.[v]||d.title}</h2><p class="sub">${v===0?contexts[h]:h===9&&v===7?"Choose an example or change the inputs. Each result comes from a matched AWS test.":d.sub}</p></div><div class="main">${tmp.innerHTML}</div><footer class="take ${p.take.length>92?'long-line':''}"><div>${cleanTeaching(v===d.steps.length-1&&outcomes[h]&&h!==0?outcomes[h]:p.take)}<div class="sources">${visualType==='chart'||visualType==='telemetry'?'Measured results':visualType==='architecture'?'Illustrative architecture · not a packet trace':'Experiment context'} · E for methodology and evidence</div></div></footer></article>`}
+function pageMarkup(h,v){const d=slides[h],p=d.steps[v];const tmp=document.createElement('template');tmp.innerHTML=cleanTeaching(p.html());const visualType=awsLayout(tmp);directScene(tmp,h,v);const map=new Map();let n=0;for(const el of tmp.content.querySelectorAll('[id]')){const old=el.id;const id=`scene-${h}-${v}-${++n}-${old}`;map.set(old,id);el.id=id;}for(const el of tmp.content.querySelectorAll('*')){for(const a of [...el.attributes]){let value=a.value.replace(/url\(#([^\)]+)\)/g,(m,id)=>map.has(id)?`url(#${map.get(id)})`:m);if((a.name==='href'||a.name==='xlink:href')&&value[0]==='#'&&map.has(value.slice(1)))value='#'+map.get(value.slice(1));if(value!==a.value)el.setAttribute(a.name,value)}}return `<article class="page" data-layout="${visualType}" data-slide="${h}" data-step="${v}"><header class="eyebrow"><span>${d.tag}</span><span class="num">${String(h+1).padStart(2,'0')} / ${slides.length} · STEP ${v+1} / ${d.steps.length}</span></header><div><h2>${lessonQuestions[h]?.[v]||d.title}</h2><p class="sub">${v===0?contexts[h]:h===9&&v===7?"Choose an example or change the inputs. Each result comes from a matched AWS test.":d.sub}</p></div><div class="main">${tmp.innerHTML}</div><footer class="take ${p.take.length>92?'long-line':''}"><div>${cleanTeaching(v===d.steps.length-1&&outcomes[h]&&h>1?outcomes[h]:p.take)}<div class="sources">${visualType==='chart'||visualType==='telemetry'?'Measured results':visualType==='architecture'?'Illustrative architecture · not a packet trace':'Experiment context'} · E for methodology and evidence</div></div></footer></article>`}
 function activePage(){return nativeReady?nativeDeck.getCurrentSlide()?.querySelector('.page'):stage.querySelector(':scope > .page')}
 // A scene clock belongs to the active Reveal step. Offline mode uses the same director.
 const awsCinema=(()=>{
@@ -562,6 +590,31 @@ const awsCinema=(()=>{
   all('.trace-bottom>div').forEach((el,k)=>rise(el,2600+500*k));
   all('.trace-disks>div').forEach((el,k)=>{const expand=one('.expansion');rise(el,(expand?0:2800)+k*185+(expand&&k===3?1700:0));if(expand&&k===3)flash(el,2450,'var(--lh)')});
   all('.expand-row').forEach((el,k)=>rise(el,800+k*1900));rise(one('.expansion aside'),3700);
+  const shop=one('.checkout-lab');
+  if(shop){
+   const btn=one('.order-run'),line=one('.request-bank output'),state=one('.order-target em'),tiles=all('.order-slots i');
+   const original=[btn.textContent,line.textContent,state.textContent];
+   const say=(delay,msg,count)=>{const a=run(line,[{color:'var(--blue)'},{color:'var(--blue)'}],1,delay);a.onfinish=()=>{if(page===p){line.textContent=msg;state.textContent=count}};undo.push(()=>a.onfinish=null)};
+   line.textContent='Place the order to compare two queue depths.';state.textContent='Waiting for a write';
+   tiles.forEach(el=>el.style.visibility='hidden');
+   undo.push(()=>{tiles.forEach(el=>el.style.visibility='');btn.onclick=null;btn.disabled=false;btn.textContent=original[0];line.textContent=original[1];state.textContent=original[2]});
+   btn.onclick=()=>{
+    if(btn.disabled)return;
+    if(btn.dataset.ran){btn.removeAttribute('data-ran');updateClocks(true);btn.click();return}
+    btn.disabled=true;btn.textContent='Testing QD1';line.textContent='QD1 · Submit one write and wait for completion.';state.textContent='1 in flight';
+    tiles.forEach((el,k)=>{
+     el.style.visibility='visible';
+     const frames=[{opacity:0,translate:'0 -12px'},{opacity:1,translate:'0 0',offset:.17},{opacity:1,translate:'0 0',offset:.42},{opacity:1,translate:'0 112px',offset:.9},{opacity:0,translate:'0 140px'}];
+     if(!k)run(el,frames,2150,0,1,'linear');
+     const a=run(el,frames,2350,3200+k*105,1,'linear');a.effect.updateTiming({fill:k?'both':'forwards'});
+     if(k===7){a.onfinish=()=>{if(page===p){btn.disabled=false;btn.textContent='Replay ↵';btn.dataset.ran='yes';line.textContent='QD8 · All eight example writes reached the volume.';state.textContent='8 received'}};undo.push(()=>{a.onfinish=null;delete btn.dataset.ran})}
+    });
+    say(2100,'The first write completed. Now try the same size at QD8.','1 received');
+    say(3250,'QD8 · Submit the next writes before the first one completes.','QD8 run');
+    for(let k=1;k<8;k++)say(5550+(k-1)*105,'QD8 · Requests reach the volume.',k+' received');
+    flash(one('.order-target'),2050,'var(--lh)');flash(one('.order-target'),5540,'var(--lh)')
+   };
+  }
   const workers=all('.aws-lab-worker');
   if(workers.length){
    run(one('.aws-control'),[{opacity:0,scale:.84},{opacity:1,scale:1}],650);
@@ -658,7 +711,7 @@ async function startReveal(css){if(!window.Reveal||nativeReady||nativePending)re
 function go(n,step=0){const next=Math.max(0,Math.min(slides.length-1,n)),v=Math.max(0,Math.min(slides[next].steps.length-1,step));if(activePage()&&next===i&&v===s)return;i=next;s=v;render()}
 function step(d){go(i,s+d)}function scroll(d){if(d>0){if(s<slides[i].steps.length-1)step(1);else if(i<slides.length-1)go(i+1)}else{if(s>0)step(-1);else if(i>0)go(i-1,slides[i-1].steps.length-1)}}
 $('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('backStep').onclick=()=>scroll(-1);$('nextStep').onclick=()=>scroll(1);jump.onchange=()=>go(+jump.value);$('settingsBtn').onclick=()=>settings.classList.toggle('open');$('theme').onclick=()=>document.body.classList.toggle('dark');$('hide').onclick=$('focus').onclick=()=>{document.body.classList.toggle('focus');scale();settings.classList.remove('open')};$('explain').onclick=()=>{notes.classList.add('open');settings.classList.remove('open');updateClocks();$('closeNotes').focus()};$('closeNotes').onclick=()=>{notes.classList.remove('open');updateClocks();$('settingsBtn').focus()};$('replay').onclick=()=>{updateClocks(true);settings.classList.remove('open')};
-window.addEventListener('keydown',e=>{if(notes.classList.contains('open')){if(e.key==='Escape')$('closeNotes').click();return}if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input,textarea')||(e.key===' '&&e.target.matches('button,a')))return;if(e.repeat&&['ArrowUp','ArrowDown','PageUp','PageDown',' ','c','h','f'].includes(e.key))return;let handled=true;switch(e.key){case'ArrowLeft':go(i-1);break;case'ArrowRight':go(i+1);break;case'ArrowUp':case'PageUp':scroll(-1);break;case'ArrowDown':case'PageDown':case' ':scroll(1);break;case'Home':go(0);break;case'd':case'D':$('theme').click();break;case'c':case'C':case'h':case'H':case'f':case'F':$('focus').click();break;case'e':case'E':$('explain').click();break;case'Escape':settings.classList.remove('open');break;default:handled=false}if(handled)e.preventDefault()});
+window.addEventListener('keydown',e=>{if(notes.classList.contains('open')){if(e.key==='Escape')$('closeNotes').click();return}if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input,textarea')||(e.key===' '&&e.target.matches('button,a')))return;if(e.repeat&&['ArrowUp','ArrowDown','PageUp','PageDown',' ','c','h','f'].includes(e.key))return;let handled=true;switch(e.key){case'Enter':if(e.target.closest('button,a')||!activePage()?.querySelector('.order-run'))return;activePage().querySelector('.order-run').click();break;case'ArrowLeft':go(i-1);break;case'ArrowRight':go(i+1);break;case'ArrowUp':case'PageUp':scroll(-1);break;case'ArrowDown':case'PageDown':case' ':scroll(1);break;case'Home':go(0);break;case'd':case'D':$('theme').click();break;case'c':case'C':case'h':case'H':case'f':case'F':$('focus').click();break;case'e':case'E':$('explain').click();break;case'Escape':settings.classList.remove('open');break;default:handled=false}if(handled)e.preventDefault()});
 // One state change per wheel gesture; inertial tail cannot skip multiple steps.
 let lastWheelStep=-Infinity,lastEvent=-Infinity,wheelDir=0;
 document.addEventListener('wheel',e=>{
