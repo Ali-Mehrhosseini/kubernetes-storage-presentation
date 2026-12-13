@@ -41,6 +41,20 @@ try{
      assert.equal(await lab.locator(".q-packet").count(),0);
     }else assert.equal(await lab.locator(".q-card").count(),3);
    }
+   if(h===3&&(v===1||v===2)){
+    const io=p.locator(".io-pattern"),mixed=v===1;
+    assert.equal(await io.getAttribute("data-pattern"),mixed?"mixed":"sequential");
+    await io.locator(".io-token").first().waitFor({state:"visible",timeout:3500});
+    assert.equal(await p.locator(".rp-pod[data-io-kind]").count(),1);
+    await page.waitForFunction(()=>document.querySelector(".page .io-pattern[data-complete=true]")&&Array.from(document.querySelectorAll(".io-pattern[data-complete=true]")).some(e=>e.getBoundingClientRect().width>0),null,{timeout:20000});
+    assert.equal(await io.locator(".io-read-count").textContent(),mixed?"Reads 7":"Reads 0");
+    assert.equal(await io.locator(".io-write-count").textContent(),mixed?"Writes 3":"Writes 8");
+    const visited=await io.locator(".io-block").evaluateAll(nodes=>nodes.filter(n=>n.dataset.visit).map(n=>Number(n.dataset.block)));
+    assert.deepEqual(visited,mixed?[0,1,2,3,5,6,9,11,12,14]:[0,1,2,3,4,5,6,7]);
+    assert.equal(await io.locator(".io-token").count(),0);
+    const fits=await io.evaluate(e=>{const b=e.getBoundingClientRect(),page=e.closest(".page"),main=page.querySelector(".main").getBoundingClientRect();return b.bottom<=main.bottom+1&&b.right<=main.right+1&&b.left>=main.left-1});
+    assert.ok(fits,"logical pattern example fits main area");
+   }
    if(h===2&&v>=3&&v<=6){
     const depth=[4,8,16,32][v-3],flow=p.locator(".qd-flow");
     assert.equal(await flow.getAttribute("data-depth"),String(depth));

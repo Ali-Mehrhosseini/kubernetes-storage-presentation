@@ -116,6 +116,47 @@ body.dark{--line-strong:#64748b;--blue:#85aeff;--ceph:#f58d8d;--lh:#63d5bf;--amb
 .page .lesson-cluster .rp-failed .rp-storage svg{color:var(--ceph)}
 .lesson-lab .lesson-focus{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.03em}
 .page .lesson-lab .rp-caption{font-size:17px;line-height:1.4;margin:12px 0 16px}
+/* I/O pattern: show logical requests, not invented physical replica locations. */
+.page .io-pattern-lab{gap:36px}
+.page .io-pattern-lab aside{min-width:0}
+.page .io-pattern-lab .lesson-focus{font-size:23px}
+.page .io-pattern-lab .rp-caption{font-size:14px;line-height:1.32;margin:6px 0 0}
+.io-pattern{margin-top:8px;display:grid;gap:6px;min-width:0}
+.io-pattern .io-caption{font-size:12px;color:var(--muted);font-weight:700}
+.io-pattern .io-exchange{display:grid;grid-template-columns:58px minmax(0,1fr) 64px;gap:5px;align-items:center;height:49px}
+.io-pattern .io-end{height:44px;display:grid;place-items:center;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:750;font-size:12px;line-height:1.1}
+.io-pattern .io-channel{position:relative;height:48px}
+.io-pattern .io-send,.io-pattern .io-return{position:absolute;height:2px;left:0;right:0;background:#2563eb;top:11px}
+.io-pattern .io-return{top:auto;bottom:11px;background:#16a34a}
+.io-pattern .io-send:after,.io-pattern .io-return:before{content:"";position:absolute;top:-3px;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.io-pattern .io-send:after{right:0;border-left:7px solid #2563eb}
+.io-pattern .io-return:before{left:0;border-right:7px solid #16a34a}
+.io-pattern .io-channel[data-kind="R"] .io-send,.io-pattern .io-channel[data-kind="R"] .io-return{background:#7c3aed}
+.io-pattern .io-channel[data-kind="R"] .io-send:after{border-left-color:#7c3aed}
+.io-pattern .io-channel[data-kind="R"] .io-return:before{border-right-color:#7c3aed}
+.io-pattern .io-lane-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:9px;color:var(--muted)}
+.io-pattern .io-token{position:absolute;z-index:3;top:2px;left:0;width:40px;height:20px;display:grid;place-items:center;background:#2563eb;border-radius:4px;color:#fff;font-size:10px;font-weight:800;pointer-events:none}
+.io-pattern .io-token.return{top:auto;bottom:2px;background:#166534}
+.io-pattern .io-token.read{background:#7c3aed}
+.io-pattern[data-pattern="sequential"] .io-token:not(.return){width:64px;font-size:10px}
+.io-pattern .io-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.io-pattern .io-block{height:31px;display:flex;align-items:center;justify-content:space-between;gap:3px;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--muted);font-size:12px;font-weight:650}
+.io-pattern .io-block b{font-size:13px;font-weight:800}
+.io-pattern .io-block[data-visit="R"]{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
+.io-pattern .io-block[data-visit="W"]{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
+.io-pattern .io-block[data-active="R"]{outline:2px solid #7c3aed;outline-offset:1px}
+.io-pattern .io-block[data-active="W"]{outline:2px solid #2563eb;outline-offset:1px}
+.io-pattern .io-counts{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:750}
+.io-pattern .io-read-count{color:#7c3aed}
+body.dark .io-pattern .io-read-count{color:#c4b5fd}
+.io-pattern .io-write-count{color:var(--blue)}
+.io-pattern .io-status{min-height:34px;font-size:13px;line-height:1.26;font-weight:750}
+.io-pattern .io-note{font-size:11px;color:var(--muted);line-height:1.2}
+.page .io-pattern-lab .io-pod-status{position:absolute;top:153px;left:8px;right:8px;text-align:center;font-size:12px;line-height:1.15;min-height:29px;font-weight:750;color:var(--muted)}
+.page .io-pattern-lab .rp-pod[data-io-kind="R"]{border-color:#7c3aed;color:#7c3aed;box-shadow:0 0 0 2px #7c3aed22}
+.page .io-pattern-lab .rp-pod[data-io-kind="W"]{border-color:#2563eb;color:#2563eb;box-shadow:0 0 0 2px #2563eb22}
+body.dark .page .io-pattern-lab .rp-pod[data-io-kind="R"]{color:#c4b5fd}
+body.dark .page .io-pattern-lab .rp-pod[data-io-kind="W"]{color:#93c5fd}
 .page .lesson-lab .rp-result,.page .lesson-lab .rp-numbers,.page .lesson-lab .scale-result{display:grid;gap:14px;padding:0;border:0}
 .page .lesson-lab .rp-outcome{border:0;padding:0}
 .page .lesson-lab .rp-mini-track{height:9px}
@@ -835,6 +876,14 @@ function queueFlow(depth){
  <div class="write-focus"><span>Last slot</span><b class="${slot==='Free'?'vacant':''}">${slot}</b></div>
  <div class="write-trip"><strong>${label}</strong><div>${packet?'<b>'+packet+'</b>':''}</div></div></div>`).join('');
 }
+// A deliberately small sample of logical volume offsets, not a physical disk map or fio trace.
+function ioPatternPlan(mode){
+ return mode==='mixed'?[[11,'R'],[2,'R'],[14,'W'],[5,'R'],[0,'R'],[9,'W'],[3,'R'],[12,'R'],[6,'W'],[1,'R']]:Array.from({length:8},(_,k)=>[k,'W']);
+}
+function ioPatternMarkup(mode){
+ const mixed=mode==='mixed',plan=ioPatternPlan(mode),visited=new Map(plan);
+ return '<div class="io-pattern" data-pattern="'+mode+'"><div class="io-caption">Follow fio → logical volume</div><div class="io-exchange"><div class="io-end">fio<br>client</div><div class="io-channel"><div class="io-send"></div><div class="io-lane-label">REQUEST / REPLY</div><div class="io-return"></div></div><div class="io-end">Volume<br>interface</div></div><div class="io-caption">Logical block index · '+(mixed?'4 KiB':'1 MiB')+' each</div><div class="io-grid">'+Array.from({length:16},(_,k)=>'<div class="io-block" data-block="'+k+'" data-visit="'+(visited.get(k)||'')+'"><span>'+k+'</span><b>'+(visited.get(k)||'·')+'</b></div>').join('')+'</div><div class="io-counts"><span class="io-read-count">Reads '+plan.filter(x=>x[1]==='R').length+'</span><span class="io-write-count">Writes '+plan.filter(x=>x[1]==='W').length+'</span></div><div class="io-status">'+(mixed?'7 reads / 3 writes at scattered offsets.':'8 consecutive 1 MiB writes.')+'</div><div class="io-note">Illustrative sample · one operation followed at a time; test QD8.</div></div>';
+}
 function directScene(tmp,h,v){
  const root=tmp.content,stage=root.querySelector('.rp-stage'),meta=root.querySelector('.rp-meta');
  if(meta && stage && !stage.querySelector('.aws-wire')){
@@ -862,7 +911,13 @@ function directScene(tmp,h,v){
   const title=document.createElement('div');title.className='lesson-focus';
   title.textContent=({2:['','','','4 requests','8 requests','16 requests','32 requests'],3:['','70% reads, 30% writes','Sequential writes','Mixed random I/O','','Sequential writes'],6:['Before the reboot','Worker 3 offline','Worker 3 returns','Random writes','Random reads'],7:['One client','Four on one worker','Clients per worker: 2 + 1 + 1'],8:['One busy worker','Three active workers'],9:['','','Sequential writes','Co-located clients','Distributed clients','Worker reboot']})[h]?.[v]||'Test conditions';
   if(layout.classList.contains('qd-comparison'))title.textContent='Measured writes / second';
-  right.append(title,...Array.from(root.children));layout.append(left,right);root.append(layout);
+  right.append(title,...Array.from(root.children));
+  if(h===3&&(v===1||v===2)){
+   const mode=v===1?'mixed':'sequential';
+   layout.classList.add('io-pattern-lab');title.insertAdjacentHTML('afterend',ioPatternMarkup(mode));
+   stage.querySelector('.rp-worker')?.insertAdjacentHTML('beforeend','<div class="io-pod-status">Logical I/O example</div>');
+  }
+  layout.append(left,right);root.append(layout);
  }
  for(const group of root.querySelectorAll('.rp-apps,.pattern-grid,.req-row,.size-blocks,.architecture-word,.compact-test-list,.protocol,.aws-lab-workers,.rp-numbers,.host-bars,.scale-bars,.two,.rp-final')){
   let k=0;for(const e of group.children){if(e.matches('.pattern-grid span:empty'))continue;e.style.setProperty('--cue',Math.min(k++*135,1350)+'ms')}
@@ -983,7 +1038,7 @@ const awsCinema=(()=>{
   const a=el.animate(frames,{duration,delay,iterations:loops,easing,fill:'both'});tracks.push(a);return a
  }
  function play(p,restart){
-  if(!p||(motionPreference.matches&&!p.querySelector(".checkout-lab"))){reset();return}
+  if(!p||(motionPreference.matches&&!p.querySelector(".checkout-lab,.io-pattern"))){reset();return}
   if(page===p&&!restart)return;
   reset();page=p;paused=false;
   const all=q=>[...p.querySelectorAll(q)],one=q=>p.querySelector(q);
@@ -993,6 +1048,44 @@ const awsCinema=(()=>{
   all('.trace-bottom>div').forEach((el,k)=>rise(el,2600+500*k));
   all('.trace-disks>div').forEach((el,k)=>{const expand=one('.expansion');rise(el,(expand?0:2800)+k*185+(expand&&k===3?1700:0));if(expand&&k===3)flash(el,2450,'var(--lh)')});
   all('.expand-row').forEach((el,k)=>rise(el,800+k*1900));rise(one('.expansion aside'),3700);
+  const io=one('.io-pattern');
+  if(io){
+   const mode=io.dataset.pattern,plan=ioPatternPlan(mode),reduced=motionPreference.matches,channel=io.querySelector('.io-channel'),status=io.querySelector('.io-status'),blocks=[...io.querySelectorAll('.io-block')],read=io.querySelector('.io-read-count'),write=io.querySelector('.io-write-count'),pod=one('.rp-pod'),podStatus=one('.io-pod-status');
+   const original=io.innerHTML,originalPodStatus=podStatus.textContent;
+   let alive=true,reads=0,writes=0;
+   function counts(){read.textContent='Reads '+reads;write.textContent='Writes '+writes}
+   function later(ms,fn){
+    if(reduced){if(alive)fn();return}
+    const a=run(status,[{opacity:1},{opacity:1}],Math.max(1,ms),0,1,'linear');
+    a.onfinish=()=>{if(alive&&page===p)fn()};if(paused)a.pause()
+   }
+   function token(kind,back){
+    if(reduced)return;
+    const el=document.createElement('span');el.className='io-token'+(back?' return':'')+(kind==='R'?' read':'');
+    el.textContent=back?(kind==='R'?'4K data':'ACK'):(kind==='R'?'READ':mode==='mixed'?'W 4K':'W 1 MiB');
+    el.setAttribute('aria-hidden','true');channel.append(el);
+    const edge='calc(100% - '+(mode==='sequential'&&!back?64:40)+'px)';
+    const a=run(el,[{left:back?edge:'0px'},{left:back?'0px':edge}],back?520:520,0,1,'linear');
+    a.onfinish=()=>el.remove();if(paused)a.pause();
+   }
+   blocks.forEach(b=>{b.dataset.visit='';delete b.dataset.active;b.querySelector('b').textContent='·'});counts();
+   status.textContent=mode==='mixed'?'Follow the first random request.':'Start at logical block 0.';
+   function operation(k){
+    if(k===plan.length){
+     status.textContent=mode==='mixed'?'7 reads / 3 writes at scattered offsets.':'8 consecutive 1 MiB writes.';
+     podStatus.textContent='Sample complete';delete pod.dataset.ioKind;delete channel.dataset.kind;io.dataset.complete='true';return;
+    }
+    const [offset,kind]=plan[k],block=blocks[offset];
+    channel.dataset.kind=kind;pod.dataset.ioKind=kind;podStatus.textContent=(kind==='R'?'Read':'Write')+' · block '+offset;
+    block.dataset.active=kind;status.textContent=(kind==='R'?'Read':'Write')+' block '+offset+' · '+(mode==='mixed'?'4 KiB':'1 MiB');
+    token(kind,false);
+    later(540,()=>{block.dataset.visit=kind;block.querySelector('b').textContent=kind;status.textContent=kind==='R'?'Read data returns; block is unchanged.':'Logical write applied; completion returns.';token(kind,true)});
+    later(1080,()=>{delete block.dataset.active;kind==='R'?reads++:writes++;counts();});
+    later(1400,()=>operation(k+1));
+   }
+   undo.push(()=>{alive=false;io.innerHTML=original;delete io.dataset.complete;delete pod.dataset.ioKind;podStatus.textContent=originalPodStatus});
+   later(450,()=>operation(0));return;
+  }
   const shop=one('.checkout-lab');
   if(shop){
     const mode=shop.dataset.qMode,depth=Number(shop.dataset.qDepth),reduced=motionPreference.matches;
@@ -1446,7 +1539,7 @@ document.addEventListener('wheel',e=>{
  const dir=Math.sign(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX);if(!dir)return;
  e.preventDefault();const now=performance.now(),fresh=now-lastEvent>120||dir!==wheelDir;wheelDir=dir;lastEvent=now;
  if(now-lastWheelStep<450||(!fresh&&e.deltaMode===0))return;lastWheelStep=now;scroll(dir);
-},{passive:false});let touchStart=null;viewport.addEventListener('touchstart',e=>touchStart=e.target.closest('.decision-lab')?null:e.touches[0].clientY,{passive:true});viewport.addEventListener('touchend',e=>{if(touchStart!==null){let d=touchStart-e.changedTouches[0].clientY;if(Math.abs(d)>45)scroll(Math.sign(d));touchStart=null}},{passive:true});window.addEventListener('resize',scale);document.addEventListener('visibilitychange',()=>updateClocks());motionPreference.addEventListener('change',()=>{if(nativeReady)nativeDeck.configure({autoAnimate:!motionPreference.matches,transition:motionPreference.matches?'none':'fade'});updateClocks(!!activePage()?.querySelector('.checkout-lab'))});
+},{passive:false});let touchStart=null;viewport.addEventListener('touchstart',e=>touchStart=e.target.closest('.decision-lab')?null:e.touches[0].clientY,{passive:true});viewport.addEventListener('touchend',e=>{if(touchStart!==null){let d=touchStart-e.changedTouches[0].clientY;if(Math.abs(d)>45)scroll(Math.sign(d));touchStart=null}},{passive:true});window.addEventListener('resize',scale);document.addEventListener('visibilitychange',()=>updateClocks());motionPreference.addEventListener('change',()=>{if(nativeReady)nativeDeck.configure({autoAnimate:!motionPreference.matches,transition:motionPreference.matches?'none':'fade'});updateClocks(!!activePage()?.querySelector('.checkout-lab,.io-pattern'))});
 function fromHash(){const hash=location.hash.match(/^#(\d+)\/(\d+)$/);if(hash)go(+hash[1]-1,+hash[2]-1)}window.addEventListener('hashchange',fromHash);const hash=location.hash.match(/^#(\d+)\/(\d+)$/);go(hash?+hash[1]-1:0,hash?+hash[2]-1:0);
 function loadAsset(tag,url){return new Promise((resolve,reject)=>{const el=document.createElement(tag);let timer;const done=(ok)=>{clearTimeout(timer);el.onload=el.onerror=null;if(ok)resolve(el);else{el.remove();reject(new Error('Unavailable: '+url))}};el.onload=()=>done(true);el.onerror=()=>done(false);if(tag==='link'){el.rel='stylesheet';el.href=url}else el.src=url;timer=setTimeout(()=>done(false),6000);document.head.append(el)})}
 async function bootReveal(){if(new URLSearchParams(location.search).get('engine')==='offline'){engineLabel.textContent='Offline preview · selected';return}engineLabel.textContent='Offline preview · loading Reveal.js';const sources=['../vendor/reveal-5.2.1/','./vendor/reveal-5.2.1/','https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/'];for(const path of sources){let css;try{css=await loadAsset('link',path+'reveal.css');await loadAsset('script',path+'reveal.js');if(await startReveal(css))return}catch{css?.remove()}}engineLabel.textContent='Offline preview · native Reveal.js unavailable';}
