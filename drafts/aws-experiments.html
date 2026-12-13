@@ -618,13 +618,11 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .hp-row i{display:block;height:100%;background:currentColor;border-radius:5px;transform-origin:left}
 @media(prefers-reduced-motion:no-preference){section.present>section.present .hp-row i,#stage>.page .hp-row i{animation:evGrow .85s ease-out backwards}.hp-pair:nth-child(3) .hp-row i{animation-delay:.45s}}
 .proof .proof-body{width:100%;text-align:left;align-self:center}
-.proof-key{font-size:21px;font-weight:650;color:var(--muted);padding-bottom:14px}
-.proof-pair{display:grid;grid-template-columns:290px 1fr;align-items:center;border-top:2px solid var(--line);padding:19px 0;font-size:27px}
-.proof-pair small{display:block;color:var(--muted);font-size:18px;margin-top:8px;font-weight:550}
-.proof-row{display:grid;grid-template-columns:148px 1fr 106px;gap:14px;align-items:center;height:56px;font-size:24px}
-.proof-row span{height:28px;background:var(--line);border-radius:6px}
-.proof-row i{display:block;background:currentColor;height:100%;transform-origin:left;border-radius:6px}
-.proof-row strong{text-align:right;font-size:29px;font-variant-numeric:tabular-nums}
+.proof-key{display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:650;color:var(--muted)}
+.proof-key b{margin-left:24px}
+.proof-chart{display:block;width:100%;height:370px;font-variant-numeric:tabular-nums}
+.proof-chart .column{transform-box:fill-box;transform-origin:center bottom}
+
 .page.proof .take{font-size:25px;line-height:1.22}
 .page.proof .take>div{max-width:1050px}
 .page.proof h2{font-size:45px}
@@ -794,8 +792,28 @@ function pageMarkup(h,v=0){
 function resultMarkup(h){
  const d=slides[h],max=Math.max(...d.rows.flatMap(row=>row.slice(2)));
  const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:d.dec,maximumFractionDigits:d.dec});
+ const ceiling=[4000,160,16,6000,300][h];
+ if(max>ceiling)throw Error('Result exceeds plot scale');
+ const grid=Array.from({length:5},(_,k)=>{
+  const y=275-60*k;
+  return `<path d="M92 ${y}H1136" stroke="var(--line)" stroke-width="${k?1.5:2.5}"/><text x="74" y="${y+7}" text-anchor="end" fill="var(--muted)" font-size="19">${(ceiling*k/4).toLocaleString('en-US')}</text>`
+ }).join('');
+ const groups=d.rows.map(([label,detail,...values],k)=>{
+  const x=353+522*k;
+  return values.map((v,j)=>{
+   const cx=x+(j?78:-78),height=240*v/ceiling;
+   return `<g fill="var(--${j?'lh':'ceph'})"><rect class="column" x="${cx-65}" y="${275-height}" width="130" height="${height}" rx="5"/><text class="reading" x="${cx}" y="${263-height}" font-size="26" font-weight="750">${fmt(v)}</text></g>`
+  }).join('')+`<text x="${x}" y="311" font-size="24" font-weight="700" fill="var(--ink)">${label}</text><text x="${x}" y="340" font-size="19" fill="var(--muted)">${detail}</text>`
+ }).join('');
+ const proof=`<svg class="proof-chart" viewBox="0 0 1168 356" text-anchor="middle" role="img" aria-label="${d.rows.map(([name,detail,c,l])=>name+' '+detail+', Ceph RBD '+fmt(c)+', Longhorn '+fmt(l)).join('. ')}">${grid}${groups}</svg>`;
+ return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${d.tag}</span><span class="num">Question ${h+1} / 5 · ${phase}</span></header><div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="lesson-art">${visual()}</div><footer class="take"><div>${take}</div></footer></article>`
+}
+
+function resultMarkup(h){
+ const d=slides[h],max=Math.max(...d.rows.flatMap(row=>row.slice(2)));
+ const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:d.dec,maximumFractionDigits:d.dec});
  const proof=d.rows.map(([label,detail,...values])=>`<div class="proof-pair"><div><strong>${label}</strong><small>${detail}</small></div><div>${values.map((v,j)=>`<div class="proof-row ${j?'lh':'ceph'}"><b>${j?'Longhorn':'Ceph RBD'}</b><span><i style="width:${100*v/max}%"></i></span><strong>${fmt(v)}</strong></div>`).join('')}</div></div>`).join('');
- return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${d.tag}</span><span class="num">Question ${h+1} / 5</span></header><div><h2>${d.title}</h2><p class="sub">${d.sub}</p></div><div class="proof-body"><div class="proof-key">${d.unit} · ${d.higher?'Higher':'Lower'} is better</div>${proof}</div><footer class="take"><div>${d.take}</div></footer></article>`
+ return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${d.tag}</span><span class="num">Question ${h+1} / 5</span></header><div><h2>${d.title}</h2><p class="sub">${d.sub}</p></div><div class="proof-body"><div class="proof-key"><span>${d.unit} · ${d.higher?'Higher':'Lower'} is better</span><span><b class="ceph">■ Ceph RBD</b><b class="lh">■ Longhorn</b></span></div>${proof}</div><footer class="take"><div>${d.take}</div></footer></article>`
 }
 function updateClocks(reset=false){
  const page=activePage();if(!page)return;
@@ -812,7 +830,7 @@ function updateClocks(reset=false){
  });
  }
  page.getAnimations({subtree:true}).forEach(a=>{if(document.hidden||notes.classList.contains('open'))a.pause();else if(a.playState==='paused')a.play()});
- if(reset&&!motionPreference.matches)page.querySelectorAll('.proof-row i').forEach((el,k)=>el.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:800,delay:Math.floor(k/2)*350,easing:'ease-out',fill:'backwards'}));
+ if(reset&&!motionPreference.matches)page.querySelectorAll('.column,.reading').forEach((el,k)=>el.animate(el.matches('.column')?[{transform:'scaleY(0)'},{transform:'scaleY(1)'}]:[{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:800,delay:Math.floor(k/4)*350,easing:'ease-out',fill:'backwards'}));
 }
 function syncUi(){
  const d=slides[i];jump.value=String(i);$('chapterLabel').textContent=(i+1)+' / '+slides.length;
