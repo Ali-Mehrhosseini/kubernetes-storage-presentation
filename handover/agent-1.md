@@ -282,3 +282,6 @@ Shared preview c0a7c7c1 + 6d2d777a. Research QD4/8/16/32 isolate one enlarged sl
 
 ## 2026-12-13 — Simplify queue depth
 Preview 1d32c352 and 4f491601 supersede the slot demo. Research #3/4 starts with QD1, then QD4, then measurements. Steps 5–7 each show animation then results on advance. Keep one path, single reply and illustrative timing. Preserve separate backend runs and other agents’ I/O work. JS checked, browser Down through all depths and results, Up to QD32 and visual verification after correcting tile overlap. Full QA deferred. Internal animation states share each step URL. http://localhost:8082/drafts/aws-experiments.html?view=research#3/4
+
+## 2026-12-13 — Reboot evidence before the plot
+Preview a91144ee + c27c727e. Research #7/8 and decision #7/4 share three manual scenes. AWS-23/24 P0715/P0169 sample dots, P0140/P0175 maximum write.lat_ns 10.589 vs 0.668 s, P0641/P0327 health observations. Avoid interpreting sample gaps as downtime, bounds as rebuild durations or zero errors as integrity proof. Checked JS and research preview visually, Down through full chart and Up to setup. Decision route and full QA not separately checked. http://localhost:8082/drafts/aws-experiments.html?view=research#7/8
