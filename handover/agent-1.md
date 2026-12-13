@@ -294,3 +294,6 @@ Preview cb854f8ef3c231195b270b9de18b3184c444ea00. Include evidence when it chang
 
 ## 2026-12-13 — Removed sampling animation by request
 176d55a3 removes the “Did writes stop?” dot sequence from both routes and preserves the sampling limitation in presenter notes. JS syntax and local research #7/8 Down to latency and decision #7/4 verified. http://localhost:8082/drafts/aws-experiments.html?view=research#7/8
+
+## 2026-12-13 — Five questions only
+80fe5e3d253a273463fd0eb7b8c7b18bca5f9c0b on shared preview. Owner requested 4–5 important questions and proof only. Both AWS routes now show the same five slides with animated paired bars, method and evidence via E. Small writes, larger writes, mixed read/write p99, pod layout and healthy checks. Former chapter numbers and extra content retired. Earlier deck available in Git at 176d55a3. Syntax, all headings via keyboard, first and last visuals and recovery notes checked. Full QA deferred. http://localhost:8082/drafts/aws-experiments.html?view=research#1/1
