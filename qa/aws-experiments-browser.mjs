@@ -10,7 +10,7 @@ const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",
 const server=createServer(async(req,res)=>{try{const p=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(!p.startsWith(root+sep)){res.writeHead(403);res.end();return}const bytes=await readFile(p);res.writeHead(200,{"content-type":mime[extname(p)]||"application/octet-stream"});res.end(bytes)}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
-const sizes=[2,2,8,6,6,5,7,6,6,7],issues=[];
+const sizes=[3,3,8,6,6,6,7,6,6,8],issues=[];
 try{
  for(const engine of ["offline","native"]){
   const page=await browser.newPage({viewport:{width:1600,height:1000},reducedMotion:"no-preference"});page.on("pageerror",e=>issues.push(engine+": "+e.message));
@@ -34,10 +34,18 @@ try{
    if(routeIssues.length)issues.push(engine+" "+(h+1)+"/"+(v+1)+" "+routeIssues.join(", "));
    await page.screenshot({path:out+"/"+engine+"-"+(h+1)+"-"+(v+1)+".png"});
   }
-  await page.keyboard.press("e");assert.ok(await page.locator("#notes").isVisible());await page.keyboard.press("Escape");assert.ok(!(await page.locator("#notes").isVisible()));
+  for(const [preset,winner] of [["Checkout","Longhorn"],["Backup","Similar throughput"],["Four services","Ceph RBD"],["Spread services","Longhorn"],["Catalog","Ceph RBD"]]){
+    await page.getByRole("button",{name:preset,exact:true}).click();
+    assert.equal(await page.locator(".choice-output strong:visible").textContent(),winner);
+  }
+  await page.getByLabel("Priority",{exact:true}).selectOption("Write p99");
+  assert.equal(await page.locator(".choice-output strong:visible").textContent(),"Longhorn");
+  await page.getByLabel("Priority",{exact:true}).selectOption("Recovery");
+  assert.match(await page.locator(".choice-output strong:visible").textContent(),/unresolved/);
+  await page.locator("body").press("e");assert.ok(await page.locator("#notes").isVisible());await page.keyboard.press("Escape");assert.ok(!(await page.locator("#notes").isVisible()));
   await page.keyboard.press("d");assert.ok(await page.locator("body.dark").count());await page.keyboard.press("d");
   await page.close();
  }
  const reduced=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});await reduced.goto("http://127.0.0.1:"+server.address().port+"/drafts/aws-experiments.html?engine=offline#3/2");await reduced.waitForSelector(".rp-packet",{state:"attached"});assert.equal(await reduced.locator(".rp-packet:visible").count(),0);await reduced.close();
- assert.deepEqual(issues,[]);console.log("AWS: all 55 steps checked in both engines; evidence drawer, theme and reduced motion checked.");
+ assert.deepEqual(issues,[]);console.log("AWS: all 59 steps checked in both engines; evidence drawer, theme and reduced motion checked.");
 }finally{await browser.close();await new Promise(r=>server.close(r))}
