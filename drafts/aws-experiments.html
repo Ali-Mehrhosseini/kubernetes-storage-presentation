@@ -629,7 +629,8 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page.proof .take>div{max-width:1050px}
 .page.proof h2{font-size:45px}
 
-</style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay chart</button><p class="mini">Scroll or use the arrow keys to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
+.lesson-art{align-self:center;width:1168px;text-align:center}.lesson-art .show-test{display:block;width:100%;height:344px}.lesson-art .matched-note{font-size:17px;margin-top:8px}.lesson-art .aws-lab{margin:auto}.lesson-art .matched-diagram{height:254px}.lesson-art .matched-packet{pointer-events:none}
+</style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
 const rec=(n)=>`experiments/records/AWS-${String(n).padStart(2,'0')}.md`;
@@ -672,7 +673,125 @@ const slides=[
  take:'Ceph reported healthy 93 seconds sooner for reads and 45 seconds sooner for mixed I/O. Application downtime remains unknown.',
  notes:'Ceph required all four OSDs up and all 33 placement groups active and clean. Longhorn required a healthy volume. Read runs in UTC 10:13:43–10:16:10 and 10:30:03–10:34:03. Mixed runs 13:42:11–13:45:47 and 14:05:48–14:10:09. The write-only tests lack comparable timestamps. A gap in sampling cannot establish downtime. Data integrity was not verified.',refs:[...seq(25,28),...['P0216--ceph-timeline.log','P0683--longhorn-timeline.log','P0141--ceph-timeline.log','P0209--longhorn-timeline.log'].map(p=>'evidence/telemetry/'+p)]}
 ];
-function pageMarkup(h){
+const diskIcon=`<svg viewBox="0 0 50 50" aria-hidden="true"><rect x="5" y="4" width="40" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="3" fill="currentColor"/><path d="M25 23 38 38" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+function labOverview(){return '<div class="lab-arch aws-lab"><div class="aws-control"><img src="../icons/official/kubernetes/node.svg" alt=""><div><b>Kubernetes control plane</b><small>v1.35.9 · Ireland · eu-west-1c</small></div></div><svg class="aws-lab-links" viewBox="0 0 1168 306" aria-hidden="true"><path d="M584 58V76H140V89M584 76H436V89M584 76H732V89M584 76H1028V89" fill="none" stroke="var(--line-strong)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="aws-lab-workers">'+[0,1,2,3].map(n=>'<article class="aws-lab-worker '+(n===3?'aws-excluded':'')+'"><header><img src="../icons/official/kubernetes/node.svg" alt=""><div><b>Worker '+(n+1)+'</b><small>t3.large · 2 vCPU</small></div></header><div class="aws-lab-role">'+(n===0?'fio client pod':n===3?'Outside matched set':'Storage worker')+'</div><div class="aws-lab-device">'+(n<3?diskIcon+'<div><b>50 GiB gp3</b><small>Participating storage</small></div>':'<div><b>Ceph OSD weight 0</b><small>No Longhorn test replica</small></div>')+'</div><div class="aws-host-state">'+(n<3?'Included in matched tests':'Excluded from matched placement')+'</div></article>').join('')+'</div></div>'}
+function paths(){
+ const panel=(ce,i)=>{
+  const name=ce?'Ceph RBD':'Longhorn V1',pod=ce?'fio-ceph-rbd':'fio-longhorn',claim=pod+'-data',color=ce?'var(--ceph)':'var(--lh)';
+  const rect=(x,y,w,h,fill,stroke,rx=7)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+  const label=(x,y,value,size=12,weight=650,fill='var(--ink)')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+fill+'" font-size="'+size+'" font-weight="'+weight+'">'+value+'</text>';
+  const route=(points,kind,delay)=>{
+   const coords=points.map(p=>p.join(',')).join(' '),end=points.at(-1),prev=points.at(-2),dx=end[0]-prev[0],dy=end[1]-prev[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,arrow=[end,[end[0]-ux*7-uy*3,end[1]-uy*7+ux*3],[end[0]-ux*7+uy*3,end[1]-uy*7-ux*3]];
+   const c=kind==='client'?'#2563eb':color;
+   return '<polyline class="matched-route" points="'+coords+'" stroke="'+c+'" stroke-width="2.1" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polygon points="'+arrow.map(p=>p.join(',')).join(' ')+'" fill="'+c+'"/><g class="matched-packet" data-points="'+JSON.stringify(points).replace(/"/g,'&quot;')+'" data-delay="'+delay+'" opacity="0"><rect x="-15" y="-8" width="30" height="16" rx="4" fill="'+c+'"/><text x="0" y="4" font-size="9" font-weight="800" text-anchor="middle" fill="white">W</text></g>';
+  };
+  let art='';
+  for(let n=0;n<3;n++){const x=4+n*184;art+=rect(x,3,176,248,'var(--panel)','var(--line)',12)+label(x+88,22,'Worker '+(n+1),14,800)}
+  art+=rect(13,31,158,29,'var(--bg)','var(--line)')+label(92,50,pod,13,800);
+  art+=rect(13,65,158,37,'var(--bg)','var(--line)')+label(92,79,'PVC · /data',10,750,'var(--muted)')+label(92,94,claim,11,750);
+  art+=rect(13,107,158,30,'var(--bg)',color)+label(92,126,ce?'Kernel RBD client':'Longhorn engine*',12,800,color);
+  art+='<path d="M92 60V65M92 102V107" stroke="var(--muted)" stroke-width="1.5"/>';
+  if(ce){
+   art+=route([[92,137],[92,150],[276,150],[276,188]],'client',350);
+   art+=route([[250,188],[250,169],[92,169],[92,188]],'replica',1750);
+   art+=route([[302,188],[302,169],[460,169],[460,188]],'replica',1750);
+  }else{
+   art+=route([[42,137],[42,188]],'replica',350);
+   art+=route([[92,137],[92,169],[276,169],[276,188]],'replica',350);
+   art+=route([[142,137],[142,149],[460,149],[460,188]],'replica',350);
+  }
+  for(let n=0;n<3;n++){
+   const x=13+n*184,role=ce?(n===1?'Primary OSD*':'Replica OSD*'):'Volume replica';
+   art+=rect(x,188,158,54,'var(--bg)',color)+label(x+79,204,role,12,800,color)+label(x+79,218,ce?'RADOS object copy':'Replica data',10,650)+label(x+79,233,'50 GiB gp3',11,750,'var(--muted)');
+  }
+  return '<div class="matched-backend '+(ce?'matched-ceph':'matched-lh')+'" data-backend="'+(ce?'ceph':'longhorn')+'"><div class="matched-backend-head"><b>'+name+'</b><span>'+(ce?'Pool size = 3':'Replica count = 3')+'</span></div><svg viewBox="0 0 560 254" class="matched-diagram" role="img" aria-label="'+name+' with fio pod and PVC on worker 1 and three storage copies across workers 1 to 3">'+art+'</svg></div>';
+ };
+return '<div class="matched-io"><div class="matched-pair">'+panel(true,0)+panel(false,1)+'</div><div class="matched-note">* Example placement. The primary OSD depends on the object.</div></div>'}
+function drawTest(h,concept){
+ const blue='var(--blue)',green='var(--lh)',red='var(--ceph)',muted='var(--muted)';
+ const label=(x,y,t,size=21,fill='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-size="${size}" font-weight="700">${t}</text>`;
+ const rect=(x,y,w,h,fill,r=7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+ const pod=(x,y,w=62)=>`<image href="../icons/official/kubernetes/pod.svg" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}"/>`;
+ const disk=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-42 -24v48a42 13 0 0 0 84 0v-48" fill="${blue}"/><ellipse cy="-24" rx="42" ry="13" fill="${blue}" stroke="white" stroke-width="2"/><path d="M-42 -8a42 13 0 0 0 84 0M-42 8a42 13 0 0 0 84 0" fill="none" stroke="white" stroke-width="2"/></g>`;
+ const arrow=(x,y,end)=>`<path d="M${x} ${y}H${end}" stroke="var(--muted)" stroke-width="3"/><path d="M${end} ${y}l${end>x?'-14':'14'} -8v16Z" fill="var(--muted)"/>`;
+let art='';
+ const wrap=body=>'<svg class="show-test" viewBox="0 0 1168 344" role="img" aria-label="'+slides[h].tag+' example">'+body+'</svg>';
+ const packet=(x,y,n,w=32,color=blue)=>rect(x-w/2,y-17,w,34,color,6)+label(x,y+6,n,17,'white');
+ if(h===1&&concept){
+ const units=n=>Array.from({length:n},(_,j)=>'<g class="pod-arrive">'+rect(584-32*n+j*64+2,n===1?64:214,60,60,blue)+label(584-32*n+j*64+32,n===1?100:250,'16',20,'white')+'</g>').join('');
+ return wrap(label(584,40,'One 16 KiB write')+units(1)+label(584,190,'One 128 KiB write')+units(8)+label(584,320,'The same number of requests can carry eight times as much data.',20,muted));
+ }
+ if(h===3){
+ const layouts=concept?[[1,0,0],[4,0,0]]:[[4,0,0],[2,1,1]];
+   art=[0,1,2].map(j=>label(412+286*j,36,'Worker '+(j+1))).join('');
+ layouts.forEach((row,k)=>{let y=110+135*k;
+ art+=label(124,y+6,concept?['One pod','Four pods'][k]:['Run A · Together','Run B · Spread'][k]);
+    row.forEach((n,j)=>{let x=412+286*j;art+=rect(x-128,y-39,256,78,'var(--panel)',14);
+ art+=n?Array.from({length:n},(_,m)=>{let px=x+(m-(n-1)/2)*60;return '<g class="pod-arrive">'+pod(px,y-(concept?12:0),43)+(concept?rect(px-20,y+13,40,20,blue,4)+label(px,y+28,'PVC',13,'white'):'')+'</g>'}).join(''):label(x,y+6,'No client',17,muted)})});
+ return wrap(art+label(584,334,concept?'Each PVC requests a separate volume.':'Four volumes in each run · 4 KiB requests · Up to eight per pod',19,muted))
+ }
+ if(h===4){
+ if(concept){
+ for(let j=0;j<2;j++){let y=85+166*j;
+ art+=label(119,y+5,j?'Longhorn':'Ceph RBD',26,j?green:red)+rect(237,y-62,872,124,'var(--panel)',14);
+ for(let m=0;m<3;m++)art+='<g class="pod-arrive">'+disk(315+m*116,y)+'</g>';
+ art+=label(837,y-9,j?'Volume status':'Placement groups',22)+label(837,y+27,j?'Healthy again':'33 of 33 active and clean',21,j?green:red)
+ }
+ return wrap(art)
+ }
+ art=pod(120,158,92)+label(120,238,'fio · Worker 1')+arrow(195,158,435)+label(315,120,'I/O requests',18)+rect(444,45,686,256,'var(--panel)',20)+label(787,85,'Storage volume');
+   for(let j=0;j<3;j++){let x=568+220*j;art+=`<g class="${j===2?'restart':''}">${disk(x,161)}</g>`+label(x,233,'Worker '+(j+1))+label(x,265,j===2?'Restart':'Online',18,j===2?red:green)}
+ return wrap(art+'<g class="flow-tile" data-travel="175">'+packet(223,158,'I/O',46)+'</g>')
+ }
+ if(h===2&&concept){
+ art=label(584,35,'Example · 100 reads ordered from fastest to slowest',24);
+ for(let j=0;j<100;j++)art+='<g class="sample-dot">'+rect(137+(j%25)*36,71+Math.floor(j/25)*46,27,30,j===99?red:blue,5)+'</g>';
+ return wrap(art+label(437,298,'99 finished by the p99 time',23,blue)+label(939,298,'1 took longer',23,red))
+ }
+ for(let k=0;k<2;k++){
+ const y=86+k*171,read=h===2&&!k;
+ let n=h===0?(concept?[1,4]:[8,16])[k]:h===2?[7,3][k]:1;
+ const title=h===0?'Queue depth '+n:h===1?(k?'128 KiB':'16 KiB')+' per write':(read?'7 reads':'3 writes');
+ art+=pod(105,y,70)+label(105,y+65,'fio pod',19)+disk(1060,y)+label(1060,y+65,'Volume',19)+label(580,y-48,title,23);
+ art+=read?arrow(978,y,183):arrow(183,y,978);
+ const w=h===1?(k?256:32):32,dist=h===1?425:n===16?185:415;
+ art+='<g class="flow-tile" data-travel="'+(read?-dist:dist)+'">';
+ for(let j=0;j<n;j++)art+=packet(580+(read?1:-1)*dist/2+(j-(n-1)/2)*38,y,h===1?'':read?'R':'W',w,read?green:blue);
+ art+='</g>'+label(580,y+58,h===0?(concept?(k?'Up to four writes can overlap.':'Wait for the reply before sending again.'):'One tile represents a 4 KiB write.'):h===1?(concept?(k?'Eight times as much data in one request.':'One unit of 16 KiB.'):'Queue depth stays at 16.'):read?'Data returns to the application.':'Data goes to storage.',18,muted)
+ }
+ return wrap(art)
+}
+
+const phases=[
+ [['Infrastructure','Where did we run the tests?','AWS Ireland · eu-west-1c · One Kubernetes control plane and four workers. fio is the program that generates requests.','Workers 1–3 held the three storage copies. Worker 4 stayed outside the matched placement.',labOverview],
+ ['Write paths','How does one write reach three copies?','The pod requests a persistent volume through a PVC. We tested the two storage systems separately.','Ceph sends a write to a primary storage daemon (OSD), which replicates it. The Longhorn engine writes to three replicas.',paths]],
+ ...Array.from({length:4},()=>[])
+];
+const concepts=[
+ ['What does queue depth mean?','Imagine saving several independent changes. Must each change finish before the next one starts?','Queue depth limits how many requests can be unfinished at once. Each blue tile is one write.'],
+ ['What does block size change?','Imagine updating a small piece of an image or a whole tile. Block size is the amount of data sent per request.','One 128 KiB write carries as much data as eight 16 KiB writes. Compare bytes per second here.'],
+ ['What does p99 tell us?','An average can hide slow requests. Sort the completion times and find the point that covers 99% of them.','A lower p99 means that 99% of requests finished within a shorter time. The dots are an illustration.'],
+ ['What does each application own?','Each pod has its own persistent volume claim (PVC). The pods share a worker but write to separate volumes.','We can move the clients between workers while keeping four independent volumes.'],
+ ['What counts as healthy again?','After a fault, we checked the status of each storage system. Ceph needed all four OSDs up, including the one outside placement.','We timed the return of storage health. This cannot tell us how long a customer waited.']
+];
+const tests=[
+ ['How did we test small writes?','The fio pod on Worker 1 wrote to random locations. We ran each system six times at each depth.','Keep each write at 4 KiB. Change the queue limit from 8 to 16 and count completed writes per second.'],
+ ['How did we test larger writes?','We compared two sets of random writes at queue depth 16. Each system ran six trials per size.','We measured how many MiB each system wrote per second and compared the median trial rates.'],
+ ['How did we simulate a busy catalog?','Think of looking up products and updating stock. The diagram shows the target mix in ten requests.','We ran six trials per system, then compared the median read and write p99 separately.'],
+ ['Where did we run the four pods?','We tested the same 70% read and 30% write mix in both layouts, with separate volumes for each pod.','Add the four pods’ completed operations per second. The two layouts represent separate tests.'],
+ ['What did we restart?','Worker 1 ran fio while we rebooted Worker 3. We tested random reads and a 70% read mix separately, at 4 KiB and queue depth 8.','Start the clock at reboot. Stop at the first healthy check after degradation. We ran each comparison once.']
+];
+slides.forEach((d,h)=>{
+ const c=concepts[h],t=tests[h];
+ phases[h].push(['Concept',...c,()=>drawTest(h,true)],['Test',...t,()=>drawTest(h,false)],['Results',d.title,d.sub,d.take,null])
+});
+function pageMarkup(h,v=0){
+ const [phase,title,sub,take,visual]=phases[h][v],d=slides[h];
+ if(!visual)return resultMarkup(h).replace('Question '+(h+1)+' / 5','Question '+(h+1)+' / 5 · Results');
+ return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${d.tag}</span><span class="num">Question ${h+1} / 5 · ${phase}</span></header><div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="lesson-art">${visual()}</div><footer class="take"><div>${take}</div></footer></article>`
+}
+
+function resultMarkup(h){
  const d=slides[h],max=Math.max(...d.rows.flatMap(row=>row.slice(2)));
  const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:d.dec,maximumFractionDigits:d.dec});
  const proof=d.rows.map(([label,detail,...values])=>`<div class="proof-pair"><div><strong>${label}</strong><small>${detail}</small></div><div>${values.map((v,j)=>`<div class="proof-row ${j?'lh':'ceph'}"><b>${j?'Longhorn':'Ceph RBD'}</b><span><i style="width:${100*v/max}%"></i></span><strong>${fmt(v)}</strong></div>`).join('')}</div></div>`).join('');
@@ -680,6 +799,19 @@ function pageMarkup(h){
 }
 function updateClocks(reset=false){
  const page=activePage();if(!page)return;
+ if(reset)page.getAnimations({subtree:true}).filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel());
+ const move=(el,frames,duration,delay=0,iterations=1)=>el.animate(frames,{duration,delay,iterations,easing:'ease-in-out',fill:'both'});
+ if(reset&&!motionPreference.matches){
+ page.querySelectorAll('.flow-tile').forEach((el,k)=>move(el,[{opacity:0,transform:'translateX(0)'},{opacity:1,offset:.12},{opacity:1,offset:.88},{opacity:0,transform:'translateX('+el.dataset.travel+'px)'}],4600,k*450,Infinity));
+ page.querySelectorAll('.aws-lab-worker,.pod-arrive,.sample-dot').forEach((el,k)=>move(el,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],450,k*(el.matches('.sample-dot')?16:135)));
+ page.querySelectorAll('.restart').forEach(el=>move(el,[{opacity:1},{opacity:1,offset:.25},{opacity:.12,offset:.4},{opacity:.12,offset:.73},{opacity:1}],6500,0,Infinity));
+ page.querySelectorAll('.matched-packet').forEach(el=>{
+ const pts=JSON.parse(el.dataset.points),start=+el.dataset.delay;
+ const frames=pts.map(([x,y],j)=>({transform:'translate('+x+'px,'+y+'px)',opacity:1,offset:(start+1250*j/(pts.length-1))/4500}));
+ move(el,[{...frames[0],offset:0,opacity:0},{...frames[0],offset:frames[0].offset-.001,opacity:0},...frames,{...frames.at(-1),offset:frames.at(-1).offset+.001,opacity:0},{...frames.at(-1),offset:1,opacity:0}],4500,0,Infinity)
+ });
+ }
+ page.getAnimations({subtree:true}).forEach(a=>{if(document.hidden||notes.classList.contains('open'))a.pause();else if(a.playState==='paused')a.play()});
  if(reset&&!motionPreference.matches)page.querySelectorAll('.proof-row i').forEach((el,k)=>el.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:800,delay:Math.floor(k/2)*350,easing:'ease-out',fill:'backwards'}));
 }
 function syncUi(){
@@ -687,18 +819,22 @@ function syncUi(){
  $('prev').disabled=i===0;$('next').disabled=i===slides.length-1;
  document.querySelector('#progress b').style.width=((i+1)/slides.length*100)+'%';
  $('noteBody').innerHTML='<p><b>'+d.title+'</b></p><p>'+d.notes+'</p><div class="refs">'+d.refs.map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
- const hash='#'+(i+1)+'/1';if(location.hash!==hash)history.replaceState(null,'',hash);scale();
+ $('counter').textContent=(s+1)+'/'+phases[i].length;
+ $('pills').replaceChildren(...phases[i].map(([label],k)=>{const b=document.createElement('button');b.className='step-pill';b.title=label;b.setAttribute('aria-label',label);if(k===s)b.setAttribute('aria-current','step');b.onclick=()=>go(i,k);return b}));
+ $('backStep').disabled=!i&&!s;$('nextStep').disabled=i===4&&s===phases[i].length-1;
+ const hash='#'+(i+1)+'/'+(s+1);if(location.hash!==hash)history.replaceState(null,'',hash);scale();
 }
-function renderOffline(){stage.innerHTML=pageMarkup(i);syncUi();updateClocks(true)}
-function nativeMarkup(){return '<div class="reveal" aria-label="Reveal.js presentation"><div class="slides">'+slides.map((d,h)=>'<section data-transition="fade">'+pageMarkup(h)+'</section>').join('')+'</div></div>'}
-function go(n){i=Math.max(0,Math.min(slides.length-1,n));render()}
-function scroll(d){go(i+d)}
+function renderOffline(){stage.innerHTML=pageMarkup(i,s);syncUi();updateClocks(true)}
+function nativeMarkup(){return '<div class="reveal" aria-label="Reveal.js presentation"><div class="slides">'+slides.map((d,h)=>'<section>'+phases[h].map((p,v)=>'<section data-transition="fade">'+pageMarkup(h,v)+'</section>').join('')+'</section>').join('')+'</div></div>'}
+function go(n,v=0){i=Math.max(0,Math.min(slides.length-1,n));s=Math.max(0,Math.min(phases[i].length-1,v));render()}
+function scroll(d){const v=s+d;if(v>=0&&v<phases[i].length)go(i,v);else if(d>0&&i<4)go(i+1);else if(d<0&&i>0)go(i-1,phases[i-1].length-1)}
+$('backStep').onclick=()=>scroll(-1);$('nextStep').onclick=()=>scroll(1);
 
 jump.innerHTML=slides.map((d,k)=>`<option value="${k}">${String(k+1).padStart(2,'0')} · ${d.tag.split('·').pop().trim()}</option>`).join('');
 function scale(){const hidden=document.body.classList.contains('focus');const w=Math.min(innerWidth, (innerHeight-(hidden?0:innerHeight<650?38:48))*1280/720);const sc=Math.max(.12,w/1280);viewport.style.width=`${1280*sc}px`;viewport.style.height=`${720*sc}px`;stage.style.transform=`scale(${sc})`}
 function activePage(){return nativeReady?nativeDeck.getCurrentSlide()?.querySelector('.page'):stage.querySelector(':scope > .page')}
 function render(){if(nativeReady){const current=nativeDeck.getIndices();if(current.h!==i||(current.v||0)!==s)nativeDeck.slide(i,s);syncUi();updateClocks(false)}else renderOffline()}
-async function startReveal(css){if(!window.Reveal||nativeReady||nativePending)return false;nativePending=true;let root;try{const temp=document.createElement('template');temp.innerHTML=nativeMarkup();root=temp.content.firstElementChild;root.style.visibility='hidden';stage.append(root);document.body.classList.add('native-loading');const reduced=motionPreference.matches;nativeDeck=new Reveal(root,{plugins:[],embedded:true,width:1280,height:720,margin:0,disableLayout:true,controls:false,progress:false,keyboard:false,touch:false,hash:false,respondToHashChanges:false,history:false,transition:reduced?'none':'fade',backgroundTransition:'none',autoAnimate:!reduced,autoAnimateDuration:.65,autoAnimateEasing:'ease-in-out',autoAnimateUnmatched:false,overview:false,center:false,mouseWheel:false,autoSlide:0,viewDistance:1,hideInactiveCursor:false});await nativeDeck.initialize();nativeDeck.on('slidechanged',e=>{if(!nativeReady)return;i=e.indexh;s=0;syncUi();updateClocks(true)});nativeDeck.slide(i,s);nativeReady=true;stage.querySelector(':scope > .page')?.remove();document.body.classList.remove('native-loading');document.body.classList.add('native-engine');root.style.visibility='';syncUi();updateClocks(true);engineLabel.textContent=`Reveal.js ${nativeDeck.VERSION||window.Reveal.VERSION||'native'}`;return true}catch(err){console.warn('Reveal.js initialization failed; retaining offline preview.',err);try{nativeDeck?.destroy()}catch{}root?.remove();css?.remove();nativeReady=false;nativeDeck=null;document.body.classList.remove('native-loading','native-engine');renderOffline();return false}finally{nativePending=false}}
+async function startReveal(css){if(!window.Reveal||nativeReady||nativePending)return false;nativePending=true;let root;try{const temp=document.createElement('template');temp.innerHTML=nativeMarkup();root=temp.content.firstElementChild;root.style.visibility='hidden';stage.append(root);document.body.classList.add('native-loading');const reduced=motionPreference.matches;nativeDeck=new Reveal(root,{plugins:[],embedded:true,width:1280,height:720,margin:0,disableLayout:true,controls:false,progress:false,keyboard:false,touch:false,hash:false,respondToHashChanges:false,history:false,transition:reduced?'none':'fade',backgroundTransition:'none',autoAnimate:!reduced,autoAnimateDuration:.65,autoAnimateEasing:'ease-in-out',autoAnimateUnmatched:false,overview:false,center:false,mouseWheel:false,autoSlide:0,viewDistance:1,hideInactiveCursor:false});await nativeDeck.initialize();nativeDeck.on('slidechanged',e=>{if(!nativeReady)return;i=e.indexh;s=e.indexv||0;syncUi();updateClocks(true)});nativeDeck.slide(i,s);nativeReady=true;stage.querySelector(':scope > .page')?.remove();document.body.classList.remove('native-loading');document.body.classList.add('native-engine');root.style.visibility='';syncUi();updateClocks(true);engineLabel.textContent=`Reveal.js ${nativeDeck.VERSION||window.Reveal.VERSION||'native'}`;return true}catch(err){console.warn('Reveal.js initialization failed; retaining offline preview.',err);try{nativeDeck?.destroy()}catch{}root?.remove();css?.remove();nativeReady=false;nativeDeck=null;document.body.classList.remove('native-loading','native-engine');renderOffline();return false}finally{nativePending=false}}
 $('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);jump.onchange=()=>go(+jump.value);$('settingsBtn').onclick=()=>settings.classList.toggle('open');$('theme').onclick=()=>{document.body.classList.toggle('dark');};$('hide').onclick=$('focus').onclick=()=>{document.body.classList.toggle('focus');scale();settings.classList.remove('open')};$('explain').onclick=()=>{notes.classList.add('open');settings.classList.remove('open');updateClocks();$('closeNotes').focus()};$('closeNotes').onclick=()=>{notes.classList.remove('open');updateClocks();$('settingsBtn').focus()};$('replay').onclick=()=>{updateClocks(true);settings.classList.remove('open')};
 window.addEventListener('keydown',e=>{if(notes.classList.contains('open')){if(e.key==='Escape')$('closeNotes').click();return}if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input,textarea')||(e.key===' '&&e.target.matches('button,a')))return;if(e.repeat&&['ArrowUp','ArrowDown','PageUp','PageDown',' ','c','h','f'].includes(e.key))return;let handled=true;switch(e.key){case'Enter':return;case'ArrowLeft':go(i-1);break;case'ArrowRight':go(i+1);break;case'ArrowUp':case'PageUp':scroll(-1);break;case'ArrowDown':case'PageDown':case' ':scroll(1);break;case'Home':go(0);break;case'd':case'D':$('theme').click();break;case'c':case'C':case'h':case'H':case'f':case'F':$('focus').click();break;case'e':case'E':$('explain').click();break;case'Escape':settings.classList.remove('open');break;default:handled=false}if(handled)e.preventDefault()});
 // One state change per wheel gesture; inertial tail cannot skip multiple steps.
