@@ -10,7 +10,7 @@ const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",
 const server=createServer(async(req,res)=>{try{const p=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(!p.startsWith(root+sep)){res.writeHead(403);res.end();return}const bytes=await readFile(p);res.writeHead(200,{"content-type":mime[extname(p)]||"application/octet-stream"});res.end(bytes)}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
-const sizes=[3,3,8,6,6,6,7,6,6,8],issues=[];
+const sizes=[3,3,8,6,6,6,8,6,6,8],issues=[];
 try{
  for(const engine of ["offline","native"]){
   const page=await browser.newPage({viewport:{width:1600,height:1000},reducedMotion:"no-preference"});page.on("pageerror",e=>issues.push(engine+": "+e.message));
@@ -27,6 +27,7 @@ try{
    assert.equal(await page.locator("#counter").textContent(),(v+1)+"/"+sizes[h]);
    const collision=await p.evaluate(el=>{const a=el.querySelector(".take>div").getBoundingClientRect(),b=document.querySelector("#rail").getBoundingClientRect();return a.bottom>b.top&&a.left<b.right});
    if(collision)issues.push(engine+" "+(h+1)+"/"+(v+1)+" caption overlaps dock");
+   if((h===6&&v===7)||(h===2&&v===6))await p.locator(".focus-chart canvas").waitFor({state:"visible",timeout:3000});
    const routeIssues=await p.evaluate(el=>{const out=[],overlay=el.querySelector(".rp-overlay");if(!overlay)return out;
     const rects=[...el.querySelectorAll(".rp-head,.rp-apps,.rp-runtime,.rp-storage")].flatMap(e=>[...e.querySelectorAll("b,small,img,.rp-status")].map(n=>n.getBoundingClientRect()));
     for(const path of overlay.querySelectorAll(".aws-wire")){const matrix=path.getScreenCTM(),length=path.getTotalLength();if(!matrix||length<=0){out.push("missing route");continue}for(let s=2;s<length-2;s+=2){const p=path.getPointAtLength(s).matrixTransform(matrix);if(rects.some(r=>p.x>r.left+1&&p.x<r.right-1&&p.y>r.top+1&&p.y<r.bottom-1)){out.push("route crosses label");break}}}
@@ -47,5 +48,5 @@ try{
   await page.close();
  }
  const reduced=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});await reduced.goto("http://127.0.0.1:"+server.address().port+"/drafts/aws-experiments.html?engine=offline#3/2");await reduced.waitForSelector(".rp-packet",{state:"attached"});assert.equal(await reduced.locator(".rp-packet:visible").count(),0);await reduced.close();
- assert.deepEqual(issues,[]);console.log("AWS: all 59 steps checked in both engines; evidence drawer, theme and reduced motion checked.");
+ assert.deepEqual(issues,[]);console.log("AWS: all 60 steps checked in both engines; evidence drawer, theme and reduced motion checked.");
 }finally{await browser.close();await new Promise(r=>server.close(r))}
