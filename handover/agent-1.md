@@ -279,3 +279,6 @@ Preview 3b94a1b and 7a8bee1ce76f202f6060ebe67ec5703e66d66c9a. Guided #2/5 now re
 
 ## 2026-12-13 — Follow one pending write
 Shared preview c0a7c7c1 + 6d2d777a. Research QD4/8/16/32 isolate one enlarged slot. Other requests stay pending for illustration. Write A, reply, free, reuse for B. Keep measured IOPS separate from illustrative timing. Use discrete easing per keyframe, linear overall. Checked JS syntax and generated counts for all four, QD32 browser layout and send/reply/free transitions. Full QA deferred. http://localhost:8082/drafts/aws-experiments.html?view=research#3/7
+
+## 2026-12-13 — Simplify queue depth
+Preview 1d32c352 and 4f491601 supersede the slot demo. Research #3/4 starts with QD1, then QD4, then measurements. Steps 5–7 each show animation then results on advance. Keep one path, single reply and illustrative timing. Preserve separate backend runs and other agents’ I/O work. JS checked, browser Down through all depths and results, Up to QD32 and visual verification after correcting tile overlap. Full QA deferred. Internal animation states share each step URL. http://localhost:8082/drafts/aws-experiments.html?view=research#3/4
