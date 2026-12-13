@@ -540,9 +540,10 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @keyframes qdReturn{0%,32%{opacity:0;transform:translateX(0)}36%{opacity:1}55%{opacity:1;transform:translateX(-48px)}56%,100%{opacity:0;transform:translateX(-48px)}}
 @keyframes qdSlot{0%,55%,100%{opacity:1}56%,91%{opacity:.15}}
 @keyframes qdNext{0%,72%,93%,100%{opacity:0}73%,92%{opacity:1}}
-.queue-return,.queue-new{opacity:0}
-@media(prefers-reduced-motion:no-preference){.queue-first{animation:qdSlot 5.2s steps(1,end) infinite}.queue-return{animation:qdReturn 5.2s linear infinite}.queue-new{animation:qdNext 5.2s steps(1,end) infinite}}
-.aws-motion-paused :is(.queue-first,.queue-return,.queue-new){animation-play-state:paused}
+@keyframes qdSend{0%,72%{opacity:0;transform:translateX(0)}74%{opacity:1}90%{opacity:1;transform:translateX(38px)}91%,100%{opacity:0;transform:translateX(38px)}}
+.queue-return,.queue-new,.queue-send{opacity:0}
+@media(prefers-reduced-motion:no-preference){.queue-first{animation:qdSlot 5.2s steps(1,end) infinite}.queue-return{animation:qdReturn 5.2s linear infinite}.queue-send{animation:qdSend 5.2s linear infinite}.queue-new{animation:qdNext 5.2s steps(1,end) infinite}}
+.aws-motion-paused :is(.queue-first,.queue-return,.queue-new,.queue-send){animation-play-state:paused}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -1199,7 +1200,7 @@ function pairedPaths(context,phase=-1,mode='write',depth=0){
    const slots=Array.from({length:depth},(_,j)=>'<rect class="'+(j===0?'queue-first':'')+'" x="'+(8+(j%16)*8)+'" y="'+(112+Math.floor(j/16)*11)+'" width="6" height="9" rx="1.5" fill="'+color+'"/>').join('');
    art+=slots+text(146,127,depth===1?'Wait for this write':'Up to '+depth+' unfinished',14,'var(--muted)','start');
    art+='<path d="M151 99H97l6 -4m-6 4l6 4" stroke="'+color+'" opacity=".65" fill="none" stroke-width="1.5"/><circle class="queue-return" cx="148" cy="99" r="4" fill="'+color+'"/>';
-   art+='<rect class="queue-new" x="8" y="112" width="6" height="9" rx="1.5" fill="var(--blue)"/>';
+   art+='<rect class="queue-send" x="98" y="79" width="10" height="8" rx="2" fill="var(--blue)"/><rect class="queue-new" x="8" y="112" width="6" height="9" rx="1.5" fill="var(--blue)"/>';
   }
   const note=phase>=0?'fio on W1':mode==='mixed'?'Write path in the mix':read?'Read from one copy':'Example write path';
   if(!depth)art+=text(4,131,note,14,'var(--muted)','start');
@@ -1292,7 +1293,7 @@ function startPlot(page){
   const suffix=tail?'ms':unit.includes('IOPS')?'IOPS':'MiB/s';
   let method='',reading='',heading=focus;
   if(queue){
-   method='4 KiB random writes in separate test runs. QD sets the limit on unfinished writes.';
+   method='4 KiB random writes. We tested the depths across several campaigns, with separate runs for each system.';
    sub.textContent='Example · A database saves modified pages. A completion frees one queue slot for the next write.';
    heading=compare?'Longhorn · QD16 to QD32':depth===1?'One write at a time · Run '+(k+1):'Up to '+depth+' unfinished writes';
    reading=compare?'Longhorn’s 99th percentile delay rose from 13.30 to 24.25 ms.':tail?'For each run, 99% of writes finished within its p99 time. We show the median of those times.':depth===1?'The next write waits for the current one to complete. We repeated this baseline twice.':depth===4?'Four writes can overlap. A fifth waits until a completion frees a slot.':depth===8?'The client can keep twice as many writes outstanding as at QD4.':depth===16?'Each completion frees a slot for a new write. The storage paths stay the same.':depth===32?'The client can keep twice as many writes outstanding as at QD16. Longhorn gained only 14 writes per second.':'Two writes can overlap. The next one waits when both slots are occupied.';
