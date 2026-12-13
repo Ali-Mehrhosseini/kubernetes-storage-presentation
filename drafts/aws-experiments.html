@@ -1469,7 +1469,7 @@ function startPlot(page){
   intro.hidden=k>=0;box.hidden=k<0;
   if(timeline&&k<0){
    const [question,context,art,point,next]=k===-4?[lesson.title,lesson.sub,lesson.art,lesson.take,'Check write progress']:restartEvidence(k);
-   heading.textContent=question;sub.textContent=context;foot.textContent=point;
+   state.heading.textContent=question;sub.textContent=context;foot.textContent=point;
    intro.innerHTML=art;nextEvidence.textContent=next+' →';intro.append(nextEvidence);return;
   }
   state.heading.textContent=k<0?lesson.title:title;
