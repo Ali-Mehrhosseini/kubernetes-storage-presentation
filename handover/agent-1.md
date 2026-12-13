@@ -291,3 +291,6 @@ Preview cb854f8ef3c231195b270b9de18b3184c444ea00. Include evidence when it chang
 
 ## 2026-12-13 — Resource chapter deleted by owner request
 3885b90076ea2b715ae9e934aa958d1b212a984c deletes the six Resource Utilization steps, purpose and overview entry. No appendix. Research chapter 8 now leads directly to Storage Selection 9. Placement results retained, original evidence unchanged. JS syntax, local menu, next slide and selector checked. Full QA deferred. http://localhost:8082/drafts/aws-experiments.html?view=research#9/8
+
+## 2026-12-13 — Removed sampling animation by request
+176d55a3 removes the “Did writes stop?” dot sequence from both routes and preserves the sampling limitation in presenter notes. JS syntax and local research #7/8 Down to latency and decision #7/4 verified. http://localhost:8082/drafts/aws-experiments.html?view=research#7/8
