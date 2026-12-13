@@ -261,3 +261,6 @@ Preview 26bb2e356b3f551d80b4bc10420c3c7142704921, drafts/aws-experiments.html #6
 
 ## 2026-12-13 — Test purpose and Ceph scaling zoom
 Shared preview eba20054 and eafedb009e5c7e5f3f7b38454570f3f8e71e395d. Seven AWS chapter openings 3–9 now explain purpose, variable and measurement. Start the test or scroll. #6/6 uses a radial dive and return, selected bar, A/B/C illustrative three-copy placement across four workers or three eligible workers. Worker 4 stays online at zero weight. AWS-03 to AWS-06. Syntax, intro layouts, launch, 3 eligible → overview → restored 4 and final bar widths verified locally. Full QA deferred. Preview http://localhost:8082/drafts/aws-experiments.html#6/1 and #6/6. Main untouched.
+
+## 2026-12-13 — Identify the selected scaling experiment
+Preview 38f8c881e40e88f6ea9d50717483edc5bc22aa0c. AWS-03 to AWS-06 labels on the rows. Hold selected row and dim others for 1050 ms before entry. Carry ID, condition and median IOPS through entry, architecture and exit. Confirmed script syntax, four row labels, AWS-04 entry, return and AWS-05 entry in local browser. Full QA deferred. http://localhost:8082/drafts/aws-experiments.html?preview=38f8c88#6/6 . No main merge.
