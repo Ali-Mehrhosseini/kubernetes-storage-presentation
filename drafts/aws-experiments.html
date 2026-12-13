@@ -312,6 +312,18 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .focus-chart .fc-key{gap:18px}
 .focus-chart .fc-key span{font-size:16px}
 .focus-chart .fc-num b{font-size:24px}
+.plot-active .main>.experiment-intro{display:flex!important;flex-direction:column;align-items:center;width:100%;gap:10px}
+.plot-active .main>.experiment-intro[hidden],.plot-active .focus-chart[hidden]{display:none!important}
+.experiment-intro svg{width:100%;height:330px;font-family:inherit}
+.experiment-intro button{background:var(--blue);color:white;border:0;padding:11px 26px;font-size:18px;font-weight:700;border-radius:12px}
+.experiment-intro .moving{animation:workloadRun 4.5s ease-in-out infinite}
+@keyframes workloadRun{0%,9%{transform:translateX(0)}75%,100%{transform:translateX(var(--dx))}0%,100%{opacity:0}9%,78%{opacity:1}}
+.experiment-intro .arrive{animation:clientEntry .6s backwards}
+@keyframes clientEntry{from{opacity:0;transform:translateY(-20px)}}
+.experiment-intro .restart{animation:nodeRestart 5s infinite}
+@keyframes nodeRestart{30%,65%{opacity:.15}0%,85%,100%{opacity:1}}
+.aws-motion-paused .experiment-intro *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.experiment-intro *{animation:none!important}}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -729,17 +741,62 @@ const awsCinema=(()=>{
 })();
 // Activate the plot pair under the pointer or keyboard focus without changing a value.
 // The Reveal step owns a single Chart instance. Retain the source SVG for fallback and export.
+function experimentSetup({id,queue,blocks,placement,timeline,tail,labels}){
+ const restart=id.startsWith('7/'),blue='var(--blue)',green='var(--lh)',red='var(--ceph)';
+ const label=(x,y,t,size=21,fill='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-size="${size}" font-weight="700">${t}</text>`;
+ const rect=(x,y,w,h,fill,r=7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+ const pod=(x,y,w=62)=>`<image href="../icons/official/kubernetes/pod.svg" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}"/>`;
+ const disk=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-42 -24v48a42 13 0 0 0 84 0v-48" fill="${blue}"/><ellipse cy="-24" rx="42" ry="13" fill="${blue}" stroke="white" stroke-width="2"/><path d="M-42 -8a42 13 0 0 0 84 0M-42 8a42 13 0 0 0 84 0" fill="none" stroke="white" stroke-width="2"/></g>`;
+ const arrow=(x,y,end)=>`<path d="M${x} ${y}H${end}" stroke="var(--muted)" stroke-width="3"/><path d="M${end} ${y}l${end>x?'-14':'14'} -8v16Z" fill="var(--muted)"/>`;
+ let title,sub,take,art='';
+ if(placement){
+  const spread=id==='8/5',delay=id==='8/6';
+  title=spread?'Can we repeat the result with four apps?':delay?'Which app waits the longest?':'What happens when four apps share a worker?';
+  sub='Each fio pod has its own volume. We run the same mix of reads and writes on Ceph RBD and Longhorn separately.';
+  take=delay?'For each layout, we compare the pod with the highest write p99 on each system.':spread?'We repeat the same layout twice and add the operations per second from all four pods.':'We compare one pod with four on the same worker, then check whether reversing the test order changes the result.';
+  const layouts=spread?[[2,1,1],[2,1,1]]:delay?[[1,0,0],[4,0,0],[2,1,1]]:[[1,0,0],[4,0,0]];
+  art=[0,1,2].map(j=>label(412+286*j,36,'Worker '+(j+1))).join('');
+  layouts.forEach((row,k)=>{let y=layouts.length===3?92+95*k:115+134*k;
+   art+=label(124,y+7,spread?'Run '+(k+1):['One app','Four together','Four spread'][k]);
+   row.forEach((n,j)=>{let x=412+286*j;art+=rect(x-128,y-39,256,78,'var(--panel)',14);
+    art+=n?Array.from({length:n},(_,m)=>`<g class="arrive" style="animation-delay:${k*.45+m*.16}s">${pod(x+(m-(n-1)/2)*56,y,47)}</g>`).join(''):label(x,y+6,'No client',17,'var(--muted)')})
+  })
+ }else if(restart){
+  title='What happens when a storage worker restarts?';
+  sub='We ran fio on Worker 1 and rebooted Worker 3 during the test. We tested Ceph RBD and Longhorn in separate runs.';
+  take=timeline?'We tracked completed writes over time. Each point summarizes 30 seconds of available measurements.':'We counted reads and writes over the whole run, including the restart.';
+  art=pod(120,158,92)+label(120,238,'fio · Worker 1')+label(120,270,timeline?'Random writes':'Mixed reads and writes',18)+arrow(195,158,435)+label(315,120,'I/O continues',18)+rect(444,45,686,256,'var(--panel)',20)+label(787,85,'Storage volume');
+  for(let j=0;j<3;j++){let x=568+220*j;art+=`<g class="${j===2?'restart':''}">${disk(x,161)}</g>`+label(x,233,'Worker '+(j+1))+label(x,265,j===2?'Restart':'Online',18,j===2?red:green)}
+  art+='<g class="moving" style="--dx:180px">'+rect(210,146,24,24,blue)+'</g>';
+ }else{
+  const mixed=!queue&&!blocks;
+  title=queue?(tail?'How long do writes take when the queue grows?':'Can we finish more writes by sending several at once?'):blocks?(tail?'Do larger writes take longer to finish?':'What changes when each write carries more data?'):'How do we test reads and writes together?';
+  sub=queue?'We used fio, a storage test program, to send 4 KiB random writes to Ceph RBD and Longhorn in separate runs.':blocks?'We kept the limit at 16 unfinished writes and changed the size of each random write. We tested each system separately.':'We ran the same workload on Ceph RBD and Longhorn separately. Here is an example of ten requests from the app.';
+  take=queue?(tail?'We measured p99, the time within which 99% of writes finished in a run.':'Queue depth limits unfinished writes. We tested limits of 1, 2, 4, 8, 16 and 32.'):blocks?(tail?'For each size, we checked how long it took 99% of the writes to finish.':'We measured the amount of data written per second for each size.'): 'The workload mixes 70% reads with 30% writes. We count each type separately.';
+  let examples=blocks?[labels[0],labels[labels.length-1]]:queue?['One write at a time','Up to eight writes at once']:['Seven reads','Three writes'];
+  examples.forEach((t,k)=>{let y=92+169*k,read=mixed&&!k,count=queue?(k?8:1):blocks?1:k?3:7,w=blocks?(k?138:34):32;
+   art+=pod(112,y,72)+label(112,y+65,'fio pod',19)+disk(1040,y)+label(1040,y+65,'Volume',19)+label(576,y-45,blocks?t+' per write':t,23);
+   art+=read?arrow(963,y,190):arrow(190,y,963);
+   let from=read?806:346,dx=read?-462:462;
+   art+=`<g class="moving" style="--dx:${dx}px;animation-delay:${k*.38}s">`;
+   for(let j=0;j<count;j++){let x=from+(j-(count-1)/2)*37;art+=rect(x-w/2,y-17,w,34,read?green:blue,5)+label(x,y+6,read?'R':'W',16,'white')}
+   art+='</g>'+label(576,y+60,queue?(k?'A free slot lets fio send another write.':'fio waits for completion before sending the next write.'):blocks?'Same queue depth · 16':read?'Data travels to the app.':'Data travels to storage.',18,'var(--muted)')
+  });
+ }
+ return {title,sub,take,art:'<svg viewBox="0 0 1168 344" role="img" aria-label="'+title+'">'+art+'</svg>'}
+}
+
 let livePlot=null;
 const traceBins=[[[28,1064],[30,1163],[21,1065],[29,1207],[30,1353],[30,1407],[30,1515],[30,1586],[29,1063],[30,283],[30,809],[30,1416],[30,1498],[30,1506],[30,1496],[30,1500],[30,1445],[30,1501],[30,1445],[30,1448],[30,1445],[30,1376],[30,1420],[30,1446]],[[29,959],[30,969],[30,956],[30,966],[30,1698],[30,2765],[30,2792],[30,2796],[30,2777],[30,747],[30,402],[30,977],[30,971],[30,969],[30,955],[30,2186],[30,2519],[30,2599],[30,2625],[29,2641],[30,2575],[30,2645],[30,2615],[30,2559]]];
 function releasePlot(){
  if(!livePlot)return;
  const {page,chart,box,caption,sub}=livePlot;
- chart?.destroy();box.remove();page.classList.remove('plot-active');
+ livePlot.intro?.remove();if(livePlot.heading)livePlot.heading.textContent=livePlot.title;chart?.destroy();box.remove();page.classList.remove('plot-active');
  page.querySelector('.take>div').innerHTML=caption;page.querySelector('.sub').textContent=sub;livePlot=null;
 }
 function plotStep(dir){
  const l=livePlot;if(!l||l.page!==activePage())return false;
- const k=l.k+dir;if(k<0||k>=l.stops.length)return false;
+ const k=l.k+dir;if(k< -1||k>=l.stops.length)return false;
  l.paint(k);return true
 }
 function startPlot(page){
@@ -778,8 +835,18 @@ function startPlot(page){
  ctx.save();ctx.strokeStyle=ctx.fillStyle=colors[j];ctx.font='bold 13px system-ui';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(pos,a.top);ctx.lineTo(pos,a.bottom);ctx.stroke();ctx.fillText(label,pos-30,a.top-(k===1?10:29));ctx.restore()})
  }}]});
  const buttons=stops.map((n,k)=>{const b=document.createElement('button');b.textContent=timeline?['Start','Reboot','Full run'][k]:k===labels.length?'Compare':labels[n-1];b.onclick=()=>paint(k);nav.append(b);return b});
+ const heading=page.querySelector('h2'),title=heading.textContent;
+ const intro=document.createElement('div'),lesson=awsPlots.setup({id,queue,blocks,placement,timeline,tail,labels});
+ intro.className='experiment-intro';intro.innerHTML=lesson.art+'<button type="button">Show results →</button>';
+ intro.querySelector('button').onclick=()=>paint(0);
+ main.append(intro);Object.assign(state,{intro,heading,title});
  function paint(k){
-  state.k=k;const n=stops[k],idx=n-1,compare=id==='3/7'&&k===7;
+  const before=state.k;state.k=k;
+  intro.hidden=k!==-1;box.hidden=k===-1;
+  heading.textContent=k<0?lesson.title:title;
+  if(k<0){sub.textContent=lesson.sub;foot.textContent=lesson.take;return}
+  if(before<0&&!motionPreference.matches)box.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
+  const n=stops[k],idx=n-1,compare=id==='3/7'&&k===7;
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));
   chart.data.datasets.forEach((ds,j)=>{ds.data=values[j].map((v,i)=>!timeline||i<n?v:null);ds.pointRadius=values[j].map((_,i)=>timeline?2:i===idx||compare&&i===idx-1?8:4)});
   chart.options.animation=motionPreference.matches?false:{duration:360,easing:'easeOutCubic'};
@@ -845,10 +912,10 @@ function startPlot(page){
   }
   foot.textContent=take;canvas.setAttribute('aria-label',panel.innerText);
  }
- paint(0);
+ paint(-1);
 }
 
-const awsPlots={id:'aws-plots',init(deck){deck.on('ready',()=>inspectPlots(deck.getCurrentSlide()))}};
+const awsPlots={id:'aws-plots',setup:experimentSetup,init(deck){deck.on('ready',()=>inspectPlots(deck.getCurrentSlide()))}};
 function inspectPlots(parent){
  if(!parent)return;
  drawDecision(parent.querySelector('.decision-lab'));
