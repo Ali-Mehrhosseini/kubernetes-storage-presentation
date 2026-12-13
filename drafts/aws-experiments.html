@@ -318,6 +318,10 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .focus-chart .scene{display:block;width:100%;height:146px;margin:6px 0;color:var(--ink)}
 .focus-chart .scene text{fill:currentColor;font:700 15px system-ui}
 .focus-chart .scene .parcel{animation:deliver 3.2s ease-in-out infinite}
+.focus-chart .scene .flight{animation:flight 3.8s ease-in-out infinite}
+.focus-chart .scene .done{animation:confirmation 3.8s ease-in-out infinite}
+@keyframes flight{0%,9%{transform:translateX(0)}52%,100%{transform:translateX(151px)}0%,64%,100%{opacity:0}9%,52%{opacity:1}}
+@keyframes confirmation{0%,56%{opacity:0;transform:translateX(0)}63%{opacity:1}90%{opacity:1;transform:translateX(-185px)}100%{opacity:0;transform:translateX(-185px)}}
 @keyframes deliver{0%,12%{transform:translateX(0)}70%,100%{transform:translateX(202px)}0%,100%{opacity:0}10%,78%{opacity:1}}
 .focus-chart .scene .returning{animation-direction:reverse}
 .focus-chart .scene .boot{animation:bootSignal 2s ease-in-out infinite alternate}
@@ -798,7 +802,7 @@ function startPlot(page){
  const duel=document.createElement('div'),toggle=document.createElement('button');
  duel.className='duel';duel.hidden=true;let trend=false;
  const suffix=tail?'ms':unit.includes('IOPS')?'IOPS':'MiB/s';
- const metric=tail?'Time for 99% of requests · shorter is better':suffix==='MiB/s'?'Data per second · longer is better':'Operations per second · longer is better';
+ const metric=tail?'99% of requests finished within this time · shorter is better':suffix==='MiB/s'?'Data per second · longer is better':'Operations per second · longer is better';
  if(!timeline){
   left.append(duel);key.append(toggle);
   duel.innerHTML=['Ceph RBD','Longhorn'].map((name,j)=>'<div class="'+(j?'lh':'ceph')+'"><header>'+name+'<b></b></header><div class="distance"><i style="transform:scaleX(0)"></i></div></div>').join('');
@@ -806,10 +810,12 @@ function startPlot(page){
  }
  function story(depth,focus,k){
   const read=/read/i.test(focus),blue=color('blue'),line=color('line'),size=blocks?parseInt(focus):4;
-  const title=timeline?['Worker 3 online','Worker 3 restarts','Watch the write rate'][k]:queue?depth+' of 32 slots open':blocks?'One write carries '+focus:read?'Read from storage':'Write to storage';
+  const title=timeline?['Worker 3 online','Worker 3 restarts','Watch the write rate'][k]:queue?depth+' blue '+(depth===1?'tile = 1 write':'tiles = '+depth+' writes'):blocks?'One write carries '+focus:read?'Read from storage':'Write to storage';
   const cells=queue?Array.from({length:32},(_,i)=>'<rect x="'+(42+i%16*18)+'" y="'+(81+Math.floor(i/16)*16)+'" width="13" height="12" rx="3" fill="'+(i<depth?blue:line)+'"/>').join(''):'';
+  const cols=Math.min(8,depth),rows=Math.ceil(depth/8),pitch=depth<=4?17:9;
+  const flight='<g class="flight">'+Array.from({length:depth},(_,i)=>'<rect x="'+(105+(i%8-cols/2)*pitch)+'" y="'+(35+(Math.floor(i/8)-rows/2)*pitch)+'" width="'+(pitch-2)+'" height="'+(pitch-2)+'" rx="2" fill="'+blue+'"/>').join('')+'</g><g class="done"><circle cx="275" cy="35" r="13" fill="'+colors[1]+'"/><path d="M268 35l5 5 9-11" stroke="white" fill="none" stroke-width="3"/></g>';
   const width=blocks?12+Math.log2(size/4)*9:24;
-  return '<svg class="scene" viewBox="0 0 364 146" aria-hidden="true"><path d="M56 35H310" stroke="'+line+'" stroke-width="5"/><g fill="'+blue+'"><rect x="9" y="12" width="54" height="40" rx="6"/><path d="M19 58H53" stroke="'+blue+'" stroke-width="5"/></g><path d="M19 23l8 8-8 8m13 0h15" stroke="white" fill="none" stroke-width="3"/><g fill="'+(timeline&&k===1?colors[0]:blue)+'" class="'+(timeline&&k===1?'boot':'')+'"><path d="M300 19v31a26 9 0 0 0 52 0V19Z"/><ellipse cx="326" cy="19" rx="26" ry="9"/><path d="M300 20q26 16 52 0M300 35q26 16 52 0" fill="none" stroke="white" stroke-width="2"/></g><rect class="parcel '+(read?'returning':'')+'" x="'+(81-width/2)+'" y="23" width="'+width+'" height="24" rx="4" fill="'+blue+'"/><text x="36" y="76" text-anchor="middle">App</text><text x="326" y="76" text-anchor="middle">'+(timeline?'Cluster':'Storage')+'</text>'+cells+'<text x="182" y="135" text-anchor="middle">'+title+'</text></svg>'
+  return '<svg class="scene" viewBox="0 0 364 146" aria-hidden="true"><path d="M56 35H310" stroke="'+line+'" stroke-width="5"/><g fill="'+blue+'"><rect x="9" y="12" width="54" height="40" rx="6"/><path d="M19 58H53" stroke="'+blue+'" stroke-width="5"/></g><path d="M19 23l8 8-8 8m13 0h15" stroke="white" fill="none" stroke-width="3"/><g fill="'+(timeline&&k===1?colors[0]:blue)+'" class="'+(timeline&&k===1?'boot':'')+'"><path d="M300 19v31a26 9 0 0 0 52 0V19Z"/><ellipse cx="326" cy="19" rx="26" ry="9"/><path d="M300 20q26 16 52 0M300 35q26 16 52 0" fill="none" stroke="white" stroke-width="2"/></g>'+(queue?flight:'<rect class="parcel '+(read?'returning':'')+'" x="'+(81-width/2)+'" y="23" width="'+width+'" height="24" rx="4" fill="'+blue+'"/>')+'<text x="36" y="76" text-anchor="middle">App</text><text x="326" y="76" text-anchor="middle">'+(timeline?'Cluster':'Storage')+'</text>'+cells+'<text x="182" y="135" text-anchor="middle">'+title+'</text></svg>'
  }
  const note=page.querySelector('.hypothesis')?.textContent||'';
  function paint(k){
@@ -860,9 +866,9 @@ function startPlot(page){
     bar.getBoundingClientRect();bar.style.transform='scaleX('+val/max+')';
    });
    if(queue&&!compare){
-    head=depth===1?'One write at a time':depth+' writes at once';
-    body=tail?'Imagine 100 writes. The time shown is the cutoff for the first 99 to finish, summarized across trials.':'The app can have up to '+depth+' unfinished '+(depth===1?'write':'writes')+'. Each time one finishes, it can send another.';
-    if(depth===1&&!tail)body=k===0?'The app sends a write and waits for it to finish. How many times can it do that in one second?':'We repeated the same test. The numbers changed slightly. Did the faster system change?';
+    head=depth===1?'One write at a time':'Up to '+depth+' writes at once';
+    body=tail?'Imagine 100 writes. The time shown is the cutoff for the first 99 to finish, summarized across trials.':'The app can have up to '+depth+' unfinished '+(depth===1?'write':'writes')+'. A green check means a write finished and freed a slot.';
+    if(depth===1&&!tail)body=k===0?'The app sends one write and waits for the green check. How many times can it do that in one second?':'We repeated the same test. The numbers changed slightly. Did the faster system change?';
    }else if(blocks){
     body=tail?'Each write carries '+focus+'. A shorter time means 99% of writes finished sooner.':'Each request carries '+focus+'. The bars show how much data each system wrote in one second.';
     if(show&&!tail)body='Follow the two lines as each write gets larger. The higher point moved more data per second.';
