@@ -252,3 +252,6 @@ Live checks passed for all 11 setup buttons and scene heights, queue scroll in b
 
 ## 2026-12-13 — AWS animated conclusion
 Shared preview c8a19ca60ed669f5ebc0538080ee38bb4e0c84f0 in drafts/aws-experiments.html. AWS recap Reveal plugin presents 10/1–7 as scroll-controlled findings with animated typography, kinetic radial art, progress segments and reduced motion. View evidence opens the preserved original scene, Recap returns. 10/8 remains the interactive selector. Recovery is unresolved. Script syntax passed. Checked seven layouts, evidence toggle and selector navigation locally. Full QA deferred. No main merge. Preview http://localhost:8082/drafts/aws-experiments.html#10/1
+
+## 2026-12-13 — Clarity first in the AWS conclusion
+Preview bbe18e2353e987fffaaa3b5a5c3bae4973dd2301, drafts/aws-experiments.html. Spotify was a pacing reference. Keep the animated reveal, with a small rotating accent, directly labeled measured bars, test conditions and a plain-language finding. #10/4 and #10/5 show pod layouts. Preserve recovery uncertainty, original evidence and selector. Syntax and seven live layouts checked, distributed comparison visually inspected. Full QA deferred. Local http://localhost:8082/drafts/aws-experiments.html#10/1 . No main merge.
