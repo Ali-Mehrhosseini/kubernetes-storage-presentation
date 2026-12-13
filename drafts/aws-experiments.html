@@ -505,6 +505,25 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page .qd-comparison .rp-outcome b{font-size:20px}
 .page .qd-comparison .rp-numbers>div,.page .qd-comparison .rp-mini-track i{animation:none!important}
 .page:has(.qd-comparison) .take{font-size:23px}
+.qd-comparison .qd-flow{position:relative;display:block;font-size:16px}
+.write-beat{position:absolute;inset:0;opacity:0}
+.write-beat[data-beat="0"]{opacity:1}
+.write-count{position:absolute;inset:10px 12px auto;display:flex;align-items:center;gap:16px;background:var(--panel);border-radius:10px;padding:12px;font-size:17px}
+.write-count b{font-size:21px;color:var(--blue)}
+.write-bank,.qd-flow .qd-target,.write-focus,.write-trip{position:absolute;top:64%;transform:translateY(-50%);text-align:center}
+.write-bank{left:2%;width:26%;font-size:16px}
+.write-bank div{display:grid;grid-template-columns:repeat(var(--cols),18px);gap:5px;justify-content:center;margin:12px auto}
+.write-bank i{height:16px;background:var(--blue);border-radius:4px}
+.write-bank span{font-size:15px;color:var(--muted)}
+.qd-flow .qd-target{right:2%;width:22%}
+.write-focus{left:30%;width:15%;font-weight:700}
+.write-focus b{display:block;margin:10px auto 0;background:var(--blue);color:white;border-radius:12px;padding:17px 0;font-size:26px}
+.write-focus b.vacant{background:var(--panel);outline:2px dashed var(--muted);color:var(--muted)}
+.write-trip{left:47%;width:27%;color:var(--blue);font-size:19px}
+.write-trip div{position:relative;height:4px;margin:39px 0 18px;background:var(--line)}
+.write-trip b{position:absolute;top:-19px;left:0;width:78px;background:currentColor;border-radius:9px;padding:10px 0;background:var(--blue);color:white}
+.write-beat:is([data-beat="2"],[data-beat="3"]) .write-trip{color:var(--lh)}
+.write-beat[data-beat="2"] .write-trip b{background:#147443}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -799,15 +818,22 @@ slides[9].notes+=' Selector uses job medians for single volumes and sums for con
 // A queue slot represents an unfinished application I/O, not a physical replica.
 // The queue tracks submitted but unfinished application writes, not physical replica copies.
 function queueFlow(depth){
- const states=[
- ['full',depth+' in flight','All allowed slots are occupied.'],
- ['return',depth+' in flight','One write finishes; its completion travels back.'],
- ['free',(depth-1)+' in flight · 1 free','The completion arrived. fio can submit another write.'],
- ['submit',depth+' in flight','A new 4 KiB write fills the freed slot.']
+ const other=depth-1;
+ const phases=[
+ [other,'fio has room for one more write.','Free','Ready to send',''],
+ [depth,'fio sends write A. Every slot is now busy.','A','Write A →','4 KiB'],
+ [depth,'Storage sends a reply for A. fio is still waiting.','A','← Reply for A','Done'],
+ [other,'fio received the reply. One slot is free again.','Free','A finished ✓',''],
+ [depth,'fio reuses the same slot for write B.','B','Write B →','4 KiB'],
+ [depth,'The limit stays at '+depth+'. Each write is still 4 KiB.','B','B is pending','']
  ];
- const status='<div class="qd-status" aria-hidden="true">'+states.map(([phase,count,description])=>'<div class="qd-phase" data-phase="'+phase+'"><b>'+count+'</b><span>'+description+'</span></div>').join('')+'</div>';
- const slots=Array.from({length:32},(_,i)=>'<span class="qd-slot '+(i<depth?'qd-enabled':'qd-disabled')+(i===0?' qd-example':'')+'">'+(i===0?'<span class="qd-original">1</span><span class="qd-done">✓</span><span class="qd-free">FREE</span><span class="qd-new">NEW</span>':i<depth?String(i+1):'–')+'</span>').join('');
- return status+'<div class="qd-diagram"><div class="qd-source"><strong>fio · Worker 1</strong><small>Up to '+depth+' unfinished writes · each 4 KiB</small><div class="qd-slots" aria-label="'+depth+' allowed outstanding requests; unfilled comparison slots are unavailable">'+slots+'</div><div class="qd-key"><i></i><span>Outstanding</span><em>– Not enabled</em></div></div><div class="qd-exchange"><div class="qd-lane qd-send"><span>Submit next write →</span><div class="qd-track"><i class="qd-token">4 KiB</i></div></div><div class="qd-lane qd-return"><span>← Completion</span><div class="qd-track"><i class="qd-ack">DONE</i></div></div></div><div class="qd-target"><strong>Storage backend</strong><div class="qd-backends"><span class="ceph">Ceph RBD</span><em>OR</em><span class="lh">Longhorn</span></div><small>One backend per run</small><small>Same three-copy policy</small></div></div>';
+ return '<div class="write-bank"><b>fio · Worker 1</b><div style="--cols:'+Math.min(8,depth)+'">'+
+ Array.from({length:other},()=>'<i></i>').join('')+'</div><span>'+other+' other pending writes</span></div>'+
+ '<div class="qd-target"><strong>Storage</strong><div class="qd-backends"><span class="ceph">Ceph RBD</span><em>OR</em><span class="lh">Longhorn</span></div><small>3 copies per run</small></div>'+
+ phases.map(([n,msg,slot,label,packet],k)=>`<div class="write-beat" data-beat="${k}">
+ <div class="write-count"><b>${n} / ${depth} pending</b>${msg}</div>
+ <div class="write-focus"><span>Last slot</span><b class="${slot==='Free'?'vacant':''}">${slot}</b></div>
+ <div class="write-trip"><strong>${label}</strong><div>${packet?'<b>'+packet+'</b>':''}</div></div></div>`).join('');
 }
 function directScene(tmp,h,v){
  const root=tmp.content,stage=root.querySelector('.rp-stage'),meta=root.querySelector('.rp-meta');
@@ -1047,23 +1073,17 @@ const awsCinema=(()=>{
   all('.size-blocks').forEach(row=>[...row.children].forEach((e,k)=>run(e,[{scale:'0 1',opacity:.1},{scale:'1 1',opacity:1}],480,k*165+300)));
   const queueDemo=one('.qd-flow');
   if(queueDemo){
-   const send=queueDemo.querySelector('.qd-token'),ack=queueDemo.querySelector('.qd-ack'),slot=queueDemo.querySelector('.qd-example');
-   // One completion is followed in real order: return, free, resubmit.
-   const cycle=9000;
-   const discrete=(el,frames)=>run(el,frames.map(([ms,style])=>({...style,offset:ms/cycle,easing:'steps(1,end)'})),cycle,0,Infinity,'linear');
-   const fade=(el,frames)=>discrete(el,frames.map(([ms,opacity])=>[ms,{opacity}]));
-   const windows=[[0,1800,8000],[1800,3900],[3900,6000],[6000,8000]];
-   queueDemo.querySelectorAll('.qd-phase').forEach((el,k)=>{
-    const [start,end,again]=windows[k],frames=start===0?[[0,1],[end,0],[again,1],[cycle,1]]:[[0,0],[start,1],[end,0],[cycle,0]];
-    fade(el,frames);
+   // One tracked slot. All other writes stay pending for this illustration.
+   const times=[0,2100,4900,7400,9900,12600,15100],cycle=times.at(-1);
+   queueDemo.querySelectorAll('.write-beat').forEach((beat,k)=>{
+    const a=times[k]/cycle,b=times[k+1]/cycle;
+    run(beat,[...(k?[{opacity:0,offset:0}]:[]),{opacity:1,offset:a},{opacity:0,offset:b},{opacity:0,offset:1}],cycle,0,Infinity,'steps(1,end)');
+    const token=beat.querySelector('.write-trip b');
+    if(!token)return;
+    const ends=['0%','calc(100% - 78px)'];
+    if(k===2)ends.reverse();
+    run(token,[{left:ends[0],offset:0},{left:ends[0],offset:a+.025},{left:ends[1],offset:b-.02},{left:ends[1],offset:1}],cycle,0,Infinity,'linear');
    });
-   run(ack,[{left:'calc(100% - 50px)',opacity:0,offset:0},{left:'calc(100% - 50px)',opacity:0,offset:1799/cycle},{left:'calc(100% - 50px)',opacity:1,offset:1800/cycle},{left:'0%',opacity:1,offset:3899/cycle},{left:'0%',opacity:0,offset:3900/cycle},{left:'0%',opacity:0}],cycle,0,Infinity,'linear');
-   run(send,[{left:'0%',opacity:0,offset:0},{left:'0%',opacity:0,offset:5999/cycle},{left:'0%',opacity:1,offset:6000/cycle},{left:'calc(100% - 50px)',opacity:1,offset:7999/cycle},{left:'calc(100% - 50px)',opacity:0,offset:8000/cycle},{left:'calc(100% - 50px)',opacity:0}],cycle,0,Infinity,'linear');
-   discrete(slot,[[0,{background:'var(--blue)',borderColor:'var(--blue)'}],[3900,{background:'var(--lh)',borderColor:'var(--lh)'}],[4500,{background:'var(--bg)',borderColor:'var(--lh)'}],[6000,{background:'var(--blue)',borderColor:'var(--blue)'}],[cycle,{background:'var(--blue)',borderColor:'var(--blue)'}]]);
-   fade(slot.querySelector('.qd-original'),[[0,1],[3900,0],[8000,1],[cycle,1]]);
-   fade(slot.querySelector('.qd-done'),[[0,0],[3900,1],[4500,0],[cycle,0]]);
-   fade(slot.querySelector('.qd-free'),[[0,0],[4500,1],[6000,0],[cycle,0]]);
-   fade(slot.querySelector('.qd-new'),[[0,0],[6000,1],[8000,0],[cycle,0]]);
   }
   all('.rp-queue i').forEach((e,k)=>run(e,[{opacity:.22},{opacity:1,offset:.18},{opacity:1,offset:.72},{opacity:.22}],2200,k*68,Infinity));
   all('.osd-choice').forEach((e,k)=>{const t=e.closest('.osd-zero')?0:680+k*550;rise(e,t);flash(e.previousElementSibling,t,e.closest('.osd-picked')?'var(--lh)':'var(--amber)')});
