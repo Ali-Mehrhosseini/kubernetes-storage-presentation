@@ -35,7 +35,14 @@ try{
     await page.waitForTimeout(300);
     const after=await flow.locator(".qd-token").evaluate(e=>e.getAnimations()[0]?.currentTime);
     assert.ok(typeof before==="number"&&after>before,"queue flow clock must advance");
-    const contained=await flow.evaluate(e=>{const a=e.getBoundingClientRect();return [...e.querySelectorAll(".qd-source,.qd-exchange,.qd-target,.qd-slot")].every(n=>{const b=n.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})});
+    const phaseChecks=await flow.evaluate((e,depth)=>{
+     const anims=e.getAnimations({subtree:true});anims.forEach(a=>a.pause());
+     const check=(time,key,count,slotClass,tokenClass)=>{anims.forEach(a=>a.currentTime=time);const visible=n=>Number(getComputedStyle(n).opacity)>.9;const phases=[...e.querySelectorAll(".qd-phase")].filter(visible);return phases.length===1&&phases[0].dataset.phase===key&&phases[0].querySelector("b").textContent.startsWith(String(count)+" ")&&visible(e.querySelector(slotClass))&&(!tokenClass||visible(e.querySelector(tokenClass)))};
+     const results=[check(1000,"full",depth,".qd-original"),check(2700,"return",depth,".qd-original",".qd-ack"),check(5100,"free",depth-1,".qd-free"),check(7000,"submit",depth,".qd-new",".qd-token"),check(8500,"full",depth,".qd-original")];
+     anims.forEach(a=>a.play());return results;
+    },depth);
+    assert.deepEqual(phaseChecks,[true,true,true,true,true],"completion, free and refill must be synchronized");
+    const contained=await flow.evaluate(e=>{const a=e.getBoundingClientRect();return [...e.querySelectorAll(".qd-source,.qd-exchange,.qd-target,.qd-slot,.qd-status")].every(n=>{const b=n.getBoundingClientRect();return b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1})});
     assert.ok(contained,"queue visualization must fit");
    }
    const collision=await p.evaluate(el=>{const a=el.querySelector(".take>div").getBoundingClientRect(),b=document.querySelector("#rail").getBoundingClientRect();return a.bottom>b.top&&a.left<b.right});

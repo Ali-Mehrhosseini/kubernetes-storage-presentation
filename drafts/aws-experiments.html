@@ -452,32 +452,59 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @media(prefers-reduced-motion:no-preference){.dc-stream{animation:dcFlow 2.4s linear infinite}}
 .aws-motion-paused .dc-stream{animation-play-state:paused}
 
-/* Queue-depth comparison only: retain physical worker positions and show a separate logical flow. */
+/* Queue-depth lesson: one representative completion and refill, with the physical cluster unchanged. */
 .qd-comparison{align-items:center}
-.page .qd-cluster .rp-stage{height:240px;margin-top:8px}
-.page .qd-cluster .rp-worker{height:240px}
-.page .qd-cluster .rp-apps{top:54px;height:53px}
-.page .qd-cluster .rp-storage{top:113px;height:117px;gap:5px}
-.page .qd-cluster .rp-storage svg{width:37px;height:37px}
-.qd-flow{margin-top:5px;display:grid;grid-template-columns:218px minmax(0,1fr) 190px;gap:12px;align-items:center;height:108px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel);text-align:left;line-height:1.15}
-.qd-source,.qd-target{display:grid;gap:5px;min-width:0}
-.qd-flow strong{font-size:14px;font-weight:800;line-height:1.15}
-.qd-flow small{font-size:11px;color:var(--muted);line-height:1.15}
-.qd-slots{display:grid;grid-template-columns:repeat(8,12px);grid-template-rows:repeat(4,12px);gap:3px}
-.qd-slot{display:grid;place-items:center;width:12px;height:12px;border-radius:3px;border:1px solid var(--line)}
-.qd-enabled{background:var(--blue);border-color:var(--blue)}
-.qd-disabled{background:var(--bg)}
-.qd-slot i{font-style:normal;font-size:10px;font-weight:800;color:#fff;opacity:0;line-height:1}
-.qd-target{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px}
-.qd-target>div{font-size:16px;font-weight:800;white-space:nowrap}
-.qd-exchange{display:grid;gap:4px;min-width:0}
-.qd-lane{display:grid;grid-template-columns:103px minmax(0,1fr);align-items:center;gap:5px;height:28px;font-size:12px;font-weight:750;color:var(--blue)}
+.page .qd-cluster .rp-stage{height:134px;margin-top:8px}
+.page .qd-cluster .rp-worker{height:134px}
+.page .qd-cluster .rp-head{top:8px;left:9px;right:9px;gap:8px}
+.page .qd-cluster .rp-head .aws-worker-icon{width:26px;height:26px}
+.page .qd-cluster .rp-head b{font-size:16px}
+.page .qd-cluster .rp-head small{font-size:11px}
+.page .qd-cluster .rp-apps{display:none}
+.page .qd-cluster .rp-storage{top:46px;height:80px;left:7px;right:7px;gap:7px;flex-direction:row;justify-content:center;text-align:left;padding:5px}
+.page .qd-cluster .rp-storage svg{width:26px;height:26px;flex:none}
+.page .qd-cluster .rp-storage b{font-size:12px;line-height:1.15}
+.page .qd-cluster .rp-storage small,.page .qd-cluster .rp-storage .rp-status{font-size:10px;line-height:1.15}
+.qd-flow{margin-top:5px;height:236px;display:grid;grid-template-rows:43px 1fr;gap:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 12px;text-align:left;line-height:1.15}
+.qd-status{position:relative;background:var(--panel);border-radius:8px;border-left:4px solid var(--blue);min-width:0}
+.qd-phase{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:6px 12px;opacity:0}
+.qd-phase:first-child{opacity:1}
+.qd-phase b{font-size:18px;white-space:nowrap;letter-spacing:-.02em}
+.qd-phase span{font-size:15px;color:var(--muted)}
+.qd-phase[data-phase="free"] b{color:var(--lh)}
+.qd-diagram{display:grid;grid-template-columns:310px minmax(0,1fr) 186px;gap:12px;align-items:center;min-height:0}
+.qd-source{display:grid;gap:6px;min-width:0}
+.qd-source strong,.qd-target strong{font-size:18px;line-height:1.1}
+.qd-source small,.qd-target small{font-size:12px;color:var(--muted)}
+.qd-slots{display:grid;grid-template-columns:repeat(8,31px);grid-template-rows:repeat(4,24px);gap:4px;justify-content:start}
+.qd-slot{position:relative;display:grid;place-items:center;width:31px;height:24px;border-radius:5px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.qd-enabled{background:var(--blue);border:1px solid var(--blue);color:#fff}
+.qd-disabled{border:1px dashed var(--line);background:var(--panel);color:var(--muted)}
+.qd-example{outline:2px solid var(--ink);outline-offset:1px}
+.qd-example span{position:absolute;inset:0;display:grid;place-items:center}
+.qd-slot .qd-done,.qd-slot .qd-free,.qd-slot .qd-new{opacity:0}
+.qd-slot .qd-free{color:var(--ink);font-size:10px}
+.qd-slot .qd-new{font-size:10px}
+.qd-key{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:11px;color:var(--muted)}
+.qd-key i{width:10px;height:10px;background:var(--blue);border-radius:2px;display:inline-block}
+.qd-key i+span{margin-right:5px}
+.qd-key em{font-style:normal}
+.qd-target{display:grid;gap:6px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);padding:12px;text-align:center;min-width:0}
+.qd-target .qd-backends{display:grid;gap:4px;font-size:17px;font-weight:800}
+.qd-target .qd-backends em{font-style:normal;color:var(--muted);font-size:11px}
+.qd-exchange{display:grid;gap:18px;min-width:0}
+.qd-lane{display:grid;gap:10px;min-height:44px;font-size:14px;font-weight:750;color:var(--blue);text-align:center}
 .qd-return{color:var(--lh)}
-.qd-track{position:relative;height:2px;background:currentColor;margin:0 6px}
-.qd-track:after{content:'';position:absolute;right:-1px;top:-3px;border-left:7px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
-.qd-return .qd-track:after{right:auto;left:-1px;border-left:0;border-right:7px solid currentColor}
-.qd-token,.qd-ack{position:absolute;left:0;top:-10px;width:30px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--blue);color:white;font-style:normal;font-size:12px;font-weight:800;opacity:0}
+.qd-track{position:relative;height:3px;background:currentColor;margin:0 6px}
+.qd-track:after{content:'';position:absolute;right:-1px;top:-3px;border-left:8px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.qd-return .qd-track:after{right:auto;left:-1px;border-left:0;border-right:8px solid currentColor}
+.qd-token,.qd-ack{position:absolute;left:0;top:-12px;width:50px;height:26px;border-radius:5px;display:grid;place-items:center;background:var(--blue);color:white;font-style:normal;font-size:12px;font-weight:800;opacity:0;z-index:1}
 .qd-ack{background:var(--lh)}
+.page .qd-comparison .rp-caption{font-size:15px;line-height:1.35;margin:10px 0 16px}
+.page .qd-comparison .rp-numbers strong{font-size:36px}
+.page .qd-comparison .rp-outcome b{font-size:20px}
+.page .qd-comparison .rp-numbers>div,.page .qd-comparison .rp-mini-track i{animation:none!important}
+.page:has(.qd-comparison) .take{font-size:23px}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -584,7 +611,7 @@ const note=(s)=>`<div class="hypothesis">${s}</div>`;
 slides[1].steps[0]=R('Seven questions connect our benchmark campaign to storage selection.',()=>`<div class="test-list compact-test-list">${[['Queue depth','More outstanding small requests'],['I/O pattern','Mixed random and sequential I/O'],['Block size','Small to large random writes'],['Ceph OSD scaling','Four → three → four eligible devices'],['Worker failure','Reboot a participating storage worker'],['Multiple applications','One, co-located and distributed clients'],['Resource utilization','CPU, network and disk counters']].map(([h,p],i)=>`<div class="test-tile"><div class="test-symbol">${i+1}</div><div><h3>${h}</h3><p>${p}</p></div></div>`).join('')}</div>`);
 slides[1].steps[1]=R('Measure operations per second, bytes per second and tail completion latency.',()=>`<div class="protocol"><div class="protocol-card"><span class="pill">Prepare</span><b>Same workload</b><p>512 MiB for typical random I/O; 4 GiB for sequential writes.</p></div><div class="protocol-card"><span class="pill">Run</span><b>fio 3.36</b><p>Direct I/O, libaio, repeated trials; alternate backend order.</p></div><div class="protocol-card"><span class="pill">Measure</span><b>Three metrics</b><p>IOPS: operations/s<br>Throughput: MiB/s<br>p99: tail completion latency</p></div></div>${note('<b>Scope:</b> 34 recent experimental records, including four Ceph-only placement runs, an overlapping reboot attempt and incomplete preparation. Most trials lasted 60 seconds; reboot jobs lasted 720 seconds.')}`);
 // Four-worker cards retain the same geometry across all conceptual states.
-slides[2].steps=[slides[2].steps[0],...slides[2].steps.slice(1,3),...[[4,3],[8,4],[16,5],[32,6]].map(([depth,k])=>R(depth===4?'Up to four small writes can remain unfinished; each completion frees a slot.':depth===8?'Doubling the queue allows eight unfinished writes without changing the three-copy storage setup.':depth===16?'Sixteen outstanding writes expose more concurrency, but also more possible waiting.':'Thirty-two slots allow twice as many unfinished writes as QD16; extra concurrency does not guarantee extra throughput.',()=>replayScene({backend:'both',qd:depth,caption:`${qd[k][0]} · 4 KiB random write · separate backend runs; ${[4,32].includes(depth)?'overnight campaign':'matched queue-depth campaign'}.`})+metrics(qd[k][1],qd[k][2],'IOPS',depth===32?'Small gain vs QD16':'Longhorn led'))),R('Longhorn led all tested 4 KiB random-write profiles. The queue-depth points span separate campaigns.',()=>legend()+chart(qd,'IOPS',false,4000)+note('<b>Selection:</b> Longhorn for comparable small random writes. At QD32, Longhorn gained little IOPS versus QD16 while tail latency rose.')),R('Tail latency increases at higher queue depths. Longhorn has lower p99 at every tested point.',()=>legend()+chart(qd,'Completion p99 · ms',true,30)+note('p99 is the median of per-job completion p99 values, not a pooled percentile.'))];
+slides[2].steps=[slides[2].steps[0],...slides[2].steps.slice(1,3),...[[4,3],[8,4],[16,5],[32,6]].map(([depth,k])=>R(depth===4?'Four writes can be unfinished at once. A fifth must wait until a completion frees a slot.':depth===8?'Eight writes can be unfinished at once — twice the QD4 limit.':depth===16?'Sixteen writes may be outstanding. Each completion lets fio send another.':'Doubling QD16 to QD32 barely increased Longhorn’s write rate. More outstanding writes can mean more waiting.',()=>replayScene({backend:'both',qd:depth,caption:`${qd[k][0]} · 4 KiB random write · separate backend runs; ${[4,32].includes(depth)?'overnight campaign':'matched queue-depth campaign'}.`})+metrics(qd[k][1],qd[k][2],'IOPS',depth===32?'Small gain vs QD16':'Longhorn led'))),R('Longhorn led all tested 4 KiB random-write profiles. The queue-depth points span separate campaigns.',()=>legend()+chart(qd,'IOPS',false,4000)+note('<b>Selection:</b> Longhorn for comparable small random writes. At QD32, Longhorn gained little IOPS versus QD16 while tail latency rose.')),R('Tail latency increases at higher queue depths. Longhorn has lower p99 at every tested point.',()=>legend()+chart(qd,'Completion p99 · ms',true,30)+note('p99 is the median of per-job completion p99 values, not a pooled percentile.'))];
 slides[3].steps=[...slides[3].steps.slice(0,3),R('Mixed I/O: Longhorn led read and write IOPS; Ceph had slightly lower read p99.',()=>replayScene({pattern:'70% read / 30% write',caption:'Mixed random I/O · 4 KiB · QD8 · six trials per backend.'})+metrics(2200.269982+940.253983,2439.369579+1043.231121,'IOPS','Sum of read/write medians')),R('Read and write results need to be interpreted separately.',()=>legend()+chart(mix,'IOPS',false,3000)+note('Write p99: Ceph 11.67 ms, Longhorn 7.01 ms. Read p99: Ceph 5.34 ms, Longhorn 5.87 ms.')),R('For 1 MiB sequential writes, both systems had nearly identical measured throughput.',()=>replayScene({pattern:'Sequential write',bs:'1 MiB',qd:8,caption:'Sequential profile · 4 GiB working set · 8 GiB PVCs.'})+metrics(126.605367,127.217629,'MiB/s','No clear performance winner'))];
 slides[4].steps=[...slides[4].steps.slice(0,3),R('In the overnight request-size tests, the ranking changes at 64 KiB.',()=>legend()+chart(sizes,'MiB/s',false,110)+note('4 KiB reference comes from the earlier matched test. The 8, 16 and 64 KiB results are from the overnight suite.')),R('The independent large-request sweep confirms a Ceph advantage for these larger random writes.',()=>legend()+chart(sweep,'MiB/s',false,150)+note('At 128 KiB: 123.06 vs 97.23 MiB/s; p99 35.91 vs 47.97 ms (Ceph vs Longhorn). The two 64 KiB campaigns remain separate.')),R('At the largest tested requests, both approach the provisioned per-disk throughput figure.',()=>legend()+chart(sweep,'Completion p99 · ms',true,80)+note('The 125 MiB/s gp3 provisioned figure is context, not proof of device clipping. Independent EBS counters are missing.'))];
 const scaleVals=[220.188991,239.746004,252.237388,251.458285];
@@ -753,8 +780,17 @@ slides[9].refs=[...new Set([...slides[9].refs,...seq(7,22)])];
 slides[9].notes+=' Selector uses job medians for single volumes and sums for concurrent clients. Mixed IOPS sum read and write rates. Convert MiB/s using the selected fixed block size. Presets are illustrative application analogies. The first QD1 round and follow-up 64 KiB series are shown separately from other campaigns.';
 
 // A queue slot represents an unfinished application I/O, not a physical replica.
+// The queue tracks submitted but unfinished application writes, not physical replica copies.
 function queueFlow(depth){
- return '<div class="qd-source"><strong>fio · up to '+depth+' unfinished writes</strong><div class="qd-slots" aria-label="'+depth+' allowed outstanding requests out of 32 comparison slots">'+Array.from({length:32},(_,i)=>'<span class="qd-slot '+(i<depth?'qd-enabled':'qd-disabled')+(i===0?' qd-example':'')+'">'+(i===0?'<i>✓</i>':'')+'</span>').join('')+'</div><small>Blue = submitted, not completed</small></div><div class="qd-exchange"><div class="qd-lane qd-send"><span>Submit 4 KiB →</span><div class="qd-track"><i class="qd-token">4K</i></div></div><div class="qd-lane qd-return"><span>← Completion</span><div class="qd-track"><i class="qd-ack">✓</i></div></div><small>Completion frees a slot for the next write.</small></div><div class="qd-target"><strong>Storage backend</strong><div><span class="ceph">Ceph</span> <small>OR</small> <span class="lh">Longhorn</span></div><small>Separate runs · same three-copy setup</small></div>';
+ const states=[
+ ['full',depth+' in flight','All allowed slots are occupied.'],
+ ['return',depth+' in flight','One write finishes; its completion travels back.'],
+ ['free',(depth-1)+' in flight · 1 free','The completion arrived. fio can submit another write.'],
+ ['submit',depth+' in flight','A new 4 KiB write fills the freed slot.']
+ ];
+ const status='<div class="qd-status" aria-hidden="true">'+states.map(([phase,count,description])=>'<div class="qd-phase" data-phase="'+phase+'"><b>'+count+'</b><span>'+description+'</span></div>').join('')+'</div>';
+ const slots=Array.from({length:32},(_,i)=>'<span class="qd-slot '+(i<depth?'qd-enabled':'qd-disabled')+(i===0?' qd-example':'')+'">'+(i===0?'<span class="qd-original">1</span><span class="qd-done">✓</span><span class="qd-free">FREE</span><span class="qd-new">NEW</span>':i<depth?String(i+1):'–')+'</span>').join('');
+ return status+'<div class="qd-diagram"><div class="qd-source"><strong>fio · Worker 1</strong><small>Up to '+depth+' unfinished writes · each 4 KiB</small><div class="qd-slots" aria-label="'+depth+' allowed outstanding requests; unfilled comparison slots are unavailable">'+slots+'</div><div class="qd-key"><i></i><span>Outstanding</span><em>– Not enabled</em></div></div><div class="qd-exchange"><div class="qd-lane qd-send"><span>Submit next write →</span><div class="qd-track"><i class="qd-token">4 KiB</i></div></div><div class="qd-lane qd-return"><span>← Completion</span><div class="qd-track"><i class="qd-ack">DONE</i></div></div></div><div class="qd-target"><strong>Storage backend</strong><div class="qd-backends"><span class="ceph">Ceph RBD</span><em>OR</em><span class="lh">Longhorn</span></div><small>One backend per run</small><small>Same three-copy policy</small></div></div>';
 }
 function directScene(tmp,h,v){
  const root=tmp.content,stage=root.querySelector('.rp-stage'),meta=root.querySelector('.rp-meta');
@@ -766,10 +802,23 @@ function directScene(tmp,h,v){
    const depth=[4,8,16,32][v-3];
    layout.classList.add('qd-comparison');left.classList.add('qd-cluster');
    const demo=document.createElement('div');demo.className='qd-flow';demo.dataset.depth=String(depth);demo.innerHTML=queueFlow(depth);
-   left.insertBefore(demo,stage);left.querySelector('.rp-queue')?.remove();
+   demo.setAttribute('aria-label','Illustrative queue depth: '+depth+' unfinished writes. A completion frees one slot, then fio submits another write. Animation is not measured timing.');
+   left.insertBefore(demo,stage);
+   left.querySelector('.rp-mode').textContent='Same hardware · separate runs';
+   left.querySelector('.rp-queue')?.remove();
+   stage.querySelectorAll('.rp-worker').forEach((worker,i)=>{
+    const storage=worker.querySelector('.rp-storage');
+    storage.querySelector('b').textContent=i===3?'Outside test':'Storage participant';
+    if(i===0)storage.querySelector('.rp-status').textContent='fio client + storage';
+   });
+   const row=qd.find(r=>r[0]==='QD'+depth);
+   const caption=root.querySelector('.rp-caption');
+   caption.textContent='QD '+depth+' · 4 KiB random writes. '+([4,32].includes(depth)?'Overnight campaign.':'Matched queue-depth campaign.');
+   root.querySelectorAll('.rp-mini-track i').forEach((bar,i)=>bar.style.width=(100*row[i+1]/3300)+'%');
   }
   const title=document.createElement('div');title.className='lesson-focus';
   title.textContent=({2:['','','','4 requests','8 requests','16 requests','32 requests'],3:['','70% reads, 30% writes','Sequential writes','Mixed random I/O','','Sequential writes'],6:['Before the reboot','Worker 3 offline','Worker 3 returns','Random writes','Random reads'],7:['One client','Four on one worker','Clients per worker: 2 + 1 + 1'],8:['One busy worker','Three active workers'],9:['','','Sequential writes','Co-located clients','Distributed clients','Worker reboot']})[h]?.[v]||'Test conditions';
+  if(layout.classList.contains('qd-comparison'))title.textContent='Measured writes / second';
   right.append(title,...Array.from(root.children));layout.append(left,right);root.append(layout);
  }
  for(const group of root.querySelectorAll('.rp-apps,.pattern-grid,.req-row,.size-blocks,.architecture-word,.compact-test-list,.protocol,.aws-lab-workers,.rp-numbers,.host-bars,.scale-bars,.two,.rp-final')){
@@ -953,12 +1002,23 @@ const awsCinema=(()=>{
   all('.size-blocks').forEach(row=>[...row.children].forEach((e,k)=>run(e,[{scale:'0 1',opacity:.1},{scale:'1 1',opacity:1}],480,k*165+300)));
   const queueDemo=one('.qd-flow');
   if(queueDemo){
-   const send=queueDemo.querySelector('.qd-token'),ack=queueDemo.querySelector('.qd-ack'),slot=queueDemo.querySelector('.qd-example'),check=slot.querySelector('i');
-   const cycle=5400;
-   run(send,[{left:'0%',opacity:0,offset:0},{left:'0%',opacity:1,offset:.06},{left:'calc(100% - 30px)',opacity:1,offset:.38},{left:'calc(100% - 30px)',opacity:0,offset:.45},{left:'calc(100% - 30px)',opacity:0}],cycle,0,Infinity,'linear');
-   run(ack,[{left:'calc(100% - 30px)',opacity:0,offset:0},{left:'calc(100% - 30px)',opacity:0,offset:.43},{left:'calc(100% - 30px)',opacity:1,offset:.48},{left:'0%',opacity:1,offset:.70},{left:'0%',opacity:0,offset:.76},{left:'0%',opacity:0}],cycle,0,Infinity,'linear');
-   run(slot,[{background:'var(--blue)',offset:0},{background:'var(--blue)',offset:.70},{background:'var(--lh)',offset:.72},{background:'var(--lh)',offset:.83},{background:'var(--bg)',offset:.85},{background:'var(--bg)',offset:.91},{background:'var(--blue)',offset:.94},{background:'var(--blue)'}],cycle,0,Infinity,'linear');
-   run(check,[{opacity:0,offset:0},{opacity:0,offset:.70},{opacity:1,offset:.72},{opacity:1,offset:.83},{opacity:0,offset:.85},{opacity:0}],cycle,0,Infinity,'linear');
+   const send=queueDemo.querySelector('.qd-token'),ack=queueDemo.querySelector('.qd-ack'),slot=queueDemo.querySelector('.qd-example');
+   // One completion is followed in real order: return, free, resubmit.
+   const cycle=9000;
+   const discrete=(el,frames)=>run(el,frames.map(([ms,style])=>({...style,offset:ms/cycle})),cycle,0,Infinity,'steps(1,end)');
+   const fade=(el,frames)=>discrete(el,frames.map(([ms,opacity])=>[ms,{opacity}]));
+   const windows=[[0,1800,8000],[1800,3900],[3900,6000],[6000,8000]];
+   queueDemo.querySelectorAll('.qd-phase').forEach((el,k)=>{
+    const [start,end,again]=windows[k],frames=start===0?[[0,1],[end,0],[again,1],[cycle,1]]:[[0,0],[start,1],[end,0],[cycle,0]];
+    fade(el,frames);
+   });
+   run(ack,[{left:'calc(100% - 50px)',opacity:0,offset:0},{left:'calc(100% - 50px)',opacity:0,offset:1799/cycle},{left:'calc(100% - 50px)',opacity:1,offset:1800/cycle},{left:'0%',opacity:1,offset:3899/cycle},{left:'0%',opacity:0,offset:3900/cycle},{left:'0%',opacity:0}],cycle,0,Infinity,'linear');
+   run(send,[{left:'0%',opacity:0,offset:0},{left:'0%',opacity:0,offset:5999/cycle},{left:'0%',opacity:1,offset:6000/cycle},{left:'calc(100% - 50px)',opacity:1,offset:7999/cycle},{left:'calc(100% - 50px)',opacity:0,offset:8000/cycle},{left:'calc(100% - 50px)',opacity:0}],cycle,0,Infinity,'linear');
+   discrete(slot,[[0,{background:'var(--blue)',borderColor:'var(--blue)'}],[3900,{background:'var(--lh)',borderColor:'var(--lh)'}],[4500,{background:'var(--bg)',borderColor:'var(--lh)'}],[6000,{background:'var(--blue)',borderColor:'var(--blue)'}],[cycle,{background:'var(--blue)',borderColor:'var(--blue)'}]]);
+   fade(slot.querySelector('.qd-original'),[[0,1],[3900,0],[8000,1],[cycle,1]]);
+   fade(slot.querySelector('.qd-done'),[[0,0],[3900,1],[4500,0],[cycle,0]]);
+   fade(slot.querySelector('.qd-free'),[[0,0],[4500,1],[6000,0],[cycle,0]]);
+   fade(slot.querySelector('.qd-new'),[[0,0],[6000,1],[8000,0],[cycle,0]]);
   }
   all('.rp-queue i').forEach((e,k)=>run(e,[{opacity:.22},{opacity:1,offset:.18},{opacity:1,offset:.72},{opacity:.22}],2200,k*68,Infinity));
   all('.osd-choice').forEach((e,k)=>{const t=e.closest('.osd-zero')?0:680+k*550;rise(e,t);flash(e.previousElementSibling,t,e.closest('.osd-picked')?'var(--lh)':'var(--amber)')});
