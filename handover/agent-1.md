@@ -276,3 +276,6 @@ Shared preview 3ed11a8e48987272606e17929aa14d46c3b1a5de and 121204253f7d1ec20efa
 
 ## 2026-12-13 — Queue-depth baseline and architecture
 Preview 3b94a1b and 7a8bee1ce76f202f6060ebe67ec5703e66d66c9a. Guided #2/5 now reuses the measured depth plot, starts at the two QD1 rounds and proceeds through QD2, 4, 8, 16, 32 and Compare. The paired storage paths show illustrative completion, release and submit on each selected depth. Meaning and measured campaigns are explained. Preserve the existing detailed depth scenes and research plot. Syntax and local depth buttons, layout, scroll 16→32, and final animation markup verified. Full QA deferred. http://localhost:8082/drafts/aws-experiments.html?view=decision#2/5
+
+## 2026-12-13 — Follow one pending write
+Shared preview c0a7c7c1 + 6d2d777a. Research QD4/8/16/32 isolate one enlarged slot. Other requests stay pending for illustration. Write A, reply, free, reuse for B. Keep measured IOPS separate from illustrative timing. Use discrete easing per keyframe, linear overall. Checked JS syntax and generated counts for all four, QD32 browser layout and send/reply/free transitions. Full QA deferred. http://localhost:8082/drafts/aws-experiments.html?view=research#3/7
