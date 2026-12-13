@@ -806,13 +806,6 @@ function resultMarkup(h){
   }).join('')+`<text x="${x}" y="311" font-size="24" font-weight="700" fill="var(--ink)">${label}</text><text x="${x}" y="340" font-size="19" fill="var(--muted)">${detail}</text>`
  }).join('');
  const proof=`<svg class="proof-chart" viewBox="0 0 1168 356" text-anchor="middle" role="img" aria-label="${d.rows.map(([name,detail,c,l])=>name+' '+detail+', Ceph RBD '+fmt(c)+', Longhorn '+fmt(l)).join('. ')}">${grid}${groups}</svg>`;
- return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${d.tag}</span><span class="num">Question ${h+1} / 5 · ${phase}</span></header><div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="lesson-art">${visual()}</div><footer class="take"><div>${take}</div></footer></article>`
-}
-
-function resultMarkup(h){
- const d=slides[h],max=Math.max(...d.rows.flatMap(row=>row.slice(2)));
- const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:d.dec,maximumFractionDigits:d.dec});
- const proof=d.rows.map(([label,detail,...values])=>`<div class="proof-pair"><div><strong>${label}</strong><small>${detail}</small></div><div>${values.map((v,j)=>`<div class="proof-row ${j?'lh':'ceph'}"><b>${j?'Longhorn':'Ceph RBD'}</b><span><i style="width:${100*v/max}%"></i></span><strong>${fmt(v)}</strong></div>`).join('')}</div></div>`).join('');
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${d.tag}</span><span class="num">Question ${h+1} / 5</span></header><div><h2>${d.title}</h2><p class="sub">${d.sub}</p></div><div class="proof-body"><div class="proof-key"><span>${d.unit} · ${d.higher?'Higher':'Lower'} is better</span><span><b class="ceph">■ Ceph RBD</b><b class="lh">■ Longhorn</b></span></div>${proof}</div><footer class="take"><div>${d.take}</div></footer></article>`
 }
 function updateClocks(reset=false){
