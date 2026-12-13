@@ -264,3 +264,6 @@ Shared preview eba20054 and eafedb009e5c7e5f3f7b38454570f3f8e71e395d. Seven AWS 
 
 ## 2026-12-13 — Identify the selected scaling experiment
 Preview 38f8c881e40e88f6ea9d50717483edc5bc22aa0c. AWS-03 to AWS-06 labels on the rows. Hold selected row and dim others for 1050 ms before entry. Carry ID, condition and median IOPS through entry, architecture and exit. Confirmed script syntax, four row labels, AWS-04 entry, return and AWS-05 entry in local browser. Full QA deferred. http://localhost:8082/drafts/aws-experiments.html?preview=38f8c88#6/6 . No main merge.
+
+## 2026-12-13 — Descriptive scaling results
+Shared preview 5e37c07e14e599e7edb5aa41f1689621fa3b0c68. Removed the vortex, experiment codes and shorthand labels from the scaling tour. The selected bar moves above the placement diagram and returns to the highlighted row. Selector omits codes too. Keep IDs internal. Script syntax, local labels, restored condition, return highlight and selector checked. Full QA deferred. http://localhost:8082/drafts/aws-experiments.html#6/6
