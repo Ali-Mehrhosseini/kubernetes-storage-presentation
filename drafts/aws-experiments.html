@@ -374,6 +374,25 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .scale-tour.scale-detail .main>:not(.scale-camera),.scale-camera[hidden]{display:none!important}
 .scale-tour .scale-camera{width:100%;height:391px}
 .scale-tour .scale-camera .osd-heading{font-size:26px}
+.page.why-open,.page.scale-tour{position:relative}
+.why-open>:not(.why-test){visibility:hidden!important;pointer-events:none}
+.why-test[hidden]{display:none!important}
+.page .why-test{position:absolute;inset:0;padding:52px 72px 40px;background:var(--bg);z-index:6;text-align:left;line-height:1.3;color:var(--ink)}
+.why-test .why-kicker{font-size:18px;color:var(--blue);font-weight:800;letter-spacing:2px}
+.page .why-test h2{font-size:45px;letter-spacing:-1.6px;line-height:1.1;margin:20px 0}
+.page .why-test p{font-size:26px;line-height:1.36;max-width:1090px;margin:0;color:var(--muted)}
+.why-pair{display:grid;grid-template-columns:1fr 1fr;gap:58px;margin:46px 0 34px;font-size:23px;line-height:1.38}
+.why-pair>div{border-top:3px solid var(--blue);padding-top:17px}
+.why-pair b{display:block;color:var(--blue);font-size:25px;margin-bottom:9px}
+.why-test button{background:var(--blue);color:white;border:0;border-radius:12px;padding:13px 22px;font-size:20px;font-weight:720}
+.why-take{position:absolute;bottom:76px;left:72px;right:72px;text-align:center;font-size:23px;font-weight:700}
+.warp-shot{position:absolute;inset:0;overflow:hidden;background:var(--bg);z-index:8;pointer-events:none}
+.warp-hole{position:absolute;width:480px;height:480px;border-radius:100%;background:radial-gradient(circle,#040619 0 47%,#162063 49%,#b4edff 51%,transparent 54%,#5975ff66 59%,transparent 70%),conic-gradient(transparent,#2254ee,transparent,#9d82ff,transparent);mask-image:radial-gradient(black 54%,transparent 70%);box-shadow:0 0 90px #345cff80}
+.scale-tour .warp-frame.main>.scale-bars{display:grid!important}
+.scale-camera .osd-choice:before{display:none}
+.scale-camera .obj-chip{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:white;font-size:18px;font-weight:800}
+.chip-0{background:#2456cd}.chip-1{background:#007553}.chip-2{background:#8c39b7}.scale-camera .chip-empty{background:var(--line);color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.scale-camera .obj-chip{animation:clientEntry .46s backwards}.why-test .why-pair>div{animation:wrLine .52s .15s backwards}.why-test .why-pair>div+div{animation-delay:.33s}}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -1006,6 +1025,43 @@ const awsRecap={id:'aws-recap',init(deck){deck.on('ready',()=>this.show(deck.get
  back.onclick=()=>{back.hidden=true;box.hidden=false;page.classList.add('recap-on');box.querySelector('button').focus({preventScroll:true})};
  page.append(box,back);page.classList.add('recap-on')
 }};
+const testPurpose={id:'aws-test-purpose',init(deck){deck.on('ready',()=>this.mount(deck.getCurrentSlide()?.querySelector('.page')))},mount(page,reset=false){
+ if(!page||page.dataset.step!=='0')return;
+ const ix=+page.dataset.slide-2;if(ix<0||ix>6)return;
+ if(page._purpose){if(reset)page._purpose(true);return}
+ const [q,why,change,measure,take]=[
+ ['Will more simultaneous writes make the app faster?','An app can wait for each write or send several before earlier ones finish. A longer queue can also make individual writes take longer.','Raise the limit from 1 to 32 unfinished writes. Keep each random write at 4 KiB.','Compare writes per second and the time within which 99% of writes finish.','We want to find where extra requests stop adding speed and start adding delay.'],
+ ['Does the kind of work change our choice?','An app updating small records and a backup writing a large file use storage differently.','Run a mix of small random reads and writes, then test large sequential writes separately.','Compare read and write rates for the mix and data per second for the sequential test.','We compare two realistic workloads. Both request size and access pattern change.'],
+ ['Does a larger write change which system leads?','A small record update and a large data transfer put different demands on storage.','Change the size of each random write while keeping up to 16 writes in flight.','Compare data written per second and the time needed to finish 99% of the writes.','We want to know whether the better choice for small writes also works for large ones.'],
+ ['Does adding a fourth OSD make Ceph faster?','In CrownLabs, writes slowed down after we added a fourth OSD. We reversed the order on AWS to see whether that pattern would repeat.','Start with 4 eligible OSDs, exclude one, restore it, then repeat with 4. Keep 3 copies per object.','Compare the median writes per second from three trials at each stage. Send one 4 KiB write at a time.','Restoring the fourth OSD tests whether the first result repeats. Two runs alone could mislead us.'],
+ ['Can the app keep working during a restart?','An app may keep writing even while a storage worker is offline. Its average speed can hide a short interruption.','Keep the client on Worker 1 and restart Worker 3 during separate storage tests.','Check completed reads and writes, then compare the write timeline with recorded events.','We need reliable timestamps to tell how long recovery took.'],
+ ['Does it matter where the apps run?','Four busy apps on one worker share its resources. Spreading them out may change how much work they finish.','Test one app, then four together, then four across three workers. Each app has its own volume.','Add the operations per second across apps and check the slowest app’s write delay.','We want to know whether pod placement changes the storage recommendation.'],
+ ['What might be limiting performance?','When four apps share a worker, a slowdown could come from the host, the network or storage.','Compare resource use with the apps together and spread across workers.','Inspect CPU activity, network traffic and disk activity on each worker.','These measurements can reveal a busy resource. Proving the cause requires another controlled test.']
+ ][ix];
+ const panel=document.createElement('div');panel.className='why-test';
+ panel.innerHTML='<div class="why-kicker">WHY WE RAN TEST '+(ix+1)+'</div><h2>'+q+'</h2><p>'+why+'</p><div class="why-pair"><div><b>What we change</b>'+change+'</div><div><b>What we measure</b>'+measure+'</div></div><button type="button">Start the test →</button><div class="why-take">'+take+'</div>';
+ page.append(panel);
+ page._purpose=on=>{page.classList.toggle('why-open',on);panel.hidden=!on;if(!on)awsCinema.play(page,true)};
+ panel.querySelector('button').onclick=()=>page._purpose(false);page._purpose(true)
+},step(dir){const p=activePage();if(!p?._purpose||p.classList.contains('why-open')!==(dir>0))return false;p._purpose(dir<0);return true}};
+function diveScale(main,row,enter){
+ const page=main.closest('.page');page.querySelector('.warp-shot')?.remove();
+ if(motionPreference.matches)return;
+ const rect=page.getBoundingClientRect(),r=row.getBoundingClientRect();
+ const x=enter?(r.left+r.width*.47-rect.left)*1280/rect.width:640,y=enter?(r.top+r.height*.5-rect.top)*720/rect.height:345;
+ const layer=document.createElement('div');layer.className='warp-shot';layer.setAttribute('aria-hidden','true');
+ const frame=main.cloneNode(true);frame.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));frame.querySelectorAll('button').forEach(e=>e.tabIndex=-1);
+ frame.classList.add('warp-frame');frame.style.cssText='position:absolute;left:'+main.offsetLeft+'px;top:'+main.offsetTop+'px;width:'+main.offsetWidth+'px;height:'+main.offsetHeight+'px;transform-origin:'+(x-main.offsetLeft)+'px '+(y-main.offsetTop)+'px';
+ if(enter)frame.querySelector('.scale-camera')?.remove();else Array.from(frame.children).forEach(e=>{if(!e.classList.contains('scale-camera'))e.remove()});
+ const hole=document.createElement('div');hole.className='warp-hole';hole.style.left=x+'px';hole.style.top=y+'px';
+ layer.append(frame,hole);page.append(layer);
+ const timing={duration:1120,fill:'both',easing:'cubic-bezier(.45,.02,.28,1)'};
+ frame.animate([{transform:'scale(1)',opacity:1},{transform:enter?'scale(2.5)':'scale(.14)',filter:'blur(4px)',opacity:0,offset:.54},{opacity:0}],timing);
+ const dx=enter?640-x:0,dy=enter?345-y:0;
+ hole.animate([{transform:'translate(-50%,-50%) scale(.02) rotate(0deg)'},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(2.4) rotate(175deg)',offset:.52},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(6) rotate(330deg)'}],timing);
+ layer.animate([{opacity:1},{opacity:1,offset:.49},{opacity:0}],timing).onfinish=()=>layer.remove()
+}
+
 const scaleCamera={id:'aws-scale-camera',init(deck){deck.on('ready',()=>this.mount(deck.getCurrentSlide()?.querySelector('.page')))},mount(page,reset=false){
  if(!page||page.dataset.slide!=='5'||page.dataset.step!=='5')return;
  const bars=page.querySelector('.scale-bars');if(!bars)return;
@@ -1013,8 +1069,8 @@ const scaleCamera={id:'aws-scale-camera',init(deck){deck.on('ready',()=>this.mou
  const main=page.querySelector('.main'),sub=page.querySelector('.sub'),foot=page.querySelector('.take>div'),heading=page.querySelector('h2'),original=heading.textContent;
  const names=['Fresh 4','3 eligible','Restored 4','Stable 4'];
  const titles=['Fresh 4 · The first run with four eligible OSDs','3 eligible · Worker 4 stays online','Restored 4 · Worker 4 can store copies again','Stable 4 · We repeat the same test'];
- const explains=['We started with four storage devices, one per worker. Ceph could choose any three for this object.','We set the fourth OSD’s CRUSH weight to zero. It stayed online, but new placements skipped it.','We restored the fourth OSD’s weight. Ceph could choose among four devices again.','We kept all four devices eligible and ran the same workload again to check the previous result.'];
- const captions=['Four eligible OSDs give Ceph four choices for three copies. The unused worker can hold copies of other objects.','Only three OSDs were eligible, so each had to hold one copy of this object.','Restoring the fourth OSD gave Ceph another placement choice. The number of copies stayed at three.','The repeat reached 251.5 writes per second, close to the previous 252.2.'];
+ const explains=['We started with four storage devices, one per worker. Ceph chooses three for each object.','We set the fourth OSD’s CRUSH weight to zero. It stayed online, but new placements skipped it.','We restored the fourth OSD’s weight. Ceph could choose among four devices again.','We kept all four devices eligible and ran the same workload again to check the previous result.'];
+ const captions=['Each object uses three workers. Across different objects, all four workers can store data.','With only three eligible OSDs, every object needs a copy on each of them.','Restoring the fourth OSD gave Ceph another placement choice. The number of copies stayed at three.','The repeat reached 251.5 writes per second, close to the previous 252.2.'];
  const wide=['We compared four conditions using the same small-write test. Start with Fresh 4.','Fresh 4 was our starting point. Next we excluded one OSD from new placements.','The three-OSD run reached 239.7 writes per second. What happened when we restored the fourth?','Restoring the fourth OSD gave us 252.2 writes per second. Would a repeat give a similar result?','The two later four-OSD tests beat the first one. OSD count alone cannot explain the difference.'];
  const view=document.createElement('div'),action=document.createElement('button');
  view.className='scale-camera';action.className='scale-jump';action.type='button';page.classList.add('scale-tour');main.append(view);sub.after(action);
@@ -1023,30 +1079,41 @@ const scaleCamera={id:'aws-scale-camera',init(deck){deck.on('ready',()=>this.mou
  function draw(n){
   const prev=st.n;st.n=n;const close=n%2===1,k=Math.floor(n/2),from=close?k:Math.floor(prev/2);
   const pivot='48% '+[20,39,58,77][Math.min(3,from)]+'%';
+  if(n!==prev&&(close||prev%2))diveScale(main,rows[from],close);
   page.classList.toggle('scale-detail',close);view.hidden=!close;
   heading.textContent=close?titles[k]:original;
   action.textContent=close?'↙ All results':n===8?'Replay Fresh 4 ↗':'Explore '+names[k]+' ↗';
   action.onclick=()=>draw(close?n+1:n===8?1:n+1);
-  sub.textContent=close?'Ceph chooses where to put three copies of one object. The placement below is an example.':'4 KiB random writes · One write at a time · Median writes per second across three trials per condition';
+  sub.textContent=close?'Follow objects A, B and C. Each has three copies. These example placements illustrate how CRUSH works.':'4 KiB random writes · One write at a time · Median writes per second across three trials per condition';
   foot.textContent=close?captions[k]:wide[k];
   rows.forEach((row,j)=>row.classList.toggle('scale-seen',!close&&n>0&&j===k-1));
   const animate=(e,frames,duration,delay=0)=>{if(!motionPreference.matches)e.animate(frames,{duration,delay,fill:'backwards',easing:'cubic-bezier(.22,.74,.24,1)'})};
   if(close){
    view.innerHTML=scalingScene(k===1?3:4,k);
+   const map=k===1?[[0,1,2],[0,1,2],[0,1,2]]:[[0,1,3],[0,2,3],[1,2,3]];
+   view.querySelectorAll('.rp-worker').forEach((w,j)=>{
+    const choice=w.querySelector('.osd-choice');
+    if(k===1&&j===3){choice.textContent='Online · skipped';return}
+    w.classList.remove('osd-spare');w.classList.add('osd-picked');
+    choice.innerHTML=map.map((hosts,t)=>'<span class="obj-chip '+(hosts.includes(j)?'chip-'+t:'chip-empty')+'" style="animation-delay:'+(1.45+t*.86)+'s">'+(hosts.includes(j)?'ABC'[t]:'–')+'</span>').join('')
+   });
+   view.querySelectorAll('.osd-tree path').forEach(p=>{if(k!==1){p.removeAttribute('stroke-dasharray');p.setAttribute('stroke','var(--blue)')}});
+   view.querySelector('.osd-caption').textContent='Example objects A, B and C · Each letter appears on three workers.';
+   view.querySelector('.osd-root small').textContent=(k===1?3:4)+' eligible OSDs · 3 copies per object';
    const name=view.querySelector('.osd-heading');name.textContent=['Four choices, three copies','Three choices, three copies','Four choices again','Same setup, another run'][k];name.nextElementSibling.textContent=explains[k];
    view.style.transformOrigin=pivot;
-   animate(view,[{opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1)'}],740);
-   view.querySelectorAll('.osd-tree path').forEach((el,j)=>animate(el,[{opacity:0},{opacity:1}],330,440+j*95));
-   view.querySelectorAll('.osd-choice').forEach((el,j)=>animate(el,[{opacity:0,transform:'translateY(-13px)'},{opacity:1,transform:'none'}],390,730+j*215));
-   animate(view.querySelector('.osd-result'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],440,1480);
+   animate(view,[{opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1)'}],720,560);
+   view.querySelectorAll('.osd-tree path').forEach((el,j)=>animate(el,[{opacity:0},{opacity:1}],330,970+j*95));
+   view.querySelectorAll('.osd-choice').forEach((el,j)=>animate(el,[{opacity:0,transform:'translateY(-13px)'},{opacity:1,transform:'none'}],390,1220+j*90));
+   animate(view.querySelector('.osd-result'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],440,2350);
   }else if(prev%2){
-   bars.style.transformOrigin=pivot;animate(bars,[{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(1)'}],710);
+   bars.style.transformOrigin=pivot;animate(bars,[{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(1)'}],720,490);
   }
   if(action.matches(':focus')||page.contains(document.activeElement)&&document.activeElement.closest('.scale-bars'))action.focus({preventScroll:true})
  }
  draw(0)
 },step(dir){const st=activePage()?._shot;if(!st||st.n+dir<0||st.n+dir>8)return false;st.draw(st.n+dir);return true}};
-function updateClocks(reset=false){const page=activePage();scaleCamera.mount(page,reset);if(reset){page?.querySelectorAll('.recap,.wr-return').forEach(e=>e.remove());page?.classList.remove('recap-on')}awsRecap.show(page);if(reset)inspectPlots(page);awsCinema.play(page,reset);
+function updateClocks(reset=false){const page=activePage();testPurpose.mount(page,reset);scaleCamera.mount(page,reset);if(reset){page?.querySelectorAll('.recap,.wr-return').forEach(e=>e.remove());page?.classList.remove('recap-on')}awsRecap.show(page);if(reset)inspectPlots(page);awsCinema.play(page,reset);
  if(livePlot?.page!==page||reset){releasePlot();try{startPlot(page)}catch(error){console.warn('Using static AWS evidence plot',error);releasePlot()}}awsCinema.pause(document.hidden||notes.classList.contains('open'));document.body.classList.toggle('aws-motion-paused',document.hidden||notes.classList.contains('open')||motionPreference.matches);for(const svg of stage.querySelectorAll('svg.arch,svg.rp-overlay')){try{const active=page?.contains(svg)&&!document.hidden&&!motionPreference.matches&&!notes.classList.contains('open');if(active){if(reset)svg.setCurrentTime(0);svg.unpauseAnimations()}else svg.pauseAnimations()}catch{}}}
 function syncUi(){const d=slides[i];jump.value=String(i);$('counter').textContent=(s+1)+'/'+d.steps.length;
 $('chapterLabel').textContent=String(i+1).padStart(2,'0')+' / '+slides.length;
@@ -1059,9 +1126,9 @@ Array.from(pills.children).forEach((b,k)=>k===s?b.setAttribute('aria-current','s
 function renderOffline(){const old=stage.querySelector(':scope > .page'),sameChapter=old&&+old.dataset.slide===i,positions=new Map();if(sameChapter&&!motionPreference.matches){for(const node of old.querySelectorAll('.rp-pod[data-id]'))positions.set(node.dataset.id,node.getBoundingClientRect())}const temp=document.createElement('template');temp.innerHTML=pageMarkup(i,s);const page=temp.content.firstElementChild;if(old)old.replaceWith(page);else stage.prepend(page);syncUi();updateClocks(true);if(positions.size){const sc=stage.getBoundingClientRect().width/1280;for(const node of page.querySelectorAll('.rp-pod[data-id]')){const a=positions.get(node.dataset.id);if(!a)continue;const b=node.getBoundingClientRect(),dx=(a.left-b.left)/sc,dy=(a.top-b.top)/sc;if(Math.abs(dx)+Math.abs(dy)>4)node.animate([{transform:`translate(${dx}px,${dy}px)`,zIndex:12},{transform:'none',zIndex:12}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})}}}
 function render(){if(nativeReady){const current=nativeDeck.getIndices();if(current.h!==i||current.v!==s)nativeDeck.slide(i,s);syncUi();updateClocks(false)}else renderOffline()}
 function nativeMarkup(){return '<div class="reveal" aria-label="Reveal.js presentation"><div class="slides">'+slides.map((d,h)=>'<section>'+d.steps.map((p,v)=>{const markup=pageMarkup(h,v),arch=markup.includes('class="rp-stage"');return `<section data-chapter="${h}" data-state="${v}" ${arch?`data-auto-animate data-auto-animate-id="chapter-${h}"`:'data-transition="fade"'} data-transition-speed="fast">${markup}</section>`}).join('')+'</section>').join('')+'</div></div>'}
-async function startReveal(css){if(!window.Reveal||nativeReady||nativePending)return false;nativePending=true;let root;try{const temp=document.createElement('template');temp.innerHTML=nativeMarkup();root=temp.content.firstElementChild;root.style.visibility='hidden';stage.append(root);document.body.classList.add('native-loading');const reduced=motionPreference.matches;nativeDeck=new Reveal(root,{plugins:[awsCinema,awsPlots,awsRecap,scaleCamera],embedded:true,width:1280,height:720,margin:0,disableLayout:true,controls:false,progress:false,keyboard:false,touch:false,hash:false,respondToHashChanges:false,history:false,transition:reduced?'none':'fade',backgroundTransition:'none',autoAnimate:!reduced,autoAnimateDuration:.65,autoAnimateEasing:'ease-in-out',autoAnimateUnmatched:false,overview:false,center:false,mouseWheel:false,autoSlide:0,viewDistance:1,hideInactiveCursor:false});await nativeDeck.initialize();nativeDeck.on('slidechanged',e=>{if(!nativeReady)return;i=e.indexh;s=e.indexv;syncUi();updateClocks(true)});nativeDeck.slide(i,s);nativeReady=true;stage.querySelector(':scope > .page')?.remove();document.body.classList.remove('native-loading');document.body.classList.add('native-engine');root.style.visibility='';syncUi();updateClocks(true);engineLabel.textContent=`Reveal.js ${nativeDeck.VERSION||window.Reveal.VERSION||'native'} · Auto-Animate`;return true}catch(err){console.warn('Reveal.js initialization failed; retaining offline preview.',err);try{nativeDeck?.destroy()}catch{}root?.remove();css?.remove();nativeReady=false;nativeDeck=null;document.body.classList.remove('native-loading','native-engine');renderOffline();return false}finally{nativePending=false}}
+async function startReveal(css){if(!window.Reveal||nativeReady||nativePending)return false;nativePending=true;let root;try{const temp=document.createElement('template');temp.innerHTML=nativeMarkup();root=temp.content.firstElementChild;root.style.visibility='hidden';stage.append(root);document.body.classList.add('native-loading');const reduced=motionPreference.matches;nativeDeck=new Reveal(root,{plugins:[awsCinema,awsPlots,awsRecap,scaleCamera,testPurpose],embedded:true,width:1280,height:720,margin:0,disableLayout:true,controls:false,progress:false,keyboard:false,touch:false,hash:false,respondToHashChanges:false,history:false,transition:reduced?'none':'fade',backgroundTransition:'none',autoAnimate:!reduced,autoAnimateDuration:.65,autoAnimateEasing:'ease-in-out',autoAnimateUnmatched:false,overview:false,center:false,mouseWheel:false,autoSlide:0,viewDistance:1,hideInactiveCursor:false});await nativeDeck.initialize();nativeDeck.on('slidechanged',e=>{if(!nativeReady)return;i=e.indexh;s=e.indexv;syncUi();updateClocks(true)});nativeDeck.slide(i,s);nativeReady=true;stage.querySelector(':scope > .page')?.remove();document.body.classList.remove('native-loading');document.body.classList.add('native-engine');root.style.visibility='';syncUi();updateClocks(true);engineLabel.textContent=`Reveal.js ${nativeDeck.VERSION||window.Reveal.VERSION||'native'} · Auto-Animate`;return true}catch(err){console.warn('Reveal.js initialization failed; retaining offline preview.',err);try{nativeDeck?.destroy()}catch{}root?.remove();css?.remove();nativeReady=false;nativeDeck=null;document.body.classList.remove('native-loading','native-engine');renderOffline();return false}finally{nativePending=false}}
 function go(n,step=0){const next=Math.max(0,Math.min(slides.length-1,n)),v=Math.max(0,Math.min(slides[next].steps.length-1,step));if(activePage()&&next===i&&v===s)return;i=next;s=v;render()}
-function step(d){go(i,s+d)}function scroll(d){if(scaleCamera.step(d)||plotStep(d))return;if(d>0){if(s<slides[i].steps.length-1)step(1);else if(i<slides.length-1)go(i+1)}else{if(s>0)step(-1);else if(i>0)go(i-1,slides[i-1].steps.length-1)}}
+function step(d){go(i,s+d)}function scroll(d){if(testPurpose.step(d)||scaleCamera.step(d)||plotStep(d))return;if(d>0){if(s<slides[i].steps.length-1)step(1);else if(i<slides.length-1)go(i+1)}else{if(s>0)step(-1);else if(i>0)go(i-1,slides[i-1].steps.length-1)}}
 $('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);$('backStep').onclick=()=>scroll(-1);$('nextStep').onclick=()=>scroll(1);jump.onchange=()=>go(+jump.value);$('settingsBtn').onclick=()=>settings.classList.toggle('open');$('theme').onclick=()=>{document.body.classList.toggle('dark');if(livePlot){const k=livePlot.k;releasePlot();startPlot(activePage());livePlot?.paint(k)}};$('hide').onclick=$('focus').onclick=()=>{document.body.classList.toggle('focus');scale();settings.classList.remove('open')};$('explain').onclick=()=>{notes.classList.add('open');settings.classList.remove('open');updateClocks();$('closeNotes').focus()};$('closeNotes').onclick=()=>{notes.classList.remove('open');updateClocks();$('settingsBtn').focus()};$('replay').onclick=()=>{updateClocks(true);settings.classList.remove('open')};
 window.addEventListener('keydown',e=>{if(notes.classList.contains('open')){if(e.key==='Escape')$('closeNotes').click();return}if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches('select,input,textarea')||(e.key===' '&&e.target.matches('button,a')))return;if(e.repeat&&['ArrowUp','ArrowDown','PageUp','PageDown',' ','c','h','f'].includes(e.key))return;let handled=true;switch(e.key){case'Enter':if(e.target.closest('button,a')||!activePage()?.querySelector('.order-run'))return;activePage().querySelector('.order-run').click();break;case'ArrowLeft':go(i-1);break;case'ArrowRight':go(i+1);break;case'ArrowUp':case'PageUp':scroll(-1);break;case'ArrowDown':case'PageDown':case' ':scroll(1);break;case'Home':go(0);break;case'd':case'D':$('theme').click();break;case'c':case'C':case'h':case'H':case'f':case'F':$('focus').click();break;case'e':case'E':$('explain').click();break;case'Escape':settings.classList.remove('open');break;default:handled=false}if(handled)e.preventDefault()});
 // One state change per wheel gesture; inertial tail cannot skip multiple steps.
