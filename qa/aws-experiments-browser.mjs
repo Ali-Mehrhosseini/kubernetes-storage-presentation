@@ -10,7 +10,7 @@ const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",
 const server=createServer(async(req,res)=>{try{const p=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(!p.startsWith(root+sep)){res.writeHead(403);res.end();return}const bytes=await readFile(p);res.writeHead(200,{"content-type":mime[extname(p)]||"application/octet-stream"});res.end(bytes)}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
-const sizes=[3,3,9,6,6,6,8,6,6,8],issues=[];
+const sizes=[3,12,9,6,6,6,8,6,6,8],issues=[];
 try{
  for(const engine of ["offline","native"]){
   const page=await browser.newPage({viewport:{width:1600,height:1000},reducedMotion:"no-preference"});page.on("pageerror",e=>issues.push(engine+": "+e.message));
@@ -25,6 +25,22 @@ try{
    const fit=await p.evaluate(el=>{const main=el.querySelector(".main"),foot=el.querySelector(".take"),a=main.getBoundingClientRect(),b=foot.getBoundingClientRect(),bad=[];for(const e of main.children){const r=e.getBoundingClientRect();if(r.bottom>b.top+1||r.top<a.top-1||r.left<a.left-1||r.right>a.right+1)bad.push(e.className?.baseVal||e.className)}for(const w of el.querySelectorAll(".rp-worker,.aws-lab-worker")){const a=w.getBoundingClientRect();for(const t of w.querySelectorAll("b,small,.rp-status")){const r=document.createRange();r.selectNodeContents(t);const x=r.getBoundingClientRect();if(x.left<a.left-1||x.right>a.right+1||x.top<a.top-1||x.bottom>a.bottom+1)bad.push(t.textContent)}}return{bad,workers:el.querySelectorAll(".rp-worker").length,broken:[...el.querySelectorAll("img")].filter(x=>!x.complete||!x.naturalWidth).map(x=>x.src)}});
    if(fit.bad.length||fit.broken.length||fit.workers&&fit.workers!==4)issues.push(engine+" "+(h+1)+"/"+(v+1)+" "+JSON.stringify(fit));
    assert.equal(await page.locator("#counter").textContent(),(v+1)+"/"+sizes[h]);
+   if(h===1&&v>=2){
+    const expected=[["wide",0],["send",1],["reply",1],["wide",0],["send",4],["reply",4],["wide",0],["send",8],["reply",8],["wide",0]][v-2],lab=p.locator(".checkout-lab");
+    assert.equal(await lab.getAttribute("data-q-mode"),expected[0]);
+    assert.equal(await lab.locator("button").count(),0);
+    if(expected[1]){
+     assert.equal(await lab.getAttribute("data-q-depth"),String(expected[1]));
+     if(expected[0]==="reply"){
+      await page.waitForTimeout(1000);
+      assert.equal(await lab.locator(".q-cells .done").count(),0,"reply has not returned yet");
+     }
+     await page.waitForTimeout(expected[0]==="send"?3700:3000);
+     assert.equal(await lab.locator(".q-cells .pending").count(),expected[0]==="reply"&&expected[1]===8?7:expected[1]);
+     assert.equal(await lab.locator(".q-cells .done").count(),expected[0]==="reply"?1:0);
+     assert.equal(await lab.locator(".q-packet").count(),0);
+    }else assert.equal(await lab.locator(".q-card").count(),3);
+   }
    if(h===2&&v>=3&&v<=6){
     const depth=[4,8,16,32][v-3],flow=p.locator(".qd-flow");
     assert.equal(await flow.getAttribute("data-depth"),String(depth));
@@ -75,5 +91,5 @@ try{
   await page.close();
  }
  const reduced=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});await reduced.goto("http://127.0.0.1:"+server.address().port+"/drafts/aws-experiments.html?engine=offline#3/2");await reduced.waitForSelector(".rp-packet",{state:"attached"});assert.equal(await reduced.locator(".rp-packet:visible").count(),0);await reduced.close();
- assert.deepEqual(issues,[]);console.log("AWS: all 61 steps checked in both engines; evidence drawer, theme and reduced motion checked.");
+ assert.deepEqual(issues,[]);console.log("AWS: all 70 steps checked in both engines; evidence drawer, theme and reduced motion checked.");
 }finally{await browser.close();await new Promise(r=>server.close(r))}
