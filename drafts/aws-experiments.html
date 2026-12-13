@@ -270,7 +270,39 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .q-row output{font-size:18px;font-weight:700;color:var(--muted)}
 .q-row+.q-row{margin-bottom:2px}
 .page .aws-bar-label{pointer-events:none}
-@media(prefers-reduced-motion:reduce){.order-run{display:none}}
+
+.checkout-lab{grid-template-columns:244px minmax(0,1fr);gap:26px;width:1184px;max-width:100%}
+.checkout-lab .order-shop{padding:18px 15px}
+.checkout-lab .order-shop svg{height:74px;width:85px;margin:0 auto 10px}
+.checkout-lab .order-shop b{font-size:23px}
+.checkout-lab .order-shop small{font-size:15px}
+.checkout-lab .order-shop button{font-size:16px;min-height:44px;margin-top:12px}
+.checkout-lab .order-shop button:disabled{opacity:.65;cursor:default}
+.checkout-lab .q-guide{font-size:14px;color:var(--muted);min-height:36px;margin-top:9px}
+.checkout-lab .request-bank{gap:12px}
+.checkout-lab .q-head{font-size:18px;gap:12px}
+.checkout-lab .q-head b{font-size:24px;min-width:62px}
+.checkout-lab .q-cells{margin:5px 0;gap:6px}
+.checkout-lab .q-cells span{height:32px;font-size:16px;border-radius:6px}
+.checkout-lab .q-cells .q-blocked{border:2px solid #d97706;color:#92400e;background:#fef3c7}
+.checkout-lab .q-flow{display:grid;grid-template-columns:91px minmax(0,1fr) 91px;align-items:center;gap:10px;height:53px}
+.checkout-lab .q-end{display:grid;place-items:center;align-content:center;gap:2px;height:50px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:750;font-size:13px}
+.checkout-lab .q-end svg{width:24px;height:20px;display:block}
+.checkout-lab .q-channel{position:relative;height:52px;min-width:0}
+.checkout-lab .q-line{position:absolute;left:2px;right:2px;height:1px;background:var(--line)}
+.checkout-lab .q-line.send{top:12px;background:#2563eb}
+.checkout-lab .q-line.reply{bottom:12px;background:#16a34a}
+.checkout-lab .q-line.send:after,.checkout-lab .q-line.reply:before{content:"";position:absolute;top:-4px;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.checkout-lab .q-line.send:after{right:0;border-left:7px solid #2563eb}
+.checkout-lab .q-line.reply:before{left:0;border-right:7px solid #16a34a}
+.checkout-lab .q-lane-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:10px;color:var(--muted);background:var(--bg);padding:0 6px}
+.checkout-lab .q-packet{position:absolute;z-index:2;display:grid;place-items:center;width:34px;height:22px;border-radius:5px;left:0;top:1px;background:#1d4ed8;color:#fff;font-size:12px;font-weight:800;pointer-events:none}
+.checkout-lab .q-packet.ack{top:auto;bottom:1px;background:#166534}
+.checkout-lab .q-row output{display:block;font-size:15px;line-height:1.28;min-height:19px;margin-top:4px}
+.checkout-lab .q-key{font-size:13px;padding-top:8px;gap:7px}
+.checkout-lab .q-key span{padding:4px 9px;border-radius:6px}
+.checkout-lab .q-row+.q-row{margin-bottom:0}
+
 .page .aws-lab{height:362px}
 .page .aws-lab-worker{height:273px;justify-content:space-between;padding:17px 14px}
 .page .aws-lab-worker header{height:44px}
@@ -662,7 +694,7 @@ const lessonQuestions=[["How did we make the comparison fair?","How does each sy
 // Each new scene links an illustrated application question to recorded evidence.
 Object.assign(names,{1:'Before Ceph expansion',2:'After Ceph expansion',37:'Dashboard and PVC mapping'});
 const interpretations={
- '1/2':'Same eight writes, two queue depths. Blue means the request was sent and storage has not replied yet.',
+ '1/2':'Same eight 4 KiB writes. Blue = outstanding request; green = reply received.',
  '2/8':'Possible explanation · More requests can spend time waiting once the storage path is busy.',
  '4/5':'Possible explanation · Fixed work per request matters less when each request carries more data.',
  '7/5':'Why check placement? Several clients can compete for the same worker’s CPU and network.',
@@ -692,12 +724,12 @@ const outcomes=[
  'Four clients favored Ceph together and Longhorn when spread across three workers.',
  'CPU contention is one possibility. Host counters alone cannot identify the limiting process.'
 ];
-slides[1].steps.push(R('Queue depth limits how many writes can be waiting for a reply at the same time.',()=>`<div class="checkout-lab">
-<div class="order-shop"><svg viewBox="0 0 110 96" aria-label="Headphones"><path d="M17 66V47a38 38 0 0 1 76 0v19" stroke="var(--blue)" stroke-width="9" fill="none"/><g fill="var(--ink)"><rect x="7" y="46" width="27" height="41" rx="11"/><rect x="76" y="46" width="27" height="41" rx="11"/></g><path d="M30 54V79M80 54V79" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/></svg><b>Order #1042</b><small>Imagine checkout needs eight small writes.</small><button type="button" class="order-run">Send writes ↵</button></div>
-<div class="request-bank">${[1,8].map(q=>`<div class="q-row"><div class="q-head"><b>QD${q}</b> ${q===1?'Send one, then wait for its reply.':'Send all eight before the first reply.'}</div><div class="q-cells">${Array.from({length:8},(_,k)=>`<span class="${k<q?'pending':''}">${k+1}</span>`).join('')}</div><output>${q===1?'1 in flight · 7 waiting':'8 in flight · 0 waiting'}</output></div>`).join('')}
+slides[1].steps.push(R('Queue depth limits outstanding writes: sent, but not yet completed.',()=>`<div class="checkout-lab">
+<div class="order-shop"><svg viewBox="0 0 110 96" aria-label="Headphones"><path d="M17 66V47a38 38 0 0 1 76 0v19" stroke="var(--blue)" stroke-width="9" fill="none"/><g fill="var(--ink)"><rect x="7" y="46" width="27" height="41" rx="11"/><rect x="76" y="46" width="27" height="41" rx="11"/></g><path d="M30 54V79M80 54V79" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/></svg><b>Order #1042</b><small>Imagine checkout needs eight small writes.</small><button type="button" class="order-run">Send writes ↵</button><div class="q-guide" aria-live="polite">Watch the blue writes travel to storage.</div></div>
+<div class="request-bank">${[1,8].map(q=>`<div class="q-row"><div class="q-head"><b>QD${q}</b> ${q===1?'Send one, then wait for its reply.':'Send all eight before the first reply.'}</div><div class="q-cells">${Array.from({length:8},(_,k)=>`<span>${k+1}</span>`).join('')}</div><div class="q-flow"><div class="q-end"><svg viewBox="0 0 30 24" aria-hidden="true"><rect x="3" y="2" width="24" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 18v4M8 22h14" stroke="currentColor" stroke-width="2"/></svg>Client</div><div class="q-channel"><div class="q-line send"></div><div class="q-lane-label">WRITE → &nbsp; · &nbsp; ← REPLY</div><div class="q-line reply"></div></div><div class="q-end"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M4 5v13c0 6 22 6 22 0V5" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="15" cy="5" rx="11" ry="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12c0 6 22 6 22 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>Storage</div></div><output>8 waiting · 0 in flight · 0 complete</output></div>`).join('')}
 <div class="q-key"><b>Each tile is one 4 KiB write</b><span>Waiting</span><span class="pending">In flight</span><span class="done">Completed</span></div></div></div>`));
 lessonQuestions[1].push('Can we send write 2 before write 1 finishes?');
-slides[1].refs.push(rec(7));slides[1].notes+=' Order #1042 is an analogy. The two rows illustrate requested queue capacity, not an actual database trace or elapsed time. AWS-07 and AWS-09 used separate fio jobs.';
+slides[1].refs.push(rec(7));slides[1].notes+=' Order #1042 is an analogy. The two rows illustrate requested queue capacity, not an actual database trace or elapsed time. Packet travel and first replies are staged for teaching; their timings and completion order are not measured. AWS-07 and AWS-09 used separate fio jobs.';
 slides[6].steps.push(R('The recorded status events do not establish which system recovered faster.',()=>'<div class="two"><div class="panel"><h3>Ceph RBD</h3><p>Worker 3 rebooted at 74 seconds. A gap in status polling hides the exact recovery time.</p></div><div class="panel"><h3>Longhorn</h3><p>Degraded at 105 seconds and healthy at 295 seconds. The exact reboot time is unavailable.</p></div></div>'));
 lessonQuestions[6].push('What happened during the two write tests?');
 slides[6].notes+=' AWS-23 and AWS-24. Plot means of available one-second fio rates in each 30-second window from recorded job start. Missing samples are not zeros. Hover for sample counts. The two jobs ran separately. Longhorn status times are observations.';
@@ -944,7 +976,7 @@ const awsCinema=(()=>{
   const a=el.animate(frames,{duration,delay,iterations:loops,easing,fill:'both'});tracks.push(a);return a
  }
  function play(p,restart){
-  if(!p||motionPreference.matches){reset();return}
+  if(!p||(motionPreference.matches&&!p.querySelector(".checkout-lab"))){reset();return}
   if(page===p&&!restart)return;
   reset();page=p;paused=false;
   const all=q=>[...p.querySelectorAll(q)],one=q=>p.querySelector(q);
@@ -956,25 +988,48 @@ const awsCinema=(()=>{
   all('.expand-row').forEach((el,k)=>rise(el,800+k*1900));rise(one('.expansion aside'),3700);
   const shop=one('.checkout-lab');
   if(shop){
-   const btn=one('.order-run'),rows=all('.q-row'),original=rows.map(r=>r.innerHTML);
-   let phase=0;
-   function show(n){
-    rows.forEach((row,i)=>{
-     const cells=[...row.querySelectorAll('.q-cells span')];
-     cells.forEach((el,k)=>{
-      const state=n>=2&&!k?'done':n&& (i||k===(n===2?1:0))?'pending':'';
-      const changed=el.className!==state;
-      el.className=state;el.textContent=state==='done'?'✓ 1':String(k+1);
-      if(n&&changed)run(el,[{translate:'0 -12px',opacity:.25},{translate:'0 0',opacity:1}],420,n===1?k*105:!i&&k===1?450:0)
-     });
-     row.querySelector('output').textContent=n===0?'8 writes ready':n===1?(i?'8 in flight · No reply needed yet':'1 in flight · Write 2 must wait'):(i?'Write 2 was already in flight. Seven writes remain in flight.':'Write 1 finished. Only now can write 2 start.');
-    });
-    btn.textContent=['Send writes ↵','Finish write 1 ↵','Replay ↵'][n];
+    const btn=one('.order-run'),guide=one('.q-guide'),rows=all('.q-row'),original=rows.map(r=>r.innerHTML),reduced=motionPreference.matches;
+    const state=rows.map(()=>Array(8).fill('waiting'));
+    let phase=0,alive=true;
+    function paint(i,note=''){
+     const row=rows[i],cells=[...row.querySelectorAll('.q-cells span')],a=state[i];
+     cells.forEach((el,k)=>{el.className=a[k]==='flight'?'pending':a[k]==='done'?'done':i===0&&k===1&&a[0]==='flight'?'q-blocked':'';el.textContent=a[k]==='done'?'✓ '+(k+1):String(k+1)});
+     const count=v=>a.filter(x=>x===v).length;
+     row.querySelector('output').textContent=count('waiting')+' waiting · '+count('flight')+' in flight · '+count('done')+' complete'+(note?' — '+note:'');
+    }
+    function later(ms,fn){
+     if(reduced){if(alive)fn();return}
+     const a=run(guide,[{opacity:1},{opacity:1}],Math.max(1,ms),0,1,'linear');
+     a.onfinish=()=>{if(alive&&page===p)fn()};if(paused)a.pause()
+    }
+    function packet(i,k,ack){
+     if(reduced)return;
+     const el=document.createElement('span');el.className='q-packet'+(ack?' ack':'');el.textContent=ack?'✓'+(k+1):'W'+(k+1);el.setAttribute('aria-hidden','true');
+     rows[i].querySelector('.q-channel').append(el);
+     const a=run(el,[{left:ack?'calc(100% - 34px)':'0px'},{left:ack?'0px':'calc(100% - 34px)'}],ack?1100:900,0,1,'linear');
+     a.onfinish=()=>el.remove();if(paused)a.pause()
+    }
+    function send(i,k){if(state[i][k]!=='waiting')return;state[i][k]='flight';paint(i);packet(i,k,false)}
+    function finish(i,k){if(state[i][k]!=='flight')return;state[i][k]='done';paint(i)}
+    function ready(label,message){btn.disabled=false;btn.textContent=label;guide.textContent=message}
+    function initial(){state.forEach(a=>a.fill('waiting'));rows.forEach((_,i)=>paint(i));phase=0;ready('Send writes ↵','Watch the blue writes travel to storage.')}
+    function dispatch(){
+     initial();phase=1;btn.disabled=true;guide.textContent='QD1 sends one. QD8 can keep sending without a reply.';
+     send(0,0);for(let k=0;k<8;k++)later(k*155,()=>send(1,k));
+     later(2100,()=>{paint(0,'Write 2 is blocked');paint(1,'All eight sent');ready('Return reply 1 ↵','Now return the first reply in each example.')})
+    }
+    function reply(){
+     phase=2;btn.disabled=true;guide.textContent='Watch the green reply return to each client.';
+     packet(0,0,true);packet(1,0,true);
+     later(1100,()=>{finish(0,0);finish(1,0);paint(0,'Slot is free');paint(1,'Write 2 already sent')});
+     later(1450,()=>{send(0,1);paint(0,'Write 2 can now start')});
+     later(2400,()=>ready('Replay ↵','QD1 waited for a reply. QD8 did not.'))
+    }
+    initial();btn.onclick=()=>{if(btn.disabled)return;if(phase===1)reply();else dispatch()};
+    undo.push(()=>{alive=false;btn.onclick=null;btn.disabled=false;btn.textContent='Send writes ↵';guide.textContent='Watch the blue writes travel to storage.';rows.forEach((r,k)=>r.innerHTML=original[k])});
+    if(reduced)return;
    }
-   show(0);btn.onclick=()=>{phase=phase===1?2:1;show(phase)};
-   undo.push(()=>{btn.onclick=null;btn.textContent='Send writes ↵';rows.forEach((r,k)=>r.innerHTML=original[k])});
-  }
-  const workers=all('.aws-lab-worker');
+   const workers=all('.aws-lab-worker');
   if(workers.length){
    run(one('.aws-control'),[{opacity:0,scale:.84},{opacity:1,scale:1}],650);
    const path=one('.aws-lab-links path');
