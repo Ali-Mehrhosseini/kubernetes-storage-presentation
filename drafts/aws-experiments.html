@@ -452,28 +452,6 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .decision-course .page[data-phase="Decision"] .dc-row i{animation:none!important}
 .decision-course .page[data-phase="Decision"] .dc-more a{display:inline-block;padding:10px 18px;border:1px solid var(--blue);border-radius:8px}
 @media(prefers-reduced-motion:no-preference){section.present>section.present .dc-units>div{animation:wrLine .5s backwards}section.present>section.present .dc-units>div:nth-child(2){animation-delay:.45s}section.present>section.present .dc-units>div:nth-child(3){animation-delay:.9s}}
-.dc-paths{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1.5px solid var(--line);padding-top:7px;line-height:1;width:100%}
-.dc-paths svg{width:100%;height:auto;display:block;font-family:inherit}
-.dc-paths svg+svg{border-left:1px solid var(--line);padding-left:12px}
-.focus-chart.with-paths{column-gap:38px;row-gap:9px}
-.focus-chart.with-paths .dc-paths{grid-column:1/-1}
-.focus-chart.with-paths canvas{height:222px!important;margin:3px 0}
-.focus-chart.with-paths aside .procedure,.focus-chart.with-paths aside .reading{font-size:17px;margin:6px 0 8px;line-height:1.26}
-.focus-chart.with-paths aside strong{font-size:22px}
-.focus-chart.with-paths .fc-num{padding:4px 0}
-.focus-chart.with-paths .fc-nav button{padding:7px 10px}
-.page .main:has(.dc-plot){gap:7px}
-.dc-plot .dc-group{padding:8px 0}
-.dc-plot .dc-unit{margin-bottom:8px;font-size:19px}
-.dc-plot .dc-row{min-height:42px}
-.dc-plot .dc-row strong{font-size:26px}
-.dc-plot .dc-row span{height:23px}
-.dc-plot .dc-cond{font-size:22px}
-.decision-course .page[data-phase="Decision"] .dc-more a{padding:5px 13px;font-size:16px}
-@keyframes dcFlow{to{stroke-dashoffset:-54}}
-@media(prefers-reduced-motion:no-preference){.dc-stream{animation:dcFlow 2.4s linear infinite}}
-.aws-motion-paused .dc-stream{animation-play-state:paused}
-
 /* Queue-depth lesson: one representative completion and refill, with the physical cluster unchanged. */
 .qd-comparison{align-items:center}
 .page .qd-cluster .rp-stage{height:134px;margin-top:8px}
@@ -527,13 +505,6 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page .qd-comparison .rp-outcome b{font-size:20px}
 .page .qd-comparison .rp-numbers>div,.page .qd-comparison .rp-mini-track i{animation:none!important}
 .page:has(.qd-comparison) .take{font-size:23px}
-@keyframes qdReturn{0%,32%{opacity:0;transform:translateX(0)}36%{opacity:1}55%{opacity:1;transform:translateX(-48px)}56%,100%{opacity:0;transform:translateX(-48px)}}
-@keyframes qdSlot{0%,55%,100%{opacity:1}56%,91%{opacity:.15}}
-@keyframes qdNext{0%,72%,93%,100%{opacity:0}73%,92%{opacity:1}}
-@keyframes qdSend{0%,72%{opacity:0;transform:translateX(0)}74%{opacity:1}90%{opacity:1;transform:translateX(38px)}91%,100%{opacity:0;transform:translateX(38px)}}
-.queue-return,.queue-new,.queue-send{opacity:0}
-@media(prefers-reduced-motion:no-preference){.queue-first{animation:qdSlot 5.2s steps(1,end) infinite}.queue-return{animation:qdReturn 5.2s linear infinite}.queue-send{animation:qdSend 5.2s linear infinite}.queue-new{animation:qdNext 5.2s steps(1,end) infinite}}
-.aws-motion-paused :is(.queue-first,.queue-return,.queue-new,.queue-send){animation-play-state:paused}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -975,11 +946,7 @@ if(guided){
 }
 jump.innerHTML=slides.map((d,k)=>`<option value="${k}">${String(k+1).padStart(2,'0')} · ${d.tag.split('·').pop().trim()}</option>`).join('');
 function scale(){const hidden=document.body.classList.contains('focus');const w=Math.min(innerWidth, (innerHeight-(hidden?0:innerHeight<650?38:48))*1280/720);const sc=Math.max(.12,w/1280);viewport.style.width=`${1280*sc}px`;viewport.style.height=`${720*sc}px`;stage.style.transform=`scale(${sc})`}
-function pageMarkup(h,v){const d=slides[h],p=d.steps[v];const tmp=document.createElement('template');tmp.innerHTML=cleanTeaching(p.html());if(guided&&tmp.content.querySelector('.dc-plot')){
- const context=['',v===4?'4 KiB · 16 vs 32 in flight':'4 KiB · 8 in flight','32 or 128 KiB · 16 in flight','4 KiB · 70% reads','1 MiB · 8 in flight',v===2?'One vs four clients':'Four clients · two layouts','Worker 3 restart'][h];
- const example=pairedPaths(context,-1,h===3||h===5?'mixed':'write');
- tmp.content.querySelector('.dc-plot').insertAdjacentHTML('afterend',example);
-}const visualType=awsLayout(tmp);if(!guided)directScene(tmp,h,v);const map=new Map();let n=0;for(const el of tmp.content.querySelectorAll('[id]')){const old=el.id;const id=`scene-${h}-${v}-${++n}-${old}`;map.set(old,id);el.id=id;}for(const el of tmp.content.querySelectorAll('*')){for(const a of [...el.attributes]){let value=a.value.replace(/url\(#([^\)]+)\)/g,(m,id)=>map.has(id)?`url(#${map.get(id)})`:m);if((a.name==='href'||a.name==='xlink:href')&&value[0]==='#'&&map.has(value.slice(1)))value='#'+map.get(value.slice(1));if(value!==a.value)el.setAttribute(a.name,value)}}return `<article class="page" data-phase="${p.phase||''}" data-layout="${visualType}" data-slide="${h}" data-step="${v}"><header class="eyebrow"><span>${d.tag}${guided?" · "+p.phase:""}</span><span class="num">${String(h+1).padStart(2,'0')} / ${slides.length} · STEP ${v+1} / ${d.steps.length}</span></header><div><h2>${p.title||lessonQuestions[h]?.[v]||d.title}</h2><p class="sub">${p.sub||interpretations[h+'/'+v]|| (v===0?contexts[h]:h===9&&v===7?"Choose an example or change the inputs. Each result comes from a matched AWS test.":d.sub)}</p></div><div class="main">${tmp.innerHTML}</div><footer class="take ${p.take.length>92?'long-line':''}"><div>${cleanTeaching(!guided&&v===d.steps.length-1&&outcomes[h]&&h>1?outcomes[h]:p.take)}<div class="sources">${p.phase==='Results'||p.phase==='Decision'||visualType==='chart'||visualType==='telemetry'?'Measured results':visualType==='architecture'?'Illustrative architecture · not a packet trace':'Experiment context'} · E for methodology and evidence</div></div></footer></article>`}
+function pageMarkup(h,v){const d=slides[h],p=d.steps[v];const tmp=document.createElement('template');tmp.innerHTML=cleanTeaching(p.html());const visualType=awsLayout(tmp);if(!guided)directScene(tmp,h,v);const map=new Map();let n=0;for(const el of tmp.content.querySelectorAll('[id]')){const old=el.id;const id=`scene-${h}-${v}-${++n}-${old}`;map.set(old,id);el.id=id;}for(const el of tmp.content.querySelectorAll('*')){for(const a of [...el.attributes]){let value=a.value.replace(/url\(#([^\)]+)\)/g,(m,id)=>map.has(id)?`url(#${map.get(id)})`:m);if((a.name==='href'||a.name==='xlink:href')&&value[0]==='#'&&map.has(value.slice(1)))value='#'+map.get(value.slice(1));if(value!==a.value)el.setAttribute(a.name,value)}}return `<article class="page" data-phase="${p.phase||''}" data-layout="${visualType}" data-slide="${h}" data-step="${v}"><header class="eyebrow"><span>${d.tag}${guided?" · "+p.phase:""}</span><span class="num">${String(h+1).padStart(2,'0')} / ${slides.length} · STEP ${v+1} / ${d.steps.length}</span></header><div><h2>${p.title||lessonQuestions[h]?.[v]||d.title}</h2><p class="sub">${p.sub||interpretations[h+'/'+v]|| (v===0?contexts[h]:h===9&&v===7?"Choose an example or change the inputs. Each result comes from a matched AWS test.":d.sub)}</p></div><div class="main">${tmp.innerHTML}</div><footer class="take ${p.take.length>92?'long-line':''}"><div>${cleanTeaching(!guided&&v===d.steps.length-1&&outcomes[h]&&h>1?outcomes[h]:p.take)}<div class="sources">${p.phase==='Results'||p.phase==='Decision'||visualType==='chart'||visualType==='telemetry'?'Measured results':visualType==='architecture'?'Illustrative architecture · not a packet trace':'Experiment context'} · E for methodology and evidence</div></div></footer></article>`}
 function activePage(){return nativeReady?nativeDeck.getCurrentSlide()?.querySelector('.page'):stage.querySelector(':scope > .page')}
 // A scene clock belongs to the active Reveal step. Offline mode uses the same director.
 const awsCinema=(()=>{
@@ -1192,38 +1159,6 @@ function releasePlot(){
  livePlot.intro?.remove();if(livePlot.heading)livePlot.heading.textContent=livePlot.title;chart?.destroy();box.remove();page.classList.remove('plot-active');
  page.querySelector('.take>div').innerHTML=caption;page.querySelector('.sub').textContent=sub;livePlot=null;
 }
-// Paths describe the storage model. Animation speed does not encode measured IOPS.
-function pairedPaths(context,phase=-1,mode='write',depth=0){
- const single=lh=>{
-  const color=lh?'var(--lh)':'var(--ceph)',read=mode==='read',event=phase===1,unknown=!lh&&phase>1;
-  const state=phase<0?context:(lh?['Before restart','Degraded at 105 s','Healthy at 295 s','Healthy observed at 295 s']:['Before restart','Worker 3 reboot at 74 s','Health check gap','Recovery time unknown'])[phase];
-  const text=(x,y,t,size=15,fill='var(--ink)',anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="680" fill="${fill}">${t}</text>`;
-  const block=(x,y,w,h,t,c='var(--ink)',bg='var(--panel)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${bg}" stroke="var(--line)" stroke-width="1.5"/>`+text(x+w/2,y+h/2+5,t,15,c);
-  const route=(d,busy=true)=>`<path d="${d}" stroke="var(--line-strong)" stroke-width="2.5" fill="none"/>`+(busy?`<path class="dc-stream" d="${d}" stroke="${color}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="6 21" style="animation-direction:${read?'reverse':'normal'}"/>`:'');
-  let art=text(4,18,lh?'◆  Longhorn':'●  Ceph RBD',18,color,'start')+text(560,18,state,16,'var(--muted)','end');
-  art+=block(3,62,90,42,mode==='mixed'?'Write':read?'Read':'Write')+route('M94 83H150')+block(151,62,132,42,lh?'Engine':'RBD client',color);
-  const status=event?'W3 · restart':unknown?'W3 · status gap':lh?'W3 · replica':'W3 · OSD';
-  if(lh){
-   art+=route('M284 83H355')+route('M355 83V47H400')+route('M355 83H400',!read)+route('M355 83V119H400',!read&&!event);
-   art+=block(401,32,161,30,'W1 · replica')+block(401,68,161,30,'W2 · replica');
-  }else{
-   art+=route('M284 83H310')+block(311,65,112,36,'Primary*',color);
-   art+=route('M367 65V47H435',!read)+route('M367 101V119H435',!read&&!event&&!unknown);
-   art+=block(436,32,126,30,'W2 · OSD')+text(500,88,'* W1 example',14,'var(--muted)');
-  }
-  art+=block(lh?401:436,104,lh?161:126,30,status,event||unknown?'var(--ink)':color,event||unknown?'color-mix(in srgb,var(--amber) 22%,var(--bg))':'var(--panel)');
-  if(depth){
-   const slots=Array.from({length:depth},(_,j)=>'<rect class="'+(j===0?'queue-first':'')+'" x="'+(8+(j%16)*8)+'" y="'+(112+Math.floor(j/16)*11)+'" width="6" height="9" rx="1.5" fill="'+color+'"/>').join('');
-   art+=slots+text(146,127,depth===1?'Wait for this write':'Up to '+depth+' unfinished',14,'var(--muted)','start');
-   art+='<path d="M151 99H97l6 -4m-6 4l6 4" stroke="'+color+'" opacity=".65" fill="none" stroke-width="1.5"/><circle class="queue-return" cx="148" cy="99" r="4" fill="'+color+'"/>';
-   art+='<rect class="queue-send" x="98" y="79" width="10" height="8" rx="2" fill="var(--blue)"/><rect class="queue-new" x="8" y="112" width="6" height="9" rx="1.5" fill="var(--blue)"/>';
-  }
-  const note=phase>=0?'fio on W1':mode==='mixed'?'Write path in the mix':read?'Read from one copy':'Example write path';
-  if(!depth)art+=text(4,131,note,14,'var(--muted)','start');
-  return '<svg viewBox="0 0 568 140" role="img" aria-label="'+(lh?'Longhorn engine and replicas':'Ceph RBD client, example primary on Worker 1 and two peer OSDs')+' · '+state+'">'+art+'</svg>'
- };
- return '<div class="dc-paths">'+single(false)+single(true)+'</div>'
-}
 function plotStep(dir){
  const l=livePlot;if(!l||l.page!==activePage())return false;
  const k=l.k+dir;if(k<(guided?0:-1)||k>=l.stops.length)return false;
@@ -1245,8 +1180,8 @@ function startPlot(page){
  const stops=timeline?[2,5,10,24]:labels.map((_,j)=>j+1);
  if(id==='3/7')stops.push(labels.length);
  const main=page.querySelector('.main'),foot=page.querySelector('.take>div'),sub=page.querySelector('.sub');
- const box=document.createElement('div');box.className='focus-chart with-paths';
- box.innerHTML='<div class="fc-left"><div class="fc-key"><b class="ceph">●  Ceph RBD</b><b class="lh">◆  Longhorn</b><span></span></div><canvas width="766" height="222" role="img"></canvas><div class="fc-nav"></div></div><aside aria-live="polite"></aside></div>';
+ const box=document.createElement('div');box.className='focus-chart';
+ box.innerHTML='<div class="fc-left"><div class="fc-key"><b class="ceph">●  Ceph RBD</b><b class="lh">◆  Longhorn</b><span></span></div><canvas width="766" height="304" role="img"></canvas><div class="fc-nav"></div></div><aside aria-live="polite"></aside></div>';
  const oldSub=sub.textContent,oldCaption=foot.innerHTML;
  const panel=box.querySelector('aside'),nav=box.querySelector('.fc-nav'),canvas=box.querySelector('canvas'),css=getComputedStyle(page);
  const color=n=>css.getPropertyValue('--'+n).trim(),colors=[color('ceph'),color('lh')];
@@ -1343,9 +1278,6 @@ function startPlot(page){
    panel.querySelector('strong').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280});
    if(timeline)canvas.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:1050});
   }
-  box.querySelector('.dc-paths')?.remove();
-  const context=queue?(compare?'16 → 32 in flight':depth+' in flight · 4 KiB'):blocks?focus+' · 16 in flight':placement?focus+' · mixed I/O':focus+' · 4 KiB';
-  box.insertAdjacentHTML('beforeend',pairedPaths(context,timeline?k:-1,placement?'mixed':/read/i.test(focus)?'read':'write',queue&&!compare?depth:0));
   foot.textContent=take;canvas.setAttribute('aria-label',panel.innerText);
  }
  paint(guided?0:-1);

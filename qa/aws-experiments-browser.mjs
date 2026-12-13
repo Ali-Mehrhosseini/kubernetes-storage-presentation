@@ -71,6 +71,10 @@ try{
     await plot.waitFor({state:"visible",timeout:3000});
     assert.equal(await scene.isVisible(),false);
    }
+   assert.equal(await p.locator(".dc-paths,.focus-chart.with-paths").count(),0,"plots must not include paired backend diagrams");
+   if(await p.locator(".focus-chart canvas:visible").count()){
+    assert.equal(await p.locator(".focus-chart canvas").getAttribute("height"),"304","restore full chart height");
+   }
    const routeIssues=await p.evaluate(el=>{const out=[],overlay=el.querySelector(".rp-overlay");if(!overlay)return out;
     const rects=[...el.querySelectorAll(".rp-head,.rp-apps,.rp-runtime,.rp-storage")].flatMap(e=>[...e.querySelectorAll("b,small,img,.rp-status")].map(n=>n.getBoundingClientRect()));
     for(const path of overlay.querySelectorAll(".aws-wire")){const matrix=path.getScreenCTM(),length=path.getTotalLength();if(!matrix||length<=0){out.push("missing route");continue}for(let s=2;s<length-2;s+=2){const p=path.getPointAtLength(s).matrixTransform(matrix);if(rects.some(r=>p.x>r.left+1&&p.x<r.right-1&&p.y>r.top+1&&p.y<r.bottom-1)){out.push("route crosses label");break}}}
@@ -88,6 +92,19 @@ try{
   assert.match(await page.locator(".choice-output strong:visible").textContent(),/unresolved/);
   await page.locator("body").press("e");assert.ok(await page.locator("#notes").isVisible());await page.keyboard.press("Escape");assert.ok(!(await page.locator("#notes").isVisible()));
   await page.keyboard.press("d");assert.ok(await page.locator("body.dark").count());await page.keyboard.press("d");
+  // Decision route: check both interactive plots, including all their focus buttons.
+  const decisionURL=url.split("?")[0]+"?view=decision"+(engine==="offline"?"&engine=offline":"");
+  for(const hash of ["#2/5","#7/4"]){
+   await page.goto(decisionURL+hash);
+   if(engine==="native")await page.waitForFunction(()=>document.body.classList.contains("native-engine"),null,{timeout:20000});
+   const active=page.locator(engine==="native"?".reveal .slides section.present>section.present .page":"#stage>.page");
+   await active.locator(".focus-chart canvas").waitFor({state:"visible",timeout:5000});
+   for(const button of await active.locator(".fc-nav button").all()){
+    await button.click();
+    assert.equal(await active.locator(".dc-paths,.focus-chart.with-paths").count(),0);
+    assert.equal(await active.locator(".focus-chart canvas").getAttribute("height"),"304");
+   }
+  }
   await page.close();
  }
  const reduced=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});await reduced.goto("http://127.0.0.1:"+server.address().port+"/drafts/aws-experiments.html?engine=offline#3/2");await reduced.waitForSelector(".rp-packet",{state:"attached"});assert.equal(await reduced.locator(".rp-packet:visible").count(),0);await reduced.close();
