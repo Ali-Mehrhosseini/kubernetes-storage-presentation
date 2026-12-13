@@ -300,3 +300,6 @@ Preview cb854f8ef3c231195b270b9de18b3184c444ea00. Include evidence when it chang
 
 ## 2026-12-13 — Five AWS teaching sequences
 Preview review/longhorn-intro-18-slides commit 2bdb27d15de17aef31257a91ce19e2c0c4d39eca. drafts/aws-experiments.html opens with Ireland cluster and example Ceph and Longhorn write paths once, then concept → animated test → existing measured result for small writes, larger writes, mixed latency, pod placement and worker restart. Keep only five questions. Health checks do not measure app downtime. Node syntax passed. Navigated all 17 steps locally, checked Up and Home, inspected cluster, paths, throughput bars and reboot layout at 1280×720. No browser warnings or errors observed. Full responsive QA deferred. http://localhost:8082/drafts/aws-experiments.html?view=research#1/1
+
+## 2026-12-13 — Paired AWS plots
+Preview review/longhorn-intro-18-slides 79fe70e136ceae78e5a819be39a967a53daf2f2d supersedes 12a7b4d (duplicate renderer fixed). Five result steps now use animated grouped vertical bars with zero baselines, one scale per question, direct values and a shared legend. Teaching sequence and measurements unchanged. Node syntax passed, reached all five results and visually checked first and last at 1280×720. Other viewport sizes untested. http://localhost:8082/drafts/aws-experiments.html?view=research#1/5
