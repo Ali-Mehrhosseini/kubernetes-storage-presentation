@@ -237,3 +237,8 @@ Preview review/longhorn-intro-18-slides 4944e37b → a63a635dd71d2df694a49498d8e
 
 ## 2026-12-13 — Simplify checkout #2/3
 Preview review/longhorn-intro-18-slides a63a635d → 0f1a274d88c8bcdf15736f158cee383f2179a6b9, drafts/aws-experiments.html. Same eight illustrative writes in parallel QD1/QD8 rows, manual Send and Finish write 1 with replay. Keep both outcomes visible. Script parse and live browser send/completion/replay verified. No benchmark or main changes. Owner review http://localhost:8082/drafts/aws-experiments.html#2/3 . Full QA deferred.
+
+## 2026-12-13 — Interactive AWS plots
+Shared preview review/longhorn-intro-18-slides. Local Chart.js 4.4.1 bundle 7b5fbc58, drafts/aws-experiments.html 5c894deaef515d473084f619c39dfdb00668a194, browser test 1e11e661. The AWS Reveal plugin advances measured comparisons by scroll and condition buttons. Queue depth separates QD1 rounds and highlights the QD16 to QD32 latency tradeoff. Keep block campaigns separate. Retain animated bars for simple comparisons and worker CPU labels.
+Added #7/8 (60 steps total). AWS-23 and AWS-24 use 30-second averages of available fio samples from P0715 and P0169. Longhorn's first degraded observation is not a reboot timestamp. Do not rank recovery speed.
+Checked chart rendering, QD scroll and buttons, CPU labels and full timeline markers in local preview. QA script syntax passed. Both-engine release suite deferred. No main merge. Review http://localhost:8082/drafts/aws-experiments.html#3/7 , #5/4 and #7/8.
