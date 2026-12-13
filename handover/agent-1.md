@@ -255,3 +255,6 @@ Shared preview c8a19ca60ed669f5ebc0538080ee38bb4e0c84f0 in drafts/aws-experiment
 
 ## 2026-12-13 — Clarity first in the AWS conclusion
 Preview bbe18e2353e987fffaaa3b5a5c3bae4973dd2301, drafts/aws-experiments.html. Spotify was a pacing reference. Keep the animated reveal, with a small rotating accent, directly labeled measured bars, test conditions and a plain-language finding. #10/4 and #10/5 show pod layouts. Preserve recovery uncertainty, original evidence and selector. Syntax and seven live layouts checked, distributed comparison visually inspected. Full QA deferred. Local http://localhost:8082/drafts/aws-experiments.html#10/1 . No main merge.
+
+## 2026-12-13 — Ceph scaling camera
+Preview 26bb2e356b3f551d80b4bc10420c3c7142704921, drafts/aws-experiments.html #6/6. Reveal scaleCamera begins wide, zooms to a scalingScene for each selected bar and returns to the highlighted result. Four placement conditions, three copies throughout. Placement illustrative. Scroll, arrows and clickable row labels. Script parse, local overview and Fresh 4 screenshot, Worker 4 skipped, four returns, chapter advance and reverse scroll checked. Full QA deferred. Preview http://localhost:8082/drafts/aws-experiments.html#6/6 . No main merge.
