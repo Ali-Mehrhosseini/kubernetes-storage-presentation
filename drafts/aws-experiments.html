@@ -605,6 +605,10 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @keyframes returnOne{0%,70%{opacity:0;transform:translateX(490px)}73%{opacity:1}93%,97%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(0)}}
 .aws-motion-paused .queue-film *{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.queue-film *{animation:none!important}}
+.experiment-intro .ev-pop{animation:evAppear .25s ease-out backwards}
+.experiment-intro .ev-bar{transform-box:fill-box;transform-origin:left;animation:evGrow 1.1s ease-out backwards}
+@keyframes evAppear{from{opacity:0;transform:translateY(-8px)}}
+@keyframes evGrow{from{transform:scaleX(0)}}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script src="../vendor/chartjs-4.4.1/chart.umd.js"></script><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -1338,7 +1342,7 @@ function experimentSetup({id,queue,blocks,placement,timeline,tail,labels}){
   title='What happens when a storage worker restarts?';
   sub='We ran fio on Worker 1 and rebooted Worker 3 during the test. We tested Ceph RBD and Longhorn in separate runs.';
   take=timeline?'We tracked completed writes over time. Each point summarizes 30 seconds of available measurements.':'We counted reads and writes over the whole run, including the restart.';
-  art=pod(120,158,92)+label(120,238,'fio · Worker 1')+label(120,270,timeline?'Random writes':'Mixed reads and writes',18)+arrow(195,158,435)+label(315,120,'I/O continues',18)+rect(444,45,686,256,'var(--panel)',20)+label(787,85,'Storage volume');
+  art=pod(120,158,92)+label(120,238,'fio · Worker 1')+label(120,270,timeline?'Random writes':'Mixed reads and writes',18)+arrow(195,158,435)+label(315,120,'Write attempts',18)+rect(444,45,686,256,'var(--panel)',20)+label(787,85,'Storage volume');
   for(let j=0;j<3;j++){let x=568+220*j;art+=`<g class="${j===2?'restart':''}">${disk(x,161)}</g>`+label(x,233,'Worker '+(j+1))+label(x,265,j===2?'Restart':'Online',18,j===2?red:green)}
   art+='<g class="moving" style="--dx:180px">'+rect(210,146,24,24,blue)+'</g>';
  }else{
@@ -1367,9 +1371,51 @@ function releasePlot(){
  livePlot.intro?.remove();if(livePlot.heading)livePlot.heading.textContent=livePlot.title;chart?.destroy();box.remove();page.classList.remove('plot-active');
  page.querySelector('.take>div').innerHTML=caption;page.querySelector('.sub').textContent=sub;livePlot=null;
 }
+// AWS-23 / AWS-24. Elapsed sample times from P0715 and P0169.
+// Maximum total write lat_ns from P0140 / P0175. Health from P0641 / P0327.
+function restartEvidence(k){
+ const ink='var(--ink)',muted='var(--muted)',red='var(--ceph)',green='var(--lh)';
+ const text=(x,y,t,size=21,c=ink,anchor='start')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="650" fill="${c}" text-anchor="${anchor}">${t}</text>`;
+ const line=(x,y,w,c='var(--line)',dash='')=>`<path d="M${x} ${y}h${w}" stroke="${c}" stroke-width="4" stroke-dasharray="${dash}"/>`;
+ const dot=(x,y,c,delay=0)=>`<circle class="ev-pop" cx="${x}" cy="${y}" r="7" fill="${c}" style="animation-delay:${delay}s"/>`;
+ const bar=(y,w,c)=>`<rect class="ev-bar" x="226" y="${y}" width="${w}" height="35" rx="8" fill="${c}"/>`;
+ const wrap=art=>'<svg viewBox="0 0 1168 330" role="img" aria-label="Worker restart evidence">'+art+'</svg>';
+ let art='';
+ if(k===-3){
+  const samples=[[65.094,66.095,67.095,68.096,69.097,70.097,71.098,72.099,73.1,74.101,75.103,76.104,77.104,78.105,79.106,80.107,91.113,92.114,93.116,94.116,95.118,96.118,97.118,98.119,99.119],[65.542,66.542,67.543,68.544,69.545,70.545,71.546,72.547,73.548,74.548,75.548,76.549,77.55,78.551,79.553,80.553,81.554,82.555,83.556,84.556,85.557,86.558,87.558,88.559,89.563,90.564,91.564,92.565,93.566,94.566,95.567,96.568,97.569,98.569,99.571]];
+  const pos=t=>224+(t-65)*25;
+  art=text(224,26,'Each dot marks a sample with completed writes',21,muted);
+  for(let t=65;t<=100;t+=5)art+=text(pos(t),304,t+' s',18,muted,'middle');
+  samples.forEach((row,j)=>{
+   const y=120+j*110,c=j?green:red;
+   art+=text(14,y+7,j?'Longhorn':'Ceph RBD',25,c)+line(224,y,875)+row.map(t=>dot(pos(t),y,c,(t-65)*.05)).join('');
+  });
+  art+=text(pos(74),77,'Reboot',18,red,'middle')+`<path d="M449 86v25" stroke="${red}" stroke-width="3"/>`+
+   text(pos(85.6),85,'11 s between samples',21,ink,'middle')+line(pos(80.5),120,255,muted,'5 8')+
+   text(224,168,'We cannot tell how many writes finished inside this gap.',20)+
+   text(224,270,'All 719 Longhorn samples were positive. Its reboot time is unknown.',19);
+  return ['Did writes stop during the restart?','Seconds 65–100 of two separate tests · Each clock starts when fio begins writing.',wrap(art),'Ceph has a gap in its log. Longhorn shows progress in every sample. Brief pauses could still go unseen.','Compare the slowest writes'];
+ }
+ if(k===-2){
+  art=text(226,34,'Time from submitting one write to its completion',22,muted);
+  [10.588705521,.667528641].forEach((v,j)=>{
+   const y=87+j*104,c=j?green:red;
+   art+=text(14,y+25,j?'Longhorn':'Ceph RBD',25,c)+bar(y,v*72,c)+text(244+v*72,y+26,v.toFixed(3)+' s',27,c);
+  });
+  art+=line(226,267,792);
+  for(let i=0;i<=10;i+=2)art+=text(226+72*i,303,i+' s',19,muted,'middle');
+  return ['How long did the slowest write take?','Longest single 4 KiB write in each 12-minute run · Shorter is better.',wrap(art),'In these runs, the slowest Ceph write took about 16 times as long. Other writes could still finish during that wait.','Check storage health'];
+ }
+ art=text(12,40,'Ceph RBD',25,red)+text(224,40,'Reboot',22)+text(1056,40,'33 placement groups active and clean',21,ink,'end')+
+ line(230,77,820,muted,'6 10')+dot(230,77,red)+dot(1050,77,red,1)+text(640,67,'Health checks missing',19,muted,'middle')+
+ text(224,117,'09:22:03',19,muted)+text(1056,117,'09:27:45',19,muted,'end')+text(640,117,'Healthy by this check · 5 min 42 s after reboot',19,ink,'middle')+
+ text(12,211,'Longhorn',25,green)+text(224,211,'Degraded',22)+text(1056,211,'Healthy',22,ink,'end')+
+ line(230,247,820)+dot(230,247,green)+dot(1050,247,green,1)+text(224,287,'09:44:49',19,muted)+text(1056,287,'09:47:59',19,muted,'end')+text(640,287,'3 min 10 s between observations',20,ink,'middle');
+ return ['When was storage healthy again?','Separate runs · UTC on 7 December · The two records start at different events.',wrap(art),'Neither log gives an exact rebuild time. Both jobs reported zero errors, but we did not verify saved data after reboot.','Show the write-rate plot'];
+}
 function plotStep(dir){
  const l=livePlot;if(!l||l.page!==activePage())return false;
- const k=l.k+dir;if(k<(guided?0:-1)||k>=l.stops.length)return false;
+ const k=l.k+dir;if(k<(l.first??(guided?0:-1))||k>=l.stops.length)return false;
  l.paint(k);return true
 }
 function startPlot(page){
@@ -1414,11 +1460,18 @@ function startPlot(page){
  const heading=page.querySelector('h2'),title=heading.textContent;
  const intro=document.createElement('div'),lesson=awsPlots.setup({id,queue,blocks,placement,timeline,tail,labels});
  intro.className='experiment-intro';intro.innerHTML=lesson.art+'<button type="button">Show results →</button>';
- intro.querySelector('button').onclick=()=>paint(0);
+ state.first=timeline?(guided?-3:-4):(guided?0:-1);
+ const nextEvidence=intro.querySelector('button');
+ nextEvidence.onclick=()=>paint(state.k+1);
  main.append(intro);Object.assign(state,{intro,heading,title});
  function paint(k){
   const before=state.k;state.k=k;
-  intro.hidden=k!==-1;box.hidden=k===-1;
+  intro.hidden=k>=0;box.hidden=k<0;
+  if(timeline&&k<0){
+   const [question,context,art,point,next]=k===-4?[lesson.title,lesson.sub,lesson.art,lesson.take,'Check write progress']:restartEvidence(k);
+   heading.textContent=question;sub.textContent=context;foot.textContent=point;
+   intro.innerHTML=art;nextEvidence.textContent=next+' →';intro.append(nextEvidence);return;
+  }
   state.heading.textContent=k<0?lesson.title:title;
   if(k<0){sub.textContent=lesson.sub;foot.textContent=lesson.take;return}
   if(before<0&&!motionPreference.matches)box.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
@@ -1479,7 +1532,7 @@ function startPlot(page){
    take=id==='7/6'?'The two systems differed by less than 2% for both reads and writes across these runs.':'Longhorn completed about 11% more reads and writes per second in this mixed workload.';
   }
   const numbers=values.map((v,j)=>'<div class="fc-num '+(j?'lh':'ceph')+'">'+(j?'◆ Longhorn':'● Ceph RBD')+'<b>'+fmt(v[idx],suffix==='IOPS'?0:2)+' '+suffix+'</b></div>').join('');
-  panel.innerHTML=timeline?'<small>WHAT WE DID</small><p class="procedure">Worker 1 kept sending writes while Worker 3 restarted. W means worker.</p><strong>'+head+'</strong><p class="reading">'+body+'</p>':'<small>WHAT WE DID</small><p class="procedure">'+method+'</p><strong>'+heading+'</strong>'+(compare?'<div class="fc-num lh">Writes/s <b>3,022 → 3,036</b></div>':numbers)+'<p class="reading">'+reading+'</p>';
+  panel.innerHTML=timeline?'<small>WHAT WE DID</small><p class="procedure">Worker 1 ran fio while Worker 3 restarted. Each point averages available samples over 30 seconds.</p><strong>'+head+'</strong><p class="reading">'+body+'</p>':'<small>WHAT WE DID</small><p class="procedure">'+method+'</p><strong>'+heading+'</strong>'+(compare?'<div class="fc-num lh">Writes/s <b>3,022 → 3,036</b></div>':numbers)+'<p class="reading">'+reading+'</p>';
   if(!timeline)keyLabel();
   function keyLabel(){box.querySelector('.fc-key span').textContent=tail?'Write p99 (ms) · lower is better':suffix==='MiB/s'?'MiB written per second · higher is better':queue?'Writes per second · higher is better':'Operations per second · higher is better'}
   if(!motionPreference.matches){
@@ -1488,7 +1541,7 @@ function startPlot(page){
   }
   foot.textContent=take;canvas.setAttribute('aria-label',panel.innerText);
  }
- paint(guided?0:-1);
+ paint(state.first);
 }
 
 const awsPlots={id:'aws-plots',setup:experimentSetup,init(deck){deck.on('ready',()=>inspectPlots(deck.getCurrentSlide()))}};
