@@ -27,7 +27,14 @@ try{
    assert.equal(await page.locator("#counter").textContent(),(v+1)+"/"+sizes[h]);
    const collision=await p.evaluate(el=>{const a=el.querySelector(".take>div").getBoundingClientRect(),b=document.querySelector("#rail").getBoundingClientRect();return a.bottom>b.top&&a.left<b.right});
    if(collision)issues.push(engine+" "+(h+1)+"/"+(v+1)+" caption overlaps dock");
-   if((h===6&&v===7)||(h===2&&v===6))await p.locator(".focus-chart canvas").waitFor({state:"visible",timeout:3000});
+   if(["3/7","3/8","4/5","5/4","5/5","5/6","7/6","7/8","8/4","8/5","8/6"].includes((h+1)+"/"+(v+1))){
+    const scene=p.locator(".experiment-intro"),plot=p.locator(".focus-chart canvas");
+    await scene.waitFor({state:"visible",timeout:3000});
+    assert.equal(await plot.isVisible(),false);
+    await scene.locator("button").click();
+    await plot.waitFor({state:"visible",timeout:3000});
+    assert.equal(await scene.isVisible(),false);
+   }
    const routeIssues=await p.evaluate(el=>{const out=[],overlay=el.querySelector(".rp-overlay");if(!overlay)return out;
     const rects=[...el.querySelectorAll(".rp-head,.rp-apps,.rp-runtime,.rp-storage")].flatMap(e=>[...e.querySelectorAll("b,small,img,.rp-status")].map(n=>n.getBoundingClientRect()));
     for(const path of overlay.querySelectorAll(".aws-wire")){const matrix=path.getScreenCTM(),length=path.getTotalLength();if(!matrix||length<=0){out.push("missing route");continue}for(let s=2;s<length-2;s+=2){const p=path.getPointAtLength(s).matrixTransform(matrix);if(rects.some(r=>p.x>r.left+1&&p.x<r.right-1&&p.y>r.top+1&&p.y<r.bottom-1)){out.push("route crosses label");break}}}
