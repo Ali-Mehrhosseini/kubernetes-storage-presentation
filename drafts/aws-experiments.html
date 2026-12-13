@@ -95,6 +95,53 @@ body.dark{--line-strong:#64748b;--blue:#85aeff;--ceph:#f58d8d;--lh:#63d5bf;--amb
 #stage>.page .osd-zero .osd-device,.native-engine .reveal .slides section.present>section.present .osd-zero .osd-device{animation:show-zero 1.4s ease-out both}
 @keyframes show-zero{from{background:color-mix(in srgb,var(--amber) 22%,var(--bg))}to{background:var(--bg)}}
 }
+/* Stable lab on the left, evidence on the right. Live route scenes retain native SVG ports. */
+.lesson-lab{display:grid;grid-template-columns:804px 328px;gap:36px;align-items:center;text-align:left}
+.lesson-cluster .rp-stage{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:804px;height:340px;margin-top:16px}
+.page .lesson-cluster .rp-worker{position:relative;left:auto!important;width:auto;height:340px;padding:0}
+.lesson-cluster .rp-overlay{display:none}
+.page .lesson-cluster .rp-head b{font-size:19px}
+.page .lesson-cluster .rp-apps{top:68px;left:9px;right:9px;height:96px;align-content:center}
+.page .lesson-cluster .rp-many{grid-template-columns:1fr;gap:3px;top:61px;height:118px}
+.page .lesson-cluster .rp-many .rp-pod{min-height:26px;padding:2px 8px;gap:9px}
+.page .lesson-cluster .rp-many small{font-size:12px}
+.lesson-cluster .rp-empty{display:none}
+.page .lesson-cluster .rp-storage{height:136px;top:190px;left:9px;right:9px;flex-direction:column;text-align:center;justify-content:center;gap:9px;padding:4px}
+.page .lesson-cluster .rp-storage svg{width:45px;height:45px;color:var(--blue)}
+.page .lesson-cluster .rp-storage small,.page .lesson-cluster .rp-status{font-size:12px}
+.page .lesson-cluster .rp-runtime{top:145px;font-size:14px}
+.page .lesson-cluster .rp-queue{max-width:89px}
+.page .lesson-cluster .rp-queue i{width:7px;height:8px}
+.page .lesson-cluster .rp-excluded{opacity:.82}
+.page .lesson-cluster .rp-failed .rp-storage svg{color:var(--ceph)}
+.lesson-lab .lesson-focus{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.03em}
+.page .lesson-lab .rp-caption{font-size:17px;line-height:1.4;margin:12px 0 16px}
+.page .lesson-lab .rp-result,.page .lesson-lab .rp-numbers,.page .lesson-lab .scale-result{display:grid;gap:14px;padding:0;border:0}
+.page .lesson-lab .rp-outcome{border:0;padding:0}
+.page .lesson-lab .rp-mini-track{height:9px}
+.page .lesson-lab .rp-numbers strong{font-size:32px}
+.page .lesson-lab .rp-outcome small{font-size:14px}
+.page .lesson-lab .scale-result>div{padding:0;border:none}
+.page .lesson-lab .rp-config span{border:none;background:var(--panel);font-size:15px}
+.page .test-tile,.page .protocol-card,.page .panel,.page .host-chart,.page .rp-final-card{border:0;border-radius:0;border-top:3px solid var(--blue);background:var(--panel)}
+.page .test-tile{background:transparent;border-top:1px solid var(--line);padding-left:0}
+.page .rp-final-card.ceph,.page .choice:has(.ceph){border-color:var(--ceph)}
+.page .rp-final-card.lh,.page .choice:has(.lh){border-color:var(--lh)}
+.page .lab-kpi,.page .setupstrip>div{background:transparent;border:0;border-radius:0;border-left:2px solid var(--line)}
+.page .aws-chart-story .hypothesis{padding:0;border:0;color:var(--ink);font-size:20px}
+.page .aws-story-kicker{font-size:23px;letter-spacing:-.025em;color:var(--ink)}
+.page .aws-lab-device svg{color:var(--blue)}
+.page .take{font-size:24px}
+@media(prefers-reduced-motion:no-preference){
+:is(#stage>.page,.native-engine section.present>section.present .page) :is(.aws-lab-worker,.aws-flow-node,.test-tile,.protocol-card,.rp-pod,.rp-final-card,.host-chart,.lesson-lab .rp-numbers>div,.aws-chart-story,.test-demo,.two>.panel:not(.test-demo)){animation:lesson-in .48s ease-out var(--cue,0ms) both}
+:is(#stage>.page,.native-engine section.present>section.present .page) :is(.meter span,.rp-mini-track i){transform-origin:left;animation:lesson-grow .85s ease-out var(--cue,0ms) both}
+:is(#stage>.page,.native-engine section.present>section.present .page) :is(.pattern-grid span:not(:empty),.size-blocks i,.req.on){animation:lesson-io 2.8s ease-in-out var(--cue,0ms) infinite}
+:is(#stage>.page,.native-engine section.present>section.present .page) .rp-failed .rp-storage{animation:lesson-down 1.8s ease-in-out infinite}
+@keyframes lesson-in{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes lesson-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes lesson-io{0%,55%,100%{opacity:1;translate:0 0}25%{opacity:.55;translate:0 5px}}
+@keyframes lesson-down{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--ceph) 17%,transparent)}}
+}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav id="rail" aria-label="Slide and step navigation"><div class="control-group"><button id="prev" title="Previous slide (left arrow)">← Slide</button><select id="jump" aria-label="Choose slide"></select><button id="next" title="Next slide (right arrow)">Slide →</button></div><div class="control-group"><button id="backStep" title="Previous step (up arrow)">↑ Step</button><span class="counter" id="counter" aria-live="polite"></span><button id="nextStep" title="Next step (down arrow)">Step ↓</button><button id="settingsBtn" aria-label="Settings">⚙</button></div><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Distraction-free mode · F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay current step</button><p class="mini">← → slides · ↑ ↓ steps. Scroll to move through steps, then slides. Settings remain accessible.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -248,13 +295,28 @@ function cleanTeaching(str){return str.replace(/AWS-\d{2}(?:\s*[–-]\s*(?:AWS-)
 // Ceph-style architecture and result treatments use the same existing chapter/step data.
 const awEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const awsType=html=>html.includes('aws-measured-chart')?'chart':html.includes('rp-stage')?'architecture':html.includes('host-bars')||html.includes('scale-bars')?'telemetry':html.includes('lab-layout')?'infrastructure':'concept';
+const lessonQuestions=[["How did we make the comparison fair?","How does each system write three copies?"],["What changes between tests?","How do we measure performance?"],["What does queue depth mean?","How does Longhorn handle a write?","How does Ceph handle the same write?","What happens with 8 requests in flight?","What changes at 16 requests?","Does doubling the queue again help?","When does throughput level off?","What happens to the slowest requests?"],["How do random and sequential I/O differ?","What does a mixed workload look like?","What changes for sequential writes?","Which system handles more mixed I/O?","How do reads and writes compare?","Who leads on large sequential writes?"],["How much data travels in one request?","How does Longhorn handle larger writes?","How does Ceph handle larger writes?","When does the ranking change?","Does the crossover repeat?","Where does throughput level off?"],[],["Which worker will we restart?","What happens when Worker 3 reboots?","What can we tell when Worker 3 returns?","How many writes finished during the test?","How did random reads compare?","What changed for mixed I/O?","Can we tell which system recovered first?"],["How does one application perform?","What if four clients share one worker?","What if we spread the same four clients?","Does the test order change the ranking?","Do the distributed runs agree?","Which client experienced the longest tail?"],["Where is the work concentrated?","What changes when clients spread out?","Which workers use more CPU?","How does network traffic change?","How much data reaches the disks?","Did we isolate the bottleneck?"],["Which system fits small random writes?","Which system fits larger random writes?","What if the workload writes sequentially?","What if clients share one worker?","What if clients run on different workers?","Can we recommend a faster recovery?","Which storage system fits the application?"]];
+function directScene(tmp,h,v){
+ const root=tmp.content,stage=root.querySelector('.rp-stage'),meta=root.querySelector('.rp-meta');
+ if(meta && stage && !stage.querySelector('.aws-wire')){
+  const layout=document.createElement('div'),left=document.createElement('div'),right=document.createElement('aside');
+  layout.className='lesson-lab';left.className='lesson-cluster';
+  left.append(meta,stage);
+  const title=document.createElement('div');title.className='lesson-focus';
+  title.textContent=({2:['','','','8 requests','16 requests','32 requests'],3:['','70% reads, 30% writes','Sequential writes','Mixed random I/O','','Sequential writes'],6:['Before the reboot','Worker 3 offline','Worker 3 returns','Random writes','Random reads'],7:['One client','Four on one worker','Clients per worker: 2 + 1 + 1'],8:['One busy worker','Three active workers'],9:['','','Sequential writes','Co-located clients','Distributed clients','Worker reboot']})[h]?.[v]||'Test conditions';
+  right.append(title,...Array.from(root.children));layout.append(left,right);root.append(layout);
+ }
+ for(const group of root.querySelectorAll('.rp-apps,.pattern-grid,.req-row,.size-blocks,.architecture-word,.compact-test-list,.protocol,.aws-lab-workers,.rp-numbers,.host-bars,.scale-bars,.two,.rp-final')){
+  let k=0;for(const e of group.children){if(e.matches('.pattern-grid span:empty'))continue;e.style.setProperty('--cue',Math.min(k++*135,1350)+'ms')}
+ }
+}
 function awsLayout(tmp){
  const type=awsType(tmp.innerHTML),chart=tmp.content.querySelector('.aws-measured-chart'),note=tmp.content.querySelector('.hypothesis');
  if(chart&&Number(chart.dataset.groups)<=4&&note){
   const visual=document.createElement('div'),story=document.createElement('aside'),split=document.createElement('div');
   split.className='aws-result-split';visual.className='aws-chart-visual';story.className='aws-chart-story';
   const legend=tmp.content.querySelector('.legend');if(legend)visual.append(legend);visual.append(chart);
-  const title=document.createElement('div');title.className='aws-story-kicker';title.textContent='INTERPRET THE RESULT';story.append(title,note);split.append(visual,story);tmp.content.prepend(split);
+  const title=document.createElement('div');title.className='aws-story-kicker';title.textContent='What the results show';story.append(title,note);split.append(visual,story);tmp.content.prepend(split);
  }
  for(const word of tmp.content.querySelectorAll('.architecture-word')){
   const parts=word.textContent.split('→').map(x=>x.trim());if(parts.length<2)continue;
@@ -269,7 +331,7 @@ const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 const engineLabel=document.createElement('span');engineLabel.id='engineLabel';engineLabel.className='engine-label';engineLabel.textContent='Offline preview';$('rail').append(engineLabel);
 jump.innerHTML=slides.map((d,k)=>`<option value="${k}">${String(k+1).padStart(2,'0')} · ${d.tag.split('·').pop().trim()}</option>`).join('');
 function scale(){const rail=$('rail');const w=Math.min(innerWidth-24,(innerHeight-rail.getBoundingClientRect().height-52)*1280/720,1440);const sc=Math.max(.12,w/1280);viewport.style.width=`${1280*sc}px`;viewport.style.height=`${720*sc}px`;stage.style.transform=`scale(${sc})`}
-function pageMarkup(h,v){const d=slides[h],p=d.steps[v];const tmp=document.createElement('template');tmp.innerHTML=cleanTeaching(p.html());const visualType=awsLayout(tmp);const map=new Map();let n=0;for(const el of tmp.content.querySelectorAll('[id]')){const old=el.id;const id=`scene-${h}-${v}-${++n}-${old}`;map.set(old,id);el.id=id;}for(const el of tmp.content.querySelectorAll('*')){for(const a of [...el.attributes]){let value=a.value.replace(/url\(#([^\)]+)\)/g,(m,id)=>map.has(id)?`url(#${map.get(id)})`:m);if((a.name==='href'||a.name==='xlink:href')&&value[0]==='#'&&map.has(value.slice(1)))value='#'+map.get(value.slice(1));if(value!==a.value)el.setAttribute(a.name,value)}}return `<article class="page" data-layout="${visualType}" data-slide="${h}" data-step="${v}"><header class="eyebrow"><span>${d.tag}</span><span class="num">${String(h+1).padStart(2,'0')} / ${slides.length} · STEP ${v+1} / ${d.steps.length}</span></header><div><h2>${d.title}</h2><p class="sub">${d.sub}</p></div><div class="main">${tmp.innerHTML}</div><footer class="take"><div>${cleanTeaching(p.take)}<div class="sources">${visualType==='chart'||visualType==='telemetry'?'Measured results':visualType==='architecture'?'Illustrative architecture · not a packet trace':'Experiment context'} · E for methodology and evidence</div></div></footer></article>`}
+function pageMarkup(h,v){const d=slides[h],p=d.steps[v];const tmp=document.createElement('template');tmp.innerHTML=cleanTeaching(p.html());const visualType=awsLayout(tmp);directScene(tmp,h,v);const map=new Map();let n=0;for(const el of tmp.content.querySelectorAll('[id]')){const old=el.id;const id=`scene-${h}-${v}-${++n}-${old}`;map.set(old,id);el.id=id;}for(const el of tmp.content.querySelectorAll('*')){for(const a of [...el.attributes]){let value=a.value.replace(/url\(#([^\)]+)\)/g,(m,id)=>map.has(id)?`url(#${map.get(id)})`:m);if((a.name==='href'||a.name==='xlink:href')&&value[0]==='#'&&map.has(value.slice(1)))value='#'+map.get(value.slice(1));if(value!==a.value)el.setAttribute(a.name,value)}}return `<article class="page" data-layout="${visualType}" data-slide="${h}" data-step="${v}"><header class="eyebrow"><span>${d.tag}</span><span class="num">${String(h+1).padStart(2,'0')} / ${slides.length} · STEP ${v+1} / ${d.steps.length}</span></header><div><h2>${lessonQuestions[h]?.[v]||d.title}</h2><p class="sub">${d.sub}</p></div><div class="main">${tmp.innerHTML}</div><footer class="take"><div>${cleanTeaching(p.take)}<div class="sources">${visualType==='chart'||visualType==='telemetry'?'Measured results':visualType==='architecture'?'Illustrative architecture · not a packet trace':'Experiment context'} · E for methodology and evidence</div></div></footer></article>`}
 function activePage(){return nativeReady?nativeDeck.getCurrentSlide()?.querySelector('.page'):stage.querySelector(':scope > .page')}
 function updateClocks(reset=false){const page=activePage();document.body.classList.toggle('aws-motion-paused',document.hidden||notes.classList.contains('open')||motionPreference.matches);for(const svg of stage.querySelectorAll('svg.arch,svg.rp-overlay')){try{const active=page?.contains(svg)&&!document.hidden&&!motionPreference.matches&&!notes.classList.contains('open');if(active){if(reset)svg.setCurrentTime(0);svg.unpauseAnimations()}else svg.pauseAnimations()}catch{}}}
 function syncUi(){const d=slides[i];jump.value=String(i);$('counter').textContent=`Step ${s+1} / ${d.steps.length}`;$('prev').disabled=i===0;$('next').disabled=i===slides.length-1;$('backStep').disabled=s===0;$('nextStep').disabled=s===d.steps.length-1;document.querySelector('#progress b').style.width=`${(i+1)/slides.length*100}%`;$('noteBody').innerHTML=`<p><b>${d.title}</b></p><p>${cleanTeaching(d.notes)}</p><div class="refs">${d.refs.map(r=>`<a href="${base+r}" target="_blank" rel="noopener">${r.includes('/AWS-')?names[Number(r.match(/AWS-(\d+)/)[1])]||r:r}</a>`).join('')}</div>`;const hash=`#${i+1}/${s+1}`;try{if(location.hash!==hash)history.replaceState(null,'',hash)}catch{}scale()}
