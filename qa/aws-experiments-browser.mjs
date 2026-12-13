@@ -41,6 +41,20 @@ try{
      assert.equal(await lab.locator(".q-packet").count(),0);
     }else assert.equal(await lab.locator(".q-card").count(),3);
    }
+   if(h===3&&(v===3||v===5)){
+    const pair=p.locator(".matched-io");
+    assert.equal(await pair.locator(".matched-backend").count(),2);
+    assert.equal(await pair.locator(".matched-fourth").count(),2);
+    assert.match(await pair.locator(".matched-ceph").textContent(),/fio-ceph-rbd-data/);
+    assert.match(await pair.locator(".matched-lh").textContent(),/fio-longhorn-data/);
+    assert.match(await pair.locator(".matched-ceph").textContent(),/CRUSH weight 0/);
+    assert.equal(await pair.locator(".matched-route").count(),6);
+    assert.equal(await pair.locator(".matched-packet").count(),6);
+    const results=await pair.locator(".matched-result strong").allTextContents();
+    assert.deepEqual(results,v===3?["3,141","3,483"]:["126.6","127.2"]);
+    const fit=await pair.evaluate(e=>{const r=e.getBoundingClientRect(),m=e.closest(".page").querySelector(".main").getBoundingClientRect();return r.top>=m.top-1&&r.bottom<=m.bottom+1&&r.left>=m.left-1&&r.right<=m.right+1});
+    assert.ok(fit,"matched architecture and measured results must fit");
+   }
    if(h===3&&(v===1||v===2)){
     const io=p.locator(".io-pattern"),mixed=v===1;
     assert.equal(await io.getAttribute("data-pattern"),mixed?"mixed":"sequential");

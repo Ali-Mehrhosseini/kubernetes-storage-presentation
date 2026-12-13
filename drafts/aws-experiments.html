@@ -116,6 +116,24 @@ body.dark{--line-strong:#64748b;--blue:#85aeff;--ceph:#f58d8d;--lh:#63d5bf;--amb
 .page .lesson-cluster .rp-failed .rp-storage svg{color:var(--ceph)}
 .lesson-lab .lesson-focus{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.03em}
 .page .lesson-lab .rp-caption{font-size:17px;line-height:1.4;margin:12px 0 16px}
+.matched-io{width:1168px;max-width:100%;display:grid;gap:7px;text-align:left;line-height:1.2}
+.matched-context{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.matched-context b{font-size:16px;color:var(--ink)}
+.matched-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.matched-backend{border:1px solid var(--line);border-radius:13px;padding:8px 10px 9px;min-width:0;display:grid;gap:4px}
+.matched-backend-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.matched-backend-head b{font-size:20px}
+.matched-ceph .matched-backend-head b,.matched-ceph .matched-result strong{color:var(--ceph)}
+.matched-lh .matched-backend-head b,.matched-lh .matched-result strong{color:var(--lh)}
+.matched-diagram{display:block;width:100%;height:auto;max-height:254px;overflow:visible}
+.matched-fourth{border:1px dashed var(--line);border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
+.matched-result{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 14px}
+.matched-result strong{font-size:27px;font-weight:850;font-variant-numeric:tabular-nums}
+.matched-result b{font-size:13px;color:var(--muted)}
+.matched-result small{font-size:11px;color:var(--muted);grid-column:1/-1}
+.matched-meter{height:9px;border-radius:20px;background:var(--line);overflow:hidden}
+.matched-meter i{height:100%;display:block;border-radius:20px}
+.matched-note{font-size:12px;color:var(--muted);text-align:center;line-height:1.15}
 /* I/O pattern: show logical requests, not invented physical replica locations. */
 .page .io-pattern-lab{gap:36px}
 .page .io-pattern-lab aside{min-width:0}
@@ -673,6 +691,13 @@ slides[1].steps[1]=R('Measure operations per second, bytes per second and tail c
 // Four-worker cards retain the same geometry across all conceptual states.
 slides[2].steps=[slides[2].steps[0],...slides[2].steps.slice(1,3),...[[4,3],[8,4],[16,5],[32,6]].map(([depth,k])=>R(depth===4?'Four writes can be unfinished at once. A fifth must wait until a completion frees a slot.':depth===8?'Eight writes can be unfinished at once — twice the QD4 limit.':depth===16?'Sixteen writes may be outstanding. Each completion lets fio send another.':'Doubling QD16 to QD32 barely increased Longhorn’s write rate. More outstanding writes can mean more waiting.',()=>replayScene({backend:'both',qd:depth,caption:`${qd[k][0]} · 4 KiB random write · separate backend runs; ${[4,32].includes(depth)?'overnight campaign':'matched queue-depth campaign'}.`})+metrics(qd[k][1],qd[k][2],'IOPS',depth===32?'Small gain vs QD16':'Longhorn led'))),R('Longhorn led all tested 4 KiB random-write profiles. The queue-depth points span separate campaigns.',()=>legend()+chart(qd,'IOPS',false,4000)+note('<b>Selection:</b> Longhorn for comparable small random writes. At QD32, Longhorn gained little IOPS versus QD16 while tail latency rose.')),R('Tail latency increases at higher queue depths. Longhorn has lower p99 at every tested point.',()=>legend()+chart(qd,'Completion p99 · ms',true,30)+note('p99 is the median of per-job completion p99 values, not a pooled percentile.'))];
 slides[3].steps=[...slides[3].steps.slice(0,3),R('Mixed I/O: Longhorn led read and write IOPS; Ceph had slightly lower read p99.',()=>replayScene({pattern:'70% read / 30% write',caption:'Mixed random I/O · 4 KiB · QD8 · six trials per backend.'})+metrics(2200.269982+940.253983,2439.369579+1043.231121,'IOPS','Sum of read/write medians')),R('Read and write results need to be interpreted separately.',()=>legend()+chart(mix,'IOPS',false,3000)+note('Write p99: Ceph 11.67 ms, Longhorn 7.01 ms. Read p99: Ceph 5.34 ms, Longhorn 5.87 ms.')),R('For 1 MiB sequential writes, both systems had nearly identical measured throughput.',()=>replayScene({pattern:'Sequential write',bs:'1 MiB',qd:8,caption:'Sequential profile · 4 GiB working set · 8 GiB PVCs.'})+metrics(126.605367,127.217629,'MiB/s','No clear performance winner'))];
+ // Keep the original result steps and addresses; replace only their generic architecture generator.
+ slides[3].steps[3].html=()=>ioMatchedResult('mixed');
+ slides[3].steps[3].sub='Same three-copy placement, same fio workload, separate backend runs.';
+ slides[3].steps[5].html=()=>ioMatchedResult('sequential');
+ slides[3].steps[5].sub='Same matched cluster and replication; separate 1 MiB sequential-write runs.';
+ slides[3].notes+=' Archived pod manifests E0432/E1005/E1245 show fio-ceph-rbd and fio-longhorn, both on worker-1, their respective PVCs fio-ceph-rbd-data and fio-longhorn-data mounted at /data. Nodes capture E1040. Mixed raw trials E1021/E1022. AWS-11 and AWS-18 record three eligible Ceph OSDs or three Longhorn replicas on workers 1–3, and Ceph worker-4 OSD up/in at zero CRUSH weight. The selected OSD primary and exact engine placement are illustrative, not run-specific observations. The write animation explains the mechanism, not the cause of the benchmark difference.';
+
 slides[4].steps=[...slides[4].steps.slice(0,3),R('In the overnight request-size tests, the ranking changes at 64 KiB.',()=>legend()+chart(sizes,'MiB/s',false,110)+note('4 KiB reference comes from the earlier matched test. The 8, 16 and 64 KiB results are from the overnight suite.')),R('The independent large-request sweep confirms a Ceph advantage for these larger random writes.',()=>legend()+chart(sweep,'MiB/s',false,150)+note('At 128 KiB: 123.06 vs 97.23 MiB/s; p99 35.91 vs 47.97 ms (Ceph vs Longhorn). The two 64 KiB campaigns remain separate.')),R('At the largest tested requests, both approach the provisioned per-disk throughput figure.',()=>legend()+chart(sweep,'Completion p99 · ms',true,80)+note('The 125 MiB/s gp3 provisioned figure is context, not proof of device clipping. Independent EBS counters are missing.'))];
 const scaleVals=[220.188991,239.746004,252.237388,251.458285];
 function scalingScene(eligible,k){
@@ -884,6 +909,41 @@ function ioPatternMarkup(mode){
  const mixed=mode==='mixed',plan=ioPatternPlan(mode),visited=new Map(plan);
  return '<div class="io-pattern" data-pattern="'+mode+'"><div class="io-caption">Follow fio → logical volume</div><div class="io-exchange"><div class="io-end">fio<br>client</div><div class="io-channel"><div class="io-send"></div><div class="io-lane-label">REQUEST / REPLY</div><div class="io-return"></div></div><div class="io-end">Volume<br>interface</div></div><div class="io-caption">Logical block index · '+(mixed?'4 KiB':'1 MiB')+' each</div><div class="io-grid">'+Array.from({length:16},(_,k)=>'<div class="io-block" data-block="'+k+'" data-visit="'+(visited.get(k)||'')+'"><span>'+k+'</span><b>'+(visited.get(k)||'·')+'</b></div>').join('')+'</div><div class="io-counts"><span class="io-read-count">Reads '+plan.filter(x=>x[1]==='R').length+'</span><span class="io-write-count">Writes '+plan.filter(x=>x[1]==='W').length+'</span></div><div class="io-status">'+(mixed?'7 reads / 3 writes at scattered offsets.':'8 consecutive 1 MiB writes.')+'</div><div class="io-note">Illustrative sample · one operation followed at a time; test QD8.</div></div>';
 }
+// Evidence-backed matched placement; data routes are illustrative, not measured per-request traces.
+function ioMatchedResult(mode){
+ const mixed=mode==='mixed',format=n=>n.toLocaleString('en-US',{maximumFractionDigits:mixed?0:1,minimumFractionDigits:mixed?0:1}),values=mixed?[mix[0][1]+mix[1][1],mix[0][2]+mix[1][2]]:[126.605367,127.217629],unit=mixed?'IOPS':'MiB/s';
+ const panel=(ce,i)=>{
+  const name=ce?'Ceph RBD':'Longhorn V1',pod=ce?'fio-ceph-rbd':'fio-longhorn',claim=pod+'-data',color=ce?'var(--ceph)':'var(--lh)';
+  const rect=(x,y,w,h,fill,stroke,rx=7)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+  const label=(x,y,value,size=12,weight=650,fill='var(--ink)')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+fill+'" font-size="'+size+'" font-weight="'+weight+'">'+value+'</text>';
+  const route=(points,kind,delay)=>{
+   const coords=points.map(p=>p.join(',')).join(' '),end=points.at(-1),prev=points.at(-2),dx=end[0]-prev[0],dy=end[1]-prev[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,arrow=[end,[end[0]-ux*7-uy*3,end[1]-uy*7+ux*3],[end[0]-ux*7+uy*3,end[1]-uy*7-ux*3]];
+   const c=kind==='client'?'#2563eb':color;
+   return '<polyline class="matched-route" points="'+coords+'" stroke="'+c+'" stroke-width="2.1" fill="none" stroke-linejoin="round" stroke-linecap="round"/><polygon points="'+arrow.map(p=>p.join(',')).join(' ')+'" fill="'+c+'"/><g class="matched-packet" data-points="'+JSON.stringify(points).replace(/"/g,'&quot;')+'" data-delay="'+delay+'" opacity="0"><rect x="-15" y="-8" width="30" height="16" rx="4" fill="'+c+'"/><text x="0" y="4" font-size="9" font-weight="800" text-anchor="middle" fill="white">W</text></g>';
+  };
+  let art='';
+  for(let n=0;n<3;n++){const x=4+n*184;art+=rect(x,3,176,248,'var(--panel)','var(--line)',12)+label(x+88,22,'Worker '+(n+1),14,800)}
+  art+=rect(13,31,158,29,'var(--bg)','var(--line)')+label(92,50,pod,13,800);
+  art+=rect(13,65,158,37,'var(--bg)','var(--line)')+label(92,79,'PVC · /data',10,750,'var(--muted)')+label(92,94,claim,11,750);
+  art+=rect(13,107,158,30,'var(--bg)',color)+label(92,126,ce?'Kernel RBD client':'Longhorn engine*',12,800,color);
+  art+='<path d="M92 60V65M92 102V107" stroke="var(--muted)" stroke-width="1.5"/>';
+  if(ce){
+   art+=route([[92,137],[92,150],[276,150],[276,188]],'client',350);
+   art+=route([[250,188],[250,169],[92,169],[92,188]],'replica',1750);
+   art+=route([[302,188],[302,169],[460,169],[460,188]],'replica',1750);
+  }else{
+   art+=route([[42,137],[42,188]],'replica',350);
+   art+=route([[92,137],[92,169],[276,169],[276,188]],'replica',350);
+   art+=route([[142,137],[142,149],[460,149],[460,188]],'replica',350);
+  }
+  for(let n=0;n<3;n++){
+   const x=13+n*184,role=ce?(n===1?'Primary OSD*':'Replica OSD*'):'Volume replica';
+   art+=rect(x,188,158,54,'var(--bg)',color)+label(x+79,204,role,12,800,color)+label(x+79,218,ce?'RADOS object copy':'Replica data',10,650)+label(x+79,233,'50 GiB gp3',11,750,'var(--muted)');
+  }
+  return '<section class="matched-backend '+(ce?'matched-ceph':'matched-lh')+'" data-backend="'+(ce?'ceph':'longhorn')+'"><div class="matched-backend-head"><b>'+name+'</b><span>'+(ce?'Pool size = 3':'Replica count = 3')+'</span></div><svg viewBox="0 0 560 254" class="matched-diagram" role="img" aria-label="'+name+' with fio pod and PVC on worker 1 and three storage copies across workers 1 to 3">'+art+'</svg><div class="matched-fourth"><b>Worker 4</b> · '+(ce?'OSD up/in · CRUSH weight 0':'No test-volume replica')+'</div><div class="matched-result"><div><strong>'+format(values[i])+'</strong> <b>'+unit+'</b></div><div class="matched-meter"><i style="width:'+100*values[i]/(Math.max(...values)*1.10)+'%;background:'+color+'"></i></div><small>'+(mixed?'Sum of read/write medians':'Median sequential throughput')+'</small></div></section>';
+ };
+ return '<div class="matched-io" data-pattern="'+mode+'"><div class="matched-context"><b>AWS · Kubernetes v1.35.9</b><span>1 control plane · 4 × t3.large · 2 vCPU/worker</span><span>Dedicated gp3 · 3,000 IOPS · 125 MiB/s</span></div><div class="matched-pair">'+panel(true,0)+panel(false,1)+'</div><div class="matched-note">Separate runs · '+(mixed?'4 KiB · QD8 · 70% random reads / 30% writes · 512 MiB':'1 MiB · QD8 · sequential writes · 4 GiB working set / 8 GiB PVCs')+' · 60 s · six trials/backend</div><div class="matched-note">*Example write routes; primary selection and exact engine instance placement not captured. No causal bottleneck claim.</div></div>';
+}
 function directScene(tmp,h,v){
  const root=tmp.content,stage=root.querySelector('.rp-stage'),meta=root.querySelector('.rp-meta');
  if(meta && stage && !stage.querySelector('.aws-wire')){
@@ -1085,6 +1145,17 @@ const awsCinema=(()=>{
    }
    undo.push(()=>{alive=false;io.innerHTML=original;delete io.dataset.complete;delete pod.dataset.ioKind;podStatus.textContent=originalPodStatus});
    later(450,()=>operation(0));return;
+  }
+  const matched=one('.matched-io');
+  if(matched){
+   all('.matched-packet').forEach(el=>{
+    const ps=JSON.parse(el.dataset.points),lengths=ps.slice(1).map((b,i)=>Math.hypot(b[0]-ps[i][0],b[1]-ps[i][1])),total=lengths.reduce((a,b)=>a+b,0);let distance=0;
+    const frames=ps.map(([x,y],i)=>{if(i)distance+=lengths[i-1];return {transform:'translate('+x+'px,'+y+'px)',opacity:i===ps.length-1?0:1,offset:distance/total}});
+    const a=run(el,frames,1200,Number(el.dataset.delay),1,'linear');a.onfinish=()=>{el.style.opacity='0'};
+    undo.push(()=>{el.style.removeProperty('opacity')});
+   });
+   all('.matched-meter i').forEach(el=>run(el,[{transform:'scaleX(0)',transformOrigin:'left'},{transform:'scaleX(1)',transformOrigin:'left'}],800,3300));
+   return;
   }
   const shop=one('.checkout-lab');
   if(shop){
