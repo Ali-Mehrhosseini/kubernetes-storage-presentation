@@ -1009,7 +1009,7 @@ function releasePlot(){
  page.querySelector('.take>div').innerHTML=caption;page.querySelector('.sub').textContent=sub;livePlot=null;
 }
 // Paths describe the storage model. Animation speed does not encode measured IOPS.
-function pairedPaths(context,phase=-1,mode='write'){
+function pairedPaths(context,phase=-1,mode='write',depth=0){
  const single=lh=>{
   const color=lh?'var(--lh)':'var(--ceph)',read=mode==='read',event=phase===1,unknown=!lh&&phase>1;
   const state=phase<0?context:(lh?['Before restart','Degraded at 105 s','Healthy at 295 s','Healthy observed at 295 s']:['Before restart','Worker 3 reboot at 74 s','Health check gap','Recovery time unknown'])[phase];
@@ -1028,8 +1028,12 @@ function pairedPaths(context,phase=-1,mode='write'){
    art+=block(436,32,126,30,'W2 · OSD')+text(500,88,'* W1 example',14,'var(--muted)');
   }
   art+=block(lh?401:436,104,lh?161:126,30,status,event||unknown?'var(--ink)':color,event||unknown?'color-mix(in srgb,var(--amber) 22%,var(--bg))':'var(--panel)');
+  if(depth){
+   const slots=Array.from({length:depth},(_,j)=>'<rect x="'+(8+(j%16)*8)+'" y="'+(112+Math.floor(j/16)*11)+'" width="6" height="9" rx="1.5" fill="'+color+'"/>').join('');
+   art+=slots+text(146,127,'QD '+depth,14,'var(--muted)','start');
+  }
   const note=phase>=0?'fio on W1':mode==='mixed'?'Write path in the mix':read?'Read from one copy':'Example write path';
-  art+=text(4,131,note,14,'var(--muted)','start');
+  if(!depth)art+=text(4,131,note,14,'var(--muted)','start');
   return '<svg viewBox="0 0 568 140" role="img" aria-label="'+(lh?'Longhorn engine and replicas':'Ceph RBD client, example primary on Worker 1 and two peer OSDs')+' · '+state+'">'+art+'</svg>'
  };
  return '<div class="dc-paths">'+single(false)+single(true)+'</div>'
@@ -1110,33 +1114,33 @@ function startPlot(page){
   sub.textContent=(timeline?'Separate 720-second runs · Mean of available 1-second samples per 30-second window':queue?'4 KiB random writes · QD1 repeated twice · Separate campaigns':blocks?'Random writes · QD16 · Tested sizes shown at equal spacing':oldSub);
   if(timeline){
    head=['Before the restart','Worker 3 restarts','What did the system report?','What does the dip mean?'][k];
-   body=['Worker 1 is the client. Worker 3 holds one of the three copies in each test. W means worker.','Ceph recorded a reboot at 74 s. Longhorn reported a degraded volume at 105 s. Its exact reboot time is unknown.','Longhorn reported a healthy volume at 295 s. A gap in Ceph status checks prevents a matched comparison.','The lines show completed writes. A drop in that rate cannot tell us exactly when each storage system recovered.'][k];
-   take=['The two runs started separately. Each clock begins when fio starts writing.','The markers show different events. The 31-second gap does not measure a recovery advantage.','A healthy volume and a fast application are different measurements.','For a database that must stay online, measure the interruption and verify committed data before choosing.'][k]
+   body=['Worker 3 holds one of three copies. Watch the write rate as that worker restarts.','Ceph recorded a reboot at 74 s. Longhorn reported a degraded volume at 105 s. Its exact reboot time is unknown.','Longhorn reported a healthy volume at 295 s. A gap in Ceph status checks prevents a matched comparison.','The lines show completed writes. A drop in that rate cannot tell us exactly when each storage system recovered.'][k];
+   take=['Each clock starts when fio begins writing. The two tests ran separately.','The markers show different events. The 31-second gap does not measure a recovery advantage.','A healthy volume and a fast application are different measurements.','For a database that must stay online, measure the interruption and verify committed data before choosing.'][k]
   }
   const suffix=tail?'ms':unit.includes('IOPS')?'IOPS':'MiB/s';
   let method='',reading='',heading=focus;
   if(queue){
-   method='We ran fio on each storage system separately. Each write went to a random location and carried 4 KiB.';
-   sub.textContent='We changed how many writes the app could leave unfinished at once. That limit is the queue depth (QD).';
+   method='We used fio to send 4 KiB random writes to each system separately.';
+   sub.textContent='Example · A database saves modified pages. Queue depth (QD) limits how many writes can be unfinished at once.';
    heading=compare?'Longhorn · QD16 to QD32':depth===1?'One write at a time · Run '+(k+1):'Up to '+depth+' unfinished writes';
-   reading=compare?'Longhorn’s 99th percentile delay rose from 13.30 to 24.25 ms.':tail?'For each run, 99% of writes finished within its p99 time. We show the median of those times.':k<2?'The first two points repeat the same limit in separate tests. Each point counts writes completed per second.':'Read across to the next queue limit. A flatter line means extra requests added little speed.';
+   reading=compare?'Longhorn’s 99th percentile delay rose from 13.30 to 24.25 ms.':tail?'For each run, 99% of writes finished within its p99 time. We show the median of those times.':k<2?'Both opening points use a limit of one. Each shows a separate run.':'Read across to the next queue limit. A flatter line means extra requests added little speed.';
    if(!tail&&k===0)take='With one write at a time, Longhorn finished 464 writes per second and Ceph finished 236.';
    if(!tail&&k===1)take='We repeated the one-write test. Both rates changed slightly, and Longhorn still led.';
    if(compare)take='Doubling the queue barely changed Longhorn’s write rate, but its p99 delay rose 82%.';
   }else if(blocks){
-   method='We kept up to 16 random writes in flight on each system and changed the amount of data in each write.';
+   method='Think of editing image tiles. We varied the size of each random write with up to 16 in flight.';
    sub.textContent=id==='5/4'?'We used the earlier 4 KiB test as a reference, then tested 8, 16 and 64 KiB writes.':'We ran a separate test series with larger writes. Its 64 KiB result belongs to this series only.';
    heading=focus+' per write';
    reading=tail?'The lower point means a shorter wait for 99% of writes.': 'The higher point means more data written each second. The labels show the tested sizes, equally spaced.';
    if(id==='5/4')take='Longhorn led through 16 KiB. Ceph led at 64 KiB. We did not test a size between them in this series.';
   }else if(placement){
-   method='We ran fio in application pods. Each pod used its own volume and mixed 70% reads with 30% writes.';
+   method='Imagine separate services. Each fio pod used its own volume with 70% reads and 30% writes.';
    sub.textContent=id==='8/4'?'We reversed the test order and compared one pod with four pods on the same worker.':id==='8/5'?'We repeated the same layout twice. Worker 1 ran two pods, and Workers 2 and 3 ran one each.':'We compared one pod, four on one worker and four across three workers. R1 and R2 repeat the spread layout.';
    heading=focus.startsWith('1')?'One pod':focus.includes('spread')?'Four pods · 2 + 1 + 1':'Four pods on one worker';
    reading=tail?'We took the highest write p99 among the pods. This describes the slowest pod.':'We added the completed reads and writes per second across all pods.';
    take=tail?(a<b?'Ceph':'Longhorn')+' had the lower worst-pod write p99 in this layout.':id==='8/4'?'Longhorn led with one pod. Ceph led when all four shared a worker.':'Longhorn completed more operations per second in both distributed runs.';
   }else if(!timeline){
-   method='We ran a mixed workload on each system. Out of every 100 requests, about 70 were reads and 30 were writes.';
+   method='Think of a shop reading products and updating stock. We ran 70% reads and 30% writes with fio.';
    heading=/read/i.test(focus)?'Reads per second':'Writes per second';
    sub.textContent=id==='7/6'?'We rebooted Worker 3 during each run. These rates include the entire test, including the restart.':'The app read and wrote at the same time. We counted completed reads and writes separately.';
    reading='Compare the two bars within each pair. The workload asked for more reads than writes.';
@@ -1152,7 +1156,7 @@ function startPlot(page){
   }
   box.querySelector('.dc-paths')?.remove();
   const context=queue?(compare?'16 → 32 in flight':depth+' in flight · 4 KiB'):blocks?focus+' · 16 in flight':placement?focus+' · mixed I/O':focus+' · 4 KiB';
-  box.insertAdjacentHTML('beforeend',pairedPaths(context,timeline?k:-1,placement?'mixed':/read/i.test(focus)?'read':'write'));
+  box.insertAdjacentHTML('beforeend',pairedPaths(context,timeline?k:-1,placement?'mixed':/read/i.test(focus)?'read':'write',queue&&!compare?depth:0));
   foot.textContent=take;canvas.setAttribute('aria-label',panel.innerText);
  }
  paint(guided?0:-1);
