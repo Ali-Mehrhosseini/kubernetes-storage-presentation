@@ -846,7 +846,7 @@ slides[6].steps.push(R('The write-only runs lack matching restart and health tim
 lessonQuestions[6].push('What happened during the two write tests?');
 slides[6].refs.push(...['P0216--ceph-timeline.log','P0683--longhorn-timeline.log','P0141--ceph-timeline.log','P0209--longhorn-timeline.log'].map(p=>'evidence/telemetry/'+p));
 slides[6].notes+=' AWS-25/26 read reboot to first observed return to health in UTC 10:13:43–10:16:10 and 10:30:03–10:34:03. AWS-27/28 mixed 13:42:11–13:45:47 and 14:05:48–14:10:09. One run each. Ceph checks 4 OSDs up and 33 PGs active+clean. Longhorn checks volume robustness. These observations cannot establish application downtime or durability.';
-slides[6].notes+=' AWS-23 and AWS-24. Plot means of available one-second fio rates in each 30-second window from recorded job start. Missing samples are not zeros. Hover for sample counts. The two jobs ran separately. Longhorn status times are observations.';
+slides[6].notes+=' AWS-23 and AWS-24. In the write runs, Ceph samples were 11.006 s apart across one gap (P0715). All 719 Longhorn samples showed progress (P0169), but the exact reboot time is missing. Neither record establishes uninterrupted service or exact downtime. Plot means of available one-second fio rates in each 30-second window from recorded job start. Missing samples are not zeros. Hover for sample counts. The two jobs ran separately. Longhorn status times are observations.';
 const traceScene=()=>`<div class="trace-scene">
 <div class="trace-chain">${[['fio pod','Worker 1'],['PVC','fio-ceph-rbd-data'],['PV','CSI volume handle'],['RBD image','Ceph dashboard']].map(([a,b],k)=>`<div class="trace-item" data-id="trace-${k}">${k===0?'<img src="../icons/official/kubernetes/pod.svg" alt="">':k===3?'<img src="../icons/official/storage-providers/ceph.svg" alt="">':diskIcon}<div><b>${a}</b><small>${b}</small></div></div>`).join('<div class="trace-arrow">→</div>')}</div>
 <div class="trace-bottom"><div><b>Cluster → OSDs</b><div class="trace-disks">${[1,2,3,4].map(i=>`<div>${diskIcon}Worker ${i}<small>50 GiB EBS</small></div>`).join('')}</div></div>
@@ -1144,6 +1144,7 @@ if(guided){
  ]),
  {...studies[8],tag:'Choose your storage',steps:studies[8].steps.map((p,j)=>({...p,title:lessonQuestions[8][j]||'Which system fits your workload?',sub:j===7?'Select the closest tested workload. Change one setting to see how the recommendation changes.':studies[8].sub,phase:j===7?'Apply':'Review'}))}
  ];
+ course[6].notes+=' In the write runs, Ceph samples were 11.006 s apart across one gap (P0715). All 719 Longhorn samples showed progress (P0169), but the exact reboot time is missing. Neither record establishes uninterrupted service or exact downtime.';
  slides.splice(0,slides.length,...course);
 }
 jump.innerHTML=slides.map((d,k)=>`<option value="${k}">${String(k+1).padStart(2,'0')} · ${d.tag.split('·').pop().trim()}</option>`).join('');
@@ -1390,7 +1391,7 @@ function releasePlot(){
  livePlot.intro?.remove();if(livePlot.heading)livePlot.heading.textContent=livePlot.title;chart?.destroy();box.remove();page.classList.remove('plot-active');
  page.querySelector('.take>div').innerHTML=caption;page.querySelector('.sub').textContent=sub;livePlot=null;
 }
-// AWS-23 / AWS-24. Elapsed sample times from P0715 and P0169.
+// AWS-23 / AWS-24.
 // Maximum total write lat_ns from P0140 / P0175. Health from P0641 / P0327.
 function restartEvidence(k){
  const ink='var(--ink)',muted='var(--muted)',red='var(--ceph)',green='var(--lh)';
@@ -1400,21 +1401,6 @@ function restartEvidence(k){
  const bar=(y,w,c)=>`<rect class="ev-bar" x="226" y="${y}" width="${w}" height="35" rx="8" fill="${c}"/>`;
  const wrap=art=>'<svg viewBox="0 0 1168 330" role="img" aria-label="Worker restart evidence">'+art+'</svg>';
  let art='';
- if(k===-3){
-  const samples=[[65.094,66.095,67.095,68.096,69.097,70.097,71.098,72.099,73.1,74.101,75.103,76.104,77.104,78.105,79.106,80.107,91.113,92.114,93.116,94.116,95.118,96.118,97.118,98.119,99.119],[65.542,66.542,67.543,68.544,69.545,70.545,71.546,72.547,73.548,74.548,75.548,76.549,77.55,78.551,79.553,80.553,81.554,82.555,83.556,84.556,85.557,86.558,87.558,88.559,89.563,90.564,91.564,92.565,93.566,94.566,95.567,96.568,97.569,98.569,99.571]];
-  const pos=t=>224+(t-65)*25;
-  art=text(224,26,'Each dot marks a sample with completed writes',21,muted);
-  for(let t=65;t<=100;t+=5)art+=text(pos(t),304,t+' s',18,muted,'middle');
-  samples.forEach((row,j)=>{
-   const y=120+j*110,c=j?green:red;
-   art+=text(14,y+7,j?'Longhorn':'Ceph RBD',25,c)+line(224,y,875)+row.map(t=>dot(pos(t),y,c,(t-65)*.05)).join('');
-  });
-  art+=text(pos(74),77,'Reboot',18,red,'middle')+`<path d="M449 86v25" stroke="${red}" stroke-width="3"/>`+
-   text(pos(85.6),85,'11 s between samples',21,ink,'middle')+line(pos(80.5),120,255,muted,'5 8')+
-   text(224,168,'We cannot tell how many writes finished inside this gap.',20)+
-   text(224,270,'All 719 Longhorn samples were positive. Its reboot time is unknown.',19);
-  return ['Did writes stop during the restart?','Seconds 65–100 of two separate tests · Each clock starts when fio begins writing.',wrap(art),'Ceph has a gap in its log. Longhorn shows progress in every sample. Brief pauses could still go unseen.','Compare the slowest writes'];
- }
  if(k===-2){
   art=text(226,34,'Time from submitting one write to its completion',22,muted);
   [10.588705521,.667528641].forEach((v,j)=>{
@@ -1479,7 +1465,7 @@ function startPlot(page){
  const heading=page.querySelector('h2'),title=heading.textContent;
  const intro=document.createElement('div'),lesson=awsPlots.setup({id,queue,blocks,placement,timeline,tail,labels});
  intro.className='experiment-intro';intro.innerHTML=lesson.art+'<button type="button">Show results →</button>';
- state.first=timeline?(guided?-3:-4):(guided?0:-1);
+ state.first=timeline?(guided?-2:-3):(guided?0:-1);
  const nextEvidence=intro.querySelector('button');
  nextEvidence.onclick=()=>paint(state.k+1);
  main.append(intro);Object.assign(state,{intro,heading,title});
@@ -1487,7 +1473,7 @@ function startPlot(page){
   const before=state.k;state.k=k;
   intro.hidden=k>=0;box.hidden=k<0;
   if(timeline&&k<0){
-   const [question,context,art,point,next]=k===-4?[lesson.title,lesson.sub,lesson.art,lesson.take,'Check write progress']:restartEvidence(k);
+   const [question,context,art,point,next]=k===-3?[lesson.title,lesson.sub,lesson.art,lesson.take,'Compare the slowest writes']:restartEvidence(k);
    state.heading.textContent=question;sub.textContent=context;foot.textContent=point;
    intro.innerHTML=art;nextEvidence.textContent=next+' →';intro.append(nextEvidence);return;
   }
