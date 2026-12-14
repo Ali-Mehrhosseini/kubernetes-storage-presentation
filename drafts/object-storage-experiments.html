@@ -268,6 +268,23 @@ body.dark{--life-ok:#65d78c;--life-ok-fill:#19372d;--life-ok-line:#397a55;--life
 .living-scene .life-slot-free{opacity:1}
 .living-scene .life-mix span{font-size:10px}
 
+
+/* Full-width structural test-bed overview only; shared animated topology unchanged. */
+.lab-full{display:block;width:100%;height:auto;max-height:418px;overflow:visible}
+.lab-full text{font-family:inherit;fill:var(--ink)}
+.lab-full-cluster{fill:var(--bg);stroke:var(--line-strong);stroke-width:1.6;stroke-dasharray:7 4}
+.lab-full-cluster-title{font-size:21px;font-weight:800}
+.lab-full-title{font-size:18px;font-weight:800}
+.lab-full-label{font-size:14px;font-weight:650}
+.lab-full .lab-full-small{font-size:13px;font-weight:600;fill:var(--muted)}
+.lab-full .lab-full-micro{font-size:11px;font-weight:750;fill:var(--blue)}
+.lab-full-endpoint{fill:var(--life-blue-fill);stroke:var(--line);stroke-width:1.1}
+.lab-full-disk{fill:var(--panel);stroke:var(--line-strong);stroke-width:1.4}
+.lab-full-disk-top{fill:var(--bg);stroke:var(--line-strong);stroke-width:1.4}
+.lab-full-disk-line{fill:none;stroke:var(--line-strong);stroke-width:1.1}
+.lab-full-divider{stroke:var(--line);stroke-width:1}
+.lab-full-total{font-size:17px;font-weight:800}
+
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1258,9 +1275,51 @@ function lifeAside(kicker,title,body,more="",phase=false,get=false){
 }
 function lifeFrame(svg,aside){return `<div class="living-scene">${svg}${aside}</div>`}
 function lifeFact(a,b){return `<div class="life-fact"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`}
+function lifeLabOverview(){
+ const t=(x,y,s,cls="lab-full-label",anchor="start")=>lifeText(x,y,s,cls,anchor);
+ const workers=Array.from({length:4},(_,i)=>{
+ const x=268+i*216;
+ return `<g class="lab-full-worker" data-lab-worker="${i+1}" transform="translate(${x} 165)">
+ <rect width="204" height="174" rx="12" class="life-worker-shell"/>
+ ${lifeIcon("kubernetes/node.svg",14,12,30)}${t(56,34,"Worker "+(i+1),"lab-full-title")}
+ <rect x="14" y="52" width="176" height="42" rx="7" class="lab-full-endpoint"/>
+ ${lifeIcon("kubernetes/pod.svg",25,62,22)}${t(59,79,"S3 endpoint","lab-full-label")}
+ <path d="M102 94V108" class="life-local-link"/>
+ <g transform="translate(22 111)">
+ <path d="M0 9V31C0 43 48 43 48 31V9" class="lab-full-disk"/>
+ <ellipse cx="24" cy="9" rx="24" ry="9" class="lab-full-disk-top"/>
+ <path d="M0 20C0 32 48 32 48 20" class="lab-full-disk-line"/>
+ </g>
+ ${t(82,131,"100 GiB","lab-full-title")}${t(82,151,"gp3 disk","lab-full-small")}
+ </g>`;
+ }).join("");
+ return `<svg class="lab-full" viewBox="0 0 1168 418" role="img" aria-label="AWS Ireland eu-west-1c: a dedicated Warp benchmark VM outside Kubernetes, private HTTP ClusterIP with four ready S3 endpoints, one control plane and four workers inside Kubernetes. Four encrypted 100 GiB gp3 disks, 3000 IOPS and 125 MiB per second each. Six VMs, 14 vCPU, 48 GiB RAM. Separate Ceph RGW and MinIO deployments on matched nominal hardware.">
+ <rect x="248" y="5" width="912" height="366" rx="16" class="lab-full-cluster"/>
+ ${lifeIcon("kubernetes/node.svg",268,19,29)}${t(309,39,"Kubernetes cluster","lab-full-cluster-title")}
+ ${t(1140,38,"AWS Ireland · eu-west-1c","lab-full-small","end")}
+ <g transform="translate(10 75)">
+ <rect width="198" height="114" rx="12" class="life-client-shell"/>
+ ${lifeIcon("aws/ec2.svg",14,14,34)}${t(61,29,"Warp VM","lab-full-title")}${t(61,48,"Benchmark client","lab-full-small")}
+ ${t(14,79,"c6i.xlarge · Warp 1.8.2","lab-full-label")}${t(14,99,"4 vCPU · 8 GiB RAM","lab-full-small")}
+ </g>
+ <path d="M208 109H268 M259 103l9 6-9 6" class="life-route life-quiet-route"/>
+ ${t(238,96,"HTTP","lab-full-micro","middle")}
+ <rect x="268" y="57" width="350" height="90" rx="10" class="life-service-shell"/>
+ ${lifeIcon("kubernetes/api.svg",282,74,34)}${t(330,89,"Private S3 Service","lab-full-title")}${t(330,111,"ClusterIP · HTTP · 4 ready endpoints","lab-full-label")}
+ <rect x="879" y="57" width="261" height="90" rx="10" class="life-control-shell"/>
+ ${lifeIcon("kubernetes/control-plane.svg",893,74,34)}${t(941,89,"Control plane","lab-full-title")}${t(941,111,"m6i.large · 2 vCPU · 8 GiB","lab-full-small")}${t(941,130,"Management, not S3 data","lab-full-small")}
+ ${t(748,87,"One backend","lab-full-title","middle")}${t(748,109,"per deployment","lab-full-small","middle")}
+ ${workers}
+ ${t(268,359,"Each worker: m6i.large · 2 vCPU · 8 GiB RAM","lab-full-small")}
+ ${t(1140,359,"Each encrypted disk: 3,000 IOPS · 125 MiB/s","lab-full-small","end")}
+ <path d="M10 385H1158" class="lab-full-divider"/>
+ ${t(10,409,"6 VMs · 14 vCPU · 48 GiB RAM","lab-full-total")}
+ ${t(1158,409,"400 GiB dedicated raw storage","lab-full-total","end")}
+ </svg>`;
+}
 function lifeArchitecture(kind){
  const common=kind==="lab",ce=kind==="ceph";
- if(common)return lifeFrame(livingTopology({backend:"lab"}),lifeAside("01 · The test bed","One lab. Two backends.","The same nominal AWS hardware was reused for separate Ceph RGW and MinIO deployments.",`<div class="life-facts">${lifeFact("Region / AZ","Ireland · eu-west-1c")}${lifeFact("Nominal compute","14 vCPU · 48 GiB RAM")}${lifeFact("Dedicated raw storage","4 × 100 GiB gp3")}</div><div class="life-note">Same nominal disks and instances; purchasing model and deployment history differ.</div>`));
+ if(common)return lifeLabOverview();
  return lifeFrame(livingTopology({backend:kind,mode:"PUT",size:"16 MiB",count:1,animate:true}),lifeAside(ce?"02 · Ceph RGW":"03 · MinIO",ce?"A gateway, then the OSDs.":"One server, four drives.",ce?"A private S3 request reaches one RGW. Ceph protects the object data across its OSDs.":"A private S3 request reaches one MinIO server. The four-drive erasure set protects the object data.",`<div class="life-protection"><b>EC 2+2</b><div><span>D1</span><span>D2</span><span class="parity">P1</span><span class="parity">P2</span></div><small>Illustrative data + parity shards, not fixed disk roles.</small></div>${ce?'<div class="life-note">3 MONs and 1 MGR manage the cluster. Metadata is replicated.</div>':''}`,true,false));
 }
 function lifeRequest(mode,size,count,mix=0){
