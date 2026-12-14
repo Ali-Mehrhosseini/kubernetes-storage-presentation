@@ -416,7 +416,7 @@ body.dark .put-packet-symbol{stroke:#152033}
 
 
 /* Ceph-specific data-path lesson. Stationary geometry; one active phase at a time. */
-.cx-live{--cx-blue:#2563eb;--cx-green:#059669;--cx-purple:#7c3aed;--cx-blue-bg:#e9f1ff;--cx-green-bg:#dff7eb;--cx-purple-bg:#f1e9ff;display:block;width:100%;height:auto;max-height:476px;overflow:visible}
+.cx-live{--cx-blue:#2563eb;--cx-green:#059669;--cx-purple:#7c3aed;--cx-blue-bg:#e9f1ff;--cx-green-bg:#dff7eb;--cx-purple-bg:#f1e9ff;display:block;width:100%;height:auto;max-height:466px;overflow:visible}
 body.dark .cx-live{--cx-blue:#79a7ff;--cx-green:#63d5bf;--cx-purple:#b699ff;--cx-blue-bg:#203b64;--cx-green-bg:#173f39;--cx-purple-bg:#392b59}
 .cx-live text{font-family:inherit;fill:var(--ink)}
 .cx-cluster{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
@@ -460,6 +460,9 @@ body.dark .cx-live .cx-packet text{fill:#152033}
 .cx-route[data-cx-path="peersource"].green{marker-end:none}
 .cx-route.purple[data-cx-path^="peer"]:not([data-cx-path="peersource"]){marker-start:none;marker-end:none}
 .cx-route[data-cx-path="peersource"].purple{marker-start:url(#cx-purple-tip);marker-end:none}
+
+.cx-live .cx-count{font-size:15px;font-weight:800;fill:var(--cx-green)}
+.cx-route.cx-quiet{opacity:.32;stroke-width:1.6}
 
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
@@ -1514,11 +1517,11 @@ function cephLiveArchitecture(){
  <g transform="translate(${x+27} 378) scale(.8)">${lifeDisk(0,0)}</g><text x="${x+62}" y="388" class="cx-disk-title">BlueStore disk</text>
  <g data-cx-history="${i}">${[0,1,2].map(j=>`<g transform="translate(${x+65+j*38} 396)" data-cx-tile="${j}" visibility="${j===0?"visible":"hidden"}"><rect width="32" height="18" rx="4" class="cx-tile"/><text x="16" y="13" text-anchor="middle" class="cx-tile-id">01</text></g>`).join("")}</g>
  </g>`}).join("");
- return `<svg class="cx-live" viewBox="0 0 1168 476" role="img" aria-label="Warp sends an S3 upload to a private service and one of four Ceph RGW endpoints. A representative RADOS write reaches a primary OSD, which coordinates protected storage with the other OSDs. After successful completion, a response returns to Warp. Monitor and manager services are not on the payload path.">
+ return `<svg class="cx-live" viewBox="0 0 1168 466" role="img" aria-label="Warp sends an S3 upload to a private service and one of four Ceph RGW endpoints. A representative RADOS write reaches a primary OSD, which coordinates protected storage with the other OSDs. After successful completion, a response returns to Warp. Monitor and manager services are not on the payload path.">
  <defs>
  ${["blue","green","purple"].map(c=>`<marker id="cx-${c}-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" class="cx-${c}-fill"/></marker>`).join("")}
  </defs>
- <rect x="216" y="8" width="944" height="458" rx="21" class="cx-cluster"/>
+ <rect x="216" y="8" width="944" height="448" rx="21" class="cx-cluster"/>
  <text x="238" y="33" class="cx-section">Kubernetes cluster</text>
  <text x="1135" y="33" class="cx-small" text-anchor="end">AWS Ireland · eu-west-1c</text>
  <rect x="8" y="52" width="166" height="117" rx="15" class="cx-client"/>
@@ -1527,6 +1530,7 @@ function cephLiveArchitecture(){
  <rect x="24" y="123" width="134" height="33" rx="7" class="cx-object"/><text x="91" y="144" text-anchor="middle" class="cx-white" data-cx-object="">Object 01</text>
  <rect x="238" y="52" width="248" height="62" rx="12" class="cx-service"/>
  ${lifeIcon("kubernetes/api.svg",253,65,28)}<text x="294" y="78" class="cx-heading">Private S3 Service</text><text x="294" y="97" class="cx-small">4 RGW endpoints</text>
+ <text x="597" y="87" text-anchor="middle" class="cx-count" data-cx-count="">1 object stored</text>
  <rect x="708" y="52" width="428" height="62" rx="12" class="cx-management"/>
  <text x="728" y="77" class="cx-node-title">3 MONs · 1 MGR</text><text x="728" y="96" class="cx-small">Ceph management</text>
  <path d="M906 65V101" class="cx-separator"/><text x="924" y="77" class="cx-node-title">Control plane</text><text x="924" y="96" class="cx-small">Kubernetes management</text>
@@ -1545,7 +1549,7 @@ function cephLiveArchitecture(){
  <g data-cx-junctions="" visibility="hidden">${[0,1,2,3].map(i=>`<circle cx="0" cy="348" r="3" class="cx-green-fill" data-cx-junction="${i}"/>`).join("")}</g>
  ${[0,1,2,3].map(i=>`<g data-cx-packet="${i}" class="cx-packet" visibility="hidden"><rect x="-13" y="-8" width="26" height="16" rx="4"/><text x="0" y="4" text-anchor="middle">01</text></g>`).join("")}
  </g>
- <text x="238" y="455" class="cx-small">4 dedicated 100 GiB disks</text><text x="1135" y="455" class="cx-small" text-anchor="end" data-cx-count="">1 object stored</text>
+ 
  </svg>`;
 }
 function lifeArchitecture(kind){
@@ -2003,7 +2007,7 @@ function paintCx(root,frame){
  const {id,gateway,primary,phase,progress,completed,written}=frame,rev=phase.endsWith('ack'),geo=cxGeometry(gateway,primary);
  const get=name=>root.querySelector('[data-cx-path="'+name+'"]');
  const path=(name,d)=>{if(d!==undefined)get(name).setAttribute('d',d);return get(name)};
- const enable=(name,color)=>{const p=get(name);p.setAttribute('class','cx-route '+color+' is-visible');};
+ const enable=(name,color,quiet=false)=>{const p=get(name);p.setAttribute('class','cx-route '+color+' is-visible'+(quiet?' cx-quiet':''));};
  root.querySelectorAll('.cx-route').forEach(p=>p.classList.remove('is-visible'));
  path('service',geo.service);path('rados',geo.rados);path('peerbus',geo.trunk);path('peersource',geo.source);
  const peers=geo.branches;
@@ -2024,6 +2028,9 @@ function paintCx(root,frame){
  });
  const recent=Array.from({length:Math.min(3,written)},(_,i)=>String(written-Math.min(3,written)+i+1).padStart(2,'0'));
  root.querySelectorAll('[data-cx-history]').forEach(n=>n.querySelectorAll('[data-cx-tile]').forEach((tile,j)=>{tile.setAttribute('visibility',recent[j]?'visible':'hidden');tile.querySelector('text').textContent=recent[j]||'';}));
+ // Keep the entire client-to-primary route visible while the active segment stands out.
+ const upstream=rev?'purple':'blue';
+ ['client','service','rados'].forEach(name=>enable(name,upstream,true));
  if(['client','service','rados','clientack','serviceack','radosack'].includes(phase)){
   const name=phase.replace('ack',''),color=rev?'purple':'blue';
   enable(name,color);move(0,name,rev?1-progress:progress,color,rev?'OK':key);
