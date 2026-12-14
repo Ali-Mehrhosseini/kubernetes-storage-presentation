@@ -573,41 +573,32 @@ body.dark .sz-motivation{--sz-accent:#85aeff;--sz-pale:#233d63}
 .page:has(.sz-motivation) .take{font-size:28px;line-height:1.15}
 .page:has(.sz-motivation) .take strong{color:var(--blue)}
 
-/* Q1 experimental method: stationary endpoints, varying labeled payload, no simulated winner. */
-.q1-test{--q1-blue:#2563eb;--q1-purple:#7c3aed;--q1-green:#047857;--q1-blue-bg:#e9f1ff;--q1-purple-bg:#f0eafe;--q1-green-bg:#dff7eb;display:grid;gap:14px;width:100%;min-width:0}
-body.dark .q1-test{--q1-blue:#85aeff;--q1-purple:#b699ff;--q1-green:#63d5bf;--q1-blue-bg:#203b64;--q1-purple-bg:#332751;--q1-green-bg:#173f39}
-.q1-test-art{display:block;width:100%;height:auto;max-height:354px;overflow:visible}
-.q1-test-art text{font-family:inherit;fill:var(--ink)}
-.q1-test-art .q1-kicker{font-size:13px;font-weight:800;letter-spacing:.08em;fill:var(--muted)}
-.q1-size rect{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
-.q1-size text{font-size:21px;font-weight:800}
-.q1-size.active rect{fill:var(--q1-blue-bg);stroke:var(--q1-blue);stroke-width:2}
-.q1-size.active text{fill:var(--q1-blue)}
-.q1-node{fill:var(--panel);stroke:var(--line);stroke-width:1.4}
-.q1-test-art .q1-title{font-size:24px;font-weight:850;letter-spacing:-.03em}
-.q1-test-art .q1-secondary{font-size:14px;font-weight:650;fill:var(--muted)}
-.q1-client-slot{fill:var(--q1-blue-bg);stroke:var(--q1-blue)}
-.q1-storage-slot{fill:var(--bg);stroke:var(--line)}
-.q1-storage-slot.stored{fill:var(--q1-green-bg);stroke:var(--q1-green)}
-.q1-test-art .q1-slot-title{font-size:18px;font-weight:800}
-.q1-test-art .q1-operation{font-size:23px;font-weight:850}
-.q1-route{fill:none;stroke-width:2.5;stroke-linecap:round;opacity:.35}
-.q1-request{stroke:var(--q1-blue);marker-end:url(#q1-blue-tip)}
-.q1-response{stroke:var(--q1-purple);marker-end:url(#q1-purple-tip);stroke-dasharray:6 4}
-.q1-route.active{opacity:1;stroke-width:3}
-.q1-blue-fill{fill:var(--q1-blue)}.q1-purple-fill{fill:var(--q1-purple)}
-.q1-test-art .q1-route-label{font-size:17px;font-weight:750}
-.q1-test-art .q1-request-text{fill:var(--q1-blue)}.q1-test-art .q1-response-text{fill:var(--q1-purple)}
-.q1-packet rect{fill:var(--q1-blue);stroke:var(--bg);stroke-width:1.5}
-.q1-packet.response rect{fill:var(--q1-purple)}
-.q1-test-art .q1-packet text{fill:#fff;font-size:13px;font-weight:800}
-body.dark .q1-test-art .q1-packet text{fill:#152033}
-.q1-test-method{display:grid;grid-template-columns:1.2fr 1.15fr .65fr;gap:22px;padding:0 14px}
-.q1-test-method>div{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:5px;align-content:start}
-.q1-test-method b{font-size:18px;font-weight:800}
-.q1-test-method span{font-size:15px;line-height:1.4;color:var(--muted);font-weight:600}
+/* Q1: illustrate repeated requests, then reveal recorded totals without inventing timestamps. */
+.q1-test{--q1-blue:#2563eb;--q1-green:#047857;--q1-blue-bg:#e9f1ff;--q1-green-bg:#dff7eb;display:grid;gap:12px;width:100%;min-width:0}
+body.dark .q1-test{--q1-blue:#85aeff;--q1-green:#63d5bf;--q1-blue-bg:#203b64;--q1-green-bg:#173f39}
+.q1-test-art{display:block;width:100%;height:auto;max-height:363px;overflow:visible}
+.q1-test-art text{font-family:inherit;fill:var(--ink);font-variant-numeric:tabular-nums}
+.q1-lane{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
+.q1-test-art .q1-heading{font-size:23px;font-weight:850;letter-spacing:-.03em}
+.q1-test-art .q1-size{font-size:26px;font-weight:850;letter-spacing:-.03em;fill:var(--q1-blue)}
+.q1-test-art .q1-muted{font-size:15px;font-weight:650;fill:var(--muted)}
+.q1-test-art .q1-small{font-size:13px;font-weight:700;fill:var(--muted)}
+.q1-slot,.q1-tray{fill:var(--bg);stroke:var(--line);stroke-width:1.1}
+.q1-payload{fill:var(--q1-blue);stroke:var(--bg);stroke-width:1}
+.q1-stored{fill:var(--q1-green-bg);stroke:var(--q1-green);stroke-width:1.2}
+.q1-test-art .q1-tile-id{font-size:13px;font-weight:800;fill:var(--q1-green)}
+.q1-test-art .q1-packet-id{font-size:12px;font-weight:800;fill:#fff}
+body.dark .q1-test-art .q1-packet-id{fill:#152033}
+.q1-line{stroke:var(--q1-blue);stroke-width:2;fill:none}.q1-arrow-fill{fill:var(--q1-blue)}
+.q1-final-bg{fill:var(--q1-green-bg);stroke:var(--q1-green);stroke-width:1}
+.q1-test-art .q1-count{font-size:26px;font-weight:850;letter-spacing:-.03em;fill:var(--q1-green)}
+.q1-size-chip{fill:var(--panel);stroke:var(--line)}
+.q1-size-chip.selected{fill:var(--q1-blue-bg);stroke:var(--q1-blue)}
+.q1-test-art .q1-chip-text{font-size:15px;font-weight:750}
+.q1-test-method{display:grid;grid-template-columns:1.05fr 1.15fr .8fr;gap:22px;padding:0 14px}
+.q1-test-method>div{border-top:1px solid var(--line);padding-top:9px;display:grid;gap:5px;align-content:start}
+.q1-test-method b{font-size:18px;font-weight:800}.q1-test-method span{font-size:15px;line-height:1.4;color:var(--muted);font-weight:600}
 .page:has(.q1-test) .take{font-size:29px;line-height:1.15}.page:has(.q1-test) .take strong{color:var(--blue)}
-
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1820,35 +1811,35 @@ ${[0,1,2,3].map(i=>`<g class="put-shard-packet data" data-put-shard="${i}" visib
 <text x="470" y="435" class="put-small">2 of 4 pieces can recover a data group</text><text x="1127" y="435" text-anchor="end" class="put-small" data-put-count="">1 object downloaded</text>
 </svg>`;
 }
+const Q1_EXAMPLES=[{"size":"1 MiB","mib":1,"count":1784,"bytes":1870659584,"seconds":30.0000422000885,"rate":59.46658301683113,"rps":59.46658301683113},{"size":"16 MiB","mib":16,"count":242,"bytes":4060086272,"seconds":30.091763973236084,"rate":128.6730815595854,"rps":8.042067597474087}];
 function lifeSizeScene(){
- const sizes=["64 KiB","1 MiB","16 MiB","128 MiB"];
- return `<div class="q1-test"><svg class="q1-test-art" viewBox="0 0 1168 354" role="img" aria-label="Object size experiment. Four sizes, one outstanding request. Separate upload and prefilled download trials on each backend. Animation illustrates one request from each condition, not observed performance or timing.">
- <defs>${["blue","purple"].map(c=>`<marker id="q1-${c}-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L9 5L1 9Z" class="q1-${c}-fill"/></marker>`).join("")}</defs>
- <text x="14" y="21" class="q1-kicker">OBJECT SIZES TESTED</text>
- ${sizes.map((size,i)=>`<g class="q1-size${i===0?" active":""}" data-q1-size="${i}"><rect x="${14+i*290}" y="34" width="270" height="48" rx="9"/><text x="${149+i*290}" y="64" text-anchor="middle">${size}</text></g>`).join("")}
- <rect x="14" y="112" width="276" height="222" rx="16" class="q1-node"/>
- ${lifeIcon("aws/ec2.svg",32,130,32)}<text x="80" y="154" class="q1-title">Warp</text>
- <text x="34" y="186" class="q1-secondary">One request slot</text>
- <rect x="32" y="201" width="240" height="58" rx="9" class="q1-client-slot"/>
- <text x="152" y="225" text-anchor="middle" class="q1-slot-title" data-q1-client="">PUT · 64 KiB</text>
- <text x="152" y="246" text-anchor="middle" class="q1-secondary" data-q1-client-state="">Sending object</text>
- <text x="152" y="298" text-anchor="middle" class="q1-secondary" data-q1-next="">Next request waits</text>
- <rect x="878" y="112" width="276" height="222" rx="16" class="q1-node"/>
- <text x="1016" y="147" text-anchor="middle" class="q1-title">S3 storage</text>
- <text x="1016" y="171" text-anchor="middle" class="q1-secondary">Ceph RGW or MinIO</text>
- <rect x="896" y="201" width="240" height="58" rx="9" class="q1-storage-slot" data-q1-storage-box=""/>
- <text x="1016" y="225" text-anchor="middle" class="q1-slot-title" data-q1-storage="">64 KiB object</text>
- <text x="1016" y="246" text-anchor="middle" class="q1-secondary" data-q1-storage-state="">Waiting for upload</text>
- <text x="1016" y="298" text-anchor="middle" class="q1-secondary">Tested separately</text>
- <path d="M290 174H878" class="q1-route q1-request"/>
- <path d="M878 270H290" class="q1-route q1-response"/>
- <text x="584" y="145" text-anchor="middle" class="q1-route-label q1-request-text" data-q1-request-label="">PUT · upload object</text>
- <text x="584" y="304" text-anchor="middle" class="q1-route-label q1-response-text" data-q1-response-label="">Success response</text>
- <g data-q1-packet="" class="q1-packet" visibility="hidden"><rect x="-47" y="-13" width="94" height="26" rx="6"/><text x="0" y="5" text-anchor="middle">64 KiB</text></g>
- <text x="584" y="225" text-anchor="middle" class="q1-operation" data-q1-operation="">Upload run (PUT)</text>
- <text x="584" y="246" text-anchor="middle" class="q1-secondary">Separate upload and download runs</text>
- </svg>
- <div class="q1-test-method"><div><b>Same conditions</b><span>One request at a time · same nominal hardware</span></div><div><b>Actual test duration</b><span>30 s scheduled · 3 runs per condition per backend</span></div><div><b>Measure</b><span>MiB/s · S3 requests/s</span></div></div></div>`;
+ const lanes=Q1_EXAMPLES.map((e,i)=>{const y=58+i*133,w=i===0?32:104;return `<g data-q1-lane="${i}">
+ <rect x="14" y="${y}" width="1140" height="122" rx="14" class="q1-lane"/>
+ <text x="34" y="${y+30}" class="q1-size">${e.size}</text>
+ <text x="34" y="${y+51}" class="q1-muted">per object</text>
+ <text x="34" y="${y+91}" class="q1-small">One request at a time</text>
+ <rect x="243" y="${y+20}" width="157" height="80" rx="10" class="q1-slot"/>
+ <text x="321.5" y="${y+40}" text-anchor="middle" class="q1-small">Active request</text>
+ <rect x="${321.5-w/2}" y="${y+49}" width="${w}" height="31" rx="5" class="q1-payload" data-q1-slot=""/>
+ <path d="M400 ${y+65}H465" class="q1-line" marker-end="url(#q1-arrow)"/>
+ <rect x="466" y="${y+20}" width="339" height="80" rx="10" class="q1-tray"/>
+ <text x="482" y="${y+40}" class="q1-small">Completed objects</text>
+ ${[0,1,2].map(j=>`<g data-q1-tile="${j}" visibility="hidden"><rect x="${482+j*105}" y="${y+51}" width="${w-3}" height="31" rx="4" class="q1-stored"/><text x="${482+j*105+(w-3)/2}" y="${y+71}" text-anchor="middle" class="q1-tile-id">${j+1}</text></g>`).join("")}
+ <g data-q1-moving="" visibility="hidden"><rect x="${-w/2}" y="-14" width="${w}" height="28" rx="5" class="q1-payload"/><text x="0" y="5" text-anchor="middle" class="q1-packet-id">1</text></g>
+ <g data-q1-final="" visibility="hidden"><rect x="243" y="${y+20}" width="562" height="80" rx="10" class="q1-final-bg"/><text x="262" y="${y+47}" class="q1-count">${e.count.toLocaleString("en-US")} objects</text><text x="262" y="${y+75}" class="q1-muted">Recorded in ${e.seconds.toFixed(2)} s</text><text x="785" y="${y+47}" text-anchor="end" class="q1-count">${(e.bytes/1048576).toLocaleString("en-US")} MiB</text><text x="785" y="${y+75}" text-anchor="end" class="q1-muted">Total uploaded data</text></g>
+ <text x="971" y="${y+44}" text-anchor="middle" class="q1-small" data-q1-metric-label="">Example completions</text>
+ <text x="971" y="${y+79}" text-anchor="middle" class="q1-count" data-q1-metric="">0</text>
+ </g>`}).join("");
+ return `<div class="q1-test"><svg class="q1-test-art" viewBox="0 0 1168 363" role="img" aria-label="Two independent Ceph RGW upload trials, one MiB and sixteen MiB per object, concurrency one. Three conceptual completions illustrate repeated requests, followed by recorded final totals. Not a recorded request timeline.">
+ <defs><marker id="q1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 5L0 10Z" class="q1-arrow-fill"/></marker></defs>
+ <text x="14" y="25" class="q1-heading">Two example runs · Ceph RGW · PUT</text>
+ <text x="1154" y="25" text-anchor="end" class="q1-muted">30 seconds scheduled per run</text>
+ <text x="14" y="44" class="q1-small" data-q1-stage="">Illustration: repeated requests, one at a time</text>
+ ${lanes}
+ <text x="14" y="345" class="q1-muted">All tested sizes:</text>
+ ${["64 KiB","1 MiB","16 MiB","128 MiB"].map((size,i)=>`<g><rect x="${160+i*157}" y="322" width="145" height="32" rx="6" class="q1-size-chip${i===1||i===2?" selected":""}"/><text x="${232.5+i*157}" y="343" text-anchor="middle" class="q1-chip-text">${size}</text></g>`).join("")}
+ <text x="1154" y="345" text-anchor="end" class="q1-small">PUT and GET tested separately</text>
+ </svg><div class="q1-test-method"><div><b>Same conditions</b><span>One active request · matched hardware</span></div><div><b>Repeat for both systems</b><span>4 sizes × PUT / GET × 3 runs each</span></div><div><b>Measure</b><span>Successful requests/s and MiB/s</span></div></div></div>`;
 }
 function lifeWarp(){
  return `<div class="warp-method"><svg class="warp-method-flow" viewBox="0 0 1168 320" role="img" aria-label="Warp is an S3 benchmark client. It sends an example upload through the private S3 Service to the storage system under test and records the response. Ceph and MinIO are tested separately.">
@@ -1994,7 +1985,7 @@ function teaching(legacy,extra){
   ]);
   groups.push([add("Research questions","Which storage fits our workload?","84 valid performance trials · 14 conditions per backend · three runs",`<div class="t-questions">${[["01","Does your workload use many small or a few large objects?","Compare upload and download speed at different object sizes."],["02","Does your workload send one request at a time or many together?","Compare 1, 8 and 32 simultaneous requests."],["03","Does your application need fast and predictable responses?","Compare typical and slow request times."],["04","Does your application mostly read or write?","Compare read-heavy and write-heavy workloads."],["05","Does your application need the same speed with fewer resources?","Compare CPU, memory and disk activity at similar throughput."]].map(q=>`<div><b>${q[0]}</b><span><strong>${q[1]}</strong><small>${q[2]}</small></span></div>`).join("")}</div>`,"Choose the storage that fits <strong>your application.</strong>",M,"Application-oriented wording; the original five experimental questions and corresponding result slides are unchanged. Warp requests/s and host disk IOPS are distinct measurements. The performance CSV contains requests_s, and resource-usage.csv contains disk_read_iops and disk_write_iops per host and storage-workers aggregate. Higher disk IOPS alone does not establish better application performance or efficiency; compare matched workload, throughput and telemetry coverage. No new IOPS ranking or result plot added. Capacity remains in the original research view: different allocation metrics and two incomplete MinIO trials prevent a winner.")]);
   groups.push([
-    add("Q1 · Experiment","How did we test different object sizes?","",lifeSizeScene(),"Change the object size. <strong>Keep one request active at a time.</strong>",M,"64 KiB, 1 MiB, 16 MiB, 128 MiB. Separate PUT and GET trials per backend, one outstanding request, matched nominal hardware, 30 seconds scheduled, three repetitions per condition. Warp measures successful payload throughput and S3 requests per second. Eight unique size/operation conditions per backend, 48 performance trials total (16 MiB C1 reused in concurrency analysis). GET prefilled datasets vary (512 MiB, 4 GiB, 32 GiB, 8 GiB), so cache and working-set effects may influence GET results. The animation shows one conceptual transaction per condition, not the actual test duration, request count, ordering, speed, or measured storage timing. Packet widths are illustrative; the labels give the real tested payload sizes. For GET, prefill is excluded from timed measurement."),
+    add("Q1 · Experiment","How did we test different object sizes?","",lifeSizeScene(),"Count completed requests and <strong>measure how much data they transfer.</strong>",M,"64 KiB, 1 MiB, 16 MiB, 128 MiB. Separate PUT and GET trials per backend, one outstanding request, matched nominal hardware, 30 seconds scheduled, three repetitions per condition. Warp measures successful payload throughput and S3 requests per second. Eight unique size/operation conditions per backend, 48 performance trials total (16 MiB C1 reused in concurrency analysis). GET prefilled datasets vary (512 MiB, 4 GiB, 32 GiB, 8 GiB), so cache and working-set effects may influence GET results. The two illustrated runs are actual Ceph RGW PUT repetition 1 records for 1 MiB and 16 MiB. The first three completion animations are schematic and have no measured timing; both are shown side by side for explanation, not simultaneous execution. The final state reveals exact recorded request counts and successful bytes, rounded measured spans and throughput from performance.csv. The example is not a comparison of backend winners. Larger object glyph widths distinguish size but are not proportional to bytes. Final measured state stays visible; reentry replays. For GET, prefill is excluded from timed measurement."),
     result("Q1 · Measured small uploads","Who uploads small objects faster?","C1 · 64 KiB and 1 MiB PUT",DATA.put.slice(0,2),"MiB/s · higher is better",80,"Ceph RGW transferred 3.8× as much per second for 64 KiB PUT.",P),
     result("Q1 · Measured large uploads","Does the winner change for large objects?","C1 · 16 MiB and 128 MiB PUT",DATA.put.slice(2),"MiB/s · higher is better",320,"MinIO was 55% faster for 16 MiB single-request uploads.",P),
     result("Q1 · Measured downloads","Do downloads show the same pattern?","C1 · GET after prefill",DATA.get,"MiB/s · higher is better",520,"GET results are much closer; do not generalize the PUT ranking.",P,"Some observed trial ranges overlap; preparation dataset size changes with object size.")
@@ -2451,41 +2442,33 @@ function syncMinioLive(){
  const run={root,raf:0,start:null,elapsed:mxResume.get(root)||0};mxRun=run;
  function tick(now){if(mxRun!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintMx(root,mxFrame(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
 }
-// Object-size method: eight representative conditions, not benchmark playback.
+// Q1: illustrative first three completions, then hold measured end-of-run summaries.
 let q1Run=null;
-const q1Resume=new WeakMap(),Q1_CYCLE=5200,Q1_SIZES=["64 KiB","1 MiB","16 MiB","128 MiB"],Q1_WIDTHS=[88,104,132,174];
+const q1Resume=new WeakMap(),Q1_SAMPLE_MS=2000,Q1_FINAL_MS=6500;
 function q1Frame(elapsed){
- const cycle=Math.floor(elapsed/Q1_CYCLE)%8,t=elapsed%Q1_CYCLE,index=Math.floor(cycle/2),get=cycle%2===1;
- const phase=t<1700?'request':t<2550?'process':t<4350?'response':'done';
- const progress=phase==='request'?t/1700:phase==='response'?(t-2550)/1800:0;
- return {index,size:Q1_SIZES[index],get,phase,progress,stored:get||t>=2550,width:Q1_WIDTHS[index]};
+ const t=Math.max(0,Math.min(elapsed,Q1_FINAL_MS)),final=t>=Q1_FINAL_MS,completed=Math.min(3,Math.floor(t/Q1_SAMPLE_MS)),sub=t%Q1_SAMPLE_MS;
+ return {final,completed,transfer:!final&&completed<3&&sub>=450&&sub<1550,progress:Math.max(0,Math.min(1,(sub-450)/1100))};
 }
 function paintQ1(root,f){
- const {index,size,get,phase,progress,stored,width}=f,op=get?'GET':'PUT';
- const label=(key,value)=>{const n=root.querySelector('[data-q1-'+key+']');if(n.textContent!==value)n.textContent=value;};
- root.querySelectorAll('[data-q1-size]').forEach((n,i)=>n.classList.toggle('active',i===index));
- label('operation',get?'Download run (GET)':'Upload run (PUT)');
- label('client',op+' · '+size);
- label('next',phase==='done'?'Ready for next request':'Next request waits');
- label('client-state',phase==='done'?(get?'Object received':'Upload confirmed'):phase==='request'?(get?'Requesting object':'Sending object'):'Waiting for response');
- label('storage',size+' object');
- label('storage-state',get?(phase==='process'?'Reading stored object':'Object already stored'):stored?'Object stored':phase==='process'?'Storing object':'Waiting for upload');
- label('request-label',get?'GET · request object':'PUT · upload object');
- label('response-label',get?'Return object data':'Success response');
- root.querySelector('[data-q1-storage-box]').classList.toggle('stored',stored);
- root.querySelector('.q1-request').classList.toggle('active',phase==='request');
- root.querySelector('.q1-response').classList.toggle('active',phase==='response');
- const packet=root.querySelector('[data-q1-packet]'),moving=phase==='request'||phase==='response',response=phase==='response',payload=(response&&get)||(!response&&!get),w=payload?width:60;
- packet.setAttribute('visibility',moving?'visible':'hidden');packet.classList.toggle('response',response);
- if(moving){const x0=290+w/2+6,x1=878-w/2-6,x=response?x1-(x1-x0)*progress:x0+(x1-x0)*progress;
- packet.setAttribute('transform','translate('+x+' '+(response?270:174)+')');const rect=packet.querySelector('rect');rect.setAttribute('x',-w/2);rect.setAttribute('width',w);packet.querySelector('text').textContent=payload?size:response?'OK':'GET';}
+ const stageLabel=root.querySelector('[data-q1-stage]'),caption=f.final?'Measured totals · repetition 1 · separate runs':'Illustration: repeat one request at a time';
+ if(stageLabel.textContent!==caption)stageLabel.textContent=caption;
+ root.querySelectorAll('[data-q1-lane]').forEach((lane,i)=>{
+  const e=Q1_EXAMPLES[i],w=i===0?32:104,y=58+i*133,packet=lane.querySelector('[data-q1-moving]'),slot=lane.querySelector('[data-q1-slot]');
+  lane.querySelectorAll('[data-q1-tile]').forEach((n,j)=>n.setAttribute('visibility',!f.final&&j<f.completed?'visible':'hidden'));
+  slot.setAttribute('visibility',!f.final&&!f.transfer&&f.completed<3?'visible':'hidden');
+  packet.setAttribute('visibility',f.transfer?'visible':'hidden');
+  if(f.transfer){const dest=482+f.completed*105+(w-3)/2;packet.setAttribute('transform','translate('+(321.5+(dest-321.5)*f.progress)+' '+(y+65)+')');packet.querySelector('text').textContent=String(f.completed+1);}
+  lane.querySelector('[data-q1-final]').setAttribute('visibility',f.final?'visible':'hidden');
+  lane.querySelector('[data-q1-metric-label]').textContent=f.final?'Application throughput':'Example completions';
+  lane.querySelector('[data-q1-metric]').textContent=f.final?e.rate.toFixed(2)+' MiB/s':String(f.completed);
+ });
 }
 function syncQ1Test(){
  const root=stage.querySelector('.lesson-active .q1-test'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,allowed=root&&!paused&&!document.hidden&&!reduced;
- if(q1Run&&(!allowed||q1Run.root!==root)){cancelAnimationFrame(q1Run.raf);if(q1Run.root===root&&!reduced)q1Resume.set(root,q1Run.elapsed);else{q1Resume.delete(q1Run.root);paintQ1(q1Run.root,q1Frame(Q1_CYCLE-100));}q1Run=null;}
- if(!allowed){if(root&&!q1Resume.has(root))paintQ1(root,q1Frame(Q1_CYCLE-100));return;}if(q1Run)return;
+ if(q1Run&&(!allowed||q1Run.root!==root)){cancelAnimationFrame(q1Run.raf);if(q1Run.root===root&&!reduced)q1Resume.set(root,q1Run.elapsed);else{q1Resume.delete(q1Run.root);paintQ1(q1Run.root,q1Frame(Q1_FINAL_MS));}q1Run=null;}
+ if(!allowed){if(root&&!q1Resume.has(root))paintQ1(root,q1Frame(Q1_FINAL_MS));return;}if(q1Run)return;
  const run={root,raf:0,start:null,elapsed:q1Resume.get(root)||0};q1Run=run;
- function tick(now){if(q1Run!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintQ1(root,q1Frame(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
+ function tick(now){if(q1Run!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=Math.min(Q1_FINAL_MS,now-run.start);paintQ1(root,q1Frame(run.elapsed));if(run.elapsed<Q1_FINAL_MS)run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
 }
 function applyMotion(){
   document.body.classList.toggle('motion-on',!paused&&!document.hidden);
