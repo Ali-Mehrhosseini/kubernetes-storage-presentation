@@ -457,6 +457,10 @@ body.dark .cx-live .cx-packet text{fill:#152033}
 .page:has(.cx-live) .take{font-size:30px;line-height:1.13}
 .page:has(.cx-live) .take strong{color:var(--blue)}
 
+.cx-route[data-cx-path="peersource"].green{marker-end:none}
+.cx-route.purple[data-cx-path^="peer"]:not([data-cx-path="peersource"]){marker-start:none;marker-end:none}
+.cx-route[data-cx-path="peersource"].purple{marker-start:url(#cx-purple-tip);marker-end:none}
+
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1536,7 +1540,7 @@ function cephLiveArchitecture(){
  <path d="M174 83H238" class="cx-route blue" data-cx-path="client"/>
  <path d="" class="cx-route blue" data-cx-path="service"/>
  <path d="" class="cx-route blue" data-cx-path="rados"/>
- <path d="" class="cx-route green" data-cx-path="peerbus"/>
+ <path d="" class="cx-route green" data-cx-path="peerbus"/><path d="" class="cx-route green" data-cx-path="peersource"/>
  ${[0,1,2,3].map(i=>`<path d="" class="cx-route green" data-cx-path="peer${i}"/><path d="" fill="none" stroke="none" data-cx-path="motion${i}"/><path d="M${238+226*i+101} 330V369" class="cx-route green" data-cx-path="disk${i}"/>`).join("")}
  <g data-cx-junctions="" visibility="hidden">${[0,1,2,3].map(i=>`<circle cx="0" cy="348" r="3" class="cx-green-fill" data-cx-junction="${i}"/>`).join("")}</g>
  ${[0,1,2,3].map(i=>`<g data-cx-packet="${i}" class="cx-packet" visibility="hidden"><rect x="-13" y="-8" width="26" height="16" rx="4"/><text x="0" y="4" text-anchor="middle">01</text></g>`).join("")}
@@ -1989,12 +1993,11 @@ function cxGeometry(gateway,primary){
  const x=i=>238+226*i,center=i=>x(i)+101,gutter=i=>x(i)-12;
  const service='M362 114V132H'+gutter(gateway)+'V223H'+(x(gateway)+15);
  const rados='M'+center(gateway)+' 246V264H'+center(primary)+'V283';
- const sourceX=x(primary)+187,sourceG=x(primary)+214;
- const peers=[0,1,2,3].filter(i=>i!==primary);
- const min=Math.min(sourceG,...peers.map(gutter)),max=Math.max(sourceG,...peers.map(gutter));
- const trunk='M'+sourceX+' 306H'+sourceG+'V348M'+min+' 348H'+max;
- const branches=peers.map(i=>({i,gutter:gutter(i),branch:'M'+gutter(i)+' 348V306H'+(x(i)+15),motion:'M'+sourceX+' 306H'+sourceG+'V348H'+gutter(i)+'V306H'+(x(i)+15)}));
- return {service,rados,trunk,branches,sourceG};
+ const sourceG=center(primary),peers=[0,1,2,3].filter(i=>i!==primary);
+ const min=Math.min(sourceG,...peers.map(center)),max=Math.max(sourceG,...peers.map(center));
+ const source='M'+sourceG+' 330V348',trunk='M'+min+' 348H'+max;
+ const branches=peers.map(i=>({i,gutter:center(i),branch:'M'+center(i)+' 348V330',motion:source+'H'+center(i)+'V330'}));
+ return {service,rados,trunk,source,branches,sourceG};
 }
 function paintCx(root,frame){
  const {id,gateway,primary,phase,progress,completed,written}=frame,rev=phase.endsWith('ack'),geo=cxGeometry(gateway,primary);
@@ -2002,11 +2005,11 @@ function paintCx(root,frame){
  const path=(name,d)=>{if(d!==undefined)get(name).setAttribute('d',d);return get(name)};
  const enable=(name,color)=>{const p=get(name);p.setAttribute('class','cx-route '+color+' is-visible');};
  root.querySelectorAll('.cx-route').forEach(p=>p.classList.remove('is-visible'));
- path('service',geo.service);path('rados',geo.rados);path('peerbus',geo.trunk);
+ path('service',geo.service);path('rados',geo.rados);path('peerbus',geo.trunk);path('peersource',geo.source);
  const peers=geo.branches;
  peers.forEach(b=>{path('peer'+b.i,b.branch);path('motion'+b.i,b.motion);});
  const packets=[...root.querySelectorAll('[data-cx-packet]')];packets.forEach(p=>p.setAttribute('visibility','hidden'));
- const junctions=root.querySelector('[data-cx-junctions]');junctions.setAttribute('visibility',phase==='peers'||phase==='peerack'?'visible':'hidden');
+ const junctions=root.querySelector('[data-cx-junctions]');junctions.setAttribute('visibility',['peers','peerack','done'].includes(phase)?'visible':'hidden');
  root.querySelectorAll('[data-cx-junction]').forEach((n,i)=>{const b=peers.find(z=>z.i===i);n.setAttribute('cx',b?b.gutter:geo.sourceG);n.setAttribute('visibility',phase==='peers'||phase==='peerack'?'visible':'hidden')});
  const move=(packetIndex,name,fraction,color,label)=>{
   const p=packets[packetIndex],line=get(name),len=line.getTotalLength(),point=line.getPointAtLength(len*Math.max(0,Math.min(1,fraction)));
@@ -2016,7 +2019,7 @@ function paintCx(root,frame){
  root.querySelector('[data-cx-object]').textContent='Object '+key;
  root.querySelector('[data-cx-count]').textContent=completed+' object'+(completed===1?'':'s')+' stored';
  root.querySelectorAll('[data-cx-worker]').forEach((w,i)=>{
-  w.classList.toggle('is-gateway',i===gateway);w.classList.toggle('is-primary',i===primary&&['rados','peers','disks','peerack','radosack'].includes(phase));
+  w.classList.toggle('is-gateway',i===gateway);w.classList.toggle('is-primary',i===primary&&['rados','peers','disks','peerack','radosack','done'].includes(phase));
   w.classList.toggle('is-writing',phase==='peers'||phase==='disks');w.classList.toggle('has-data',written>0);
  });
  const recent=Array.from({length:Math.min(3,written)},(_,i)=>String(written-Math.min(3,written)+i+1).padStart(2,'0'));
@@ -2026,10 +2029,11 @@ function paintCx(root,frame){
   enable(name,color);move(0,name,rev?1-progress:progress,color,rev?'OK':key);
  }
  if(phase==='peers'||phase==='peerack'){
-  const color=rev?'purple':'green';enable('peerbus',color);
+  const color=rev?'purple':'green';enable('peerbus',color);enable('peersource',color);
   peers.forEach((b,j)=>{enable('peer'+b.i,color);const frac=(progress-j*.12)/.76;if(frac>=0&&frac<=1)move(j,'motion'+b.i,rev?1-frac:frac,color,rev?'OK':key);});
  }
  if(phase==='disks'){for(let i=0;i<4;i++){enable('disk'+i,'green');move(i,'disk'+i,progress,'green',key);}}
+ if(phase==='done'){enable('client','blue');enable('service','blue');enable('rados','blue');enable('peerbus','green');enable('peersource','green');peers.forEach(b=>enable('peer'+b.i,'green'));}
 }
 function syncCephLive(){
  const root=stage.querySelector('.lesson-active .cx-live'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,allowed=root&&!paused&&!document.hidden&&!reduced;
