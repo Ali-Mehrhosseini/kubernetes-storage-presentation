@@ -684,7 +684,8 @@ body.dark .c32-scene{--c32-blue:#85aeff;--c32-violet:#b699ff;--c32-green:#63d5bf
 .c32-scene .p-card{fill:var(--panel);stroke:var(--line)}.c32-scene .p-slot{fill:var(--c32-pale);stroke:var(--c32-blue);stroke-width:1.2}.c32-scene .p-slot.reply{fill:var(--c32-reply);stroke:var(--c32-violet)}.c32-scene .p-slot.done{fill:var(--c32-done);stroke:var(--c32-green)}.c32-scene .p-slot.focus{stroke-width:3}.c32-scene .p-id{font-size:13px;font-weight:800}.c32-scene .p-progress{fill:var(--c32-blue)}.c32-scene .p-progress.reply{fill:var(--c32-violet)}.c32-scene .p-progress.done{fill:var(--c32-green)}
 .c32-scene .p-route{fill:none;stroke-width:2.5;opacity:.5}.c32-scene .p-route.live{opacity:1;stroke-width:3}.c32-scene .p-packet text{fill:white;font-size:12px;font-weight:800}.c32-scene .p-storage{fill:var(--c32-done);stroke:var(--c32-green)}.c32-scene .p-storage.reading{fill:var(--c32-reply);stroke:var(--c32-violet);stroke-width:2.5}.page:has(.c32-scene) .take strong{color:var(--blue)}
 
-.percent-snap .percent-fill{transform-box:fill-box;transform-origin:left center}.motion-on .lesson-active .percent-snap .percent-fill{animation:clean-horizontal .7s ease-out both;animation-delay:calc(var(--delay,0ms) + .55s)}@media(prefers-reduced-motion:reduce){.motion-on .lesson-active .percent-snap .percent-fill{animation:none!important}}
+.pct-live{--pct-ok:#087b59;--pct-ok-bg:#dcf4e7;--pct-wait:#be641a;--pct-wait-bg:#fff0d9}.dark .pct-live{--pct-ok:#63d5bf;--pct-ok-bg:#21483f;--pct-wait:#ffb66c;--pct-wait-bg:#50351d}
+.pct-live .pct-tile rect{fill:var(--panel);stroke:var(--line);stroke-width:1.2}.pct-live .pct-tile .pct-photo{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.pct-live .pct-tile .pct-check{fill:none;stroke:var(--pct-ok);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0}.pct-live .pct-tile[data-done="true"] rect{fill:var(--pct-ok-bg);stroke:var(--pct-ok)}.pct-live .pct-tile[data-done="true"] .pct-photo{opacity:0}.pct-live .pct-tile[data-done="true"] .pct-check{opacity:1}.pct-live .pct-tile[data-tail="true"] rect{fill:var(--pct-wait-bg);stroke:var(--pct-wait);stroke-width:2}.pct-live .pct-tile[data-tail="true"] .pct-photo{stroke:var(--pct-wait)}.pct-live .pct-milestone rect{fill:var(--panel);stroke:var(--line);stroke-width:1.3}.pct-live .pct-milestone[data-reached="true"] rect{stroke:var(--pct-ok)}.pct-live .pct-milestone[data-current="true"] rect{fill:var(--pct-ok-bg);stroke:var(--pct-ok);stroke-width:2}.pct-live .pct-milestone[data-reached="false"] .pct-detail{visibility:hidden}.pct-live .pct-milestone[data-reached="false"] .pct-marker{fill:var(--muted)}
 .latency-pair .clean-bar{transform-origin:left center}.motion-on .lesson-active .latency-pair .clean-bar{animation-name:clean-horizontal;animation-duration:var(--lat-duration);animation-timing-function:linear}.motion-on .lesson-active .latency-pair .clean-result{animation-delay:var(--lat-duration)}@media(prefers-reduced-motion:reduce){.motion-on .lesson-active .latency-pair .clean-bar,.motion-on .lesson-active .latency-pair .clean-result{animation:none!important}}
 .latency-sizes{gap:12px}.latency-sizes .lat-matrix{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;table-layout:fixed}.latency-sizes .lat-matrix th,.latency-sizes .lat-matrix td{padding:10px 12px;text-align:center;border-bottom:1px solid var(--line)}.latency-sizes .lat-matrix th:first-child,.latency-sizes .lat-matrix td:first-child{text-align:left}.latency-sizes .lat-matrix thead th{font-size:17px;font-weight:750}.latency-sizes .lat-matrix .lat-op{font-size:22px;font-weight:800}.latency-sizes .lat-matrix tbody td{font-size:26px;font-weight:700}.latency-sizes .lat-matrix tbody td:first-child{font-size:21px;font-weight:750}.latency-sizes .lat-matrix .lat-sep{border-left:2px solid var(--line)}.latency-sizes .lat-matrix .lat-fast{font-weight:850}.latency-sizes .lat-matrix .lat-slower{color:var(--muted);font-weight:600}.latency-sizes .lat-key{font-size:15px;color:var(--muted);text-align:right;padding:0 12px}.latency-sizes .clean-trial-table{font-size:14px}.latency-sizes .clean-trial-table td,.latency-sizes .clean-trial-table th{padding:5px 7px}.latency-sizes .lat-detail-note{font-size:13px;color:var(--muted)}
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
@@ -2062,22 +2063,27 @@ function teaching(legacy,extra){
   }
   function sizeScene(){return `<div class="t-size">${["64 KiB","1 MiB","16 MiB","128 MiB"].map((s,i)=>`<div><div class="t-file" style="--file:${30+i*21}px;--delay:${i*220}ms">OBJ</div><b>${s}</b><small>One at a time</small></div>`).join("")}</div>`+request("PUT","one object",1)}
   function percent(){
-    // Hypothetical request durations. Rank 50 = 39 ms, rank 51 = 41 ms; median = 40 ms.
+    // Hypothetical durations, not an actual simultaneous workload or benchmark.
     const durations=[...Array.from({length:50},(_,i)=>15+Math.floor(i*24/49)),...Array.from({length:45},(_,i)=>41+Math.floor(i*39/44)),90,105,130,160,220];
-    const median=(durations[49]+durations[50])/2,p99=durations[98],last=durations[99];
-    const stages=[[median,"P50","Half of the uploads","var(--blue)"],[p99,"P99","Almost all uploads","var(--read)"],[last,"Slowest","Every upload","var(--ink)"]];
-    const label=(x,y,v,anchor="start",fill="var(--ink)",size=16,weight=650)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="${weight}">${v}</text>`;
-    let g="";
-    stages.forEach(([ms,tag,meaning,color],i)=>{
-      const x=14+i*372,done=durations.filter(d=>d<=ms).length,wait=100-done,c=x+174;
-      g+=`<g class="clean-result" style="--delay:${i*1650}ms" data-percent-ms="${ms}" data-percent-completed="${done}"><rect x="${x}" y="14" width="348" height="284" rx="18" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>`;
-      g+=label(c,48,tag,"middle",color,20,800)+label(c,100,ms+" ms","middle",color,44,850)+label(c,127,meaning,"middle","var(--muted)",17);
-      g+=`<g transform="translate(${x+24} 150)"><rect width="46" height="38" rx="5" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.8"/><circle cx="33" cy="10" r="4" fill="var(--blue)"/><path d="M5 32l11-15 9 9 5-6 10 12Z" fill="none" stroke="var(--blue)" stroke-width="1.8"/></g>`;
-      g+=label(x+86,178,done+" / 100","start","var(--ink)",30,850)+label(x+86,200,"uploads completed","start","var(--muted)",15);
-      g+=`<rect x="${x+24}" y="219" width="300" height="18" rx="9" fill="var(--line)"/><rect class="percent-fill" x="${x+24}" y="219" width="${3*done}" height="18" rx="9" fill="var(--blue)"/>`;
-      g+=label(c,266,wait?wait+" still waiting":"No one is waiting","middle",wait?"var(--muted)":"var(--blue)",18,750)+"</g>";
+    const label=(x,y,v,anchor="start",fill="var(--ink)",size=16,weight=650,attrs="")=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${fill}" font-size="${size}" font-weight="${weight}" ${attrs}>${v}</text>`;
+    let g=label(24,22,"100 photo uploads","start","var(--ink)",22,800);
+    g+=label(24,44,"Each tile = one request","start","var(--muted)",14);
+    g+=`<circle cx="358" cy="39" r="5" fill="var(--pct-ok)"/>`+label(370,44,"Completed","start","var(--muted)",13)+`<circle cx="472" cy="39" r="5" fill="var(--line)"/>`+label(484,44,"Waiting","start","var(--muted)",13);
+    durations.forEach((ms,i)=>{
+      const x=24+(i%10)*53,y=57+Math.floor(i/10)*27;
+      g+=`<g class="pct-tile" transform="translate(${x} ${y})" data-percent-duration="${ms}" data-done="true" data-tail="false"><rect width="47" height="23" rx="4"/><path class="pct-photo" d="M14 17l6-8 5 5 3-4 5 7z M30 7h.1"/><path class="pct-check" d="M17 12l5 4 9-9"/><title>Illustrative request ${i+1}: ${ms} ms</title></g>`;
     });
-    return `<div class="clean-plot"><svg class="clean-chart percent-snap" viewBox="0 0 1120 312" role="img" aria-label="Illustrative request-duration thresholds: by 40 milliseconds 50 of 100 uploads finish; by 160 milliseconds 99 finish; by 220 milliseconds all 100 finish. Each count is cumulative, not bytes transferred or actual benchmark data.">${g}</svg></div>`;
+    g+=label(600,22,"Elapsed time","start","var(--muted)",16)+label(1098,22,"Uploads completed","end","var(--muted)",16);
+    g+=label(600,75,"220 ms","start","var(--ink)",49,850,'data-pct-clock=""')+label(1098,75,"100 / 100","end","var(--pct-ok)",38,850,'data-pct-count=""');
+    g+=label(600,105,"All uploads finished","start","var(--muted)",16,700,'data-pct-status=""');
+    const milestones=[[40,"P50","50 of 100 finished","50 still waiting"],[160,"P99","99 of 100 finished","1 still waiting"],[220,"Slowest","100 of 100 finished","No one waiting"]];
+    milestones.forEach(([ms,tag,done,wait],i)=>{
+      const y=126+i*66;
+      g+=`<g class="pct-milestone" data-percent-milestone="${ms}" data-reached="true" data-current="${i===2}"><rect x="600" y="${y}" width="498" height="58" rx="11"/>`;
+      g+=label(615,y+23,tag,"start","var(--ink)",18,850,'class="pct-marker"')+label(615,y+43,ms+" ms","start","var(--ink)",16,750,'class="pct-detail"');
+      g+=label(1082,y+23,done,"end","var(--pct-ok)",18,800,'class="pct-detail"')+label(1082,y+43,wait,"end","var(--muted)",14,650,'class="pct-detail"')+"</g>";
+    });
+    return `<div class="clean-plot"><svg class="clean-chart pct-live" viewBox="0 0 1120 335" role="img" aria-label="Illustrative request durations. One hundred uploads change from waiting to completed as elapsed request time advances. At 40 milliseconds 50 complete, at 160 milliseconds 99 complete, at 220 milliseconds all complete.">${g}</svg></div>`;
   }
   function resources(){return `<div class="t-res"><div class="t-res-input">Same workload · <b>16 MiB PUT · C8</b></div><div class="two">${["Ceph RGW","MinIO"].map((n,j)=>`<div class="t-res-card"><h3 class="${j?"minio":"ceph"}">${n}</h3><div class="t-workers">${[1,2,3,4].map(i=>`<div><b>W${i}</b><span>CPU</span><span>RAM</span><span>Disk</span></div>`).join("")}</div><strong>${j?"254.03":"256.51"} MiB/s</strong><small>Observed application throughput</small></div>`).join("")}</div><p class="t-note">Sample host counters during the measured request window; aggregate the four workers.</p></div>`}
   function warpIntro(){
@@ -2127,7 +2133,7 @@ function teaching(legacy,extra){
     result("Q2 · Measured GET","If your workload downloads objects in parallel","16 MiB GET · C1, C8, C32",DATA.cget,"MiB/s · higher is better",800,"MinIO leads by about 53% at C32: 679 versus 445 MiB/s.",P,"GET of prefilled 16 MiB objects (2,048 per condition; 32 GiB nominal payload), configured concurrency 1, 8 and 32. Each condition/backend has three 30-second scheduled trials. Throughput is successful object payload MiB divided by the actual elapsed measurement span; SD is sample SD across three runs. C1 reuses the 16 MiB size-sweep GET condition. Both systems have similar observed C1 throughput; MinIO mean is 47.7% higher at C8 and 52.8% higher at C32 relative to Ceph RGW. Increasing concurrency from 8 to 32 adds only 2.4% to MinIO mean and decreases Ceph mean by 1.0%. Descriptive differences in this deployment, not significance or universal scaling claims. The preceding PUT chart separately shows both backends plateau near 255 MiB/s. Pairwise bar reveal is an explanatory sequence of independent conditions, not elapsed benchmark time.")
   ]);
   groups.push([
-    add("Q3 · Latency","What do P50 and P99 actually mean?","Imagine 100 photo uploads · illustrative timings",percent(),"P50: half of requests finish within this time. <strong>P99: 99% finish within this time.</strong>",L,"Latency is elapsed time from request start to response completion; throughput instead measures completed work per unit time. Higher throughput does not guarantee lower latency. These hypothetical request durations illustrate cumulative completion, with each request measured from its own start (not a simultaneous workload or actual Warp trace). Exactly 50 of 100 finish within 40 ms, 99 within 160 ms, all within 220 ms. Rank 50 is 39 ms and rank 51 is 41 ms, giving the conventional median of 40 ms; nearest-rank P99 is rank 99, 160 ms. P99 is not the maximum. Cards show snapshots, not a time-scaled chart; progress bars represent the count of completed requests, not transferred bytes. Actual Warp percentiles are computed per trial, then averaged; the next slides show measured results, not this illustrative distribution."),
+    add("Q3 · Latency","What do P50 and P99 actually mean?","100 example uploads · slowed clock, pauses at P50 and P99",percent(),"P50: half of requests finish within this time. <strong>P99: 99% finish within this time.</strong>",L,"Latency is elapsed time from request start to response completion; throughput instead measures completed work per unit time. Higher throughput does not guarantee lower latency. These hypothetical request durations illustrate cumulative completion, with each request measured from its own start (not a simultaneous workload or actual Warp trace). Exactly 50 of 100 finish within 40 ms, 99 within 160 ms, all within 220 ms. Rank 50 is 39 ms and rank 51 is 41 ms, giving the conventional median of 40 ms; nearest-rank P99 is rank 99, 160 ms. P99 is not the maximum. Each tile is one request, ordered by illustrative duration, changing to a check when the shared elapsed-time illustration reaches its duration. The clock aligns each request with its own start, not a real simultaneous workload. Animation runs 30 times slower, pauses at 40 and 160 ms, holds the completed state, then replays. Milestones remain visible until replay; the last waiting tile highlights after P99. The values and animation are illustrative, not measured. Actual Warp percentiles are computed per trial, then averaged; the next slides show measured results, not this illustrative distribution."),
     add("Q3 · Typical request","How long does a typical request take?","Four object sizes · one request at a time · 30 seconds scheduled per run · 3 runs per size, operation and backend",sizeMedianComparison(),"There is <strong>no single latency winner</strong> across all object sizes and operations.",L,"P50 (median) is the time by which about half of successful requests in each run finished. Each number is the mean of three per-run medians, not a pooled percentile or a single request trace. Source: latency.csv, size-* PUT and GET conditions, matched to performance.csv for C1 and 30-second scheduled duration. All four tested sizes and both operations are included; 48 per-run medians, 16 condition/backend means and sample SDs. Lower colored values show descriptive comparisons only, not significance. Uploads: Ceph lower at 64 KiB and 1 MiB; MinIO lower at 16 and 128 MiB. Downloads: MinIO lower at 64 KiB and 16 MiB; Ceph lower at 1 and 128 MiB. Request count, cache, workload and prefill can differ. The following P99 slide illustrates the 64 KiB PUT tail specifically; the concurrency slide covers 16 MiB PUT across concurrency. The dataset also contains all-size P99, parallel GET and mixed-operation latencies, which are not covered by those focused slides. No universal winner or claim that all latency conditions are shown here."),
     result("Q3 · Slow requests","What happens to the slowest small uploads?","64 KiB PUT · C1 · P99 latency",DATA.latency.slice(0,1),"ms · lower is better",420,"Measured MinIO P99 is about 29× Ceph RGW's P99.",L,"P99 is not the maximum request duration."),
     result("Q3 · Concurrency trade-off","What is the price of raising concurrency?","16 MiB PUT · C1, C8, C32 · P99 latency",extra,"ms · lower is better",4000,"C32 raises tail latency sharply even though upload throughput has plateaued.",L,"Compare with the preceding PUT throughput plot: C8 and C32 both near 255 MiB/s.")
@@ -2781,6 +2787,53 @@ function syncP32(){
  function tick(now){if(p32Run!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintP32(root,run.elapsed);run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
 }
 
+// Q3 percentile teaching animation: scope is shared with the deck, data stays in scene markup.
+let pctRun=null;
+const pctResume=new WeakMap();
+function percentileTime(elapsed){
+ const t=Math.max(0,elapsed)%13500;
+ if(t<600)return 0;
+ if(t<1800)return Math.floor((t-600)/30);
+ if(t<3500)return 40;
+ if(t<7100)return 40+Math.floor((t-3500)/30);
+ if(t<9000)return 160;
+ if(t<10800)return 160+Math.floor((t-9000)/30);
+ return 220;
+}
+function paintPercentile(root,ms){
+ if(root.dataset.pctShown===String(ms))return;
+ root.dataset.pctShown=String(ms);
+ let completed=0;
+ const tiles=root.querySelectorAll('[data-percent-duration]');
+ tiles.forEach((tile,i)=>{
+  const done=Number(tile.dataset.percentDuration)<=ms;
+  tile.setAttribute('data-done',String(done));
+  tile.setAttribute('data-tail',String(i===99&&!done&&ms>=160));
+  if(done)completed++;
+ });
+ root.querySelector('[data-pct-clock]').textContent=ms+' ms';
+ root.querySelector('[data-pct-count]').textContent=completed+' / 100';
+ root.querySelector('[data-pct-status]').textContent=ms===0?'All requests waiting':ms===40?'Half finished — this is P50':ms===160?'One is still waiting — this is P99':ms===220?'All uploads finished':'Requests completing…';
+ root.querySelectorAll('[data-percent-milestone]').forEach(card=>{
+  const threshold=Number(card.dataset.percentMilestone);
+  card.setAttribute('data-reached',String(ms>=threshold));
+  card.setAttribute('data-current',String(ms===threshold));
+ });
+}
+function syncPercentileLesson(){
+ const root=stage.querySelector('.lesson-active .pct-live');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,allowed=root&&!paused&&!document.hidden&&!reduced;
+ if(pctRun&&(!allowed||pctRun.root!==root)){
+  cancelAnimationFrame(pctRun.raf);
+  if(pctRun.root===root&&!reduced)pctResume.set(root,pctRun.elapsed);
+  else{pctResume.delete(pctRun.root);paintPercentile(pctRun.root,220);}
+  pctRun=null;
+ }
+ if(!allowed){if(root&&!pctResume.has(root))paintPercentile(root,220);return;}
+ if(pctRun)return;
+ const run={root,raf:0,start:null,elapsed:pctResume.get(root)||0};pctRun=run;paintPercentile(root,percentileTime(run.elapsed));
+ function tick(now){if(pctRun!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintPercentile(root,percentileTime(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
+}
 function applyMotion(){
   document.body.classList.toggle('motion-on',!paused&&!document.hidden);
   syncLabOverview();
@@ -2793,6 +2846,7 @@ function applyMotion(){
   syncCm();
   syncC1();
   syncP32();
+  syncPercentileLesson();
 }
 function render(){if(mode==='scroll'){stage.innerHTML=all.map((s,i)=>`<div class="scroll-wrap" data-i="${i}">${page(s,i)}</div>`).join('')}else stage.innerHTML=page(groups[h][v],flatIndex());resize();sync()}
 function go(a,b){h=Math.max(0,Math.min(groups.length-1,a));v=Math.max(0,Math.min(groups[h].length-1,b));try{history.replaceState(null,'',`#/${h}/${v}`)}catch(e){};if(native&&mode==='deck'){deck.slide(h,v);sync()}else if(mode==='scroll'){sync();stage.querySelector(`[data-i="${flatIndex()}"]`)?.scrollIntoView({block:'start',behavior:'instant'})}else render()}
