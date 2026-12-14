@@ -399,18 +399,12 @@ body.dark .put-life{--put-blue:#79a7ff;--put-purple:#b699ff;--put-green:#63d5bf;
 
 
 /* Recognizable object pieces: explicit kind, object identity, and distinct pattern. */
-.put-life{--put-parity:#b45309;--put-parity-bg:#fff0d6}
-body.dark .put-life{--put-parity:#fbbf24;--put-parity-bg:#48341c}
 .put-life .put-shard-kind{font-size:10.8px;font-weight:800}
 .put-life .put-shard-kind.data{fill:var(--put-green)}
-.put-life .put-shard-kind.parity{fill:var(--put-parity)}
 .put-history.data .put-piece{fill:var(--put-green-bg);stroke:var(--put-green);stroke-width:1}
-.put-history.parity .put-piece{fill:var(--put-parity-bg);stroke:var(--put-parity);stroke-width:1;stroke-dasharray:3 2}
 .put-history.data .put-piece-stripe{stroke:var(--put-green)}
-.put-history.parity .put-piece-stripe{stroke:var(--put-parity);stroke-dasharray:2 2}
 .put-piece-stripe{fill:none;stroke-width:1.6;stroke-linecap:round}
 .put-life .put-piece-id{font-size:11px;font-weight:800;fill:var(--ink)}
-.put-shard-packet.parity rect{fill:var(--put-parity);stroke-dasharray:3 2}
 .put-packet-symbol{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round}
 .put-life .put-shard-packet text{font-size:11px}
 body.dark .put-life .put-shard-packet text{fill:#152033}
@@ -418,10 +412,6 @@ body.dark .put-packet-symbol{stroke:#152033}
 
 
 /* Worker card spacing: separate icon/label and stored-piece rows; keep semantics consistent. */
-.put-life[data-put-phase="stored"] .put-worker.parity .put-disk-bg,
-.put-life[data-put-phase="reply"] .put-worker.parity .put-disk-bg,
-.put-life[data-put-phase="free"] .put-worker.parity .put-disk-bg{fill:var(--put-parity-bg);stroke:var(--put-parity)}
-.put-worker.parity .put-disk-bg{stroke:var(--put-parity)}
 .put-worker.data .put-disk-bg{stroke:var(--put-green)}
 
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
@@ -1477,8 +1467,8 @@ function lifeRequest(mode,size,count,mix=0){
  return lifeFrame(livingTopology({backend:"either",mode,size,count,animate:true}),lifeAside(mixed?"MIXED WORKLOAD":`${mode} · C${count}`,mixed?(mix===90?"Mostly downloads.":"Mostly uploads."):count===1?(get?"Read an existing object.":"Send a new object."):`${count} requests can overlap.`,mixed?"The operation weights change, while object size and concurrency stay fixed.":count===1?(get?"Warp requests object A. Its existing protected data remains in storage while the object returns to the client.":"Warp sends object A. A successful response marks the request complete, and the slot becomes available."):"The same benchmark client may have several operations outstanding. Follow request A through the cluster; its slot becomes free after the response.",more,true,get));
 }
 function putLifecycle(){
-const workers=[0,1,2,3].map(i=>{const x=470+i*163,kind=i<2?"data":"parity";return `<g class="put-worker ${kind}"><rect x="${x}" y="276" width="145" height="132" rx="13" class="put-worker-bg"/>${lifeIcon("kubernetes/node.svg",x+13,287,25)}<text x="${x+48}" y="306" class="put-worker-title">Worker ${i+1}</text><rect x="${x+13}" y="321" width="119" height="74" rx="9" class="put-disk-bg"/><g transform="translate(${x+23} 330) scale(.76)">${lifeDisk(0,0)}</g><text x="${x+54}" y="345" class="put-shard-kind ${kind}">${i<2?"Data pieces":"Parity pieces"}</text><g data-put-history="${i}" class="put-history ${kind}">${[0,1,2].map(j=>`<g transform="translate(${x+24+j*34} 363)" data-put-tile="${j}" visibility="${j===0?"visible":"hidden"}"><rect width="29" height="22" rx="4" class="put-piece"/><path d="M5 5H24" class="put-piece-stripe"/><text x="14.5" y="16" text-anchor="middle" class="put-piece-id">01</text></g>`).join("")}</g></g>`}).join("");
-return `<svg class="put-life" viewBox="0 0 1168 474" role="img" aria-label="Warp uploads one 16 MiB object through the private S3 Service to the backend under test. Once the object is stored and a successful response returns, the request slot becomes available. The backend protects the object across four worker disks using a simplified EC 2+2 example. Sequential uploads retain previously stored objects.">
+const workers=[0,1,2,3].map(i=>{const x=470+i*163,kind="data";return `<g class="put-worker ${kind}"><rect x="${x}" y="276" width="145" height="132" rx="13" class="put-worker-bg"/>${lifeIcon("kubernetes/node.svg",x+13,287,25)}<text x="${x+48}" y="306" class="put-worker-title">Worker ${i+1}</text><rect x="${x+13}" y="321" width="119" height="74" rx="9" class="put-disk-bg"/><g transform="translate(${x+23} 330) scale(.76)">${lifeDisk(0,0)}</g><text x="${x+54}" y="345" class="put-shard-kind ${kind}">Stored pieces</text><g data-put-history="${i}" class="put-history ${kind}">${[0,1,2].map(j=>`<g transform="translate(${x+24+j*34} 363)" data-put-tile="${j}" visibility="${j===0?"visible":"hidden"}"><rect width="29" height="22" rx="4" class="put-piece"/><path d="M5 5H24" class="put-piece-stripe"/><text x="14.5" y="16" text-anchor="middle" class="put-piece-id">01</text></g>`).join("")}</g></g>`}).join("");
+return `<svg class="put-life" viewBox="0 0 1168 474" role="img" aria-label="Warp uploads one 16 MiB object through the private S3 Service to the backend under test. Once the object is stored and a successful response returns, the request slot becomes available. The backend protects the object across four worker disks in this simplified storage view. Sequential uploads retain previously stored objects.">
 <defs><marker id="put-life-green-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" style="fill:var(--put-green)"/></marker><marker id="put-life-blue-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-blue"/></marker><marker id="put-life-purple-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-purple"/></marker></defs>
 <rect x="434" y="13" width="719" height="444" rx="24" class="put-cluster"/>
 <text x="458" y="41" class="put-section">Kubernetes cluster</text>
@@ -1512,8 +1502,8 @@ ${workers}
 ${[0,1,2,3].map(i=>{const x=470+i*163,g=x-8;return `<path d="M${g} 248V357H${x+13}" class="put-protect-branch"/><circle cx="${g}" cy="248" r="3" class="put-junction"/><path d="M997 223V248H${g}V357H${x+13}" data-put-shard-route="${i}" fill="none" stroke="none"/>`}).join("")}
 <circle cx="997" cy="248" r="4" class="put-junction"/>
 </g>
-${[0,1,2,3].map(i=>`<g class="put-shard-packet ${i<2?"data":"parity"}" data-put-shard="${i}" visibility="hidden"><rect x="-20" y="-10" width="40" height="20" rx="5"/><path d="${i<2?"M-14 -4H-7M-14 0H-7M-14 4H-7":"M-14 -4L-7 4M-14 4L-7 -4"}" class="put-packet-symbol"/><text x="5" y="4" text-anchor="middle" data-put-piece-id="">01</text></g>`).join("")}
-<text x="470" y="435" class="put-small">2 data pieces + 2 parity pieces</text><text x="1127" y="435" text-anchor="end" class="put-small" data-put-count="">1 object stored</text>
+${[0,1,2,3].map(i=>`<g class="put-shard-packet data" data-put-shard="${i}" visibility="hidden"><rect x="-20" y="-10" width="40" height="20" rx="5"/><path d="M-14 -4H-7M-14 0H-7M-14 4H-7" class="put-packet-symbol"/><text x="5" y="4" text-anchor="middle" data-put-piece-id="">01</text></g>`).join("")}
+<text x="470" y="435" class="put-small">Distributed storage</text><text x="1127" y="435" text-anchor="end" class="put-small" data-put-count="">1 object stored</text>
 </svg>`;
 }
 function lifeSizeScene(){
