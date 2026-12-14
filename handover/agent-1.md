@@ -303,3 +303,9 @@ Preview review/longhorn-intro-18-slides commit 2bdb27d15de17aef31257a91ce19e2c0c
 
 ## 2026-12-13 — Paired AWS plots
 Preview review/longhorn-intro-18-slides 79fe70e136ceae78e5a819be39a967a53daf2f2d supersedes 12a7b4d (duplicate renderer fixed). Five result steps now use animated grouped vertical bars with zero baselines, one scale per question, direct values and a shared legend. Teaching sequence and measurements unchanged. Node syntax passed, reached all five results and visually checked first and last at 1280×720. Other viewport sizes untested. http://localhost:8082/drafts/aws-experiments.html?view=research#1/5
+
+## 2026-12-14 — AWS chart data saved in GitHub
+
+- On `review/longhorn-intro-18-slides`, chart implementation `6fddf9cc6274752cfbb58e95edca6512b9af90c1` adds interactive result plots. The queue-depth plot retains two separate QD1 runs, followed by QD2, 4, 8, 16 and 32. Selections synchronize values, teaching text and the takeaway. Browser verification for that chart change is pending.
+- Data export commit `27a2d78cb119f911eea5fe6063d1d335f7be7e39` adds only [data/aws-experiments-results.csv](https://github.com/Ali-Mehrhosseini/kubernetes-storage-presentation/blob/27a2d78cb119f911eea5fe6063d1d335f7be7e39/data/aws-experiments-results.csv). It records 15 plotted Ceph RBD/Longhorn pairs for the five questions, with conditions, units and links to the original experiment records. The full recomputed fio CSV and raw evidence remain in the research repository. Restart values refer to the first healthy status check.
+- Compared exported values with the deck source and verified GitHub returned the exact CSV with all 15 rows. No browser QA was run for this data-only change. Local preview [AWS experiments](http://localhost:8082/drafts/aws-experiments.html#1/1). Port 8082 did not respond during this check. No main merge.
