@@ -490,6 +490,12 @@ body.dark .page:has(.get-life) .take .get-blue{color:#79a7ff}
 body.dark .page:has(.get-life) .take .get-purple{color:#b699ff}
 body.dark .page:has(.get-life) .take .get-green{color:#63d5bf}
 
+.get-life .get-collected-piece{fill:var(--put-purple);stroke:var(--put-purple)}
+.get-life .get-collected-lines{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
+.get-life .get-collected-id{fill:#fff;font-size:11px;font-weight:800}
+.get-life .get-assembly-count{fill:var(--put-purple);font-size:14px;font-weight:800}
+.get-life[data-get-phase="read"] .get-branch{marker-start:url(#get-life-purple-tip)}
+.get-life[data-get-phase="lookup"] [data-put-piece-id]{font-size:8px}
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1630,7 +1636,7 @@ ${[0,1,2,3].map(i=>`<g class="put-shard-packet data" data-put-shard="${i}" visib
 }
 function getLifecycle(){
 const workers=[0,1,2,3].map(i=>{const x=470+i*163,kind="data";return `<g class="put-worker ${kind}"><rect x="${x}" y="276" width="145" height="132" rx="13" class="put-worker-bg"/>${lifeIcon("kubernetes/node.svg",x+13,287,25)}<text x="${x+48}" y="306" class="put-worker-title">Worker ${i+1}</text><rect x="${x+13}" y="321" width="119" height="74" rx="9" class="put-disk-bg"/><g transform="translate(${x+23} 330) scale(.76)">${lifeDisk(0,0)}</g><text x="${x+54}" y="345" class="put-shard-kind ${kind}">Stored pieces</text><g data-put-history="${i}" class="put-history ${kind}">${[0,1,2].map(j=>`<g transform="translate(${x+24+j*34} 363)" data-put-tile="${j}" visibility="visible"><rect width="29" height="22" rx="4" class="put-piece"/><path d="M5 5H24" class="put-piece-stripe"/><text x="14.5" y="16" text-anchor="middle" class="put-piece-id">0${j+1}</text></g>`).join("")}</g></g>`}).join("");
-return `<svg class="put-life get-life" viewBox="0 0 1168 474" role="img" aria-label="Warp requests an existing 16 MiB object. The storage backend reads the necessary stored pieces and returns the object. Stored data remains unchanged. Prefill uploads occur before the measured GET run.">
+return `<svg class="put-life get-life" viewBox="0 0 1168 474" role="img" aria-label="Warp requests an existing 16 MiB object. The backend illustrates one protected data group, collects two sufficient pieces, combines the data, and returns the requested object. Actual reads may use different workers for different groups. Stored data remains unchanged. Prefill uploads occur before the measured GET run.">
 <defs><marker id="get-life-green-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" style="fill:var(--put-green)"/></marker><marker id="get-life-blue-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-blue"/></marker><marker id="get-life-purple-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" class="put-purple"/></marker></defs>
 <rect x="434" y="13" width="719" height="444" rx="24" class="put-cluster"/>
 <text x="458" y="41" class="put-section">Kubernetes cluster</text>
@@ -1647,9 +1653,9 @@ ${lifeIcon("kubernetes/api.svg",477,86,33)}<text x="521" y="107" class="put-head
 <rect x="868" y="66" width="259" height="157" rx="16" class="put-backend"/>
 <text x="997" y="99" text-anchor="middle" class="put-heading">Storage backend</text>
 <rect x="889" y="115" width="217" height="87" rx="10" class="put-bucket"/>
-<text x="997" y="135" text-anchor="middle" class="put-small">S3 bucket · logical view</text>
-<g class="put-empty"><text x="997" y="174" text-anchor="middle" class="put-label" data-put-waiting="">Reading Object 01</text></g>
-<g class="put-stored"><rect x="924" y="146" width="146" height="43" rx="7" class="put-stored-bg"/><text x="997" y="173" text-anchor="middle" class="put-green-text" data-put-stored="">Object 01 ready</text></g>
+<text x="997" y="135" text-anchor="middle" class="put-small">Example protected data group</text>
+<g class="put-empty"><text x="997" y="174" text-anchor="middle" class="put-label" data-put-waiting="">Finding Object 01</text></g>
+<g class="get-assembly" visibility="hidden"><g data-get-collected="0" visibility="hidden"><rect x="916" y="150" width="48" height="32" rx="6" class="get-collected-piece"/><path d="M926 159H936M926 165H936M926 171H936" class="get-collected-lines"/><text x="950" y="170" class="get-collected-id" text-anchor="middle">01</text></g><text x="973" y="171" text-anchor="middle" class="put-label">+</text><g data-get-collected="1" visibility="hidden"><rect x="986" y="150" width="48" height="32" rx="6" class="get-collected-piece"/><path d="M996 159H1006M996 165H1006M996 171H1006" class="get-collected-lines"/><text x="1020" y="170" class="get-collected-id" text-anchor="middle">01</text></g><text x="1059" y="170" text-anchor="middle" class="get-assembly-count" data-get-piece-count="">0/2</text></g><g class="put-stored"><rect x="912" y="146" width="170" height="43" rx="7" class="put-stored-bg"/><text x="997" y="173" text-anchor="middle" class="put-green-text" data-put-stored="">Object 01 ready</text></g>
 <path d="M287 108H461" class="put-request-route"/><path d="M706 108H868" class="put-request-route"/>
 <path d="M461 187H287" class="put-response-route"/><path d="M868 187H706" class="put-response-route"/>
 <text x="374" y="89" text-anchor="middle" class="put-route-text put-blue">GET request</text><text x="787" y="89" text-anchor="middle" class="put-route-text put-blue">Find object</text>
@@ -1665,7 +1671,7 @@ ${[0,1,2,3].map(i=>{const x=470+i*163,g=x-8;return `<path d="M${g} 248V357H${x+1
 <circle cx="997" cy="248" r="4" class="get-junction" data-get-source=""/>
 </g>
 ${[0,1,2,3].map(i=>`<g class="put-shard-packet data" data-put-shard="${i}" visibility="hidden"><rect x="-20" y="-10" width="40" height="20" rx="5"/><path d="M-14 -4H-7M-14 0H-7M-14 4H-7" class="put-packet-symbol"/><text x="5" y="4" text-anchor="middle" data-put-piece-id="">01</text></g>`).join("")}
-<text x="470" y="435" class="put-small">Objects already stored</text><text x="1127" y="435" text-anchor="end" class="put-small" data-put-count="">1 object downloaded</text>
+<text x="470" y="435" class="put-small">2 of 4 pieces can recover a data group</text><text x="1127" y="435" text-anchor="end" class="put-small" data-put-count="">1 object downloaded</text>
 </svg>`;
 }
 function lifeSizeScene(){
@@ -1813,7 +1819,7 @@ function teaching(legacy,extra){
     add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",lifeArchitecture("ceph"),"Warp sends an <strong class=\"cx-caption-blue\">S3 request</strong> to one RGW.",A,"Rook 1.21.0 / Ceph 20.2.4. Four RGW endpoints, four OSDs, four dedicated 100 GiB gp3 disks managed directly by BlueStore, the OSD storage software. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. RGW uses librados; the S3 object may be split into multiple RADOS objects. The animation follows one representative RADOS data write, selected primary and peers; roles, paths, timing and placement are schematic, not measured. Peer acknowledgement is simplified for a healthy successful write. The count depicts completed example S3 uploads, not measured throughput. Management components are intentionally omitted from the visible data-path scene; the full configuration is retained here. The 15.2-second teaching cycle is intentionally slowed, not measured latency. Primary receipt and preparation precede fan-out. The primary's local write overlaps peer transfers; its depicted earlier local completion is an example, not a required ordering. Other OSDs persist their own pieces, then acknowledge. The bottom teaching caption follows the same animation clock and groups related transfers rather than changing per packet; the final success caption is also the completed reduced-motion state. The primary does not need to persist the entire original object before distributing pieces. Reference: https://docs.ceph.com/en/tentacle/architecture/ and https://docs.ceph.com/en/tentacle/dev/osd_internals/erasure_coding/."),
     add("AWS · architecture","How does MinIO receive S3 requests?","Four MinIO endpoints, one dedicated ext4 disk each",lifeArchitecture("minio"),"MinIO serves S3 directly and distributes protected data across four drives.",A),
     add("AWS · method","What is a PUT?","",putLifecycle(),"PUT uploads an object. <strong>Concurrency 1 means waiting for the response.</strong>",M,"Warp 1.8.2 over private HTTP; 16 MiB PUT, concurrency 1, scheduled 30 seconds; three runs per workload and backend. Each worker uses a dedicated 100 GiB disk. Warp uploads one object and waits for the response before the next request can occupy the slot. The logical bucket shows the latest stored object and the accumulated count. EC 2+2 is a simplified healthy-write example across four disks; shard labels and placements are schematic, not a measured physical placement or a claim that both backends have identical internal write or quorum behavior. Sequential numbered objects continue after each successful response; prior objects remain stored. The six-second per-object timing is illustrative, not measured. Throughput = successful bytes / measured first-start to last-completion span."),
-    add("AWS · method","What is a GET?","Prefill objects before the timed download run",getLifecycle(),"Warp requests an <strong>existing object.</strong>",M,"16 MiB GET prefill: 2,048 objects (32 GiB). GET and PUT performance runs are separate. Prefill uploads occur before the timed download run and are excluded from GET throughput. Concurrency 1: the next GET starts after the current response. The scene illustrates a cache-miss read of sufficient pieces from two example disks in a healthy 2+2 configuration; exact read sources, backend reconstruction, routing and timing vary and are not measured here. Three visible object IDs represent a small sample of the prefilled set; reads do not delete or create stored objects. The backend returns object data, not merely an acknowledgement.")
+    add("AWS · method","What is a GET?","Prefill objects before the timed download run",getLifecycle(),"Warp requests an <strong>existing object.</strong>",M,"16 MiB GET prefill: 2,048 objects (32 GiB). GET and PUT performance runs are separate. Prefill uploads occur before the timed download run and are excluded from GET throughput. Concurrency 1: the next GET starts after the current response. The scene illustrates one protected data group in an EC 2+2 cache-miss example: two suitable pieces suffice to recover that group's data; other pieces provide recovery redundancy. Different groups in a full S3 object may involve different workers; metadata, caches, request routing, exact shard selection and measured per-worker I/O are not traced. Conventional Ceph reads are coordinated by the primary OSD via RADOS; MinIO coordinates reads from its erasure set. The shared logical backend abstracts these distinct paths. Collecting and combining pieces is a conceptual stage; healthy systematic data pieces may be concatenated rather than decoded, and real data can stream. Sources: https://docs.ceph.com/en/tentacle/rados/operations/erasure-code/ ; https://docs.ceph.com/en/tentacle/dev/osd_internals/erasure_coding/enhancements/ ; https://github.com/minio/minio/blob/master/cmd/erasure-decode.go (upstream reference, not a trace of the deployed version). Three visible object IDs represent a small sample of the prefilled set; reads do not delete or create stored objects. The backend returns object data, not merely an acknowledgement.")
   ]);
   groups.push([add("Research questions","Which storage fits our workload?","84 valid performance trials · 14 conditions per backend · three runs",`<div class="t-questions">${[["01","Does object size change the winner?","Small and large S3 objects"],["02","Do more requests make it faster?","Concurrency 1, 8 and 32"],["03","How long does a request wait?","Typical and slow requests"],["04","What if reads or writes dominate?","90/10 and 10/90 mixes"],["05","Same work, same resource use?","CPU, memory and disk counters"]].map(q=>`<div><b>${q[0]}</b><span><strong>${q[1]}</strong><small>${q[2]}</small></span></div>`).join("")}</div>`,"Five questions lead to one workload-based storage choice.",M,"Capacity remains in the original research view: different allocation metrics and two incomplete MinIO trials prevent a winner.")]);
   groups.push([
@@ -2131,31 +2137,36 @@ function syncCephLive(){
 // GET: a representative read of an existing object, with immutable prefilled storage.
 let getRun=null;
 const getResume=new WeakMap();
-const GET_CYCLE=9000;
-const GET_PHASES=[[0,1100,'send-a'],[1100,2300,'send-b'],[2300,3600,'lookup'],[3600,5900,'read'],[5900,7000,'reply-a'],[7000,8100,'reply-b'],[8100,9000,'free']];
+const GET_CYCLE=12500;
+const GET_PHASES=[[0,1300,'send-a'],[1300,2700,'send-b'],[2700,4200,'lookup'],[4200,7600,'read'],[7600,9000,'assemble'],[9000,10400,'reply-a'],[10400,11800,'reply-b'],[11800,12500,'free']];
 function getFrame(elapsed){
  const cycle=Math.floor(elapsed/GET_CYCLE),t=elapsed%GET_CYCLE,id=cycle%3+1;
  const [start,end,phase]=GET_PHASES.find(x=>t>=x[0]&&t<x[1]);
- return {id,next:id%3+1,phase,progress:(t-start)/(end-start),busy:phase!=='free',completed:cycle+(phase==='free'?1:0),sources:[[0,2],[1,3],[0,3]][cycle%3]};
+ return {id,next:id%3+1,phase,progress:(t-start)/(end-start),busy:phase!=='free',completed:cycle+(phase==='free'?1:0),sources:[[0,2],[1,3],[0,3]][cycle%3],arrived:t<4200?0:t<7600?(t>=6580?1:0):2};
 }
 function getCaption(phase){
  if(phase.startsWith('send'))return 'Warp requests an <strong class="get-blue">existing object.</strong>';
- if(phase==='lookup'||phase==='read')return 'The backend reads the <strong class="get-purple">stored object pieces.</strong>';
+ if(phase==='lookup'||phase==='read')return 'For this protected data group, <strong class="get-purple">two pieces are enough.</strong>';
+ if(phase==='assemble')return 'The backend <strong class="get-purple">combines the pieces</strong> to recover the data.';
  return 'The object returns to Warp. <strong class="get-green">The original data stays stored.</strong>';
 }
 function paintGet(root,frame){
- const {id,next,phase,progress,busy,completed,sources}=frame,key=putId(id);
+ const {id,next,phase,progress,busy,completed,sources,arrived}=frame,key=putId(id);
  const show=(sel,on)=>root.querySelector(sel).style.opacity=on?'1':'0';
  const label=(sel,value)=>root.querySelector(sel).textContent=value;
  const kind=phase.startsWith('send')?'request':phase.startsWith('reply')?'response':phase;
  root.dataset.getPhase=kind;
  label('[data-put-current]','Object '+key);label('[data-put-next]','Object '+putId(next));
  label('[data-get-received]','✓ Object '+key+' received');
- label('[data-put-waiting]','Reading Object '+key);
+ label('[data-put-waiting]',kind==='lookup'?'Finding Object '+key:'GET Object '+key);
  label('[data-put-stored]','Object '+key+' ready');
  label('[data-put-count]',completed+' object'+(completed===1?'':'s')+' downloaded');
  show('.put-busy',busy);show('.put-free',!busy);
- show('.put-empty',kind==='lookup'||kind==='read');show('.put-stored',kind!=='lookup'&&kind!=='read');
+ show('.put-empty',kind==='request'||kind==='lookup');show('.put-stored',kind==='response'||kind==='free');
+ const collecting=kind==='read'||kind==='assemble';
+ root.querySelector('.get-assembly').setAttribute('visibility',collecting?'visible':'hidden');
+ root.querySelectorAll('[data-get-collected]').forEach((n,j)=>{n.setAttribute('visibility',collecting&&arrived>j?'visible':'hidden');n.querySelector('text').textContent=key;});
+ label('[data-get-piece-count]',arrived+'/2');
  root.querySelectorAll('[data-put-packet-label]').forEach(n=>n.textContent='GET '+key);
  root.querySelectorAll('[data-get-return]').forEach(n=>n.textContent='‹ '+key);
  const fetching=kind==='lookup'||kind==='read';
@@ -2171,11 +2182,11 @@ function paintGet(root,frame){
  root.querySelectorAll('[data-get-junction]').forEach((n,i)=>n.classList.toggle('is-visible',fetching&&sources.includes(i)));
  root.querySelectorAll('[data-put-shard]').forEach((packet,i)=>{
   const path=root.querySelector('[data-put-shard-route="'+i+'"]');
-  const frac=Math.max(0,Math.min(1,progress));
-  packet.setAttribute('visibility',fetching&&sources.includes(i)?'visible':'hidden');
-  if(fetching&&sources.includes(i)){const point=path.getPointAtLength(path.getTotalLength()*(kind==='read'?1-frac:frac));packet.setAttribute('transform','translate('+point.x+' '+point.y+')');}
+  const j=sources.indexOf(i),frac=Math.max(0,Math.min(1,kind==='read'?progress/(j===0?.7:1):progress));
+  packet.setAttribute('visibility',fetching&&j>=0&&frac<1?'visible':'hidden');
+  if(fetching&&j>=0){const point=path.getPointAtLength(path.getTotalLength()*(kind==='read'?1-frac:frac));packet.setAttribute('transform','translate('+point.x+' '+point.y+')');}
  });
- root.querySelectorAll('[data-put-piece-id]').forEach(n=>n.textContent=key);
+ root.querySelectorAll('[data-put-piece-id]').forEach(n=>n.textContent=kind==='lookup'?'READ':key);
  const footer=root.closest('.page')?.querySelector('.take > div'),caption=getCaption(phase);
  if(footer&&footer.dataset.getCaption!==caption){footer.innerHTML=caption;footer.dataset.getCaption=caption;}
 }
