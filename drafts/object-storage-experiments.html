@@ -474,6 +474,36 @@ body.dark .page:has(.cx-live) .take .cx-caption-purple{color:#b699ff}
 .cx-live .cx-primary-status{font-size:10px;font-weight:750;fill:var(--cx-blue)}
 .cx-worker.is-receiving .cx-osd{fill:var(--cx-blue-bg);stroke:var(--cx-blue);stroke-width:2}
 
+
+/* GET shares PUT's stationary geometry, but reads never mutate the stored objects. */
+.get-life .put-request-route{marker-end:url(#get-life-blue-tip)}
+.get-life .put-response-route{marker-end:url(#get-life-purple-tip);opacity:.28}
+.get-life .put-request-route{opacity:.28}
+.get-life[data-get-phase="request"] .put-request-route{opacity:1}
+.get-life[data-get-phase="response"] .put-response-route{opacity:1}
+.get-life .put-disk-bg{fill:var(--put-green-bg);stroke:var(--put-green)}
+.get-life .put-piece.is-reading{fill:var(--put-purple);stroke:var(--put-purple)}
+.get-life [data-put-tile].is-reading .put-piece{fill:var(--put-purple);stroke:var(--put-purple)}
+.get-life [data-put-tile].is-reading .put-piece-id{fill:#fff}
+.get-life [data-put-tile].is-reading .put-piece-stripe{stroke:#fff}
+.get-life .get-trunk,.get-life .get-branch{fill:none;stroke:var(--line-strong);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.get-life .get-junction{fill:var(--put-purple);visibility:hidden}
+.get-life .get-trunk.is-visible,.get-life .get-branch.is-visible,.get-life .get-junction.is-visible{visibility:visible}
+.get-life[data-get-phase="lookup"] .get-trunk,.get-life[data-get-phase="lookup"] .get-branch{stroke:var(--put-blue)}
+.get-life[data-get-phase="lookup"] .get-branch{marker-end:url(#get-life-blue-tip)}
+.get-life[data-get-phase="read"] .get-trunk,.get-life[data-get-phase="read"] .get-branch{stroke:var(--put-purple);stroke-width:3}
+.get-life[data-get-phase="read"] [data-get-trunk]{marker-start:url(#get-life-purple-tip)}
+.get-life [data-put-shard] rect{fill:var(--put-purple)}
+.get-life[data-get-phase="lookup"] [data-put-shard] rect{fill:var(--put-blue)}
+.get-life .put-busy .put-label{font-size:15px}
+.get-life .put-free .put-green-text{font-size:16px}
+.page:has(.get-life) .take .get-blue{color:#2563eb}
+.page:has(.get-life) .take .get-purple{color:#7c3aed}
+.page:has(.get-life) .take .get-green{color:#047857}
+body.dark .page:has(.get-life) .take .get-blue{color:#79a7ff}
+body.dark .page:has(.get-life) .take .get-purple{color:#b699ff}
+body.dark .page:has(.get-life) .take .get-green{color:#63d5bf}
+
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1612,6 +1642,46 @@ ${[0,1,2,3].map(i=>`<g class="put-shard-packet data" data-put-shard="${i}" visib
 <text x="470" y="435" class="put-small">Distributed storage</text><text x="1127" y="435" text-anchor="end" class="put-small" data-put-count="">1 object stored</text>
 </svg>`;
 }
+function getLifecycle(){
+const workers=[0,1,2,3].map(i=>{const x=470+i*163,kind="data";return `<g class="put-worker ${kind}"><rect x="${x}" y="276" width="145" height="132" rx="13" class="put-worker-bg"/>${lifeIcon("kubernetes/node.svg",x+13,287,25)}<text x="${x+48}" y="306" class="put-worker-title">Worker ${i+1}</text><rect x="${x+13}" y="321" width="119" height="74" rx="9" class="put-disk-bg"/><g transform="translate(${x+23} 330) scale(.76)">${lifeDisk(0,0)}</g><text x="${x+54}" y="345" class="put-shard-kind ${kind}">Stored pieces</text><g data-put-history="${i}" class="put-history ${kind}">${[0,1,2].map(j=>`<g transform="translate(${x+24+j*34} 363)" data-put-tile="${j}" visibility="visible"><rect width="29" height="22" rx="4" class="put-piece"/><path d="M5 5H24" class="put-piece-stripe"/><text x="14.5" y="16" text-anchor="middle" class="put-piece-id">0${j+1}</text></g>`).join("")}</g></g>`}).join("");
+return `<svg class="put-life get-life" viewBox="0 0 1168 474" role="img" aria-label="Warp requests an existing 16 MiB object. The storage backend reads the necessary stored pieces and returns the object. Stored data remains unchanged. Prefill uploads occur before the measured GET run.">
+<defs><marker id="get-life-green-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" style="fill:var(--put-green)"/></marker><marker id="get-life-blue-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-blue"/></marker><marker id="get-life-purple-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" class="put-purple"/></marker></defs>
+<rect x="434" y="13" width="719" height="444" rx="24" class="put-cluster"/>
+<text x="458" y="41" class="put-section">Kubernetes cluster</text>
+<text x="1127" y="41" class="put-small" text-anchor="end">Ceph RGW or MinIO</text>
+<rect x="14" y="66" width="273" height="297" rx="18" class="put-client"/>
+${lifeIcon("aws/ec2.svg",33,84,37)}<text x="85" y="106" class="put-heading">Warp</text><text x="85" y="128" class="put-small">Benchmark client</text>
+<text x="34" y="170" class="put-section">One request slot</text>
+<rect x="34" y="185" width="233" height="67" rx="10" class="put-slot"/>
+<g class="put-busy"><rect x="45" y="196" width="93" height="45" rx="7" class="put-blue"/><text x="91" y="224" text-anchor="middle" class="put-white" data-put-current="">Object 01</text><text x="151" y="213" class="put-label">Busy</text><text x="151" y="233" class="put-small">Waiting for data</text></g>
+<g class="put-free"><text x="150" y="225" text-anchor="middle" class="put-green-text" data-get-received="">✓ Object 01 received</text></g>
+<text x="34" y="281" class="put-small">Next request</text><rect x="34" y="294" width="233" height="49" rx="9" class="put-next"/><text x="49" y="324" class="put-label" data-put-next="">Object 02</text><text x="251" y="324" text-anchor="end" class="put-small">16 MiB</text>
+<rect x="461" y="66" width="245" height="157" rx="16" class="put-service"/>
+${lifeIcon("kubernetes/api.svg",477,86,33)}<text x="521" y="107" class="put-heading">S3 Service</text><text x="521" y="129" class="put-small">Private HTTP</text><text x="583" y="192" text-anchor="middle" class="put-small">Routes the request</text>
+<rect x="868" y="66" width="259" height="157" rx="16" class="put-backend"/>
+<text x="997" y="99" text-anchor="middle" class="put-heading">Storage backend</text>
+<rect x="889" y="115" width="217" height="87" rx="10" class="put-bucket"/>
+<text x="997" y="135" text-anchor="middle" class="put-small">S3 bucket · logical view</text>
+<g class="put-empty"><text x="997" y="174" text-anchor="middle" class="put-label" data-put-waiting="">Reading Object 01</text></g>
+<g class="put-stored"><rect x="924" y="146" width="146" height="43" rx="7" class="put-stored-bg"/><text x="997" y="173" text-anchor="middle" class="put-green-text" data-put-stored="">Object 01 ready</text></g>
+<path d="M287 108H461" class="put-request-route"/><path d="M706 108H868" class="put-request-route"/>
+<path d="M461 187H287" class="put-response-route"/><path d="M868 187H706" class="put-response-route"/>
+<text x="374" y="89" text-anchor="middle" class="put-route-text put-blue">GET request</text><text x="787" y="89" text-anchor="middle" class="put-route-text put-blue">Find object</text>
+<text x="374" y="211" text-anchor="middle" class="put-route-text put-purple">16 MiB object</text><text x="787" y="211" text-anchor="middle" class="put-route-text put-purple">Object data</text>
+<g class="put-packet put-send-a"><rect x="-33" y="-13" width="66" height="26" rx="6" class="put-blue"/><text x="0" y="5" text-anchor="middle" class="put-white" data-put-packet-label="">01 ›</text></g>
+<g class="put-packet put-send-b"><rect x="-33" y="-13" width="66" height="26" rx="6" class="put-blue"/><text x="0" y="5" text-anchor="middle" class="put-white" data-put-packet-label="">01 ›</text></g>
+<g class="put-packet put-reply-a"><rect x="-26" y="-13" width="52" height="26" rx="6" class="put-purple"/><text x="0" y="5" text-anchor="middle" class="put-white" data-get-return="">‹ 01</text></g>
+<g class="put-packet put-reply-b"><rect x="-26" y="-13" width="52" height="26" rx="6" class="put-purple"/><text x="0" y="5" text-anchor="middle" class="put-white" data-get-return="">‹ 01</text></g>
+${workers}
+<g class="put-storage-routes" aria-hidden="true">
+<path d="M997 223V248" class="get-trunk" data-get-trunk=""/><path d="" class="get-trunk" data-get-bus=""/>
+${[0,1,2,3].map(i=>{const x=470+i*163,g=x-8;return `<path d="M${g} 248V357H${x+13}" class="get-branch" data-get-branch="${i}"/><circle cx="${g}" cy="248" r="3" class="get-junction" data-get-junction="${i}"/><path d="M997 223V248H${g}V357H${x+13}" data-put-shard-route="${i}" fill="none" stroke="none"/>`}).join("")}
+<circle cx="997" cy="248" r="4" class="get-junction" data-get-source=""/>
+</g>
+${[0,1,2,3].map(i=>`<g class="put-shard-packet data" data-put-shard="${i}" visibility="hidden"><rect x="-20" y="-10" width="40" height="20" rx="5"/><path d="M-14 -4H-7M-14 0H-7M-14 4H-7" class="put-packet-symbol"/><text x="5" y="4" text-anchor="middle" data-put-piece-id="">01</text></g>`).join("")}
+<text x="470" y="435" class="put-small">Objects already stored</text><text x="1127" y="435" text-anchor="end" class="put-small" data-put-count="">1 object downloaded</text>
+</svg>`;
+}
 function lifeSizeScene(){
  const sizes=["64 KiB","1 MiB","16 MiB","128 MiB"];
  const objects=`<div class="life-size-grid">${sizes.map((s,i)=>`<div><div class="life-size-object" style="--object-size:${25+i*10}px">A</div><b>${s}</b></div>`).join("")}</div>`;
@@ -1780,7 +1850,7 @@ function teaching(legacy,extra){
     add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",lifeArchitecture("ceph"),"Warp sends an <strong class=\"cx-caption-blue\">S3 request</strong> to one RGW.",A,"Rook 1.21.0 / Ceph 20.2.4. Four RGW endpoints, four OSDs, four dedicated 100 GiB gp3 disks managed directly by BlueStore, the OSD storage software. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. RGW uses librados; the S3 object may be split into multiple RADOS objects. The animation follows one representative RADOS data write, selected primary and peers; roles, paths, timing and placement are schematic, not measured. Peer acknowledgement is simplified for a healthy successful write. The count depicts completed example S3 uploads, not measured throughput. Management components are intentionally omitted from the visible data-path scene; the full configuration is retained here. The 15.2-second teaching cycle is intentionally slowed, not measured latency. Primary receipt and preparation precede fan-out. The primary's local write overlaps peer transfers; its depicted earlier local completion is an example, not a required ordering. Other OSDs persist their own pieces, then acknowledge. The bottom teaching caption follows the same animation clock and groups related transfers rather than changing per packet; the final success caption is also the completed reduced-motion state. The primary does not need to persist the entire original object before distributing pieces. Reference: https://docs.ceph.com/en/tentacle/architecture/ and https://docs.ceph.com/en/tentacle/dev/osd_internals/erasure_coding/."),
     add("AWS · architecture","How does MinIO receive S3 requests?","Four MinIO endpoints, one dedicated ext4 disk each",lifeArchitecture("minio"),"MinIO serves S3 directly and distributes protected data across four drives.",A),
     add("AWS · method","What is a PUT?","",putLifecycle(),"PUT uploads an object. <strong>Concurrency 1 means waiting for the response.</strong>",M,"Warp 1.8.2 over private HTTP; 16 MiB PUT, concurrency 1, scheduled 30 seconds; three runs per workload and backend. Each worker uses a dedicated 100 GiB disk. Warp uploads one object and waits for the response before the next request can occupy the slot. The logical bucket shows the latest stored object and the accumulated count. EC 2+2 is a simplified healthy-write example across four disks; shard labels and placements are schematic, not a measured physical placement or a claim that both backends have identical internal write or quorum behavior. Sequential numbered objects continue after each successful response; prior objects remain stored. The six-second per-object timing is illustrative, not measured. Throughput = successful bytes / measured first-start to last-completion span."),
-    add("AWS · method","What is a GET?","Prefill objects before the timed download run",lifeRequest("GET","16 MiB",1),"GET downloads an existing object; prefill uploads are excluded.",M,"16 MiB GET prefill: 2,048 objects (32 GiB). GET and PUT performance runs are separate.")
+    add("AWS · method","What is a GET?","Prefill objects before the timed download run",getLifecycle(),"Warp requests an <strong>existing object.</strong>",M,"16 MiB GET prefill: 2,048 objects (32 GiB). GET and PUT performance runs are separate. Prefill uploads occur before the timed download run and are excluded from GET throughput. Concurrency 1: the next GET starts after the current response. The scene illustrates a cache-miss read of sufficient pieces from two example disks in a healthy 2+2 configuration; exact read sources, backend reconstruction, routing and timing vary and are not measured here. Three visible object IDs represent a small sample of the prefilled set; reads do not delete or create stored objects. The backend returns object data, not merely an acknowledgement.")
   ]);
   groups.push([add("Research questions","Which storage fits our workload?","84 valid performance trials · 14 conditions per backend · three runs",`<div class="t-questions">${[["01","Does object size change the winner?","Small and large S3 objects"],["02","Do more requests make it faster?","Concurrency 1, 8 and 32"],["03","How long does a request wait?","Typical and slow requests"],["04","What if reads or writes dominate?","90/10 and 10/90 mixes"],["05","Same work, same resource use?","CPU, memory and disk counters"]].map(q=>`<div><b>${q[0]}</b><span><strong>${q[1]}</strong><small>${q[2]}</small></span></div>`).join("")}</div>`,"Five questions lead to one workload-based storage choice.",M,"Capacity remains in the original research view: different allocation metrics and two incomplete MinIO trials prevent a winner.")]);
   groups.push([
@@ -1989,7 +2059,7 @@ function paintPut(root,frame){
  });
 }
 function syncPutLifecycle(){
- const root=stage.querySelector('.lesson-active .put-life');
+ const root=stage.querySelector('.lesson-active .put-life:not(.get-life)');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const allowed=root&&!paused&&!document.hidden&&!reduced;
  if(putRun&&(!allowed||putRun.root!==root)){
@@ -2095,10 +2165,69 @@ function syncCephLive(){
  const run={root,raf:0,start:null,elapsed:cxResume.get(root)||0};cxRun=run;
  function tick(now){if(cxRun!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintCx(root,cxFrame(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
 }
+// GET: a representative read of an existing object, with immutable prefilled storage.
+let getRun=null;
+const getResume=new WeakMap();
+const GET_CYCLE=9000;
+const GET_PHASES=[[0,1100,'send-a'],[1100,2300,'send-b'],[2300,3600,'lookup'],[3600,5900,'read'],[5900,7000,'reply-a'],[7000,8100,'reply-b'],[8100,9000,'free']];
+function getFrame(elapsed){
+ const cycle=Math.floor(elapsed/GET_CYCLE),t=elapsed%GET_CYCLE,id=cycle%3+1;
+ const [start,end,phase]=GET_PHASES.find(x=>t>=x[0]&&t<x[1]);
+ return {id,next:id%3+1,phase,progress:(t-start)/(end-start),busy:phase!=='free',completed:cycle+(phase==='free'?1:0),sources:[[0,2],[1,3],[0,3]][cycle%3]};
+}
+function getCaption(phase){
+ if(phase.startsWith('send'))return 'Warp requests an <strong class="get-blue">existing object.</strong>';
+ if(phase==='lookup'||phase==='read')return 'The backend reads the <strong class="get-purple">stored object pieces.</strong>';
+ return 'The object returns to Warp. <strong class="get-green">The original data stays stored.</strong>';
+}
+function paintGet(root,frame){
+ const {id,next,phase,progress,busy,completed,sources}=frame,key=putId(id);
+ const show=(sel,on)=>root.querySelector(sel).style.opacity=on?'1':'0';
+ const label=(sel,value)=>root.querySelector(sel).textContent=value;
+ const kind=phase.startsWith('send')?'request':phase.startsWith('reply')?'response':phase;
+ root.dataset.getPhase=kind;
+ label('[data-put-current]','Object '+key);label('[data-put-next]','Object '+putId(next));
+ label('[data-get-received]','✓ Object '+key+' received');
+ label('[data-put-waiting]','Reading Object '+key);
+ label('[data-put-stored]','Object '+key+' ready');
+ label('[data-put-count]',completed+' object'+(completed===1?'':'s')+' downloaded');
+ show('.put-busy',busy);show('.put-free',!busy);
+ show('.put-empty',kind==='lookup'||kind==='read');show('.put-stored',kind!=='lookup'&&kind!=='read');
+ root.querySelectorAll('[data-put-packet-label]').forEach(n=>n.textContent='GET '+key);
+ root.querySelectorAll('[data-get-return]').forEach(n=>n.textContent='‹ '+key);
+ const fetching=kind==='lookup'||kind==='read';
+ root.querySelectorAll('[data-put-history]').forEach((n,i)=>n.querySelectorAll('[data-put-tile]').forEach((tile,j)=>tile.classList.toggle('is-reading',fetching&&sources.includes(i)&&j===id-1)));
+ const lanes={'send-a':[287,461,108],'send-b':[706,868,108],'reply-a':[868,706,187],'reply-b':[461,287,187]};
+ for(const [name,lane] of Object.entries(lanes)){
+  const packet=root.querySelector('.put-'+name);packet.style.opacity=phase===name?'1':'0';
+  if(phase===name)packet.setAttribute('transform','translate('+(lane[0]+(lane[1]-lane[0])*progress)+' '+lane[2]+')');
+ }
+ const bus=root.querySelector('[data-get-bus]');bus.setAttribute('d','M997 248H'+(462+163*Math.min(...sources)));
+ for(const node of root.querySelectorAll('[data-get-trunk],[data-get-bus],[data-get-source]'))node.classList.toggle('is-visible',fetching);
+ root.querySelectorAll('[data-get-branch]').forEach((n,i)=>n.classList.toggle('is-visible',fetching&&sources.includes(i)));
+ root.querySelectorAll('[data-get-junction]').forEach((n,i)=>n.classList.toggle('is-visible',fetching&&sources.includes(i)));
+ root.querySelectorAll('[data-put-shard]').forEach((packet,i)=>{
+  const path=root.querySelector('[data-put-shard-route="'+i+'"]');
+  const frac=Math.max(0,Math.min(1,progress));
+  packet.setAttribute('visibility',fetching&&sources.includes(i)?'visible':'hidden');
+  if(fetching&&sources.includes(i)){const point=path.getPointAtLength(path.getTotalLength()*(kind==='read'?1-frac:frac));packet.setAttribute('transform','translate('+point.x+' '+point.y+')');}
+ });
+ root.querySelectorAll('[data-put-piece-id]').forEach(n=>n.textContent=key);
+ const footer=root.closest('.page')?.querySelector('.take > div'),caption=getCaption(phase);
+ if(footer&&footer.dataset.getCaption!==caption){footer.innerHTML=caption;footer.dataset.getCaption=caption;}
+}
+function syncGetLifecycle(){
+ const root=stage.querySelector('.lesson-active .get-life'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,allowed=root&&!paused&&!document.hidden&&!reduced;
+ if(getRun&&(!allowed||getRun.root!==root)){cancelAnimationFrame(getRun.raf);if(getRun.root===root&&!reduced)getResume.set(root,getRun.elapsed);else{getResume.delete(getRun.root);paintGet(getRun.root,getFrame(GET_CYCLE-100));}getRun=null;}
+ if(!allowed){if(root&&!getResume.has(root))paintGet(root,getFrame(GET_CYCLE-100));return;}if(getRun)return;
+ const run={root,raf:0,start:null,elapsed:getResume.get(root)||0};getRun=run;
+ function tick(now){if(getRun!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintGet(root,getFrame(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
+}
 function applyMotion(){
   document.body.classList.toggle('motion-on',!paused&&!document.hidden);
   syncLabOverview();
   syncPutLifecycle();
+  syncGetLifecycle();
   syncCephLive();
 }
 function render(){if(mode==='scroll'){stage.innerHTML=all.map((s,i)=>`<div class="scroll-wrap" data-i="${i}">${page(s,i)}</div>`).join('')}else stage.innerHTML=page(groups[h][v],flatIndex());resize();sync()}
