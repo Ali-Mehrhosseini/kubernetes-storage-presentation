@@ -381,24 +381,18 @@ body.dark .put-life{--put-blue:#79a7ff;--put-purple:#b699ff;--put-green:#63d5bf;
 .put-request-route,.put-response-route{fill:none;stroke-width:3;stroke-linecap:round}
 .put-request-route{stroke:var(--put-blue);marker-end:url(#put-life-blue-tip)}
 .put-response-route{stroke:var(--put-purple);stroke-dasharray:7 4;marker-end:url(#put-life-purple-tip)}
+.put-life{max-height:442px}
 .put-packet,.put-busy,.put-empty{opacity:0}
 .put-stored,.put-free{opacity:1}
-.motion-on .lesson-active .put-send-a{animation:put-send-a 6s linear infinite}
-.motion-on .lesson-active .put-send-b{animation:put-send-b 6s linear infinite}
-.motion-on .lesson-active .put-reply-a{animation:put-reply-a 6s linear infinite}
-.motion-on .lesson-active .put-reply-b{animation:put-reply-b 6s linear infinite}
-.motion-on .lesson-active .put-busy{animation:put-busy 6s steps(1,end) infinite}
-.motion-on .lesson-active .put-free{animation:put-free 6s steps(1,end) infinite}
-.motion-on .lesson-active .put-empty{animation:put-empty 6s steps(1,end) infinite}
-.motion-on .lesson-active .put-stored{animation:put-stored 6s steps(1,end) infinite}
-@keyframes put-send-a{0%{opacity:0;transform:translate(287px,108px)}3%{opacity:1}17%{opacity:1;transform:translate(461px,108px)}18%,100%{opacity:0;transform:translate(461px,108px)}}
-@keyframes put-send-b{0%,18%{opacity:0;transform:translate(706px,108px)}19%{opacity:1}35%{opacity:1;transform:translate(868px,108px)}36%,100%{opacity:0;transform:translate(868px,108px)}}
-@keyframes put-reply-a{0%,49%{opacity:0;transform:translate(868px,187px)}50%{opacity:1}63%{opacity:1;transform:translate(706px,187px)}64%,100%{opacity:0;transform:translate(706px,187px)}}
-@keyframes put-reply-b{0%,64%{opacity:0;transform:translate(461px,187px)}65%{opacity:1}79%{opacity:1;transform:translate(287px,187px)}80%,100%{opacity:0;transform:translate(287px,187px)}}
-@keyframes put-busy{0%{opacity:1}80%,100%{opacity:0}}
-@keyframes put-free{0%{opacity:0}80%,100%{opacity:1}}
-@keyframes put-empty{0%{opacity:1}49%,100%{opacity:0}}
-@keyframes put-stored{0%{opacity:0}49%,100%{opacity:1}}
+.put-protect-trunk,.put-protect-branch{fill:none;stroke:var(--put-green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.put-protect-branch{marker-end:url(#put-life-green-tip)}
+.put-life[data-put-phase="protect"] .put-protect-trunk,.put-life[data-put-phase="protect"] .put-protect-branch{stroke-width:3;opacity:1}
+.put-junction{fill:var(--put-green)}
+.put-shard-packet{pointer-events:none}
+.put-shard-packet rect{fill:var(--put-green);stroke:var(--bg);stroke-width:1}
+.put-life .put-shard-packet text{fill:white;font-size:10px;font-weight:800}
+.put-life .put-shard-history{font-size:13px;font-weight:800;fill:var(--put-green)}
+.put-life[data-put-phase="stored"] .put-disk-bg,.put-life[data-put-phase="reply"] .put-disk-bg,.put-life[data-put-phase="free"] .put-disk-bg{fill:var(--put-green-bg);stroke:var(--put-green)}
 .page:has(.put-life) .take{font-size:30px;line-height:1.13}
 .page:has(.put-life) .take strong{color:var(--blue)}
 @media(prefers-reduced-motion:reduce){.motion-on .lesson-active .put-life *{animation:none!important}}
@@ -1456,37 +1450,43 @@ function lifeRequest(mode,size,count,mix=0){
  return lifeFrame(livingTopology({backend:"either",mode,size,count,animate:true}),lifeAside(mixed?"MIXED WORKLOAD":`${mode} · C${count}`,mixed?(mix===90?"Mostly downloads.":"Mostly uploads."):count===1?(get?"Read an existing object.":"Send a new object."):`${count} requests can overlap.`,mixed?"The operation weights change, while object size and concurrency stay fixed.":count===1?(get?"Warp requests object A. Its existing protected data remains in storage while the object returns to the client.":"Warp sends object A. A successful response marks the request complete, and the slot becomes available."):"The same benchmark client may have several operations outstanding. Follow request A through the cluster; its slot becomes free after the response.",more,true,get));
 }
 function putLifecycle(){
-const workers=[0,1,2,3].map(i=>{const x=470+i*163;return `<g class="put-worker"><rect x="${x}" y="260" width="145" height="103" rx="13" class="put-worker-bg"/>${lifeIcon("kubernetes/node.svg",x+13,273,25)}<text x="${x+48}" y="291" class="put-worker-title">Worker ${i+1}</text><rect x="${x+13}" y="311" width="119" height="36" rx="7" class="put-disk-bg"/>${lifeDisk(x+20,316)}<text x="${x+59}" y="334" class="put-small">100 GiB</text></g>`}).join("");
-return `<svg class="put-life" viewBox="0 0 1168 430" role="img" aria-label="Warp uploads one 16 MiB object through the private S3 Service to the backend under test. Once the object is stored and a successful response returns, the request slot becomes available. Four storage workers are shown as infrastructure context, not a physical object placement map.">
-<defs><marker id="put-life-blue-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-blue"/></marker><marker id="put-life-purple-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-purple"/></marker></defs>
-<rect x="434" y="13" width="719" height="388" rx="24" class="put-cluster"/>
+const workers=[0,1,2,3].map(i=>{const x=470+i*163;return `<g class="put-worker"><rect x="${x}" y="276" width="145" height="118" rx="13" class="put-worker-bg"/>${lifeIcon("kubernetes/node.svg",x+13,287,25)}<text x="${x+48}" y="306" class="put-worker-title">Worker ${i+1}</text><rect x="${x+13}" y="320" width="119" height="58" rx="7" class="put-disk-bg"/>${lifeDisk(x+19,325)}<text x="${x+59}" y="341" class="put-small">100 GiB</text><text x="${x+72.5}" y="365" text-anchor="middle" class="put-shard-history" data-put-history="${i}">${i<2?"D"+(i+1):"P"+(i-1)} · 01</text></g>`}).join("");
+return `<svg class="put-life" viewBox="0 0 1168 442" role="img" aria-label="Warp uploads one 16 MiB object through the private S3 Service to the backend under test. Once the object is stored and a successful response returns, the request slot becomes available. The backend protects the object across four worker disks using a simplified EC 2+2 example. Sequential uploads retain previously stored objects.">
+<defs><marker id="put-life-green-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" style="fill:var(--put-green)"/></marker><marker id="put-life-blue-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-blue"/></marker><marker id="put-life-purple-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-purple"/></marker></defs>
+<rect x="434" y="13" width="719" height="413" rx="24" class="put-cluster"/>
 <text x="458" y="41" class="put-section">Kubernetes cluster</text>
 <text x="1127" y="41" class="put-small" text-anchor="end">Ceph RGW or MinIO</text>
 <rect x="14" y="66" width="273" height="297" rx="18" class="put-client"/>
 ${lifeIcon("aws/ec2.svg",33,84,37)}<text x="85" y="106" class="put-heading">Warp</text><text x="85" y="128" class="put-small">Benchmark client</text>
 <text x="34" y="170" class="put-section">One request slot</text>
 <rect x="34" y="185" width="233" height="67" rx="10" class="put-slot"/>
-<g class="put-busy"><rect x="45" y="196" width="93" height="45" rx="7" class="put-blue"/><text x="91" y="224" text-anchor="middle" class="put-white">Object A</text><text x="151" y="213" class="put-label">Busy</text><text x="151" y="233" class="put-small">Waiting for OK</text></g>
+<g class="put-busy"><rect x="45" y="196" width="93" height="45" rx="7" class="put-blue"/><text x="91" y="224" text-anchor="middle" class="put-white" data-put-current="">Object 01</text><text x="151" y="213" class="put-label">Busy</text><text x="151" y="233" class="put-small">Waiting for OK</text></g>
 <g class="put-free"><text x="150" y="225" text-anchor="middle" class="put-green-text">✓ Slot available</text></g>
-<text x="34" y="281" class="put-small">Next object</text><rect x="34" y="294" width="233" height="49" rx="9" class="put-next"/><text x="49" y="324" class="put-label">Object B</text><text x="251" y="324" text-anchor="end" class="put-small">16 MiB</text>
+<text x="34" y="281" class="put-small">Next object</text><rect x="34" y="294" width="233" height="49" rx="9" class="put-next"/><text x="49" y="324" class="put-label" data-put-next="">Object 02</text><text x="251" y="324" text-anchor="end" class="put-small">16 MiB</text>
 <rect x="461" y="66" width="245" height="157" rx="16" class="put-service"/>
 ${lifeIcon("kubernetes/api.svg",477,86,33)}<text x="521" y="107" class="put-heading">S3 Service</text><text x="521" y="129" class="put-small">Private HTTP</text><text x="583" y="192" text-anchor="middle" class="put-small">Routes the request</text>
 <rect x="868" y="66" width="259" height="157" rx="16" class="put-backend"/>
 <text x="997" y="99" text-anchor="middle" class="put-heading">Storage backend</text>
 <rect x="889" y="115" width="217" height="87" rx="10" class="put-bucket"/>
 <text x="997" y="135" text-anchor="middle" class="put-small">S3 bucket · logical view</text>
-<g class="put-empty"><text x="997" y="174" text-anchor="middle" class="put-label">Waiting for object</text></g>
-<g class="put-stored"><rect x="924" y="146" width="146" height="43" rx="7" class="put-stored-bg"/><text x="997" y="173" text-anchor="middle" class="put-green-text">✓ Object A</text></g>
+<g class="put-empty"><text x="997" y="174" text-anchor="middle" class="put-label" data-put-waiting="">Uploading Object 01</text></g>
+<g class="put-stored"><rect x="924" y="146" width="146" height="43" rx="7" class="put-stored-bg"/><text x="997" y="173" text-anchor="middle" class="put-green-text" data-put-stored="">✓ Object 01</text></g>
 <path d="M287 108H461" class="put-request-route"/><path d="M706 108H868" class="put-request-route"/>
 <path d="M461 187H287" class="put-response-route"/><path d="M868 187H706" class="put-response-route"/>
 <text x="374" y="89" text-anchor="middle" class="put-route-text put-blue">PUT · 16 MiB</text><text x="787" y="89" text-anchor="middle" class="put-route-text put-blue">Upload</text>
 <text x="374" y="211" text-anchor="middle" class="put-route-text put-purple">Success</text><text x="787" y="211" text-anchor="middle" class="put-route-text put-purple">OK</text>
-<g class="put-packet put-send-a"><rect x="-33" y="-13" width="66" height="26" rx="6" class="put-blue"/><text x="0" y="5" text-anchor="middle" class="put-white">A ›</text></g>
-<g class="put-packet put-send-b"><rect x="-33" y="-13" width="66" height="26" rx="6" class="put-blue"/><text x="0" y="5" text-anchor="middle" class="put-white">A ›</text></g>
+<g class="put-packet put-send-a"><rect x="-33" y="-13" width="66" height="26" rx="6" class="put-blue"/><text x="0" y="5" text-anchor="middle" class="put-white" data-put-packet-label="">01 ›</text></g>
+<g class="put-packet put-send-b"><rect x="-33" y="-13" width="66" height="26" rx="6" class="put-blue"/><text x="0" y="5" text-anchor="middle" class="put-white" data-put-packet-label="">01 ›</text></g>
 <g class="put-packet put-reply-a"><rect x="-26" y="-13" width="52" height="26" rx="6" class="put-purple"/><text x="0" y="5" text-anchor="middle" class="put-white">‹ OK</text></g>
 <g class="put-packet put-reply-b"><rect x="-26" y="-13" width="52" height="26" rx="6" class="put-purple"/><text x="0" y="5" text-anchor="middle" class="put-white">‹ OK</text></g>
-<text x="470" y="249" class="put-section">Storage workers</text>${workers}
-<text x="470" y="387" class="put-small">Backend manages data protection across its storage resources.</text>
+<g class="put-storage-routes" aria-hidden="true">
+<path d="M997 223V248H462" class="put-protect-trunk"/>
+${[0,1,2,3].map(i=>{const x=470+i*163,g=x-8;return `<path d="M${g} 248V349H${x+13}" class="put-protect-branch"/><circle cx="${g}" cy="248" r="3" class="put-junction"/><path d="M997 223V248H${g}V349H${x+13}" data-put-shard-route="${i}" fill="none" stroke="none"/>`}).join("")}
+<circle cx="997" cy="248" r="4" class="put-junction"/>
+</g>
+${workers}
+${[0,1,2,3].map(i=>`<g class="put-shard-packet" data-put-shard="${i}" visibility="hidden"><rect x="-14" y="-8" width="28" height="16" rx="4"/><text x="0" y="4" text-anchor="middle">${i<2?"D"+(i+1):"P"+(i-1)}</text></g>`).join("")}
+<text x="470" y="414" class="put-small">EC 2+2 · 2 data + 2 parity shards</text><text x="1127" y="414" text-anchor="end" class="put-small" data-put-count="">1 object stored</text>
 </svg>`;
 }
 function lifeSizeScene(){
@@ -1643,7 +1643,7 @@ function teaching(legacy,extra){
     add("AWS · benchmark method","What is Warp, and how did we run our tests?","An S3 load generator — not a storage system",lifeWarp(),"Throughput means <strong>how much data is uploaded per second, on average.</strong>",M,"Warp 1.8.2 ran on a dedicated VM and used a private HTTP S3 ClusterIP. Separate deployments; matched nominal hardware, not identical purchasing history. PUT uploads, GET downloads from prefilled objects, mixed runs use target weights. For each of 14 unique performance conditions we scheduled 30 seconds, ran three repetitions per backend, and measured successful bytes over the actual first-start to last-completion span. Concurrency 1 at 16 MiB is reused, not counted twice. Actual Ceph 64 KiB PUT repetition 1: 4,222 requests, 276,692,992 bytes, 30.001718044 s, 8.795329641 MiB/s. Warp request records support throughput and latency; separate host telemetry supports CPU, memory, disk and network metrics. 84 performance trials; capacity trials are separate. Animation is illustrative, not measured timing."),
     add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",lifeArchitecture("ceph"),"RGW handles S3 requests; OSDs store protected object data.",A,"Rook 1.21.0 / Ceph 20.2.4. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. Dedicated BlueStore disks. Animated S3 ingress is illustrative and not measured timing or an internal data-placement trace."),
     add("AWS · architecture","How does MinIO receive S3 requests?","Four MinIO endpoints, one dedicated ext4 disk each",lifeArchitecture("minio"),"MinIO serves S3 directly and distributes protected data across four drives.",A),
-    add("AWS · method","What is a PUT?","Warp 1.8.2 · S3 over private HTTP · scheduled 30 seconds",putLifecycle(),"PUT uploads an object. <strong>Concurrency 1 means waiting for the response.</strong>",M,"16 MiB PUT, concurrency 1, scheduled 30 seconds; three runs per workload and backend. Warp uploads one object and waits for the response before the next request can occupy the slot. The logical bucket shows successful object storage, not a physical placement map; Ceph and MinIO manage protection differently. The animation replays one example transaction, not actual measured timing. Throughput = successful bytes / measured first-start to last-completion span."),
+    add("AWS · method","What is a PUT?","Warp 1.8.2 · S3 over private HTTP · scheduled 30 seconds",putLifecycle(),"PUT uploads an object. <strong>Concurrency 1 means waiting for the response.</strong>",M,"16 MiB PUT, concurrency 1, scheduled 30 seconds; three runs per workload and backend. Warp uploads one object and waits for the response before the next request can occupy the slot. The logical bucket shows the latest stored object and the accumulated count. EC 2+2 is a simplified healthy-write example across four disks; shard labels and placements are schematic, not a measured physical placement or a claim that both backends have identical internal write or quorum behavior. Sequential numbered objects continue after each successful response; prior objects remain stored. The six-second per-object timing is illustrative, not measured. Throughput = successful bytes / measured first-start to last-completion span."),
     add("AWS · method","What is a GET?","Prefill objects before the timed download run",lifeRequest("GET","16 MiB",1),"GET downloads an existing object; prefill uploads are excluded.",M,"16 MiB GET prefill: 2,048 objects (32 GiB). GET and PUT performance runs are separate.")
   ]);
   groups.push([add("Research questions","Which storage fits our workload?","84 valid performance trials · 14 conditions per backend · three runs",`<div class="t-questions">${[["01","Does object size change the winner?","Small and large S3 objects"],["02","Do more requests make it faster?","Concurrency 1, 8 and 32"],["03","How long does a request wait?","Typical and slow requests"],["04","What if reads or writes dominate?","90/10 and 10/90 mixes"],["05","Same work, same resource use?","CPU, memory and disk counters"]].map(q=>`<div><b>${q[0]}</b><span><strong>${q[1]}</strong><small>${q[2]}</small></span></div>`).join("")}</div>`,"Five questions lead to one workload-based storage choice.",M,"Capacity remains in the original research view: different allocation metrics and two incomplete MinIO trials prevent a winner.")]);
@@ -1810,9 +1810,64 @@ function syncLabOverview(){
  }
  run.raf=requestAnimationFrame(tick);
 }
+// Sequential PUT demonstration: all timing and shard placement are teaching examples.
+let putRun=null;
+const putResume=new WeakMap();
+function putFrame(elapsed){
+ const id=Math.floor(elapsed/6000)+1,t=elapsed%6000;
+ const completed=id-1+(t>=3300?1:0);
+ const phase=t<800?'send-a':t<1600?'send-b':t<3300?'protect':t<4100?'reply-a':t<4900?'reply-b':'free';
+ const progress=phase==='send-a'?t/800:phase==='send-b'?(t-800)/800:phase==='protect'?(t-1600)/1700:phase==='reply-a'?(t-3300)/800:phase==='reply-b'?(t-4100)/800:1;
+ return {id,completed,phase,progress,busy:t<4900};
+}
+function putId(n){return String(n).padStart(2,'0')}
+function paintPut(root,frame){
+ const {id,completed,phase,progress,busy}=frame;
+ const show=(sel,on)=>root.querySelector(sel).style.opacity=on?'1':'0';
+ const label=(sel,value)=>root.querySelector(sel).textContent=value;
+ root.dataset.putPhase=phase.startsWith('reply')?'reply':phase;
+ label('[data-put-current]','Object '+putId(id));
+ label('[data-put-next]','Object '+putId(id+1));
+ label('[data-put-waiting]','Uploading Object '+putId(id));
+ label('[data-put-stored]',completed?'✓ Object '+putId(completed):'');
+ label('[data-put-count]',completed+' object'+(completed===1?'':'s')+' stored');
+ show('.put-busy',busy);show('.put-free',!busy);
+ show('.put-empty',completed===0);show('.put-stored',completed>0);
+ root.querySelectorAll('[data-put-packet-label]').forEach(n=>n.textContent=putId(id)+' ›');
+ const recent=Array.from({length:Math.min(3,completed)},(_,i)=>putId(completed-Math.min(3,completed)+i+1)).join(' · ');
+ root.querySelectorAll('[data-put-history]').forEach((n,i)=>n.textContent=(i<2?'D'+(i+1):'P'+(i-1))+(recent?' · '+recent:' · empty'));
+ const lanes={'send-a':[287,461,108],'send-b':[706,868,108],'reply-a':[868,706,187],'reply-b':[461,287,187]};
+ for(const [name,lane] of Object.entries(lanes)){
+  const packet=root.querySelector('.put-'+name);packet.style.opacity=phase===name?'1':'0';
+  if(phase===name)packet.setAttribute('transform','translate('+(lane[0]+(lane[1]-lane[0])*progress)+' '+lane[2]+')');
+ }
+ root.querySelectorAll('[data-put-shard]').forEach((packet,i)=>{
+  const path=root.querySelector('[data-put-shard-route="'+i+'"]');
+  const frac=Math.max(0,Math.min(1,(progress-i*.035)/.895));
+  packet.setAttribute('visibility',phase==='protect'&&progress>=i*.035&&frac<1?'visible':'hidden');
+  if(phase==='protect'){const point=path.getPointAtLength(path.getTotalLength()*frac);packet.setAttribute('transform','translate('+point.x+' '+point.y+')');}
+ });
+}
+function syncPutLifecycle(){
+ const root=stage.querySelector('.lesson-active .put-life');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const allowed=root&&!paused&&!document.hidden&&!reduced;
+ if(putRun&&(!allowed||putRun.root!==root)){
+  cancelAnimationFrame(putRun.raf);
+  if(putRun.root===root&&!reduced)putResume.set(root,putRun.elapsed);
+  else{putResume.delete(putRun.root);paintPut(putRun.root,putFrame(5900));}
+  putRun=null;
+ }
+ if(!allowed){if(root&&reduced)paintPut(root,putFrame(5900));return;}
+ if(putRun)return;
+ const run={root,raf:0,start:null,elapsed:putResume.get(root)||0};putRun=run;
+ function tick(now){if(putRun!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintPut(root,putFrame(run.elapsed));run.raf=requestAnimationFrame(tick);}
+ run.raf=requestAnimationFrame(tick);
+}
 function applyMotion(){
   document.body.classList.toggle('motion-on',!paused&&!document.hidden);
   syncLabOverview();
+  syncPutLifecycle();
 }
 function render(){if(mode==='scroll'){stage.innerHTML=all.map((s,i)=>`<div class="scroll-wrap" data-i="${i}">${page(s,i)}</div>`).join('')}else stage.innerHTML=page(groups[h][v],flatIndex());resize();sync()}
 function go(a,b){h=Math.max(0,Math.min(groups.length-1,a));v=Math.max(0,Math.min(groups[h].length-1,b));try{history.replaceState(null,'',`#/${h}/${v}`)}catch(e){};if(native&&mode==='deck'){deck.slide(h,v);sync()}else if(mode==='scroll'){sync();stage.querySelector(`[data-i="${flatIndex()}"]`)?.scrollIntoView({block:'start',behavior:'instant'})}else render()}
