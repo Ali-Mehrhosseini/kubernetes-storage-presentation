@@ -1,0 +1,11 @@
+# Object storage — full-width infrastructure overview
+Date: 2026-12-14. Sequential development; scoped owner review.
+
+- Implementation branch: `review/longhorn-intro-18-slides`.
+- Starting head: `b8e3281b18de99dbd5694ef06aa96c1d4feb4d82`.
+- Implementation commit: `65dac7a190026a2cb1390c792ea951d53e00bc6a`.
+- Changed file: `drafts/object-storage-experiments.html` only.
+- User approved trial of architecture-first view: remove side panel on opening test-bed overview, show Warp outside Kubernetes; S3 Service, control plane, four workers inside; group repeated specs, show physical disk shapes, maintain footer. Dedicated scoped `lifeLabOverview()` retains the shared animated renderer for other scenes. Static structural overview intentionally has no decorative motion; existing subsequent scenes explain active requests and separate backends. No slides removed, no experiment data changed; nominal hardware and deployment-history limitation remain in notes.
+- Verification: re-read seven permanent files and current branch rules, checked head and blob before writing; parsed inline JS using Function constructor (pass), checked slide identity and scope, refetched committed file and commit to verify single-file change and preservation of backend calls and notes. No actual browser/rendered QA: Mac localhost:8082 not accessible from execution environment. Local sync not verified. Await owner feedback on appearance, then perform targeted browser QA including text bounds, icon loading, dark mode and navigation. Do not treat source check as visual approval.
+- Local preview: http://localhost:8082/drafts/object-storage-experiments.html#/0/0 (requires user's local preview sync).
+- Status: integrated into preview, source checked; owner visual approval pending. No main integration.
