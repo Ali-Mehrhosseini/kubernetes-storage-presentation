@@ -207,6 +207,35 @@ body.focus .slide-step-rail,body.focus #rail>:not(#settingsBtn){display:none}
 .clear-line-chart{display:block;width:100%;height:auto;max-height:363px}.clear-line-chart text{font-family:inherit;font-weight:650;font-variant-numeric:tabular-nums}.clean-legend i.line-key{width:26px;height:4px;position:relative;overflow:visible;border-radius:2px}.clean-legend i.line-key:after{content:'';position:absolute;left:9px;top:-3px;background:currentColor;width:10px;height:10px;border-radius:50%;border:1px solid var(--bg)}.clean-legend i.minio-key{height:3px;background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)}.clean-legend i.minio-key:after{border-radius:1px}.motion-on .lesson-active .clear-line{animation:clear-line-in .65s ease-out both;animation-delay:var(--series-delay,0ms)}.motion-on .lesson-active .clear-point,.motion-on .lesson-active .clear-readout{animation:clear-point-in .35s ease both;animation-delay:var(--point-delay,0ms)}@keyframes clear-line-in{from{opacity:0}to{opacity:1}}@keyframes clear-point-in{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.lesson-active .clear-line,.lesson-active .clear-point,.lesson-active .clear-readout{animation:none!important}}
 
 .clean-measure{font-size:16px;line-height:1.28;color:var(--ink);font-weight:550;margin:0 12px;text-align:left}.clean-plot{gap:5px}.clean-chart{max-height:342px}.clean-resource h3{font-size:18px}.clean-resource p{font-size:14px}
+
+/* Warp benchmark introduction: standalone teaching scene. */
+.warp-intro{display:grid;gap:12px;width:100%;min-width:0}
+.warp-scene{width:100%;display:block;max-height:200px}
+.warp-scene text{font-family:inherit}
+.warp-node{fill:var(--panel);stroke:var(--line);stroke-width:1.6}
+.warp-title{font-size:24px;font-weight:800;fill:var(--ink)}
+.warp-label{font-size:17px;font-weight:700;fill:var(--ink)}
+.warp-muted{font-size:15px;fill:var(--muted)}
+.warp-route{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.warp-out,.warp-back{opacity:0}
+.motion-on .lesson-active .warp-out{animation:warp-send 6s linear infinite}
+.motion-on .lesson-active .warp-back{animation:warp-return 6s linear infinite}
+@keyframes warp-send{0%{opacity:0;transform:translate(307px,64px)}4%{opacity:1}34%{opacity:1;transform:translate(792px,64px)}36%,100%{opacity:0;transform:translate(792px,64px)}}
+@keyframes warp-return{0%,44%{opacity:0;transform:translate(792px,126px)}46%{opacity:1}76%{opacity:1;transform:translate(307px,126px)}78%,100%{opacity:0;transform:translate(307px,126px)}}
+.warp-evidence{display:grid;gap:10px;padding:0 12px}
+.warp-example{padding:10px 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.warp-kicker{font-size:12px;letter-spacing:.045em;font-weight:800;color:var(--muted);margin:0 0 10px}
+.warp-equation{display:grid;grid-template-columns:1fr 30px 1.3fr 26px 1fr 26px 1.25fr;align-items:center;text-align:center;gap:4px}
+.warp-equation div{display:grid;gap:4px;min-width:0}
+.warp-equation b{font-size:24px;font-weight:800;line-height:1.12;letter-spacing:-.03em;white-space:nowrap}
+.warp-equation div span{font-size:14px;color:var(--muted)}
+.warp-equation i{font-style:normal;font-size:23px;color:var(--muted)}
+.warp-answer b{color:var(--blue)}
+.warp-plan{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;font-size:17px}
+.warp-plan span{color:var(--muted)}.warp-plan strong{color:var(--blue);font-size:20px}
+.warp-note{text-align:center;color:var(--muted);font-size:13px;margin:0}
+@media(prefers-reduced-motion:reduce){.warp-out,.warp-back{animation:none!important;opacity:0!important}}
+
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1209,10 +1238,33 @@ function teaching(legacy,extra){
   function sizeScene(){return `<div class="t-size">${["64 KiB","1 MiB","16 MiB","128 MiB"].map((s,i)=>`<div><div class="t-file" style="--file:${30+i*21}px;--delay:${i*220}ms">OBJ</div><b>${s}</b><small>One at a time</small></div>`).join("")}</div>`+request("PUT","one object",1)}
   function percent(){return `<div class="t-percent"><div class="t-time"><b>Request starts</b><i></i><b>Request completes</b></div><div class="t-sort">${Array.from({length:100},(_,i)=>`<i class="${i===49?"median":i===98?"tail":i===99?"last":""}" style="--delay:${i*12}ms"></i>`).join("")}</div><div class="t-labels"><span>Fastest</span><b>P50 · typical request</b><b>P99 · slow tail</b></div><p class="t-note">Illustration of sorted durations, not an empirical histogram.</p></div>`}
   function resources(){return `<div class="t-res"><div class="t-res-input">Same workload · <b>16 MiB PUT · C8</b></div><div class="two">${["Ceph RGW","MinIO"].map((n,j)=>`<div class="t-res-card"><h3 class="${j?"minio":"ceph"}">${n}</h3><div class="t-workers">${[1,2,3,4].map(i=>`<div><b>W${i}</b><span>CPU</span><span>RAM</span><span>Disk</span></div>`).join("")}</div><strong>${j?"254.03":"256.51"} MiB/s</strong><small>Observed application throughput</small></div>`).join("")}</div><p class="t-note">Sample host counters during the measured request window; aggregate the four workers.</p></div>`}
+  function warpIntro(){
+ return `<div class="warp-intro">
+ <svg class="warp-scene" viewBox="0 0 1120 190" role="img" aria-label="Warp 1.8.2 on a dedicated VM generates S3 requests to one backend per experiment and records bytes, status and elapsed time. Animation is illustrative.">
+ <rect x="12" y="12" width="275" height="166" rx="14" class="warp-node"/>
+ <g transform="translate(30 28)" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round"><rect width="34" height="26" rx="4"/><path d="M7 7l7 6-7 6m12 0h8M17 26v6m-10 0h20"/></g>
+ <text x="78" y="48" class="warp-title">Warp 1.8.2</text><text x="30" y="78" class="warp-label">Dedicated benchmark VM</text>
+ <text x="30" y="108" class="warp-muted">Set object size, operation</text><text x="30" y="130" class="warp-muted">and concurrent requests.</text><text x="30" y="157" class="warp-label">30 s scheduled per trial</text>
+ <path d="M287 64H812 M802 57l10 7-10 7" class="warp-route" stroke="var(--blue)"/>
+ <path d="M812 126H287 M297 119l-10 7 10 7" class="warp-route" stroke="var(--read)"/>
+ <text x="550" y="44" text-anchor="middle" class="warp-label">S3 request over private HTTP</text><text x="550" y="151" text-anchor="middle" class="warp-label">Response · status + duration + bytes</text>
+ <g class="warp-out"><rect x="-20" y="-13" width="40" height="26" rx="5" fill="#2563eb"/><text x="0" y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">PUT</text></g>
+ <g class="warp-back"><rect x="-20" y="-13" width="40" height="26" rx="5" fill="#7255bc"/><text x="0" y="5" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">OK</text></g>
+ <rect x="812" y="12" width="296" height="166" rx="14" class="warp-node"/>
+ <text x="960" y="44" text-anchor="middle" class="warp-title">S3 storage</text>
+ <rect x="831" y="62" width="258" height="36" rx="6" fill="var(--bg)" stroke="var(--ceph)"/><text x="960" y="86" text-anchor="middle" font-size="17" font-weight="750" fill="var(--ceph)">Ceph RGW</text>
+ <text x="960" y="115" text-anchor="middle" class="warp-muted">OR · separate deployments</text>
+ <rect x="831" y="124" width="258" height="36" rx="6" fill="var(--bg)" stroke="var(--minio)"/><text x="960" y="148" text-anchor="middle" font-size="17" font-weight="750" fill="var(--minio)">MinIO</text>
+ </svg>
+ <div class="warp-evidence"><div class="warp-example"><p class="warp-kicker">ACTUAL RUN · CEPH RGW · 64 KiB UPLOADS · 1 REQUEST AT A TIME</p><div class="warp-equation"><div><b>4,222</b><span>successful uploads</span></div><i>→</i><div><b>263.875 MiB</b><span>object data transferred</span></div><i>÷</i><div><b>30.0017 s</b><span>measured time</span></div><i>=</i><div class="warp-answer"><b>8.80 MiB/s</b><span>upload throughput</span></div></div></div>
+ <div class="warp-plan"><b>14 workloads</b><span>×</span><b>3 runs</b><span>×</span><b>2 backends</b><span>=</span><strong>84 performance trials</strong></div>
+ <p class="warp-note">Illustrative request motion. Actual run values from performance.csv; GET prefill is excluded from timed tests.</p></div></div>`;
+}
   if(groups.flat().length!==23)throw Error("Legacy baseline changed");
   groups.length=0;
   groups.push([
     add("AWS · infrastructure","What did we actually build?","One benchmark VM · one control plane · four storage workers",arch("lab"),"Same nominal hardware, separate Ceph and MinIO deployments.",A,"Four encrypted gp3 disks, 100 GiB each, 3,000 IOPS and 125 MiB/s each. Matched nominal hardware; purchasing model and deployment history differ. Ubuntu 24.04; Kubernetes v1.35.9; Warp 1.8.2. Ceph Spot workers; first successful MinIO Spot, later On-Demand."),
+    add("AWS · benchmark method","What is Warp, and how did we run our tests?","An S3 load generator — not a storage system",warpIntro(),"Warp generates the same workload against each backend and records the results.",M,"Warp 1.8.2 ran on a dedicated VM and used a private HTTP S3 ClusterIP. Separate deployments; matched nominal hardware, not identical purchasing history. PUT uploads, GET downloads from prefilled objects, mixed runs use target weights. For each of 14 unique performance conditions we scheduled 30 seconds, ran three repetitions per backend, and measured successful bytes over the actual first-start to last-completion span. Concurrency 1 at 16 MiB is reused, not counted twice. Actual Ceph 64 KiB PUT repetition 1: 4,222 requests, 276,692,992 bytes, 30.001718044 s, 8.795329641 MiB/s. Warp request records support throughput and latency; separate host telemetry supports CPU, memory, disk and network metrics. 84 performance trials; capacity trials are separate. Animation is illustrative, not measured timing."),
     add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",arch("ceph"),"RGW handles S3 requests; OSDs store protected object data.",A,"Rook 1.21.0 / Ceph 20.2.4. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. Dedicated BlueStore disks. Animated S3 ingress is illustrative and not measured timing or an internal data-placement trace."),
     add("AWS · architecture","How does MinIO receive S3 requests?","Four MinIO endpoints, one dedicated ext4 disk each",arch("minio"),"MinIO serves S3 directly and distributes protected data across four drives.",A),
     add("AWS · method","What is a PUT?","Warp 1.8.2 · S3 over private HTTP · scheduled 30 seconds",request("PUT","16 MiB",1),"PUT uploads a new object; completion frees the request slot.",M,"Three runs per workload and backend; throughput = successful bytes / measured first-start to last-completion span."),
