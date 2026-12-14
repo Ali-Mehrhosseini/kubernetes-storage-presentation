@@ -678,6 +678,12 @@ body.dark .c1-slot.free,body.dark .c1-complete-bg{fill:#173f39;stroke:#63d5bf}
 body.dark .c1-wait.ready{fill:#203b64;stroke:#85aeff}
 body.dark .c1-stored.reading{fill:#332751;stroke:#b699ff}
 body.dark .c1-scene .c1-check{fill:#63d5bf}
+.c32-scene{display:block;width:100%;height:auto;max-height:410px;--c32-blue:#2563eb;--c32-violet:#7c3aed;--c32-green:#047857;--c32-pale:#eaf1ff;--c32-reply:#eee6ff;--c32-done:#dff7eb}
+body.dark .c32-scene{--c32-blue:#85aeff;--c32-violet:#b699ff;--c32-green:#63d5bf;--c32-pale:#203b64;--c32-reply:#332751;--c32-done:#173f39}
+.c32-scene text{font-family:inherit;fill:var(--ink)}.c32-scene .p-head{font-size:24px;font-weight:850}.c32-scene .p-sub{font-size:15px;font-weight:650;fill:var(--muted)}.c32-scene .p-label{font-size:18px;font-weight:750}.c32-scene .p-count{font-size:30px;font-weight:850;fill:var(--c32-blue)}.c32-scene .p-blue{fill:var(--c32-blue)}.c32-scene .p-violet{fill:var(--c32-violet)}.c32-scene .p-green{fill:var(--c32-green)}
+.c32-scene .p-card{fill:var(--panel);stroke:var(--line)}.c32-scene .p-slot{fill:var(--c32-pale);stroke:var(--c32-blue);stroke-width:1.2}.c32-scene .p-slot.reply{fill:var(--c32-reply);stroke:var(--c32-violet)}.c32-scene .p-slot.done{fill:var(--c32-done);stroke:var(--c32-green)}.c32-scene .p-slot.focus{stroke-width:3}.c32-scene .p-id{font-size:13px;font-weight:800}.c32-scene .p-progress{fill:var(--c32-blue)}.c32-scene .p-progress.reply{fill:var(--c32-violet)}.c32-scene .p-progress.done{fill:var(--c32-green)}
+.c32-scene .p-route{fill:none;stroke-width:2.5;opacity:.5}.c32-scene .p-route.live{opacity:1;stroke-width:3}.c32-scene .p-packet text{fill:white;font-size:12px;font-weight:800}.c32-scene .p-storage{fill:var(--c32-done);stroke:var(--c32-green)}.c32-scene .p-storage.reading{fill:var(--c32-reply);stroke:var(--c32-violet);stroke-width:2.5}.page:has(.c32-scene) .take strong{color:var(--blue)}
+
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -2072,7 +2078,7 @@ function teaching(legacy,extra){
   groups.push([
     add("Q2 · Concurrency","One request at a time","16 MiB objects · concurrency 1 · separate PUT and GET tests",singleConcurrency(),"The next request starts <strong>only after the previous one completes.</strong>",M,"Illustrative GET sequence; prefilled objects remain stored. One outstanding request at a time; full object response completion frees the slot. The same concurrency limit applies to separate PUT tests. Timeline and durations are schematic, not measured latency or throughput. The three stored objects remain unchanged and are downloaded repeatedly in a rotating sequence. The request count is cumulative, while the three-object timeline resets at the start of each new illustrative batch. The timeline colors identify send, wait and receive; a completion check appears only after the full response, and the slot becomes free before the next request starts."),
     add("Q2 · Concurrency","Now allow eight outstanding requests","Same object size · same endpoint · concurrency 8",lifeRequest("GET","16 MiB",8),"At C8, requests overlap; when A completes, its slot is freed.",M),
-    add("Q2 · Concurrency","Now allow 32 outstanding requests","Same test · only configured concurrency changes",lifeRequest("GET","16 MiB",32),"At C32, more work can be outstanding, but speed need not increase.",M),
+    add("Q2 · Concurrency","Now allow 32 outstanding requests","16 MiB objects · concurrency 32 · separate PUT and GET tests",parallel32(),"When a request finishes, <strong>its slot is free for the next one.</strong> More requests do not guarantee more throughput.",M,"Illustrative GET lifecycle in the same four-worker deployment described earlier; the simplified S3 endpoint represents either backend in separate tests. The original EC 2+2 schematic is retained in the infrastructure lesson, not a per-request physical trace. All 32 slots can overlap; the shared arrows follow only the highlighted first slot. Each full response frees its slot before another request starts. Object identities and phase times are schematic; progress strips represent request lifecycle, not bytes or measured latency. No speed or backend advantage is inferred. Actual conditions: 16 MiB objects, concurrency 32, separate PUT/GET, 30 seconds scheduled, three repetitions per condition/backend. The following charts report measured throughput."),
     result("Q2 · Measured PUT","Do more parallel uploads keep helping?","16 MiB PUT · C1, C8, C32",DATA.cput,"MiB/s · higher is better",320,"Both reach about 255 MiB/s at C8; C32 adds practically no throughput.",P),
     result("Q2 · Measured GET","Who handles parallel downloads better?","16 MiB GET · C1, C8, C32",DATA.cget,"MiB/s · higher is better",800,"MinIO leads by about 53% at C32: 679 versus 445 MiB/s.",P)
   ]);
@@ -2144,6 +2150,26 @@ function latencyMotivation(){
  <circle cx="274" cy="295" r="5" fill="var(--blue)"/><circle cx="894" cy="295" r="5" fill="var(--lat-green)"/>
  <text x="274" y="321" class="lat-small">0 ms</text><text x="584" y="321" text-anchor="middle" class="lat-label">Request latency</text><text x="894" y="321" text-anchor="end" class="lat-small">120 ms</text>
  </svg><div class="lat-method"><b>Measured in our Warp tests:</b><span>64 KiB PUT · one at a time</span><span>16 MiB PUT · 1, 8, 32 at a time</span><span>30 s scheduled · 3 runs</span></div></div>`;
+}
+
+function parallel32(){
+ const slots=Array.from({length:32},(_,j)=>`<g transform="translate(${34+j%8*62} ${104+Math.floor(j/8)*57})"><rect width="54" height="48" rx="7" class="p-slot${j===0?' focus':''}" data-p-slot="${j}"/><text x="27" y="24" text-anchor="middle" class="p-id" data-p-id="${j}">${String(j+1).padStart(2,'0')}</text><rect x="7" y="35" width="40" height="4" rx="2" fill="var(--line)"/><rect x="7" y="35" width="0" height="4" rx="2" class="p-progress" data-p-progress="${j}"/></g>`).join("");
+ return `<svg class="c32-scene" viewBox="0 0 1168 410" role="img" aria-label="Thirty-two request slots. Multiple GET requests remain outstanding; responses free individual slots, which can accept a new request. The arrows follow only the highlighted first slot. Timing is illustrative, not measured throughput.">
+ <defs><marker id="p32-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#2563eb"/></marker><marker id="p32-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#7c3aed"/></marker></defs>
+ <rect x="14" y="12" width="520" height="329" rx="18" class="p-card"/><rect x="906" y="12" width="248" height="329" rx="18" class="p-card"/>
+ <text x="34" y="46" class="p-head">Warp · 32 request slots</text><text x="34" y="76" class="p-sub">Each slot tracks one download</text><text x="512" y="51" text-anchor="end" class="p-count" data-p-count="">32/32</text><text x="512" y="76" text-anchor="end" class="p-sub">outstanding</text>
+ ${slots}
+ <text x="1030" y="49" text-anchor="middle" class="p-head">S3 storage</text><text x="1030" y="77" text-anchor="middle" class="p-sub">Ceph RGW or MinIO</text>
+ ${[0,1,2,3].map(j=>`<g transform="translate(${936+j%2*98} ${105+Math.floor(j/2)*83})"><rect width="90" height="65" rx="9" class="p-storage" data-p-storage="${j}"/><text x="45" y="27" text-anchor="middle" class="p-label">Object</text><text x="45" y="48" text-anchor="middle" class="p-sub">16 MiB</text></g>`).join("")}
+ <text x="1030" y="305" text-anchor="middle" class="p-sub">Prefilled objects</text>
+ <text x="720" y="52" text-anchor="middle" class="p-sub">Follow highlighted slot</text>
+ <path d="M534 110H906" class="p-route" stroke="var(--c32-blue)" marker-end="url(#p32-b)" data-p-out=""/><text x="720" y="93" text-anchor="middle" class="p-label p-blue">GET request</text>
+ <path d="M906 253H534" class="p-route" stroke="var(--c32-violet)" marker-end="url(#p32-v)" data-p-back=""/><text x="720" y="283" text-anchor="middle" class="p-label p-violet">16 MiB response</text>
+ <text x="720" y="167" text-anchor="middle" class="p-label" data-p-focus="">Request 01</text><text x="720" y="194" text-anchor="middle" class="p-sub" data-p-phase="">Waiting for storage</text>
+ <g data-p-packet="" class="p-packet" visibility="hidden"><rect x="-32" y="-13" width="64" height="26" rx="6" fill="#2563eb"/><text x="0" y="4" text-anchor="middle">GET</text></g>
+ <g transform="translate(22 374)"><rect width="17" height="14" rx="3" fill="var(--c32-pale)" stroke="var(--c32-blue)"/><text x="25" y="12" class="p-sub">In progress</text><rect x="153" width="17" height="14" rx="3" fill="var(--c32-reply)" stroke="var(--c32-violet)"/><text x="178" y="12" class="p-sub">Receiving object</text><rect x="345" width="17" height="14" rx="3" fill="var(--c32-done)" stroke="var(--c32-green)"/><text x="370" y="12" class="p-sub">Completed · slot free</text></g>
+ <text x="1154" y="386" text-anchor="end" class="p-sub">Illustrative timing</text>
+ </svg>`;
 }
 
 function singleConcurrency(){
@@ -2689,6 +2715,29 @@ function syncC1(){
  const run={root,raf:0,start:null,elapsed:c1Resume.get(root)||0};c1Run=run;
  function tick(now){if(c1Run!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintC1(root,c1Frame(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
 }
+let p32Run=null;const p32Resume=new WeakMap();
+function p32Frame(elapsed,j){
+ const work=4200+(j%8)*210+Math.floor(j/8)*170,period=work+700,cycle=Math.floor(elapsed/period),t=elapsed%period;
+ const phase=t<1100?'send':t<work-1400?'wait':t<work?'reply':'done';
+ return {id:cycle*32+j+1,phase,progress:Math.min(1,t/work),travel:phase==='send'?t/1100:phase==='reply'?(t-work+1400)/1400:0,object:cycle%4};
+}
+function paintP32(root,elapsed){
+ const get=k=>root.querySelector('[data-p-'+k+']'),set=(k,v)=>{const e=get(k);if(e.textContent!==v)e.textContent=v;};
+ const states=Array.from({length:32},(_,j)=>p32Frame(elapsed,j)),f=states[0],done=f.phase==='done',reply=f.phase==='reply',moving=f.phase==='send'||reply;
+ states.forEach((v,j)=>{const e=root.querySelector('[data-p-slot="'+j+'"]'),id=root.querySelector('[data-p-id="'+j+'"]'),p=root.querySelector('[data-p-progress="'+j+'"]');e.classList.toggle('reply',v.phase==='reply');e.classList.toggle('done',v.phase==='done');id.textContent=v.phase==='done'?'✓':String(v.id).padStart(2,'0');p.classList.toggle('reply',v.phase==='reply');p.classList.toggle('done',v.phase==='done');p.setAttribute('width',40*v.progress);});
+ set('count',states.filter(v=>v.phase!=='done').length+'/32');set('focus',done?'Slot free':'Request '+String(f.id).padStart(2,'0'));set('phase',{send:'Sending GET',wait:'Waiting for storage',reply:'Receiving full object',done:'Ready for next request'}[f.phase]);
+ root.querySelectorAll('[data-p-storage]').forEach((el,j)=>el.classList.toggle('reading',j===f.object&&(f.phase==='wait'||reply)));
+ get('out').classList.toggle('live',f.phase==='send');get('back').classList.toggle('live',reply);
+ const p=get('packet');p.setAttribute('visibility',moving?'visible':'hidden');if(moving){p.setAttribute('transform','translate('+(reply?870-300*f.travel:570+300*f.travel)+' '+(reply?253:110)+')');p.querySelector('rect').setAttribute('fill',reply?'#7c3aed':'#2563eb');p.querySelector('text').textContent=reply?'16 MiB':'GET';}
+}
+function syncP32(){
+ const root=stage.querySelector('.lesson-active .c32-scene'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,allowed=root&&!paused&&!document.hidden&&!reduced;
+ if(p32Run&&(!allowed||p32Run.root!==root)){cancelAnimationFrame(p32Run.raf);if(p32Run.root===root&&!reduced)p32Resume.set(root,p32Run.elapsed);else{p32Resume.delete(p32Run.root);paintP32(p32Run.root,4300);}p32Run=null;}
+ if(!allowed){if(root&&!p32Resume.has(root))paintP32(root,4300);return;}if(p32Run)return;
+ const run={root,raf:0,start:null,elapsed:p32Resume.get(root)||0};p32Run=run;paintP32(root,run.elapsed);
+ function tick(now){if(p32Run!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintP32(root,run.elapsed);run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
+}
+
 function applyMotion(){
   document.body.classList.toggle('motion-on',!paused&&!document.hidden);
   syncLabOverview();
@@ -2700,6 +2749,7 @@ function applyMotion(){
   syncLatencyMotivation();
   syncCm();
   syncC1();
+  syncP32();
 }
 function render(){if(mode==='scroll'){stage.innerHTML=all.map((s,i)=>`<div class="scroll-wrap" data-i="${i}">${page(s,i)}</div>`).join('')}else stage.innerHTML=page(groups[h][v],flatIndex());resize();sync()}
 function go(a,b){h=Math.max(0,Math.min(groups.length-1,a));v=Math.max(0,Math.min(groups[h].length-1,b));try{history.replaceState(null,'',`#/${h}/${v}`)}catch(e){};if(native&&mode==='deck'){deck.slide(h,v);sync()}else if(mode==='scroll'){sync();stage.querySelector(`[data-i="${flatIndex()}"]`)?.scrollIntoView({block:'start',behavior:'instant'})}else render()}
