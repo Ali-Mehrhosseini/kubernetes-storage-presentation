@@ -1974,6 +1974,7 @@ function lifeResources(){
  return lifeFrame(`<div class="life-res-scene"><div class="life-res-warp">${lifeIconHTML("aws/ec2.svg")}<div><b>Warp benchmark VM</b><span>16 MiB PUT · C8 · separate deployments</span></div></div><div class="life-res-route"><span>Same workload</span><i></i><i></i></div>${card("Ceph RGW",0)}${card("MinIO",1)}<p class="life-note">Each row represents a separate run; worker counters are aggregated across four hosts.</p></div>`,lifeAside("MATCHED THROUGHPUT","Same work, different resources?","Compare resource measurements from the four storage workers during the benchmark window, rather than from the load generator.",`<div class="life-facts">${lifeFact("CPU","Host utilization")}${lifeFact("RAM","Host memory usage")}${lifeFact("Disk","Measured write activity")}</div><div class="life-note">Telemetry coverage differs. Host measurements are not process-level usage.</div>`));
 }
 function lifeIconHTML(name){return `<img src="../icons/official/${name}" alt="">`}
+const LAT_SCALE=50,LAT_START=600,LAT_DURATION=120,LAT_DONE=LAT_START+LAT_DURATION*LAT_SCALE,LAT_CYCLE=9000;
 function teaching(legacy,extra){
   if(legacy)return null;
   const P="data/aws-object-storage/performance.csv · means of three trials";
@@ -2134,7 +2135,6 @@ function concurrencyMotivation(){
  return `<div class="cm-motivation"><svg viewBox="0 0 1168 322" role="img" aria-label="Illustrative request slots, with limits of 1, 8 and 32. Blue numbered requests are in progress. Green check marks indicate completed requests; new requests refill available slots. Empty dashed slots are outside the configured limit. Independent illustrative examples, not measured throughput.">${rows}</svg><div class="cm-legend"><span><i class="cm-key-active"></i>In progress</span><span><i class="cm-key-done"></i>Completed</span><span><i class="cm-key-wait"></i>Unused slot</span><span>Each request: 16 MiB</span><span>Illustrative timing</span></div><div class="sz-method"><div><b>What changes?</b><span>1, 8 or 32 concurrent requests</span></div><div><b>Same conditions</b><span>16 MiB · separate PUT and GET<br>30 seconds scheduled · 3 runs</span></div><div><b>What we measure</b><span>Transfer speed (MiB/s)</span></div></div></div>`;
 }
 
-const LAT_SCALE=50,LAT_START=600,LAT_DURATION=120,LAT_DONE=LAT_START+LAT_DURATION*LAT_SCALE,LAT_CYCLE=9000;
 function latencyMotivation(){
  const photo=(x,y)=>`<g transform="translate(${x} ${y})"><rect width="100" height="70" rx="8" class="lat-photo"/><circle cx="74" cy="19" r="7" fill="var(--blue)" opacity=".7"/><path d="M9 59l24 -33 17 20 12 -13 29 26Z" class="lat-photo-line"/></g>`;
  return `<div class="lat-motivation"><svg viewBox="0 0 1168 335" role="img" aria-label="An illustrative photo upload. The timer starts as the application sends a request, continues while storage processes it, and stops when the success response returns. The total is 120 milliseconds, shown in slow motion. Not a benchmark result.">
