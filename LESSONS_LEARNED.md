@@ -23,3 +23,8 @@ These are recurring issues observed during development. Treat them as review che
 
 ## Updating this file
 Add only reusable, concrete lessons supported by an observed issue or an explicit owner decision. Include the affected topic/commit and a practical regression check where available. Do not duplicate every chat message.
+
+### Object-storage overview feedback — 2026-12-14
+- Unnecessary on-diagram caveats distract from the story: keep meaningful presentation labels visible and move methodological qualifications to the appropriate notes or evidence context, without hiding material limitations of measured results.
+- Secondary labels can be technically non-overlapping yet still feel cramped. Inspect actual text-to-box clearance, especially cluster boundary headings, AWS region labels, shared hardware specifications and bottom captions. Reserve intentional padding and whitespace before positioning components.
+- Short packet loops must not force rapid caption changes; latch the teaching takeaway until navigation. Apply these checks to future architecture lessons, not just the current object-storage overview. Example implementation: `4f17c319c86b8b404ce69f1332b3b67fcaf84125` on preview.
