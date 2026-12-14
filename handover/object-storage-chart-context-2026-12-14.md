@@ -1,0 +1,10 @@
+# Self-contained experimental charts — 2026-12-14
+Owner identified unclear axes and measured quantities across the object-storage deck. Every result should identify what changed, what was measured and how, units, scale, fixed conditions and meaning of the bars/uncertainty without requiring the audience to infer abbreviations.
+Implementation: c570abb9d92412883c9bb0b70742c8ea11b11bda
+Starting head: 0c87ab4d6fc4e03523152632195d29885e11f421
+Branch: review/longhorn-intro-18-slides
+Changed: drafts/object-storage-experiments.html
+Scope: nine default grouped comparison charts and four resource mini-charts. Added chart-specific X/Y titles, categorical and linear-zero baseline explanations, measurement definitions, clearer workload subtitles, expanded concurrency/mix labels, explicit resource quantities and scales (percentage panels 0–100%). Preserved exact STAT_DATA, bar styling, raw-run toggle, existing questions and takeaways, architecture and legacy research view. No new evidence or inferred intermediate measurements.
+Checks: read seven project knowledge files; checked current source/head and data README. Parsed one inline script; generated all nine chart outputs and checked axes, measured quantity, scale, raw-run toggle and bar counts; checked resource labels and scales; STAT_DATA unchanged byte-for-byte; saved blob verified. No browser rendering or layout checks; rotated y-title and extra measurement line need visual verification. Separate meaningful PUT branch remains unintegrated. Other decks and legacy research view not revised. Main untouched.
+Preview: http://localhost:8082/drafts/object-storage-experiments.html#/2/3
+Reusable rule: all empirical chart slides must be self-contained: named axes with units and scale, workload conditions, a plain-language measurement definition, sample count and uncertainty interpretation, evidence-backed takeaway. Keep this explicit on-slide, not just notes.
