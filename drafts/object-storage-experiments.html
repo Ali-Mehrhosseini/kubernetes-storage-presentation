@@ -270,7 +270,7 @@ body.dark{--life-ok:#65d78c;--life-ok-fill:#19372d;--life-ok-line:#397a55;--life
 
 
 /* Full-width structural test-bed overview only; shared animated topology unchanged. */
-.lab-full{display:block;width:100%;height:auto;max-height:418px;overflow:visible}
+.lab-full{display:block;width:100%;height:auto;max-height:436px;overflow:visible}
 .lab-full text{font-family:inherit;fill:var(--ink)}
 .lab-full-cluster{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
 .lab-full-worker-shell{fill:#edf1f5}
@@ -1304,10 +1304,10 @@ function lifeLabOverview(){
  ${lifeDisk(25,140)}${t(65,150,"100 GiB","lab-full-title")}${t(65,169,"gp3 disk","lab-full-small")}
  </g>`;
  }).join("");
- return `<svg class="lab-full" viewBox="0 0 1168 418" role="img" aria-label="AWS Ireland eu-west-1c: dedicated Warp benchmark VM outside Kubernetes, private HTTP ClusterIP with four ready S3 endpoints, one control plane and four workers inside Kubernetes. Four encrypted 100 GiB gp3 disks. Separate Ceph RGW and MinIO deployments on matched nominal hardware. Illustrative S3 request from Warp through the service to one selected worker endpoint, then response; timing and endpoint selection are schematic.">
- <rect x="226" y="17" width="930" height="386" rx="23" class="lab-full-cluster"/>
- ${t(246,46,"Kubernetes Cluster","lab-full-cluster-title")}
- ${t(1136,46,"AWS Ireland · eu-west-1c","lab-full-small","end")}
+ return `<svg class="lab-full" viewBox="0 0 1168 436" role="img" aria-label="AWS test bed: Warp connects to a private S3 Service in a Kubernetes cluster with a control plane and four storage workers. Each worker has a dedicated 100 GiB disk.">
+ <rect x="226" y="17" width="930" height="405" rx="23" class="lab-full-cluster"/>
+ ${t(254,46,"Kubernetes Cluster","lab-full-cluster-title")}
+ ${t(1128,46,"AWS Ireland · eu-west-1c","lab-full-small","end")}
 
  <g transform="translate(6 66)">
  <rect width="188" height="75" rx="14" class="lab-full-client"/>
@@ -1323,10 +1323,8 @@ function lifeLabOverview(){
  <path d="M404 141V155H238V254H260" class="lab-full-route lab-full-worker-route"/>
  <circle r="5" class="lab-full-dot" visibility="hidden"/>
  </g>
- ${t(716,98,"Illustrative routing","lab-full-small","middle")}
- ${t(716,117,"not a measured trace","lab-full-small","middle")}
- ${t(246,380,"4 × m6i.large workers","lab-full-small")}
- ${t(1130,380,"400 GiB dedicated raw storage","lab-full-small","end")}
+ ${t(254,400,"4 × m6i.large workers","lab-full-small")}
+ ${t(1128,400,"400 GiB raw storage","lab-full-small","end")}
  </svg>`;
 }
 function lifeArchitecture(kind){
