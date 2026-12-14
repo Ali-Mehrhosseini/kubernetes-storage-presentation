@@ -627,33 +627,28 @@ body.dark .cm-done,body.dark .cm-key-done{fill:#173f39;background:#173f39;stroke
 body.dark .cm-motivation .cm-done-id{fill:#63d5bf}
 .cm-legend{gap:20px;flex-wrap:wrap}
 
-/* Q3 motivation: stationary request timeline and cumulative teaching states. */
-.lat-motivation{--lat-green:#087b59;--lat-green-bg:#e2f5eb;--lat-warn:#b34a24;--lat-warn-bg:#fff0df;--lat-blue-bg:#eaf1ff;display:grid;gap:8px;width:100%;min-width:0}
-body.dark .lat-motivation{--lat-green:#63d5bf;--lat-green-bg:#173f39;--lat-warn:#ffb48a;--lat-warn-bg:#4a2d23;--lat-blue-bg:#203b64}
-.lat-motivation svg{display:block;width:100%;height:auto;max-height:335px}
+/* Q3 motivation: two example photo uploads on one elapsed-time scale. */
+.lat-motivation{--lat-green:#087b59;--lat-warn:#b34a24;--lat-blue-bg:#eaf1ff;display:grid;gap:12px;width:100%;min-width:0}
+body.dark .lat-motivation{--lat-green:#63d5bf;--lat-warn:#ffb48a;--lat-blue-bg:#203b64}
+.lat-motivation svg{display:block;width:100%;height:auto;max-height:322px}
 .lat-motivation svg text{font-family:inherit;fill:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
-.lat-motivation .lat-title{font-size:21px;font-weight:800;letter-spacing:-.02em}
-.lat-motivation .lat-small{font-size:14px;fill:var(--muted)}
-.lat-motivation .lat-label{font-size:16px;font-weight:750}
-.lat-motivation .lat-value{font-size:26px;font-weight:850;letter-spacing:-.03em}
+.lat-motivation .lat-title{font-size:23px;font-weight:800;letter-spacing:-.02em}
+.lat-motivation .lat-small{font-size:15px;fill:var(--muted)}
+.lat-motivation .lat-value{font-size:25px;font-weight:850;letter-spacing:-.03em}
+.lat-motivation .lat-status{font-size:16px;font-weight:750}
 .lat-panel{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
-.lat-node{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
-.lat-out{stroke:var(--blue);fill:none;stroke-width:2}
-.lat-return{stroke:var(--read);fill:none;stroke-width:2}
-.lat-motivation .lat-blue{fill:var(--blue)}
-.lat-violet{fill:var(--read)}
-.lat-tile{fill:var(--bg);stroke:var(--line);stroke-width:1.3}
-.lat-tile[data-state="active"]{fill:var(--lat-blue-bg);stroke:var(--blue)}
-.lat-tile[data-state="done"]{fill:var(--lat-green-bg);stroke:var(--lat-green)}
-.lat-tile[data-state="slow"]{fill:var(--lat-warn-bg);stroke:var(--lat-warn)}
-.lat-progress{fill:var(--blue);opacity:.85}
-.lat-progress.slow{fill:var(--lat-warn)}
-.lat-motivation .lat-ok{fill:var(--lat-green)}
-.lat-motivation .lat-warn{fill:var(--lat-warn)}
-.lat-rank{fill:var(--line)}.lat-rank-mid{fill:var(--blue)}.lat-rank-tail{fill:var(--lat-warn)}
-.lat-method{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:18px;padding:0 12px}
-.lat-method>div{border-top:1.5px solid var(--line);padding:7px 0 0;display:grid;gap:3px}
-.lat-method b{font-size:16px;line-height:1.2}.lat-method span{font-size:14px;line-height:1.25;color:var(--muted);font-weight:600}
+.lat-photo{fill:var(--lat-blue-bg);stroke:var(--blue);stroke-width:1.4}
+.lat-photo-line{fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lat-track{fill:var(--line);opacity:.68}
+.lat-clock{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 5;opacity:.8}
+.lat-time-bar{fill:var(--blue)}
+.lat-time-bar[data-state="late"],.lat-time-bar[data-state="slow-done"]{fill:var(--lat-warn)}
+.lat-time-bar[data-state="done"]{fill:var(--lat-green)}
+.lat-motivation .lat-status[data-state="done"],.lat-motivation .lat-value[data-state="done"]{fill:var(--lat-green)}
+.lat-motivation .lat-status[data-state="late"],.lat-motivation .lat-status[data-state="slow-done"],.lat-motivation .lat-value[data-state="late"],.lat-motivation .lat-value[data-state="slow-done"]{fill:var(--lat-warn)}
+.lat-motivation .lat-caption{font-size:19px;font-weight:750}
+.lat-method{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted);line-height:1.35;font-weight:600}
+.lat-method b{color:var(--ink)}
 .page:has(.lat-motivation) .take{font-size:27px;line-height:1.18}
 .page:has(.lat-motivation) .take strong{color:var(--blue)}
 /* Q2 C1: show occupied slot and non-overlapping request timeline. */
@@ -2122,31 +2117,29 @@ function concurrencyMotivation(){
  return `<div class="cm-motivation"><svg viewBox="0 0 1168 322" role="img" aria-label="Illustrative request slots, with limits of 1, 8 and 32. Blue numbered requests are in progress. Green check marks indicate completed requests; new requests refill available slots. Empty dashed slots are outside the configured limit. Independent illustrative examples, not measured throughput.">${rows}</svg><div class="cm-legend"><span><i class="cm-key-active"></i>In progress</span><span><i class="cm-key-done"></i>Completed</span><span><i class="cm-key-wait"></i>Unused slot</span><span>Each request: 16 MiB</span><span>Illustrative timing</span></div><div class="sz-method"><div><b>What changes?</b><span>1, 8 or 32 concurrent requests</span></div><div><b>Same conditions</b><span>16 MiB · separate PUT and GET<br>30 seconds scheduled · 3 runs</span></div><div><b>What we measure</b><span>Transfer speed (MiB/s)</span></div></div></div>`;
 }
 
-const LAT_EXAMPLES=[[40,45,35,40,40],[40,45,35,200,40]],LAT_SCALE=25,LAT_SINGLE=40,LAT_START=1600,LAT_FINAL=10800;
+const LAT_EXAMPLES=[40,200],LAT_SCALE=25,LAT_START=700,LAT_FINAL=LAT_START+200*LAT_SCALE;
+const LAT_X=294,LAT_W=596;
 function latencyMotivation(){
- const lanes=LAT_EXAMPLES.map((times,i)=>{const y=126+i*66;return `<g data-lat-lane="${i}"><rect x="14" y="${y}" width="1140" height="60" rx="11" class="lat-panel"/>
- <text x="30" y="${y+24}" class="lat-label">${i?"Occasional long wait":"Predictable responses"}</text><text x="30" y="${y+44}" class="lat-small">5 example requests</text>
- ${times.map((ms,j)=>{const x=282+j*124;return `<g data-lat-request="${j}"><rect x="${x}" y="${y+7}" width="114" height="46" rx="7" class="lat-tile" data-state="${ms>=200?"slow":"done"}"/><text x="${x+57}" y="${y+21}" text-anchor="middle" class="lat-small">Request ${j+1}</text><text x="${x+57}" y="${y+39}" text-anchor="middle" class="lat-label" data-lat-ms="">${ms} ms</text><rect x="${x+8}" y="${y+46}" width="98" height="3" rx="1.5" class="lat-progress${ms>=200?" slow":""}" data-lat-progress=""/></g>`}).join("")}
- <text x="1067" y="${y+25}" text-anchor="middle" class="lat-label ${i?"lat-warn":"lat-ok"}" data-lat-summary="">${i?"One slow request":"All finish quickly"}</text><text x="1067" y="${y+44}" text-anchor="middle" class="lat-small" data-lat-count="">5 / 5 complete</text></g>`}).join("");
- const ranks=Array.from({length:100},(_,i)=>`<rect x="${300+i*6.15}" y="295" width="4.6" height="13" rx="1.5" class="${i===49?"lat-rank-mid":i===98?"lat-rank-tail":"lat-rank"}"/>`).join("");
- return `<div class="lat-motivation"><svg viewBox="0 0 1168 335" role="img" aria-label="Illustrative request latency: a request is sent from an application to storage and a response completes it. Two separate five-request examples show predictable completion versus an occasional long wait. A separate example of one hundred sorted durations shows the median and 99th percentile. All timing examples are hypothetical, slowed 25 times.">
- <defs><marker id="lat-out-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" class="lat-blue"/></marker><marker id="lat-back-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" class="lat-violet"/></marker></defs>
- <text x="14" y="16" class="lat-small">Illustrative example · time slowed 25×</text><text x="1154" y="16" text-anchor="end" class="lat-small">Not benchmark results</text>
- <rect x="14" y="28" width="1140" height="88" rx="13" class="lat-panel"/>
- <text x="30" y="53" class="lat-title">What is latency?</text><text x="30" y="77" class="lat-small">Start → completion</text>
- <rect x="282" y="42" width="160" height="58" rx="9" class="lat-node"/><text x="362" y="76" text-anchor="middle" class="lat-label">Application</text>
- <rect x="745" y="42" width="160" height="58" rx="9" class="lat-node"/><text x="825" y="76" text-anchor="middle" class="lat-label">S3 storage</text>
- <path d="M442 60H745" class="lat-out" marker-end="url(#lat-out-tip)"/><path d="M745 83H442" class="lat-return" marker-end="url(#lat-back-tip)"/>
- <text x="594" y="50" text-anchor="middle" class="lat-small">Request</text><text x="594" y="101" text-anchor="middle" class="lat-small">Response</text>
- <circle r="6" class="lat-blue" data-lat-out="" visibility="hidden"/><circle r="6" class="lat-violet" data-lat-back="" visibility="hidden"/>
- <text x="1067" y="64" text-anchor="middle" class="lat-value" data-lat-timer="">40 ms</text><text x="1067" y="87" text-anchor="middle" class="lat-small" data-lat-status="">Completed</text>
- ${lanes}
- <g data-lat-ranks=""><rect x="14" y="258" width="1140" height="70" rx="11" class="lat-panel"/>
- <text x="30" y="281" class="lat-label">How we summarize</text><text x="30" y="305" class="lat-small">100 sorted durations · example</text>
- <text x="300" y="283" class="lat-small">Fastest</text><text x="604" y="283" text-anchor="middle" class="lat-label lat-blue">P50 · median</text><text x="900" y="283" text-anchor="end" class="lat-label lat-warn">P99 · slow tail</text>
- ${ranks}<path d="M604 286V293" class="lat-out"/><path d="M905 286V293" stroke="var(--lat-warn)" stroke-width="2"/>
- <text x="1067" y="281" text-anchor="middle" class="lat-small">Measured per request</text><text x="1067" y="305" text-anchor="middle" class="lat-label">Milliseconds (ms)</text></g>
- </svg><div class="lat-method"><div><b>Typical and slow requests</b><span>64 KiB PUT · one at a time</span></div><div><b>Effect of concurrency</b><span>16 MiB PUT · 1, 8, 32 at a time</span></div><div><b>Reuse Warp measurements</b><span>30 s scheduled · 3 runs per condition and backend</span></div></div></div>`;
+ const rows=LAT_EXAMPLES.map((ms,i)=>{const y=55+i*103,x=LAT_X+LAT_W*ms/200,state=i?"slow-done":"done";return `<g data-lat-lane="${i}">
+ <rect x="14" y="${y}" width="1140" height="91" rx="14" class="lat-panel"/>
+ <rect x="32" y="${y+15}" width="78" height="60" rx="9" class="lat-photo"/><circle cx="87" cy="${y+31}" r="6" fill="var(--blue)" opacity=".72"/><path d="M40 ${y+65}l18 -24 13 14 9 -9 22 19Z" class="lat-photo-line"/>
+ <text x="128" y="${y+35}" class="lat-title">Upload ${i+1}</text><text x="128" y="${y+58}" class="lat-small">Same photo size</text>
+ <rect x="${LAT_X}" y="${y+36}" width="${LAT_W}" height="19" rx="9.5" class="lat-track"/>
+ <rect x="${LAT_X}" y="${y+36}" width="${LAT_W*ms/200}" height="19" rx="9.5" class="lat-time-bar" data-lat-bar="" data-state="${state}"/>
+ <g data-lat-end="" transform="translate(${x} ${y+45.5})"><circle r="12" fill="var(--bg)" stroke="${i?"var(--lat-warn)":"var(--lat-green)"}" stroke-width="2.5"/><path d="M-5 0l3.5 4 7 -8" fill="none" stroke="${i?"var(--lat-warn)":"var(--lat-green)"}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <text x="1022" y="${y+38}" text-anchor="middle" class="lat-value" data-lat-ms="" data-state="${state}">${ms} ms</text>
+ <text x="1022" y="${y+62}" text-anchor="middle" class="lat-status" data-lat-status="" data-state="${state}">Uploaded ✓</text>
+ </g>`}).join("");
+ const ticks=[0,40,100,200].map(ms=>{const x=LAT_X+LAT_W*ms/200;return `<path d="M${x} 256v7" stroke="var(--muted)" stroke-width="1.5"/><text x="${x}" y="282" text-anchor="middle" class="lat-small">${ms}</text>`}).join("");
+ return `<div class="lat-motivation"><svg viewBox="0 0 1168 322" role="img" aria-label="Two independent illustrative photo uploads of the same size, aligned at the start on a shared elapsed-time scale. One completes in 40 milliseconds, the other in 200 milliseconds. The animated clock makes the waiting time visible. This is not a measured benchmark.">
+ <text x="14" y="24" class="lat-title">Imagine uploading a photo.</text><text x="1154" y="24" text-anchor="end" class="lat-small">Illustrative timings · slowed 25×</text>
+ ${rows}
+ <path d="M${LAT_X} 256H${LAT_X+LAT_W}" stroke="var(--muted)" stroke-width="1.5"/>${ticks}
+ <line x1="${LAT_X+LAT_W}" x2="${LAT_X+LAT_W}" y1="48" y2="253" class="lat-clock" data-lat-clock="" visibility="hidden"/>
+ <text x="592" y="306" text-anchor="middle" class="lat-small">Elapsed time (ms)</text>
+ <text x="1022" y="279" text-anchor="middle" class="lat-small" data-lat-clock-label="">200 ms elapsed</text>
+ <text x="14" y="306" class="lat-caption">Latency = time until the response.</text>
+ </svg><div class="lat-method"><b>Our experiment:</b><span>64 KiB PUT · 1 at a time</span><span>16 MiB PUT · 1, 8, 32 at a time</span><span>30 s scheduled · 3 runs per condition and backend</span></div></div>`;
 }
 
 function singleConcurrency(){
@@ -2171,7 +2164,7 @@ function applyStories(){
  const q=[
  {group:2,tag:"Q1 · Motivation & method",title:"Does your workload use many small or a few large objects?",sub:"",kind:"Object size",ref:"change",question:"An app uploads many small files; another uploads large files.",changed:"64 KiB → 1 MiB → 16 MiB → 128 MiB",fixed:"C1 · separate PUT and GET · matched nominal lab",metric:"Successful bytes/s · requests/s",take:"Same 16 MiB of data. <strong>16 requests versus 1.</strong>",source:"data/aws-object-storage/README.md; performance.csv",note:"Equal-payload illustration only: 16 × 1 MiB = 16 MiB, or a single 16 MiB object. Both sizes are among the actual tested sizes. The equal-length bars represent equal payload; the sixteen small tiles represent separate objects, not physical storage blocks. Assumes one PUT per object; no multipart operations in this illustration. This is not an equal-total-data benchmark, a timing comparison, or a measured count. Actual tests vary object size (64 KiB, 1 MiB, 16 MiB, 128 MiB), keep concurrency at one, use separate PUT and GET workloads and compare matched nominal Ceph/MinIO lab hardware, three 30-second scheduled runs per condition. Measure successful payload MiB/s and S3 requests/s, not disk IOPS. GET prefill sizes differ by object size; this can affect the comparison."},
  {group:3,tag:"Q2 · Motivation & method",title:"Does your workload send one request at a time or many together?",sub:"",kind:"Concurrency",ref:"change",question:"A download service receives requests from several users.",changed:"Concurrency 1, 8, 32",fixed:"16 MiB objects · separate GET and PUT",metric:"Application throughput (MiB/s)",take:"Can sending more requests at once <strong>increase transfer speed?</strong>",source:"data/aws-object-storage/performance.csv; README.md",note:"The actual Warp workload is one dedicated client with configured concurrency, not a measured number of human users. The three rows illustrate independent request-slot examples, not measured queue occupancy or timing. Unused slots indicate capacity outside the configured concurrency limit; green checks mark illustrative completions, then new request IDs refill slots. The artificial progress cycles are not measured latency or throughput; the visual deliberately avoids a common elapsed-time counter or comparative completion totals. Active means started but not completed, not necessarily simultaneous physical disk I/O. Warp replenishes available request slots as requests finish. Actual tests use 16 MiB objects, concurrency 1, 8 and 32, separate PUT/GET runs, 30 seconds scheduled and three repetitions per condition/backend. No throughput outcome is implied by these snapshots."},
- {group:4,tag:"Q3 · Motivation & method",title:"Does your application need fast and predictable responses?",sub:"",kind:"Latency",ref:"measure",question:"An interactive app needs predictable completion, not just high throughput.",changed:"Compare median and P99; compare C1/C8/C32",fixed:"64 KiB PUT at C1; 16 MiB PUT across concurrency",metric:"Per-request elapsed time (ms)",take:"Your application needs more than high throughput. <strong>It needs fast and predictable responses.</strong>",source:"data/aws-object-storage/latency.csv",note:"An interactive app needs predictable completion, not just high throughput. Hypothetical durations (40, 45, 35, 40, 40 ms vs 40, 45, 35, 200, 40 ms) are not measured results; each row is an independent sequential workload, animated 25 times slower, not simultaneous backend tests or a model of measured latency. The first request illustration uses 40 ms and representative send/wait/response phases, not measured network and processing components. The final separate 100-rank example shows P50 and P99 as positions in sorted durations, not an empirical histogram or a percentile estimate from five requests. Re-analyze the same recorded successful Warp requests; no additional benchmark. P50 and P99 are means of per-trial percentiles, not pooled percentiles; P99 is not the maximum. Two comparisons: 64 KiB PUT at concurrency one; 16 MiB PUT at 1, 8 and 32 concurrency. Three repetitions per condition/backend, 30 seconds scheduled. Original AWS VM, private S3 service, control plane, four workers and dedicated 100 GiB gp3 disks are already explained in Section 1; separate backend deployments remain unchanged."},
+ {group:4,tag:"Q3 · Motivation & method",title:"Does your application need fast and predictable responses?",sub:"",kind:"Latency",ref:"measure",question:"An interactive app needs predictable completion, not just high throughput.",changed:"Compare median and P99; compare C1/C8/C32",fixed:"64 KiB PUT at C1; 16 MiB PUT across concurrency",metric:"Per-request elapsed time (ms)",take:"One slow request can leave your user <strong>waiting much longer.</strong>",source:"data/aws-object-storage/latency.csv",note:"An interactive app needs predictable completion, not just high throughput. Two independent hypothetical same-size uploads take 40 and 200 ms; aligning their start on a common elapsed-time scale is an illustration, not concurrent backend tests or measured timings. The growing bars represent elapsed request time, not transferred bytes or percentage of object uploaded. Clock slowed 25 times; first completion remains visible while the other waits, then both results persist. No measured latency distribution or frequency is inferred from two examples. P50 and P99 are explained on the existing next slide, not estimated from these two requests. Re-analyze the same recorded successful Warp requests; no additional benchmark. P50 and P99 are means of per-trial percentiles, not pooled percentiles; P99 is not the maximum. Two comparisons: 64 KiB PUT at concurrency one; 16 MiB PUT at 1, 8 and 32 concurrency. Three repetitions per condition/backend, 30 seconds scheduled. Original AWS VM, private S3 service, control plane, four workers and dedicated 100 GiB gp3 disks are already explained in Section 1; separate backend deployments remain unchanged."},
  {group:5,tag:"Q4 · Motivation & method",title:"Does your application mostly read or write?",sub:"Real applications combine reads and writes",kind:"Read/write mix",ref:"change",question:"A media service mostly downloads; an ingest service mostly uploads.",changed:"90% GET vs 90% PUT target",fixed:"1 MiB · C8 · 4,096 prefilled objects",metric:"Aggregate successful throughput (MiB/s)",take:"We isolate the effect of operation mix at one tested size and concurrency.",source:"data/aws-object-storage/performance.csv; README.md",note:"Target weights, not a deterministic order. Application examples are analogies, not observed production benchmarks."},
  {group:6,tag:"Q5 · Motivation & method",title:"Does your application need the same speed with fewer resources?",sub:"Reuse the 16 MiB C8 upload runs",kind:"Resource use",ref:"sample",question:"Two systems deliver similar throughput; what resources do their hosts use?",changed:"Compare backend host counters",fixed:"16 MiB PUT · C8 · four storage workers",metric:"CPU, RAM, disk activity; sample coverage",take:"Compare observed resources at nearly equal application throughput.",source:"data/aws-object-storage/resource-usage.csv",note:"Host-level CPU and memory, not application process use. Coverage differs: 81.6% vs 92.8%. No cost ranking."}
  ];
@@ -2632,23 +2625,20 @@ function syncCm(){
 let latRun=null;
 const latResume=new WeakMap();
 function latFrame(elapsed){
- const t=Math.max(0,Math.min(LAT_FINAL,elapsed)),single=Math.min(LAT_SINGLE,Math.floor(t/LAT_SCALE)),p=Math.min(1,t/(LAT_SINGLE*LAT_SCALE)),laneTime=t-LAT_START;
- const lanes=LAT_EXAMPLES.map(times=>{let start=0;return times.map(ms=>{const time=laneTime-start;start+=ms*LAT_SCALE;return {ms,progress:Math.max(0,Math.min(1,time/(ms*LAT_SCALE))),state:time<0?"waiting":time>=ms*LAT_SCALE?(ms>=200?"slow":"done"):"active",elapsed:Math.max(0,Math.min(ms,Math.floor(time/LAT_SCALE)))};});});
- return {single,p,lanes,rankVisible:t>=LAT_FINAL,final:t>=LAT_FINAL};
+ const t=Math.max(0,Math.min(LAT_FINAL,elapsed)),ms=Math.max(0,Math.min(200,(t-LAT_START)/LAT_SCALE)),started=t>=LAT_START;
+ const lanes=LAT_EXAMPLES.map((limit,i)=>{const done=started&&ms>=limit;return {duration:limit,ms:Math.min(ms,limit),done,state:!started?"ready":done?(i?"slow-done":"done"):i&&ms>=LAT_EXAMPLES[0]?"late":"active"};});
+ return {ms,started,lanes,final:ms>=200};
 }
 function paintLatency(root,f){
- const out=root.querySelector('[data-lat-out]'),back=root.querySelector('[data-lat-back]');
- const outgoing=f.p<.25,returning=f.p>=.75&&f.p<1;
- out.setAttribute('visibility',outgoing?'visible':'hidden');back.setAttribute('visibility',returning?'visible':'hidden');
- out.setAttribute('cx',442+303*Math.min(1,f.p/.25));out.setAttribute('cy',60);
- back.setAttribute('cx',745-303*Math.max(0,Math.min(1,(f.p-.75)/.25)));back.setAttribute('cy',83);
- root.querySelector('[data-lat-timer]').textContent=f.single+' ms';
- root.querySelector('[data-lat-status]').textContent=f.p===1?'Completed':outgoing?'Sending request':returning?'Receiving response':'Waiting for response';
- root.querySelectorAll('[data-lat-lane]').forEach((lane,i)=>{const cells=f.lanes[i];let count=0;lane.querySelectorAll('[data-lat-request]').forEach((node,j)=>{const c=cells[j],done=c.state==='done'||c.state==='slow';if(done)count++;node.querySelector('.lat-tile').setAttribute('data-state',c.state==='active'&&c.ms>=200&&c.elapsed>=50?'slow':c.state);node.querySelector('[data-lat-ms]').textContent=c.state==='waiting'?'Waiting':c.elapsed+' ms';node.querySelector('[data-lat-progress]').setAttribute('width',98*c.progress);});
- lane.querySelector('[data-lat-count]').textContent=count+' / 5 complete';
- lane.querySelector('[data-lat-summary]').textContent=count===5?(i?'One slow request':'All finish quickly'):cells.some(c=>c.state==='active'&&c.ms>=200&&c.elapsed>=50)?'Still waiting…':count===0&&cells[0].state==='waiting'?'Ready to start':'Processing requests';
+ root.querySelectorAll('[data-lat-lane]').forEach((lane,i)=>{const c=f.lanes[i],bar=lane.querySelector('[data-lat-bar]'),end=lane.querySelector('[data-lat-end]'),value=lane.querySelector('[data-lat-ms]'),status=lane.querySelector('[data-lat-status]');
+ bar.setAttribute('width',LAT_W*c.ms/200);bar.setAttribute('data-state',c.state);
+ end.setAttribute('visibility',c.done?'visible':'hidden');
+ value.textContent=Math.floor(c.ms)+' ms';value.setAttribute('data-state',c.state);
+ status.textContent=c.done?'Uploaded ✓':!f.started?'Ready':c.state==='late'?'Still waiting…':'Uploading…';status.setAttribute('data-state',c.state);
  });
- root.querySelector('[data-lat-ranks]').setAttribute('opacity',f.rankVisible?'1':'0');
+ const clock=root.querySelector('[data-lat-clock]'),x=LAT_X+LAT_W*f.ms/200;
+ clock.setAttribute('x1',x);clock.setAttribute('x2',x);clock.setAttribute('visibility',f.started&&!f.final?'visible':'hidden');
+ root.querySelector('[data-lat-clock-label]').textContent=Math.floor(f.ms)+' ms elapsed';
 }
 function syncLatencyMotivation(){
  const root=stage.querySelector('.lesson-active .lat-motivation'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,allowed=root&&!paused&&!document.hidden&&!reduced;
