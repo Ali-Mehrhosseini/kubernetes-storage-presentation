@@ -90,7 +90,74 @@ body{background:var(--canvas)}
 @keyframes marks-show{from{translate:0 6px;opacity:0}}
 @media(prefers-reduced-motion:reduce){.series-path,.plot-point{animation:none!important}}
 
-</style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav id="rail" aria-label="Presentation controls"><button id="prev">← Slide</button><button id="up">↑ Step</button><span id="counter"></span><button id="down">Step ↓</button><button id="next">Slide →</button><button id="theme">Theme</button><button id="scroll">Scroll view</button><button id="explain">Explanation</button><button id="motion">Pause motion</button><button id="reset">Restart</button><div id="progress"><b></b></div></nav></main><aside id="notes" role="dialog" aria-label="Explanation"><button id="close">Close</button><h2 id="ntitle"></h2><p id="nbody"></p><p id="nsource" class="small"></p></aside><script>
+:root{--ink:#0f172a;--muted:#52647a;--line:#dbe4ee;--line-strong:#94a3b8;--panel:#f8fafc;--blue:#2563eb;--ceph:#b91c1c;--minio:#15803d;--signal:var(--blue)}
+body.dark{--line-strong:#64748b;--blue:#85aeff;--ceph:#f58d8d;--minio:#63d5bf;--signal:var(--blue)}
+html,body,#shell,#viewport,#stage,.native .reveal,.native .reveal .slides,.page{border:0;box-shadow:none;border-radius:0;background:var(--bg)}
+#shell{padding:0;gap:0;justify-content:center}
+#viewport{border-radius:0;box-shadow:none}
+.page{padding:28px 56px 36px;grid-template-rows:24px auto minmax(0,1fr) 68px;gap:8px}
+.page .eyebrow{letter-spacing:.07em;font-weight:800;align-items:center}
+.page .num{border-radius:20px;background:var(--panel);padding:6px 12px;font-size:12px;white-space:nowrap;letter-spacing:.03em}
+.page h1,.page h2{font-size:44px;font-weight:800;letter-spacing:-.043em;line-height:1.12}
+.page .sub{font-size:18px;font-weight:600;line-height:1.3;margin-top:6px}
+.page .main{gap:12px}
+.page .take{border:0;font-size:25px;font-weight:800;line-height:1.16;letter-spacing:-.035em;padding:4px 12px;text-wrap:balance}
+.page .panel,.page .strip>div{background:transparent;border:0;border-radius:0;box-shadow:none}
+.page .panel+.panel,.page .strip>div+div{border-left:1px solid var(--line)}
+.page .method-note{border-radius:0;background:transparent;color:var(--muted)}
+.story-widget{grid-template-columns:760px minmax(0,1fr);gap:32px;align-items:center}
+.plot-frame,.story-readout{border:0;border-radius:0;background:transparent;padding:0}
+.plot-key{font-size:16px;font-weight:750;margin:0 0 5px}
+.plot-key span:last-child{margin-left:auto}
+.plot-frame svg .axis-copy{font-size:15px}
+.story-readout h3{font-size:23px;margin-bottom:4px}
+.readout-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:5px;border-top:0;border-bottom:1px solid var(--line);font-size:17px;font-weight:750;padding:8px 0}
+.readout-row strong{text-align:right;font-size:22px}
+.readout-row small{grid-column:1/-1;color:var(--muted);font-weight:550}
+.readout-caption{font-size:15px;margin-top:10px}
+.readout-label{color:var(--blue);font-size:15px;font-weight:800;margin-bottom:12px}
+.series-minio .series-path{stroke-dasharray:none}
+.condition-steps button{border-radius:8px;padding:8px 10px;font-weight:650}
+.condition-steps [aria-pressed=true]{color:white}
+body.dark .condition-steps [aria-pressed=true]{color:#10213b}
+#rail,.slide-step-rail{position:fixed;display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);z-index:3;box-shadow:0 4px 16px #0f172a0b}
+#rail{bottom:12px;left:12px;width:auto;max-width:calc(100vw - 24px);gap:5px;border-radius:12px;padding:5px;justify-content:flex-start}
+#rail button,#rail a,#rail label{background:none;color:var(--muted);font:600 12px system-ui;border:0;padding:7px;cursor:pointer;text-decoration:none}
+#rail button:disabled{opacity:.3;cursor:default}
+#rail label{position:relative}
+#jump{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#rail label:focus-within{outline:2px solid var(--blue)}
+.slide-step-rail{right:13px;top:50%;transform:translateY(-50%);flex-direction:column;gap:8px;padding:10px 9px;border-radius:24px;box-shadow:0 8px 26px #0f172a12}
+.step-pills{display:flex;flex-direction:column;gap:7px;align-items:center}
+.step-pill{width:8px;height:13px;padding:0;background:#cbd5e1;border:0;border-radius:10px;cursor:pointer;position:relative}
+.step-pill:before{content:"";position:absolute;inset:-3px -9px}
+.step-pill[aria-current="step"]{height:32px;background:var(--blue)}
+#counter{font:650 11px/1.1 system-ui;color:var(--muted);white-space:nowrap;min-width:0}
+body.focus .slide-step-rail,body.focus #rail>:not(#settingsBtn){display:none}
+#settings{display:none;position:fixed;left:12px;bottom:68px;width:min(320px,calc(100vw - 24px));z-index:5;box-shadow:0 8px 26px #0f172a12;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:15px}
+#settings.open{display:grid;gap:10px}
+#settings button{text-align:left}
+#settings p{color:var(--muted);font-size:14px}
+.lab-control{display:flex;justify-content:center;align-items:center;gap:9px;font-size:16px;font-weight:750}
+.lab-control img,.worker-label img{height:30px;width:30px;flex:none}
+.lab-control small,.worker-label small{font-size:13px;font-weight:550;display:block}
+.worker-label{display:flex;align-items:center;gap:10px}
+.rack-card{padding:12px;gap:7px;background:var(--panel);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:15px}
+.rack-card .worker-device{display:flex;align-items:center;gap:8px;padding:7px;background:var(--bg);border-radius:8px;font-size:14px}
+.worker-device small{display:block;font-size:13px;font-weight:550;line-height:1.25;color:var(--muted)}
+.worker-device svg{width:28px;height:28px;flex:none;color:var(--blue)}
+.arch-path-node{border:1px solid var(--line);background:var(--bg);border-radius:10px}
+.arch-summary p{background:transparent;border:0;padding:6px 12px;border-left:3px solid var(--blue);border-radius:0}
+@media(max-width:500px){
+  #rail{gap:0;bottom:4px;left:4px;max-width:calc(100vw - 8px)}
+  #rail button,#rail a,#rail label{padding:5px;font-size:11px}
+  .slide-step-rail{right:2px;padding:8px 4px}
+}
+</style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
+<nav id="rail" aria-label="Presentation controls">
+<button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
+</nav></main>
+<aside id="settings" aria-label="Presentation settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="motion">Pause motion</button><button id="scroll">Scroll view</button><button id="reset">Restart</button><p>Scroll or ↑ ↓ for steps. Use ← → to change sections.</p></aside><aside id="notes" role="dialog" aria-label="Explanation"><button id="close">Close</button><h2 id="ntitle"></h2><p id="nbody"></p><p id="nsource" class="small"></p></aside><script>
 const DATA={
   "put": [
     {
@@ -852,7 +919,7 @@ function comparisonPlot(rows,{unit='MiB/s',ceiling=300,initial=0,log=false,indiv
   }
   const key=`<div class="plot-key"><span class="series-ceph">● Ceph RGW</span><span class="series-minio">◆ MinIO</span><span>${individual?'One dot per trial · payload / reported allocation (%)':`Mean and observed range · ${log?'log scale · ':''}${unit}`}</span></div>`;
   const panels=safeRows.map((row,i)=>`<div data-panel="${i}" ${i===initial?'':'hidden'}>${plotReadout(row,unit,individual)}</div>`).join('');
-  return `<div class="story-widget" data-interactive data-stride="${stride}"><div class="plot-frame">${key}<svg viewBox="0 0 760 287" role="img" aria-label="${esc(unit)} by test condition">${svg}</svg>${choiceButtons(rows.map(r=>r.label),initial)}</div><aside class="story-readout motion-item" aria-live="polite">${panels}<div class="readout-caption">${individual?'Allocation measures differ by backend.':'Select a condition to compare its measured values.'}</div></aside></div>`;
+  return `<div class="story-widget" data-interactive data-stride="${stride}"><div class="plot-frame">${key}<svg viewBox="0 0 760 287" role="img" aria-label="${esc(unit)} by test condition">${svg}</svg>${choiceButtons(rows.map(r=>r.label),initial)}</div><aside class="story-readout motion-item" aria-live="polite"><div class="readout-label">MEASURED RESULTS</div>${panels}<div class="readout-caption">${individual?'Allocation measures differ by backend.':'Select a condition to compare its measured values.'}</div></aside></div>`;
 }
 
 function metricCards(rows,multipliers=[1,1,1,100]){
@@ -869,6 +936,7 @@ function topology(backend){
     ce?'The Ceph pool protects the payload across OSDs. Shard positions shown here illustrate EC 2+2.':'MinIO protects the payload across its four drives. Shard positions shown here illustrate EC 2+2.'
   ];
   return `<div class="arch-story" data-interactive data-stage="0">
+    <div class="lab-control"><img src="../icons/official/kubernetes/node.svg" alt=""><div>Kubernetes control plane<small>m6i.large · AWS Ireland · eu-west-1c</small></div></div>
     <div class="arch-flowline">
       <div class="arch-path-node"><strong>Warp load generator</strong><span>c6i.xlarge · 4 vCPU / 8 GiB</span></div>
       <span class="arch-arrow" aria-hidden="true"><i style="--order:0"></i></span>
@@ -876,7 +944,7 @@ function topology(backend){
       <span class="arch-arrow" aria-hidden="true"><i style="--order:1"></i></span>
       <div class="arch-path-node"><strong>${ce?'One RGW endpoint':'One MinIO endpoint'}</strong><span>${ce?'S3 gateway hands data to the Ceph pool':'The receiving server distributes object data'}</span></div>
     </div>
-    <div class="rack-grid">${Array.from({length:4},(_,i)=>`<div class="rack-card"><strong>Worker ${i+1}</strong><span>m6i.large · 2 vCPU / 8 GiB</span><span>${ce?'OSD · BlueStore':'MinIO · ext4'} · 100 GiB gp3</span><div class="shard ${i>1?'parity':''}" style="--order:${i}">${i<2?'Data':'Parity'} shard ${i%2+1}</div></div>`).join('')}</div>
+    <div class="rack-grid">${Array.from({length:4},(_,i)=>`<div class="rack-card"><div class="worker-label"><img src="../icons/official/kubernetes/node.svg" alt=""><div><strong>Worker ${i+1}</strong><small>m6i.large · 2 vCPU / 8 GiB</small></div></div><div class="worker-device"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="15" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 22l4 4" stroke="currentColor" stroke-width="2"/></svg><div><strong>100 GiB gp3</strong><small>${ce?'OSD · BlueStore':'MinIO · ext4'}</small></div></div><div class="shard ${i>1?'parity':''}" style="--order:${i}">${i<2?'Data':'Parity'} shard ${i%2+1}</div></div>`).join('')}</div>
     ${choiceButtons(labels,0)}
     <div class="arch-caption" aria-live="polite">${captions.map((c,i)=>`<p data-panel="${i}" ${i?'hidden':''} style="margin:0">${esc(c)}</p>`).join('')}</div>
   </div>`;
@@ -911,8 +979,51 @@ groups.push([add('Question 3 · mixed workload','Does the read/write ratio chang
 groups.push([add('Question 4 · how we measured latency','How long did each request take?','Use the same Warp traces · 64 KiB uploads as the first example',methodFlow([['Record each request','Measure from the start to completion of each successful request. Analyze GET and PUT separately.'],['Find the median and P99','Sort the request durations in each run. P50 describes the middle request. P99 describes the threshold covering about 99% of requests.'],['Compare across trials','Compute percentiles separately in all three trials, then average the three values per backend.']])+methodNote('The latency charts compare the same workloads already used for the throughput results.'),'Compare typical requests and slow requests with separate metrics.',srcL),add('Question 4 · latency','A fast average can hide slow requests','64 KiB PUT · concurrency 1',comparisonPlot([{...DATA.median[0],label:'Median (P50)'},{...DATA.latency[0],label:'Tail (P99)'}],{unit:'ms',log:true,connect:false,initial:1})+methodNote('P99 is the time within which about 99% of measured successful requests finished in each trial.'),'Typical latency is similar, but MinIO has much higher small-write tail latency.',srcL),add('Question 4 · workload dependence','Tail latency also changes with workload','Mean P99 · three repetitions',comparisonPlot(DATA.latency,{unit:'ms',log:true,connect:false}),'Choose the latency metric that matters to the application, not just throughput.',srcL)]);
 groups.push([add('Question 5 · resource usage','Same write throughput — different resource use?','16 MiB PUT · concurrency 8 · four storage workers',traffic('PUT',8)+methodFlow([['Choose a matched workload','Use the 16 MiB upload condition where the two systems reached nearly equal throughput.'],['Sample the storage workers','Use host-level CPU, memory, and disk counters. Aggregate the four storage workers.'],['Check the overlap','Pair the samples with the measured Warp window and report how much of that window the samples cover.']]),'Compare resource consumption at nearly equal application throughput.',srcP),add('Question 5 · measured resources','MinIO used less CPU and host memory','Means and observed ranges · aggregate worker telemetry',metricCards(DATA.resources)+methodNote('At this condition, application throughput was 256.51 MiB/s for Ceph RGW and 254.03 MiB/s for MinIO. Host telemetry coverage differs.'),'MinIO is a resource-footprint candidate in this specific matched-throughput condition.',srcR)]);
 groups.push([add('Decision','Choose based on your application','Evidence-backed candidates for the tested four-worker configuration',`<table class="matrix"><thead><tr><th>Application</th><th>Candidate</th><th>Observed mean difference</th></tr></thead><tbody><tr><td>Small-object ingestion</td><td class="ceph">Ceph RGW</td><td>3.8× 64 KiB PUT</td></tr><tr><td>Large single-stream uploads</td><td class="minio">MinIO</td><td>+55% 16 MiB PUT</td></tr><tr><td>Parallel downloads</td><td class="minio">MinIO</td><td>+53% C32 GET</td></tr><tr><td>Read-heavy / write-heavy</td><td>MinIO / Ceph RGW</td><td>+14.5% / +56.3%</td></tr><tr><td>High-concurrency writes</td><td>Comparable</td><td>≈255 MiB/s both</td></tr></tbody></table>`,'No universal winner; select the candidate that matches your workload.',srcP),add('Research appendix · capacity method','How did we measure space used and released?','Separate capacity test · two object sets',methodFlow([['Measure the baseline','Record allocated or used space before uploading test objects.'],['Upload and verify','Test 8,192 × 64 KiB objects and 512 × 16 MiB objects. Verify that every uploaded object can be read.'],['Delete and measure again','Compare the changes after upload and after cleanup. Ceph counts raw allocation, while MinIO counts filesystem usage.']])+methodNote('Six completed Ceph capacity runs and four completed MinIO capacity runs. Two planned MinIO repetitions are missing.'),'The capacity test measures allocation and reclamation separately from request speed.','Source: STORAGE-EFFICIENCY.csv · METHODOLOGY.md'),add('Research appendix','Why no storage-efficiency winner?','EC 2+2 nominal payload fraction: 50% before other overhead',comparisonPlot(DATA.capacity,{unit:'% payload / allocation',ceiling:64,individual:true,connect:false})+methodNote('Ceph raw allocation and MinIO filesystem allocation use different measures. Two planned MinIO repetitions are missing.'),'Keep capacity measurements as evidence, but do not claim a winner.','Source: STORAGE-EFFICIENCY.csv · LIMITATIONS.md'),add('Research appendix','What the experiment cannot establish','94 verified trials · independent cleanup recorded',`<div class="two"><div class="panel"><h3>Controlled comparison</h3><p>Same instance types, disk settings, request protocol and scheduled duration. Three repetitions for every performance condition.</p></div><div class="panel"><h3>Limits</h3><p>Single AZ, one load generator, short bursts, cache effects, multiple deployments, Spot vs On-Demand and incomplete telemetry windows.</p></div></div><div class="call">No conclusions on durability, failover, scaling by node count, production cost, or universal performance.</div>`,'The measured results support workload-specific recommendations, not general guarantees.','Source: LIMITATIONS.md · CLEANUP-VERIFICATION.md · COST-SUMMARY.md')]);
-const stage=document.getElementById('stage'),vp=document.getElementById('viewport');let h=0,v=0,mode='deck',paused=false,deck=null,native=false;const all=groups.flat();const page=(s,idx)=>`<article class="page"><div class="eyebrow"><span>${s.tag}</span><span>${idx+1} / ${all.length}</span></div><header><${idx===0?'h1':'h2'}>${s.title}</${idx===0?'h1':'h2'}><p class="sub">${s.sub}</p></header><div class="main">${s.main}</div><footer class="take">${s.take}<div class="source">${s.source}</div></footer></article>`;const flatIndex=()=>groups.slice(0,h).reduce((a,b)=>a+b.length,0)+v;function resize(){let s=Math.min((innerWidth-24)/1280,(innerHeight-115)/720);if(mode==='scroll')s=Math.min((innerWidth-24)/1280,1);s=Math.max(.12,s);vp.style.width=1280*s+'px';vp.style.height=720*s+'px';stage.style.transform=`scale(${s})`;if(mode==='scroll'){stage.querySelectorAll('.scroll-wrap').forEach(w=>{w.style.width=1280*s+'px';w.style.height=720*s+'px';w.firstElementChild.style.transform=`scale(${s})`})}if(deck&&native)deck.layout()}
-function sync(){let s=groups[h][v];document.getElementById('counter').textContent=`${h+1}/${groups.length} · ${v+1}/${groups[h].length}`;document.querySelector('#progress b').style.width=(flatIndex()+1)/all.length*100+'%';document.getElementById('prev').disabled=h===0;document.getElementById('next').disabled=h===groups.length-1;document.getElementById('up').disabled=v===0;document.getElementById('down').disabled=v===groups[h].length-1;document.getElementById('ntitle').textContent=s.title;document.getElementById('nbody').textContent=s.note;document.getElementById('nsource').textContent=s.source;applyMotion()}
+const byId=id=>document.getElementById(id);
+const stage=byId('stage'),vp=byId('viewport');
+const sections=['Overview','AWS architecture','Object size','Concurrency','Mixed workload','Latency','Resource usage','Decision and appendix'];
+const all=groups.flat();
+const sectionNumber=slide=>groups.findIndex(group=>group.includes(slide))+1;
+let h=0,v=0,mode='deck',paused=false,deck=null,native=false;
+const page=(s,idx)=>`<article class="page"><div class="eyebrow"><span>${s.tag}</span><span class="num">Section ${sectionNumber(s)} / ${groups.length} · Step ${groups[sectionNumber(s)-1].indexOf(s)+1}</span></div><header><${idx===0?'h1':'h2'}>${s.title}</${idx===0?'h1':'h2'}><p class="sub">${s.sub}</p></header><div class="main">${s.main}</div><footer class="take"><div>${s.take}</div></footer></article>`;
+const flatIndex=()=>groups.slice(0,h).reduce((a,b)=>a+b.length,0)+v;
+function resize(){
+  const controls=document.body.classList.contains('focus')?0:innerHeight<650?38:48;
+  const scale=Math.max(.12,mode==='scroll'?Math.min(innerWidth/1280,1):Math.min(innerWidth/1280,(innerHeight-controls)/720));
+  vp.style.width=1280*scale+'px';
+  vp.style.height=720*scale+'px';
+  stage.style.transform=mode==='scroll'?'':`scale(${scale})`;
+  if(mode==='scroll')stage.querySelectorAll('.scroll-wrap').forEach(w=>{
+    w.style.width=1280*scale+'px';
+    w.style.height=720*scale+'px';
+    w.firstElementChild.style.transform=`scale(${scale})`;
+  });
+  if(deck&&native)deck.layout();
+}
+function sync(){
+  const slide=groups[h][v];
+  byId('counter').textContent=`${v+1}/${groups[h].length}`;
+  byId('chapterLabel').textContent=`${h+1} / ${groups.length}`;
+  byId('jump').value=String(h);
+  byId('pills').replaceChildren(...groups[h].map((item,i)=>{
+    const pill=document.createElement('button');
+    pill.type='button';
+    pill.className='step-pill';
+    pill.title=item.title;
+    pill.setAttribute('aria-label',item.title);
+    if(i===v)pill.setAttribute('aria-current','step');
+    pill.onclick=()=>{go(h,i);byId('pills').children[i]?.focus({preventScroll:true})};
+    return pill;
+  }));
+  byId('prev').disabled=h===0;
+  byId('next').disabled=h===groups.length-1;
+  byId('up').disabled=h===0&&v===0;
+  byId('down').disabled=h===groups.length-1&&v===groups[h].length-1;
+  byId('ntitle').textContent=slide.title;
+  byId('nbody').textContent=slide.note;
+  byId('nsource').textContent=slide.source;
+  applyMotion();
+}
 function applyMotion(){
   document.body.classList.toggle('motion-on',!paused&&!document.hidden);
 }
@@ -936,7 +1047,77 @@ stage.addEventListener('click',event=>{
   widget.classList.add('changed');
 });
 function step(d){if(v+d>=0&&v+d<groups[h].length)go(h,v+d);else if(d>0&&h+1<groups.length)go(h+1,0);else if(d<0&&h>0)go(h-1,groups[h-1].length-1)}
-document.getElementById('prev').onclick=()=>go(h-1,0);document.getElementById('next').onclick=()=>go(h+1,0);document.getElementById('up').onclick=()=>go(h,v-1);document.getElementById('down').onclick=()=>go(h,v+1);document.getElementById('theme').onclick=()=>document.body.classList.toggle('dark');document.getElementById('reset').onclick=()=>go(0,0);document.getElementById('explain').onclick=()=>document.getElementById('notes').classList.add('open');document.getElementById('close').onclick=()=>document.getElementById('notes').classList.remove('open');document.getElementById('motion').onclick=()=>{paused=!paused;document.getElementById('motion').textContent=paused?'Resume motion':'Pause motion';applyMotion()};document.getElementById('scroll').onclick=()=>{if(native){deck.destroy();deck=null;native=false;document.body.classList.remove('native')}mode=mode==='scroll'?'deck':'scroll';document.body.classList.toggle('scroll',mode==='scroll');document.getElementById('scroll').textContent=mode==='scroll'?'Slide view':'Scroll view';render();if(mode==='scroll')go(h,v);else if(window.Reveal)enableReveal()};window.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&['Enter',' '].includes(e.key))return;if(document.getElementById('notes').classList.contains('open')){if(e.key==='Escape'||e.key.toLowerCase()==='e')document.getElementById('notes').classList.remove('open');return}if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown',' ','Home'].includes(e.key)){e.preventDefault();if(e.key==='ArrowRight')go(h+1,0);if(e.key==='ArrowLeft')go(h-1,0);if(e.key==='ArrowUp')go(h,v-1);if(e.key==='ArrowDown')go(h,v+1);if(e.key===' ')step(1);if(e.key==='Home')go(0,0)}if(e.key.toLowerCase()==='d')document.getElementById('theme').click();if(e.key.toLowerCase()==='e')document.getElementById('explain').click()});window.addEventListener('resize',resize);document.addEventListener('visibilitychange',applyMotion);matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',applyMotion);let m=location.hash.match(/^#\/(\d+)\/(\d+)$/);if(m){h=Math.min(groups.length-1,+m[1]);v=Math.min(groups[h].length-1,+m[2])}render();
+const settings=byId('settings');
+function openSettings(open){
+  settings.classList.toggle('open',open);
+  byId('settingsBtn').setAttribute('aria-expanded',String(open));
+}
+function toggleControls(){
+  document.body.classList.toggle('focus');
+  openSettings(false);
+  resize();
+}
+byId('jump').replaceChildren(...sections.map((name,i)=>new Option(`${String(i+1).padStart(2,'0')} · ${name}`,String(i))));
+byId('jump').onchange=event=>go(Number(event.target.value),0);
+if(location.port==='8083')byId('builder').href='http://localhost:8082/builder.html';
+byId('prev').onclick=()=>go(h-1,0);
+byId('next').onclick=()=>go(h+1,0);
+byId('up').onclick=()=>step(-1);
+byId('down').onclick=()=>step(1);
+byId('hide').onclick=byId('focus').onclick=toggleControls;
+byId('settingsBtn').onclick=()=>openSettings(!settings.classList.contains('open'));
+byId('theme').onclick=()=>document.body.classList.toggle('dark');
+byId('reset').onclick=()=>{openSettings(false);go(0,0)};
+byId('explain').onclick=()=>{openSettings(false);byId('notes').classList.add('open');byId('close').focus()};
+byId('close').onclick=()=>{byId('notes').classList.remove('open');byId('settingsBtn').focus()};
+byId('motion').onclick=()=>{
+  paused=!paused;
+  byId('motion').textContent=paused?'Resume motion':'Pause motion';
+  applyMotion();
+};
+byId('scroll').onclick=()=>{
+  if(native){deck.destroy();deck=null;native=false;document.body.classList.remove('native')}
+  mode=mode==='scroll'?'deck':'scroll';
+  document.body.classList.toggle('scroll',mode==='scroll');
+  byId('scroll').textContent=mode==='scroll'?'Slide view':'Scroll view';
+  openSettings(false);
+  render();
+  if(mode==='scroll')go(h,v);
+  else if(window.Reveal)enableReveal();
+};
+window.addEventListener('keydown',event=>{
+  const key=event.key.toLowerCase();
+  if(byId('notes').classList.contains('open')){
+    if(key==='escape'||key==='e')byId('close').click();
+    return;
+  }
+  if(event.ctrlKey||event.metaKey||event.altKey||event.target.matches('select,input,textarea')||(key===' '&&event.target.matches('button,a')))return;
+  const actions={arrowright:()=>go(h+1,0),arrowleft:()=>go(h-1,0),arrowup:()=>step(-1),arrowdown:()=>step(1),' ':()=>step(1),home:()=>go(0,0),d:()=>byId('theme').click(),e:()=>byId('explain').click(),c:toggleControls,h:toggleControls,f:toggleControls,escape:()=>openSettings(false)};
+  if(actions[key]){event.preventDefault();actions[key]()}
+});
+let lastWheelEvent=-Infinity,lastWheelStep=-Infinity,lastDirection=0;
+vp.addEventListener('wheel',event=>{
+  if(mode==='scroll'||event.ctrlKey||event.metaKey||byId('notes').classList.contains('open'))return;
+  const direction=Math.sign(event.deltaY);
+  if(!direction)return;
+  event.preventDefault();
+  const now=performance.now();
+  const fresh=now-lastWheelEvent>120||lastDirection!==direction;
+  lastWheelEvent=now;
+  lastDirection=direction;
+  if(now-lastWheelStep<450||(!fresh&&event.deltaMode===0))return;
+  lastWheelStep=now;
+  step(direction);
+},{passive:false});
+window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',applyMotion);
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',applyMotion);
+const initial=location.hash.match(/^#\/(\d+)\/(\d+)$/);
+if(initial){
+  h=Math.min(groups.length-1,+initial[1]);
+  v=Math.min(groups[h].length-1,+initial[2]);
+}
+render();
 // The bundled Reveal.js assets and offline fallback render the same slide data.
 async function enableReveal(){if(mode!=='deck'||native||!window.Reveal)return;try{stage.innerHTML=`<div class="reveal"><div class="slides">${groups.map((g,i)=>`<section>${g.map((s,j)=>`<section>${page(s,groups.slice(0,i).reduce((a,b)=>a+b.length,0)+j)}</section>`).join('')}</section>`).join('')}</div></div>`;deck=new window.Reveal(stage.querySelector('.reveal'),{width:1280,height:720,margin:0,embedded:true,disableLayout:true,controls:false,progress:false,keyboard:false,touch:false,hash:false,transition:'none'});await deck.initialize();native=true;document.body.classList.add('native');deck.slide(h,v);deck.on('slidechanged',e=>{h=e.indexh;v=e.indexv;sync()});resize();sync()}catch(e){console.warn('Reveal.js initialization failed; using offline viewer',e);native=false;deck=null;document.body.classList.remove('native');render()}}
 if(!new URLSearchParams(location.search).has('offline')&&location.protocol!=='about:'){const link=document.createElement('link');link.rel='stylesheet';link.href='../vendor/reveal-5.2.1/reveal.css';const script=document.createElement('script');script.src='../vendor/reveal-5.2.1/reveal.js';script.onload=enableReveal;script.onerror=()=>{};document.head.append(link,script)}
