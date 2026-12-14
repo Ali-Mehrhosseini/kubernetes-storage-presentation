@@ -456,6 +456,13 @@ body.dark .cx-live .cx-white{fill:#152033}
 body.dark .cx-live .cx-packet text{fill:#152033}
 .page:has(.cx-live) .take{font-size:30px;line-height:1.13}
 .page:has(.cx-live) .take strong{color:var(--blue)}
+.page:has(.cx-live) .take .cx-caption-blue{color:#2563eb}
+.page:has(.cx-live) .take .cx-caption-green{color:#047857}
+.page:has(.cx-live) .take .cx-caption-purple{color:#7c3aed}
+body.dark .page:has(.cx-live) .take .cx-caption-blue{color:#79a7ff}
+body.dark .page:has(.cx-live) .take .cx-caption-green{color:#63d5bf}
+body.dark .page:has(.cx-live) .take .cx-caption-purple{color:#b699ff}
+
 
 .cx-route[data-cx-path="peersource"].green{marker-end:none}
 .cx-route.purple[data-cx-path^="peer"]:not([data-cx-path="peersource"]){marker-start:none;marker-end:none}
@@ -1757,7 +1764,7 @@ function teaching(legacy,extra){
   groups.push([
     add("AWS · infrastructure","What did we actually build?","One benchmark VM · one control plane · four storage workers",lifeArchitecture("lab"),"<span class=\"lab-caption-main\">One S3 Service. <strong>Four possible endpoints.</strong></span><span class=\"lab-caption-context\">Same nominal AWS hardware · Separate Ceph and MinIO tests</span>",A,"AWS Ireland · eu-west-1c. Dedicated Warp VM: c6i.xlarge, 4 vCPU, 8 GiB RAM. Control plane and four workers: m6i.large, 2 vCPU and 8 GiB RAM each. Total: 6 VMs, 14 vCPU, 48 GiB RAM. Four encrypted gp3 disks, 100 GiB each, 3,000 IOPS and 125 MiB/s each (400 GiB raw). Private HTTP ClusterIP with four ready endpoints. Matched nominal hardware; purchasing model and deployment history differ. Ubuntu 24.04; Kubernetes v1.35.9; Warp 1.8.2. Ceph Spot workers; first successful MinIO Spot, later On-Demand. Opening animation illustrates one S3 request through the logical ClusterIP to one example endpoint, then a response. One nine-second illustrative loop shows a complete first request and three shorter examples reaching the other endpoints. The presenter caption changes once after the first request and remains stable through subsequent loops; the matched-hardware comparison stays visible throughout. The selected sequence is not Kubernetes round-robin behavior or measured distribution. It is not measured timing, a real load-balancing trace, or an internal disk-write/protection trace; control plane is not on the payload path."),
     add("AWS · benchmark method","What is Warp, and how did we run our tests?","An S3 load generator — not a storage system",lifeWarp(),"Throughput means <strong>how much data is uploaded per second, on average.</strong>",M,"Warp 1.8.2 ran on a dedicated VM and used a private HTTP S3 ClusterIP. Separate deployments; matched nominal hardware, not identical purchasing history. PUT uploads, GET downloads from prefilled objects, mixed runs use target weights. For each of 14 unique performance conditions we scheduled 30 seconds, ran three repetitions per backend, and measured successful bytes over the actual first-start to last-completion span. Concurrency 1 at 16 MiB is reused, not counted twice. Actual Ceph 64 KiB PUT repetition 1: 4,222 requests, 276,692,992 bytes, 30.001718044 s, 8.795329641 MiB/s. Warp request records support throughput and latency; separate host telemetry supports CPU, memory, disk and network metrics. 84 performance trials; capacity trials are separate. Animation is illustrative, not measured timing."),
-    add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",lifeArchitecture("ceph"),"<strong>RGW receives S3 requests.</strong> OSDs coordinate and store protected data.",A,"Rook 1.21.0 / Ceph 20.2.4. Four RGW endpoints, four OSDs, four dedicated 100 GiB gp3 disks managed directly by BlueStore, the OSD storage software. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. RGW uses librados; the S3 object may be split into multiple RADOS objects. The animation follows one representative RADOS data write, selected primary and peers; roles, paths, timing and placement are schematic, not measured. Peer acknowledgement is simplified for a healthy successful write. The count depicts completed example S3 uploads, not measured throughput. Management components are intentionally omitted from the visible data-path scene; the full configuration is retained here. The 15.2-second teaching cycle is intentionally slowed, not measured latency. Primary receipt and preparation precede fan-out. The primary's local write overlaps peer transfers; its depicted earlier local completion is an example, not a required ordering. Other OSDs persist their own pieces, then acknowledge. The primary does not need to persist the entire original object before distributing pieces. Reference: https://docs.ceph.com/en/tentacle/architecture/ and https://docs.ceph.com/en/tentacle/dev/osd_internals/erasure_coding/."),
+    add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",lifeArchitecture("ceph"),"Warp sends an <strong class=\"cx-caption-blue\">S3 request</strong> to one RGW.",A,"Rook 1.21.0 / Ceph 20.2.4. Four RGW endpoints, four OSDs, four dedicated 100 GiB gp3 disks managed directly by BlueStore, the OSD storage software. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. RGW uses librados; the S3 object may be split into multiple RADOS objects. The animation follows one representative RADOS data write, selected primary and peers; roles, paths, timing and placement are schematic, not measured. Peer acknowledgement is simplified for a healthy successful write. The count depicts completed example S3 uploads, not measured throughput. Management components are intentionally omitted from the visible data-path scene; the full configuration is retained here. The 15.2-second teaching cycle is intentionally slowed, not measured latency. Primary receipt and preparation precede fan-out. The primary's local write overlaps peer transfers; its depicted earlier local completion is an example, not a required ordering. Other OSDs persist their own pieces, then acknowledge. The bottom teaching caption follows the same animation clock and groups related transfers rather than changing per packet; the final success caption is also the completed reduced-motion state. The primary does not need to persist the entire original object before distributing pieces. Reference: https://docs.ceph.com/en/tentacle/architecture/ and https://docs.ceph.com/en/tentacle/dev/osd_internals/erasure_coding/."),
     add("AWS · architecture","How does MinIO receive S3 requests?","Four MinIO endpoints, one dedicated ext4 disk each",lifeArchitecture("minio"),"MinIO serves S3 directly and distributes protected data across four drives.",A),
     add("AWS · method","What is a PUT?","",putLifecycle(),"PUT uploads an object. <strong>Concurrency 1 means waiting for the response.</strong>",M,"Warp 1.8.2 over private HTTP; 16 MiB PUT, concurrency 1, scheduled 30 seconds; three runs per workload and backend. Each worker uses a dedicated 100 GiB disk. Warp uploads one object and waits for the response before the next request can occupy the slot. The logical bucket shows the latest stored object and the accumulated count. EC 2+2 is a simplified healthy-write example across four disks; shard labels and placements are schematic, not a measured physical placement or a claim that both backends have identical internal write or quorum behavior. Sequential numbered objects continue after each successful response; prior objects remain stored. The six-second per-object timing is illustrative, not measured. Throughput = successful bytes / measured first-start to last-completion span."),
     add("AWS · method","What is a GET?","Prefill objects before the timed download run",lifeRequest("GET","16 MiB",1),"GET downloads an existing object; prefill uploads are excluded.",M,"16 MiB GET prefill: 2,048 objects (32 GiB). GET and PUT performance runs are separate.")
@@ -2004,6 +2011,13 @@ function cxGeometry(gateway,primary){
  const branches=peers.map(i=>({i,gutter:center(i),branch:'M'+center(i)+' 348V330',motion:source+'H'+center(i)+'V330'}));
  return {service,rados,trunk,source,branches,sourceG};
 }
+function cxTeachingCaption(phase){
+ if(phase==='client'||phase==='service')return 'Warp sends an <strong class="cx-caption-blue">S3 request</strong> to one RGW.';
+ if(phase==='rados'||phase==='prepare')return 'RGW forwards the write to the <strong class="cx-caption-blue">primary OSD.</strong>';
+ if(phase==='peers'||phase==='disks')return 'The primary stores its piece and <strong class="cx-caption-green">distributes pieces to other OSDs.</strong>';
+ if(phase==='peerack')return 'The other OSDs <strong class="cx-caption-purple">confirm their stored pieces.</strong>';
+ return 'The primary confirms the write; <strong class="cx-caption-purple">RGW returns success to Warp.</strong>';
+}
 function paintCx(root,frame){
  const {id,gateway,primary,phase,progress,completed,written,localWritten}=frame,rev=phase.endsWith('ack'),geo=cxGeometry(gateway,primary);
  const get=name=>root.querySelector('[data-cx-path="'+name+'"]');
@@ -2021,6 +2035,12 @@ function paintCx(root,frame){
   p.setAttribute('class','cx-packet '+color);p.setAttribute('transform','translate('+point.x+' '+point.y+')');p.querySelector('text').textContent=label;p.setAttribute('visibility','visible');
  };
  const key=String(id).padStart(2,'0');
+ const footer=root.closest('.page')?.querySelector('.take > div');
+ const caption=cxTeachingCaption(phase);
+ if(footer&&footer.dataset.cxCaption!==caption){
+  footer.innerHTML=caption;
+  footer.dataset.cxCaption=caption;
+ }
  root.querySelector('[data-cx-object]').textContent='Object '+key;
  root.querySelector('[data-cx-count]').textContent=completed+' object'+(completed===1?'':'s')+' stored';
  root.querySelectorAll('[data-cx-worker]').forEach((w,i)=>{
