@@ -173,18 +173,28 @@ body.focus .slide-step-rail,body.focus #rail>:not(#settingsBtn){display:none}
 
 .t-slots .follow{position:relative}.t-slots .follow .s-slot-a,.t-slots .follow .s-slot-free{position:absolute;inset:0;background:none!important;border:0!important;color:inherit;display:grid;place-items:center;outline:0!important;font-size:10px}.s-slot-free{visibility:hidden}.motion-on .lesson-active .s-slot-a{animation:s-label-a 8s steps(1,end) infinite}.motion-on .lesson-active .s-slot-free{animation:s-label-free 8s steps(1,end) infinite}@keyframes s-label-a{0%{visibility:visible}66%{visibility:hidden}100%{visibility:visible}}@keyframes s-label-free{0%{visibility:hidden}66%{visibility:visible}100%{visibility:hidden}}@media(prefers-reduced-motion:reduce){.lesson-active .s-slot-a{animation:none!important}.lesson-active .s-slot-free{animation:none!important}}
 
-/* Scoped object-storage infrastructure illustration. */
+/* Scoped object-storage architecture — Ceph reference style. */
+.lab-visual{max-height:430px}
+.lab-visual text{font-family:inherit}
 .lab-visual .lab-heading{font-size:19px;font-weight:750;fill:var(--ink)}
-.lab-visual .lab-detail{font-size:16px;font-weight:700}
-.lab-visual .lab-small{font-size:15px;fill:var(--muted)}
-.lab-visual .lab-kicker{font-size:14px;font-weight:800;letter-spacing:1px;fill:var(--muted)}
+.lab-visual .lab-worker-title{font-size:22px;font-weight:800;fill:var(--ink)}
+.lab-visual .lab-component{font-size:17px;font-weight:750}
+.lab-visual .lab-component:not([fill]){fill:var(--ink)}
+.lab-visual .lab-small{font-size:14px;fill:var(--muted)}
+.lab-visual .lab-kicker{font-size:13px;font-weight:800;letter-spacing:.7px;fill:var(--muted)}
+.lab-visual .lab-worker-bg{fill:var(--panel);stroke:var(--line);stroke-width:1.6}
+.lab-visual .lab-inner{fill:var(--bg);stroke:var(--line-strong);stroke-width:1.2}
+.lab-visual .lab-service{fill:var(--bg);stroke-width:1.5}
+.lab-visual .lab-selected{stroke-width:2.5}
+.lab-visual .lab-route{fill:none;stroke:var(--blue);stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
 .lab-visual .lab-packet{opacity:0}
-.motion-on .lesson-active .lab-packet-in{animation:lab-s3-in 4.8s linear infinite}
-.motion-on .lesson-active .lab-packet-down{animation:lab-s3-down 4.8s linear infinite}
-@keyframes lab-s3-in{0%{opacity:0;transform:translateX(0)}5%{opacity:1}28%{opacity:1;transform:translateX(70px)}30%,100%{opacity:0;transform:translateX(70px)}}
-@keyframes lab-s3-down{0%,34%{opacity:0;transform:translateY(0)}36%{opacity:1}60%{opacity:1;transform:translateY(34px)}62%,100%{opacity:0;transform:translateY(34px)}}
-@media(prefers-reduced-motion:reduce){.lab-visual .lab-packet{animation:none!important;opacity:0!important}}
-
+.motion-on .lesson-active .lab-packet-in{animation:lab-s3-in 6s linear infinite}
+.motion-on .lesson-active .lab-packet-down{animation:lab-s3-down 6s linear infinite}
+.motion-on .lesson-active .lab-selected{animation:lab-receive 6s linear infinite}
+@keyframes lab-s3-in{0%{opacity:0;transform:translate(235px,73px)}4%{opacity:1}22%{opacity:1;transform:translate(310px,73px)}24%,100%{opacity:0;transform:translate(310px,73px)}}
+@keyframes lab-s3-down{0%,30%{opacity:0;transform:translate(417px,116px)}32%{opacity:1;transform:translate(417px,116px)}36%{transform:translate(417px,133px)}57%{transform:translate(282px,133px)}73%{transform:translate(282px,228px)}78%{opacity:1;transform:translate(308px,228px)}80%,100%{opacity:0;transform:translate(308px,228px)}}
+@keyframes lab-receive{0%,78%,100%{stroke-width:2.5}81%,92%{stroke-width:4}}
+@media(prefers-reduced-motion:reduce){.lab-visual .lab-packet{animation:none!important;opacity:0!important}.lab-visual .lab-selected{animation:none!important}}
 
 .stat-widget{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);column-gap:20px;row-gap:7px;align-items:start;width:100%}.stat-left{min-width:0}.stat-key{display:flex;align-items:center;gap:15px;font-size:16px;margin:0 0 4px 5px}.stat-key span{font-size:13px;color:var(--muted);margin-left:auto}.stat-unit{font-size:14px;color:var(--muted);margin-left:5px}.stat-svg{display:block;width:100%;height:auto;max-height:300px}.stat-svg text,.stat-aside svg text{font-family:inherit}.stat-choices{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:3px}.stat-choices button{font-size:14px;padding:5px 12px;border-radius:20px}.stat-choices button[aria-pressed=true]{background:var(--blue);color:var(--bg);border-color:var(--blue)}.stat-aside{min-width:0;border-left:1px solid var(--line);padding-left:17px}.stat-overline{font-size:12px;font-weight:800;letter-spacing:.055em;color:var(--muted);margin-bottom:6px}.stat-aside h3{font-size:21px;margin:0 0 5px}.stat-readout{border-top:1px solid var(--line);padding:7px 0}.stat-readout span{display:block;font-size:14px;font-weight:700}.stat-readout strong{font-size:25px;line-height:1.15;display:block;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.stat-readout strong small{font-size:19px;color:inherit;font-weight:700}.stat-sub,.stat-trials{font-size:12px;color:var(--muted);line-height:1.3;font-variant-numeric:tabular-nums}.stat-zoom-label{font-size:13px;font-weight:700;color:var(--ink);margin:4px 0}.stat-aside svg{display:block;width:100%;max-height:105px}.stat-caption{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.3;text-align:center;margin:0}.stat-resource-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.stat-resource{border-top:2px solid var(--line);padding:9px 13px}.stat-resource h3{font-size:18px;margin:0 0 4px}.stat-resource>div{display:grid;grid-template-columns:95px 1fr;gap:3px 8px;align-items:baseline;margin:3px 0}.stat-resource span{font-size:14px;font-weight:700}.stat-resource b{font-size:19px;font-variant-numeric:tabular-nums}.stat-resource small{grid-column:2;font-size:12px}.motion-on .lesson-active .stat-mark{animation:stat-appear .6s ease both;animation-delay:var(--stat-delay)}@keyframes stat-appear{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.lesson-active .stat-mark{animation:none!important}}
 
@@ -1082,21 +1092,43 @@ function teaching(legacy,extra){
   function arch(type){
   const common=type==="lab",ce=type==="ceph";
   const accent=common?"var(--blue)":ce?"var(--ceph)":"var(--minio)";
-  const endpoint=common?"S3 endpoint":ce?"RGW + OSD":"MinIO server";
-  const drive=(x,y)=>`<g transform="translate(${x} ${y})"><rect width="47" height="32" rx="5" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.5"/><path d="M8 8H39M8 15H39" stroke="var(--line-strong)" stroke-width="1.5"/><circle cx="11" cy="24" r="2.5" fill="${accent}"/><path d="M21 24h18" stroke="var(--muted)" stroke-width="1.5"/></g>`;
-  const worker=i=>`<g transform="translate(${32+i*270} 190)"><rect width="246" height="117" rx="13" fill="var(--panel)" stroke="${i===1&&!common?accent:"var(--line)"}" stroke-width="${i===1&&!common?2.5:1.5}"/><text x="17" y="27" class="lab-heading">Worker ${i+1}</text><g transform="translate(193 14)" fill="none" stroke="${accent}" stroke-width="1.8"><rect width="34" height="21" rx="4"/><path d="M6 7h15M6 14h15"/><circle cx="27" cy="7" r="1.6" fill="${accent}"/><circle cx="27" cy="14" r="1.6" fill="${accent}"/></g><text x="17" y="51" class="lab-detail" fill="${accent}">${endpoint}</text><path d="M17 61H229" stroke="var(--line)"/>${drive(17,72)}<text x="77" y="94" class="lab-heading">100 GiB</text><text x="225" y="94" text-anchor="end" class="lab-small">gp3</text></g>`;
-  return `<svg class="t-arch lab-visual" viewBox="0 0 1120 380" role="img" aria-label="AWS Ireland, one availability zone. Warp benchmark VM, private S3 ClusterIP with four ready endpoints, separate Kubernetes control plane and four workers with dedicated 100 GiB gp3 disks. ${common?"Matched nominal hardware in separate deployments.":ce?"Ceph RGW and OSD on four workers; illustrative request to one RGW.":"MinIO server on each worker; illustrative request to one endpoint."}">
-  <text x="32" y="23" class="lab-kicker">AWS IRELAND  /  eu-west-1c  /  SINGLE AZ</text>
-  <g transform="translate(32 42)"><rect width="193" height="90" rx="12" fill="var(--panel)" stroke="var(--line)"/><g transform="translate(15 14)" stroke="var(--blue)" fill="none" stroke-width="1.8"><rect width="32" height="22" rx="4"/><path d="M16 22v6m-10 0h20M6 7l5 4-5 4m9 0h9"/></g><text x="59" y="31" class="lab-heading">Warp VM</text><text x="15" y="57" class="lab-small">c6i.xlarge</text><text x="15" y="76" class="lab-small">4 vCPU · 8 GiB RAM</text></g>
-  <g transform="translate(326 42)"><rect width="198" height="90" rx="12" fill="var(--panel)" stroke="var(--blue)" stroke-width="2"/><text x="99" y="30" text-anchor="middle" class="lab-heading">Private S3 Service</text><text x="99" y="53" text-anchor="middle" class="lab-small">ClusterIP · HTTP</text><text x="99" y="74" text-anchor="middle" class="lab-small">4 ready endpoints</text></g>
-  <g transform="translate(842 42)"><rect width="246" height="90" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4"/><text x="16" y="28" class="lab-heading">Control plane</text><text x="16" y="51" class="lab-small">m6i.large · 2 vCPU / 8 GiB</text><text x="16" y="73" class="lab-small">Cluster management</text></g>
-  <path d="M225 87H326 M318 81l8 6-8 6 M425 132V190 M419 182l6 8 6-8" class="t-route"/>
-  <text x="275" y="72" text-anchor="middle" class="lab-small">S3</text><text x="444" y="163" class="lab-small">Example: one of four endpoints</text>
-  ${!common?`<g class="lab-packet lab-packet-in"><rect x="231" y="80" width="17" height="14" rx="3" fill="var(--blue)"/></g><g class="lab-packet lab-packet-down"><rect x="418" y="136" width="14" height="16" rx="3" fill="var(--blue)"/></g>`:""}
-  ${[0,1,2,3].map(worker).join("")}
-  <text x="32" y="333" class="lab-small">Each worker: m6i.large · 2 vCPU / 8 GiB RAM · encrypted gp3 · 3,000 IOPS · 125 MiB/s</text>
-  <text x="32" y="359" class="lab-heading">${common?"400 GiB raw  ·  14 vCPU  ·  48 GiB nominal RAM":ce?"EC 2+2 across OSDs · replicated metadata":"EC 2+2 across four dedicated ext4 drives"}</text>
-  <text x="1088" y="359" text-anchor="end" class="lab-small">${common?"Separate backend deployments":ce?"Management: 3 MONs + 1 MGR":"One four-drive erasure set"}</text>
+  const icon=(name,x,y,size)=>`<image href="../icons/official/${name}" x="${x}" y="${y}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`;
+  const disk=(x,y)=>`<g transform="translate(${x} ${y})" stroke="var(--muted)" stroke-width="1.7" fill="none" stroke-linecap="round"><rect width="29" height="27" rx="4"/><circle cx="13" cy="12" r="7"/><path d="M13 12l9 9"/></g>`;
+  const worker=i=>{
+    const active=i===1&&!common;
+    const endpoint=common?"Storage endpoint":ce?"Ceph RGW":"MinIO server";
+    const endpointIcon=ce?icon("storage-providers/ceph.svg",22,66,23):`<g transform="translate(23 68)" fill="none" stroke="${accent}" stroke-width="1.8"><rect width="21" height="18" rx="3"/><path d="M4 5h13M4 12h13"/></g>`;
+    return `<g transform="translate(${24+i*270} 151)" class="lab-worker" data-worker="${i+1}">
+      <rect width="246" height="211" rx="15" class="lab-worker-bg"/>
+      ${icon("kubernetes/node.svg",14,12,30)}<text x="54" y="34" class="lab-worker-title">Worker ${i+1}</text>
+      <rect x="14" y="57" width="218" height="${ce?40:82}" rx="8" class="lab-service ${active?"lab-selected":""}" stroke="${accent}"/>
+      ${endpointIcon}<text x="55" y="83" class="lab-component" fill="${accent}">${endpoint}</text>
+      ${ce?`<rect x="14" y="103" width="218" height="36" rx="8" class="lab-inner"/><text x="26" y="126" class="lab-component">Ceph OSD</text>`:`<text x="25" y="116" class="lab-small">${common?"Backend installed per test":"S3 + storage process"}</text>`}
+      <rect x="14" y="153" width="218" height="45" rx="8" class="lab-inner"/>
+      ${disk(25,162)}<text x="66" y="173" class="lab-component">100 GiB gp3</text><text x="66" y="190" class="lab-small">${common?"Dedicated disk":ce?"BlueStore":"ext4"}</text>
+    </g>`;
+  };
+  return `<svg class="t-arch lab-visual" viewBox="0 0 1120 416" role="img" aria-label="AWS Ireland, one availability zone. Warp benchmark VM, private S3 ClusterIP with four ready endpoints, separate control plane, four Kubernetes workers and four dedicated 100 GiB gp3 disks. ${common?"Ceph and MinIO run separately on matched nominal hardware.":ce?"Each worker has an RGW and OSD.":"Each worker has one MinIO server."} One example S3 endpoint is shown.">
+    <text x="24" y="17" class="lab-kicker">AWS IRELAND · eu-west-1c · SINGLE AVAILABILITY ZONE</text>
+    <g transform="translate(24 30)"><rect width="211" height="86" rx="12" class="lab-inner"/>
+      <g transform="translate(14 13)" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><rect width="31" height="22" rx="4"/><path d="M15.5 22v6m-10 0h20M6 7l5 4-5 4m9 0h9"/></g>
+      <text x="56" y="31" class="lab-heading">Warp VM</text><text x="14" y="55" class="lab-small">c6i.xlarge · 4 vCPU</text><text x="14" y="73" class="lab-small">8 GiB RAM</text>
+    </g>
+    <g transform="translate(310 30)"><rect width="215" height="86" rx="12" class="lab-service" stroke="var(--blue)"/>
+      <text x="16" y="29" class="lab-heading">Private S3 Service</text><text x="16" y="51" class="lab-small">ClusterIP · HTTP</text><text x="16" y="71" class="lab-small">4 ready endpoints</text>
+    </g>
+    ${ce?`<g transform="translate(573 39)">${icon("storage-providers/ceph.svg",0,5,30)}<text x="40" y="20" class="lab-component" fill="${accent}">3 MONs + 1 MGR</text><text x="40" y="40" class="lab-small">Ceph management</text></g>`:""}
+    <g transform="translate(834 30)"><rect width="246" height="86" rx="12" class="lab-inner"/>
+      ${icon("kubernetes/node.svg",14,12,27)}<text x="52" y="31" class="lab-heading">Control plane</text><text x="14" y="55" class="lab-small">m6i.large · 2 vCPU / 8 GiB</text><text x="14" y="73" class="lab-small">Cluster management</text>
+    </g>
+    ${[0,1,2,3].map(worker).join("")}
+    <path d="M235 73H310 M302 67l8 6-8 6 M417 116V133H282V228H308 M300 222l8 6-8 6" class="lab-route"/>
+    <text x="272" y="59" text-anchor="middle" class="lab-small">S3</text>
+    <text x="438" y="139" class="lab-small">One of four endpoints · example route</text>
+    ${!common?`<g class="lab-packet lab-packet-in"><rect x="-16" y="-10" width="32" height="20" rx="7" fill="var(--blue)"/><text x="0" y="4" text-anchor="middle" fill="white" font-size="10" font-weight="800">S3</text></g><g class="lab-packet lab-packet-down"><rect x="-16" y="-10" width="32" height="20" rx="7" fill="var(--blue)"/><text x="0" y="4" text-anchor="middle" fill="white" font-size="10" font-weight="800">S3</text></g>`:""}
+    <text x="24" y="385" class="lab-small">Each worker: m6i.large · 2 vCPU / 8 GiB RAM · encrypted gp3 · 3,000 IOPS · 125 MiB/s</text>
+    <text x="24" y="408" class="lab-heading">${common?"400 GiB raw · 14 vCPU · 48 GiB nominal RAM":ce?"EC 2+2 object data · replicated metadata":"EC 2+2 object data · four-drive erasure set"}</text>
+    <text x="1080" y="408" text-anchor="end" class="lab-small">${common?"Separate deployments · purchasing model differs":"Illustrative ingress · not a captured trace"}</text>
   </svg>`;
 }
   function request(mode,size,count,mix=0){
