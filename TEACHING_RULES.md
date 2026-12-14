@@ -19,3 +19,10 @@ Use official project documentation matched to the implementation version when te
 
 ### Student-facing experiment names
 Use plain descriptions of test conditions throughout presentations and explanations. Keep internal experiment codes in source references and link destinations only. Motion should connect measurements to what changed in the experiment. Avoid decorative vortex transitions.
+
+### Audience-first, evidence-backed research questions
+- Begin every experimental decision section with a direct question addressed to the audience about their own application or workload (for example, 'Does your workload use many small or a few large objects?'). Do not start with an abstract benchmark contest or imply that the audience should change its workload to fit a technology.
+- Follow the question with a simple concrete scenario, the actual experimental method (what changed, what stayed fixed, and what was measured), clear evidence from the tests we performed, and a workload-specific storage recommendation.
+- Keep the question consistent between the research overview and its corresponding section introduction. Use approachable language first; introduce technical terminology only when needed to understand the method or results.
+- Select metrics only when they help answer the question. Distinguish S3 requests/s, disk IOPS, throughput, latency, and host resource counters. Preserve measurement units, conditions, uncertainty and limitations. Do not invent tests, turn teaching illustrations into measurements, or recommend a universal winner.
+- This is an owner-approved standing rule for experiment-focused lessons (2026-12-14); it does not require forcing workload questions onto foundational architecture lessons.
