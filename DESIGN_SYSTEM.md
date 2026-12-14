@@ -18,3 +18,8 @@ Status: shared design contract, derived from the existing AGENTS.md and recent s
 
 ## Acceptance
 Compare rendered screenshots with the approved reference and Longhorn read/write lessons. Verify every label, icon, path, boundary, footer, theme and viewport per AGENTS.md. A source-only check is not visual approval.
+
+## Presentation-first text and spacing — owner feedback, 2026-12-14
+- Keep visible architecture copy limited to useful component names, essential specifications, and short presenter-friendly teaching cues. Remove redundant implementation commentary and standalone disclaimers such as “Illustrative routing / not a measured trace” from architecture interiors when the caveat is not necessary to interpret the visual. Retain the qualification in speaker notes, accessible descriptions where useful, or a clearly labeled evidence context; never misrepresent illustrative motion as measured results.
+- Treat every label as a designed element, including region/AZ labels, hardware summaries, captions, and annotations outside component cards. Reserve breathing room above, below, and beside them. As a starting target at 1280 × 720, keep approximately 18–24 design units of visible clearance from unrelated box edges where practical; measure actual glyph bounds rather than relying on baseline positions. Reflow or enlarge containers when necessary. Do not place labels in leftover narrow gaps.
+- Keep motion timing independent of reading time. Prefer a short animation loop with one meaningful caption transition and a persistent final teaching cue rather than restarting text every packet cycle. Check the entire rendered frame and all teaching states for readability, alignment, and whitespace before delivery.
