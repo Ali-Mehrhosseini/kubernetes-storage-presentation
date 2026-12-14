@@ -339,22 +339,22 @@ body.dark .warp-method{--wm-put:#79a7ff;--wm-return:#b699ff;--wm-blue-bg:#203b64
 @keyframes wm-send{0%{opacity:0;transform:translate(274px,65px)}3%{opacity:1}37%{opacity:1;transform:translate(894px,65px)}39%,100%{opacity:0;transform:translate(894px,65px)}}
 @keyframes wm-back{0%,48%{opacity:0;transform:translate(894px,118px)}50%{opacity:1}87%{opacity:1;transform:translate(274px,118px)}89%,100%{opacity:0;transform:translate(274px,118px)}}
 @media(prefers-reduced-motion:reduce){.motion-on .lesson-active .wm-packet{animation:none!important;opacity:0!important}}
-.wm-evidence{padding:16px 14px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.wm-evidence-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 17px}
-.wm-evidence-heading b{font-size:16px;font-weight:800;color:var(--ceph);letter-spacing:.015em}
-.wm-evidence-heading span{font-size:15px;color:var(--muted);font-weight:600}
-.wm-equation{display:grid;grid-template-columns:1fr 30px 1.3fr 26px 1.02fr 26px 1.28fr;gap:8px;align-items:center;text-align:center}
-.wm-number{display:grid;justify-items:center;gap:5px;min-width:0}
-.wm-number b{font-size:30px;font-weight:850;line-height:1.1;letter-spacing:-.04em;white-space:nowrap;color:var(--ink)}
-.wm-number span{font-size:16px;color:var(--muted);font-weight:650}
-.wm-number small{font-size:14px;font-weight:650;color:var(--muted)}
-.wm-equation i,.wm-plan i{font-style:normal;color:var(--muted);font-weight:650}
-.wm-equation i{font-size:28px}
-.wm-result{background:var(--wm-blue-bg);border-radius:11px;padding:13px 8px}
-.wm-result b,.wm-result span{color:var(--wm-put)}
-.wm-plan{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:19px;color:var(--muted)}
-.wm-plan b{font-size:23px;color:var(--ink)}
-.wm-plan strong{font-size:24px;color:var(--wm-put);font-weight:800}
+.wm-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;padding:20px 10px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wm-metric{display:grid;justify-items:center;align-content:start;gap:8px;min-width:0;text-align:center;padding:5px 16px}
+.wm-metric+.wm-metric{border-left:1px solid var(--line)}
+.wm-metric-art{display:block;width:96px;height:58px;margin-bottom:3px}
+.wm-measure-data{fill:var(--wm-blue-bg);stroke:var(--wm-put);stroke-width:1.5}
+.wm-measure-lines,.wm-measure-arrow{fill:none;stroke:var(--wm-put);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wm-measure-clock{fill:var(--panel);stroke:var(--wm-return);stroke-width:2}
+.wm-measure-clockline{fill:none;stroke:var(--wm-return);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.wm-measure-check{fill:none;stroke:var(--wm-ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.wm-metric>b{font-size:27px;font-weight:850;line-height:1.15;letter-spacing:-.03em;color:var(--ink)}
+.wm-metric>span{font-size:19px;line-height:1.28;font-weight:600;color:var(--muted)}
+.wm-metric-unit{font-size:16px;font-weight:750;color:var(--wm-put);line-height:1.25;margin-top:3px}
+.wm-latency-unit{color:var(--wm-return)}
+.wm-method-unit{color:var(--wm-ok)}
+.wm-campaign{display:flex;align-items:baseline;justify-content:center;gap:18px;flex-wrap:wrap;padding:6px 12px;color:var(--muted);font-size:17px;font-weight:600}
+.wm-campaign strong{color:var(--ink);font-size:21px;font-weight:800}
 .page:has(.warp-method) .take{font-size:30px;line-height:1.13}
 .page:has(.warp-method) .take strong{color:var(--blue)}
 
@@ -1625,17 +1625,17 @@ function lifeWarp(){
  </defs>
  <path d="M274 65H458" class="wm-put-line"/><path d="M710 65H894" class="wm-put-line"/>
  <path d="M458 118H274" class="wm-return-line"/><path d="M894 118H710" class="wm-return-line"/>
- <text x="366" y="46" class="wm-flow-label wm-put-fill" text-anchor="middle">PUT · 64 KiB</text>
+ <text x="366" y="46" class="wm-flow-label wm-put-fill" text-anchor="middle">PUT</text>
  <text x="802" y="46" class="wm-flow-label wm-put-fill" text-anchor="middle">S3 request</text>
  <text x="366" y="144" class="wm-flow-label wm-return-fill" text-anchor="middle">Response</text>
  <text x="802" y="144" class="wm-flow-label wm-return-fill" text-anchor="middle">Response</text>
  <g class="wm-packet wm-send"><rect x="-24" y="-10" width="48" height="20" rx="5" class="wm-put-fill"/><text x="0" y="4" text-anchor="middle">PUT ›</text></g>
  <g class="wm-packet wm-back"><rect x="-21" y="-10" width="42" height="20" rx="5" class="wm-return-fill"/><text x="0" y="4" text-anchor="middle">‹ OK</text></g>
  <rect x="14" y="28" width="260" height="126" rx="16" class="wm-node wm-client"/>
- ${lifeIcon("aws/ec2.svg",32,48,38)}<text x="86" y="69" class="wm-title">Warp 1.8.2</text>
+ ${lifeIcon("aws/ec2.svg",32,48,38)}<text x="86" y="69" class="wm-title">Warp</text>
  <text x="86" y="91" class="wm-sub">Benchmark client</text>
  <rect x="32" y="108" width="224" height="30" rx="7" class="wm-slot"/>
- <text x="144" y="128" class="wm-slot-text" text-anchor="middle">1 request at a time</text>
+ <text x="144" y="128" class="wm-slot-text" text-anchor="middle">Generates S3 requests</text>
  <rect x="458" y="28" width="252" height="126" rx="16" class="wm-node wm-service"/>
  ${lifeIcon("kubernetes/api.svg",477,48,38)}<text x="530" y="69" class="wm-title">Private S3</text>
  <text x="530" y="92" class="wm-title">Service</text>
@@ -1650,16 +1650,29 @@ function lifeWarp(){
  </svg>`;
  return `<div class="warp-method">
  ${flow}
- <div class="wm-evidence">
- <div class="wm-evidence-heading"><b>Actual run · Ceph RGW</b><span>64 KiB PUT · concurrency 1 · repetition 1</span></div>
- <div class="wm-equation">
- <div class="wm-number"><b>4,222</b><span>successful uploads</span><small>× 64 KiB each</small></div><i>→</i>
- <div class="wm-number"><b>263.875 MiB</b><span>payload transferred</span></div><i>÷</i>
- <div class="wm-number"><b>30.0017 s</b><span>measured duration</span></div><i>=</i>
- <div class="wm-number wm-result"><b>8.80 MiB/s</b><span>throughput</span></div>
+ <div class="wm-metrics">
+ <div class="wm-metric">
+ <svg viewBox="0 0 96 58" class="wm-metric-art" aria-hidden="true">
+ <rect x="4" y="12" width="21" height="27" rx="4" class="wm-measure-data"/><path d="M10 19H19M10 25H19M10 31H16" class="wm-measure-lines"/>
+ <rect x="34" y="12" width="21" height="27" rx="4" class="wm-measure-data"/><path d="M40 19H49M40 25H49M40 31H46" class="wm-measure-lines"/>
+ <path d="M64 25H90M83 18L90 25L83 32" class="wm-measure-arrow"/>
+ </svg>
+ <b>Throughput</b><span>How much data is transferred<br>per second?</span><small class="wm-metric-unit">MiB/s · higher is better</small>
+ </div>
+ <div class="wm-metric">
+ <svg viewBox="0 0 96 58" class="wm-metric-art" aria-hidden="true">
+ <circle cx="48" cy="29" r="23" class="wm-measure-clock"/><path d="M48 13V29H61M48 9V12M48 46V49M28 29H31M65 29H68" class="wm-measure-clockline"/><circle cx="48" cy="29" r="3" class="wm-return-fill"/>
+ </svg>
+ <b>Latency</b><span>How long does one<br>request take?</span><small class="wm-metric-unit wm-latency-unit">ms · lower is better</small>
+ </div>
+ <div class="wm-metric">
+ <svg viewBox="0 0 96 58" class="wm-metric-art" aria-hidden="true">
+ <path d="M19 26L26 33L38 19M46 26L53 33L65 19M73 26L80 33L92 19" class="wm-measure-check"/>
+ </svg>
+ <b>Same test method</b><span>Same workloads on<br>Ceph and MinIO.</span><small class="wm-metric-unit wm-method-unit">3 repetitions per condition</small>
  </div>
  </div>
- <div class="wm-plan"><span><b>14</b> workloads</span><i>×</i><span><b>3</b> runs</span><i>×</i><span><b>2</b> backends</span><i>=</i><strong>84 performance trials</strong></div>
+ <div class="wm-campaign"><strong>84 performance trials</strong><span>14 conditions · 2 storage systems · 3 repetitions</span></div>
  </div>`;
 }
 function lifeStory(ref,source,example,question,changed,fixed,metric){
@@ -1763,7 +1776,7 @@ function teaching(legacy,extra){
   groups.length=0;
   groups.push([
     add("AWS · infrastructure","What did we actually build?","One benchmark VM · one control plane · four storage workers",lifeArchitecture("lab"),"<span class=\"lab-caption-main\">One S3 Service. <strong>Four possible endpoints.</strong></span><span class=\"lab-caption-context\">Same nominal AWS hardware · Separate Ceph and MinIO tests</span>",A,"AWS Ireland · eu-west-1c. Dedicated Warp VM: c6i.xlarge, 4 vCPU, 8 GiB RAM. Control plane and four workers: m6i.large, 2 vCPU and 8 GiB RAM each. Total: 6 VMs, 14 vCPU, 48 GiB RAM. Four encrypted gp3 disks, 100 GiB each, 3,000 IOPS and 125 MiB/s each (400 GiB raw). Private HTTP ClusterIP with four ready endpoints. Matched nominal hardware; purchasing model and deployment history differ. Ubuntu 24.04; Kubernetes v1.35.9; Warp 1.8.2. Ceph Spot workers; first successful MinIO Spot, later On-Demand. Opening animation illustrates one S3 request through the logical ClusterIP to one example endpoint, then a response. One nine-second illustrative loop shows a complete first request and three shorter examples reaching the other endpoints. The presenter caption changes once after the first request and remains stable through subsequent loops; the matched-hardware comparison stays visible throughout. The selected sequence is not Kubernetes round-robin behavior or measured distribution. It is not measured timing, a real load-balancing trace, or an internal disk-write/protection trace; control plane is not on the payload path."),
-    add("AWS · benchmark method","What is Warp, and how did we run our tests?","An S3 load generator — not a storage system",lifeWarp(),"Throughput means <strong>how much data is uploaded per second, on average.</strong>",M,"Warp 1.8.2 ran on a dedicated VM and used a private HTTP S3 ClusterIP. Separate deployments; matched nominal hardware, not identical purchasing history. PUT uploads, GET downloads from prefilled objects, mixed runs use target weights. For each of 14 unique performance conditions we scheduled 30 seconds, ran three repetitions per backend, and measured successful bytes over the actual first-start to last-completion span. Concurrency 1 at 16 MiB is reused, not counted twice. Actual Ceph 64 KiB PUT repetition 1: 4,222 requests, 276,692,992 bytes, 30.001718044 s, 8.795329641 MiB/s. Warp request records support throughput and latency; separate host telemetry supports CPU, memory, disk and network metrics. 84 performance trials; capacity trials are separate. Animation is illustrative, not measured timing."),
+    add("AWS · benchmark method","What is Warp, and how did we run our tests?","An S3 load generator — not a storage system",lifeWarp(),"Same workloads, same test method. <strong>Compare throughput and latency.</strong>",M,"Warp 1.8.2 ran on a dedicated VM and used a private HTTP S3 ClusterIP. Separate deployments; matched nominal hardware, not identical purchasing history. PUT uploads, GET downloads from prefilled objects, mixed runs use target weights. For each of 14 unique performance conditions we scheduled 30 seconds, ran three repetitions per backend, and measured successful bytes over the actual first-start to last-completion span. Concurrency 1 at 16 MiB is reused, not counted twice. Actual Ceph 64 KiB PUT repetition 1: 4,222 requests, 276,692,992 bytes, 30.001718044 s, 8.795329641 MiB/s. Warp request records support throughput and latency; separate host telemetry supports CPU, memory, disk and network metrics. 84 performance trials; capacity trials are separate. Animation is illustrative, not measured timing."),
     add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",lifeArchitecture("ceph"),"Warp sends an <strong class=\"cx-caption-blue\">S3 request</strong> to one RGW.",A,"Rook 1.21.0 / Ceph 20.2.4. Four RGW endpoints, four OSDs, four dedicated 100 GiB gp3 disks managed directly by BlueStore, the OSD storage software. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. RGW uses librados; the S3 object may be split into multiple RADOS objects. The animation follows one representative RADOS data write, selected primary and peers; roles, paths, timing and placement are schematic, not measured. Peer acknowledgement is simplified for a healthy successful write. The count depicts completed example S3 uploads, not measured throughput. Management components are intentionally omitted from the visible data-path scene; the full configuration is retained here. The 15.2-second teaching cycle is intentionally slowed, not measured latency. Primary receipt and preparation precede fan-out. The primary's local write overlaps peer transfers; its depicted earlier local completion is an example, not a required ordering. Other OSDs persist their own pieces, then acknowledge. The bottom teaching caption follows the same animation clock and groups related transfers rather than changing per packet; the final success caption is also the completed reduced-motion state. The primary does not need to persist the entire original object before distributing pieces. Reference: https://docs.ceph.com/en/tentacle/architecture/ and https://docs.ceph.com/en/tentacle/dev/osd_internals/erasure_coding/."),
     add("AWS · architecture","How does MinIO receive S3 requests?","Four MinIO endpoints, one dedicated ext4 disk each",lifeArchitecture("minio"),"MinIO serves S3 directly and distributes protected data across four drives.",A),
     add("AWS · method","What is a PUT?","",putLifecycle(),"PUT uploads an object. <strong>Concurrency 1 means waiting for the response.</strong>",M,"Warp 1.8.2 over private HTTP; 16 MiB PUT, concurrency 1, scheduled 30 seconds; three runs per workload and backend. Each worker uses a dedicated 100 GiB disk. Warp uploads one object and waits for the response before the next request can occupy the slot. The logical bucket shows the latest stored object and the accumulated count. EC 2+2 is a simplified healthy-write example across four disks; shard labels and placements are schematic, not a measured physical placement or a claim that both backends have identical internal write or quorum behavior. Sequential numbered objects continue after each successful response; prior objects remain stored. The six-second per-object timing is illustrative, not measured. Throughput = successful bytes / measured first-start to last-completion span."),
