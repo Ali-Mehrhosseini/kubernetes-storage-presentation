@@ -290,15 +290,27 @@ body.dark .lab-full-storage{fill:#30425a}
 .page:has(.lab-full) .take strong{color:var(--blue)}
 
 
-/* A single clock controls the overview packet, endpoint and presenter caption. */
-.lab-full-route{fill:none;stroke:var(--blue);stroke-width:1.6;opacity:.48;stroke-linecap:round;stroke-linejoin:round}
-.lab-full[data-flow="request"] .lab-full-route{opacity:1;stroke-width:2}
-.lab-full[data-flow="response"] .lab-full-route{stroke:var(--read);opacity:1;stroke-width:2}
-.lab-full-dot{fill:var(--blue);stroke:var(--bg);stroke-width:1.2;pointer-events:none}
-.lab-full[data-flow="response"] .lab-full-dot{fill:var(--read)}
-.lab-full-worker.is-target .lab-full-endpoint{stroke:var(--blue);stroke-width:1.6}
-.lab-full-worker.is-processing .lab-full-endpoint{fill:var(--life-blue-fill);stroke:var(--blue);stroke-width:2}
-.lab-full-worker.is-responding .lab-full-endpoint{stroke:var(--read);stroke-width:2}
+/* Directional overview flow: a vivid, coordinated palette and visible arrowheads. */
+.lab-full{--lab-request:#2563eb;--lab-response:#7c3aed;--lab-request-fill:#e9f1ff;--lab-response-fill:#f1e9ff}
+body.dark .lab-full{--lab-request:#79a7ff;--lab-response:#b699ff;--lab-request-fill:#203b64;--lab-response-fill:#392b59}
+.lab-full-request-tip{fill:var(--lab-request)}
+.lab-full-response-tip{fill:var(--lab-response)}
+.lab-full-route{fill:none;stroke:var(--line-strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.65}
+.lab-full[data-flow="request"] .lab-full-route{stroke:var(--lab-request);opacity:1;stroke-width:3;marker-end:url(#lab-overview-request-tip)}
+.lab-full[data-flow="response"] .lab-full-route{stroke:var(--lab-response);opacity:1;stroke-width:3;marker-start:url(#lab-overview-response-tip);stroke-dasharray:7 4}
+.lab-full-key-request,.lab-full-key-response{fill:none;stroke-width:3;stroke-linecap:round}
+.lab-full-key-request{stroke:var(--lab-request);marker-end:url(#lab-overview-request-tip)}
+.lab-full-key-response{stroke:var(--lab-response);stroke-dasharray:7 4;marker-end:url(#lab-overview-response-tip)}
+.lab-full .lab-full-key-text{font-size:14px;font-weight:700;fill:var(--muted)}
+.lab-full-dot{pointer-events:none}
+.lab-full-packet-body{fill:var(--lab-request);stroke:var(--bg);stroke-width:1}
+.lab-full[data-flow="response"] .lab-full-packet-body{fill:var(--lab-response)}
+.lab-full-packet-chevron{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.lab-full[data-flow="request"] .lab-full-service{fill:var(--lab-request-fill);stroke:var(--lab-request);stroke-width:1.8}
+.lab-full[data-flow="response"] .lab-full-service{fill:var(--lab-response-fill);stroke:var(--lab-response);stroke-width:1.8}
+.lab-full-worker.is-target .lab-full-endpoint{stroke:var(--lab-request);stroke-width:1.6}
+.lab-full-worker.is-processing .lab-full-endpoint{fill:var(--lab-request-fill);stroke:var(--lab-request);stroke-width:2}
+.lab-full-worker.is-responding .lab-full-endpoint{fill:var(--lab-response-fill);stroke:var(--lab-response);stroke-width:2}
 .page:has(.lab-full) .take strong.lab-reply{color:var(--read)}
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
@@ -1305,6 +1317,10 @@ function lifeLabOverview(){
  </g>`;
  }).join("");
  return `<svg class="lab-full" viewBox="0 0 1168 436" role="img" aria-label="AWS test bed: Warp connects to a private S3 Service in a Kubernetes cluster with a control plane and four storage workers. Each worker has a dedicated 100 GiB disk.">
+ <defs>
+ <marker id="lab-overview-request-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" class="lab-full-request-tip"/></marker>
+ <marker id="lab-overview-response-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" class="lab-full-response-tip"/></marker>
+ </defs>
  <rect x="226" y="17" width="930" height="405" rx="23" class="lab-full-cluster"/>
  ${t(254,46,"Kubernetes Cluster","lab-full-cluster-title")}
  ${t(1128,46,"AWS Ireland · eu-west-1c","lab-full-small","end")}
@@ -1313,7 +1329,7 @@ function lifeLabOverview(){
  <rect width="188" height="75" rx="14" class="lab-full-client"/>
  ${lifeIcon("aws/ec2.svg",14,20,34)}${t(60,33,"Warp VM","lab-full-title")}${t(60,53,"Benchmark client","lab-full-small")}
  </g>
- <rect x="246" y="66" width="316" height="75" rx="13" class="lab-full-endpoint"/>
+ <rect x="246" y="66" width="316" height="75" rx="13" class="lab-full-endpoint lab-full-service"/>
  ${lifeIcon("kubernetes/api.svg",261,85,34)}${t(309,96,"Private S3 Service","lab-full-title")}${t(309,117,"ClusterIP · HTTP · 4 endpoints","lab-full-small")}
  <rect x="866" y="66" width="264" height="75" rx="13" class="lab-full-endpoint"/>
  ${lifeIcon("kubernetes/control-plane.svg",881,85,34)}${t(929,96,"Control plane","lab-full-title")}${t(929,117,"Cluster management","lab-full-small")}
@@ -1321,7 +1337,16 @@ function lifeLabOverview(){
  <g aria-hidden="true" class="lab-full-live">
  <path d="M194 103H246" class="lab-full-route lab-full-client-route"/>
  <path d="M404 141V155H238V254H260" class="lab-full-route lab-full-worker-route"/>
- <circle r="5" class="lab-full-dot" visibility="hidden"/>
+ <g class="lab-full-dot" visibility="hidden">
+ <rect x="-7" y="-4.5" width="14" height="9" rx="3.5" class="lab-full-packet-body"/>
+ <path d="M-1 -2.6L3 0L-1 2.6" class="lab-full-packet-chevron"/>
+ </g>
+ </g>
+ <g class="lab-full-flow-key" aria-hidden="true">
+ <path d="M606 91H644" class="lab-full-key-request"/>
+ ${t(660,96,"Request","lab-full-key-text")}
+ <path d="M644 116H606" class="lab-full-key-response"/>
+ ${t(660,121,"Response","lab-full-key-text")}
  </g>
  ${t(254,400,"4 × m6i.large workers","lab-full-small")}
  ${t(1128,400,"400 GiB raw storage","lab-full-small","end")}
@@ -1606,7 +1631,13 @@ function syncLabOverview(){
   }
   const caption=labOverviewCaption(now-run.start);
   if(run.caption!==caption){footer.innerHTML=caption;run.caption=caption;}
-  if(frame.leg){const path=frame.leg==='client'?client:route,point=path.getPointAtLength(path.getTotalLength()*Math.max(0,Math.min(1,frame.progress)));dot.setAttribute('cx',point.x);dot.setAttribute('cy',point.y);dot.setAttribute('visibility','visible');}
+  if(frame.leg){
+   const path=frame.leg==='client'?client:route,len=path.getTotalLength(),distance=len*Math.max(0,Math.min(1,frame.progress));
+   const point=path.getPointAtLength(distance),before=path.getPointAtLength(Math.max(0,distance-2)),after=path.getPointAtLength(Math.min(len,distance+2));
+   const angle=Math.atan2(after.y-before.y,after.x-before.x)*180/Math.PI+(frame.flow==='response'?180:0);
+   dot.setAttribute('transform','translate('+point.x+' '+point.y+') rotate('+angle+')');
+   dot.setAttribute('visibility','visible');
+  }
   else dot.setAttribute('visibility','hidden');
   run.raf=requestAnimationFrame(tick);
  }
