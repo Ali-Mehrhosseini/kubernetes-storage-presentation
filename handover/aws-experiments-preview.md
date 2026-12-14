@@ -1,0 +1,11 @@
+# AWS experimental evaluation — preview handover
+
+Date: 2026-12-13 (Europe/Rome). Role: independent research/presentation task; not Agent 1, 2 or 3. Owner approved preview integration only.
+
+- Starting preview head: 5c677f597fc32d47c99f82895cad456daec98c91.
+- Implementation: e5ccf47937696632f7556bd8e91748aab8962d65 on review/longhorn-intro-18-slides.
+- Added drafts/aws-experiments.html only. Verified GitHub compare: one added file, 144 lines, zero deletions. Blob d06bd113ce0d12c6aa44067f82fd799b3677267f matches locally prepared HTML. Existing Ceph and Longhorn files unchanged. Main verified unchanged at eb662096d531b61780f83650c6b50c879b76e231.
+- Preserved the refined standalone deck (10 chapters, 55 teaching states); changed asset lookup to prefer ../vendor/reveal-5.2.1/ when served from drafts/. Vendor path is present; upstream JS header identifies itself as 5.2.0 despite directory label. Retained fallback, source references, descriptive experiment names, measured results, conceptual animation labels, theme and step navigation. No raw research evidence files or private infrastructure paths copied. Private research repository remains read-only. No catalog/profile changes, no merge, no release authorization.
+- Validation: node --check of extracted inline script passed. Direct file navigation was blocked by the test environment. Isolated Chromium set_content test of matching local source with native loader omitted confirmed 10 chapters and 55 states, next-step and next-chapter controls, final selection slide and zero page errors. Native Reveal.js, actual Mac synchronization/reload, exhaustive visual/portrait checks and full release QA remain unverified. Earlier offline desktop checks apply to prior refined draft, not native runtime. Shared renderer parity and native Scroll View remain follow-up engineering work.
+- Preview: http://localhost:8082/drafts/aws-experiments.html after the existing automatic clean fast-forward sync reaches the implementation commit. Revision check: http://localhost:8082/__preview_revision__ . No need to edit the auto-synced checkout.
+- Next: owner opens local preview; verify revision and native engine indicator. Iterate visual scenes with targeted checks; full QA on demand/lesson completion. Never merge into main without explicit owner approval.

@@ -1,0 +1,20 @@
+# Presentation design system
+Status: shared design contract, derived from the existing AGENTS.md and recent slide reviews. Apply to new work; do not globally restyle approved pages.
+
+## Visual hierarchy
+- Prefer a clean light canvas for the current teaching decks: white, pale slate worker boundaries, dark slate text, restrained semantic accents. Preserve dark-mode support wherever the existing shell provides it.
+- Reuse shared tokens and local official icons. Kubernetes blue (#326CE5) or the deck's established blue; amber for cluster metadata, red for the RBD/OSD component identity, violet for the read-response path in the Ceph draft, green for stored/confirmed states. Do not equate color with a protocol guarantee; use labels too.
+- Start at the native design size (standalone Ceph draft: 1280 × 720). Preserve aspect ratio. Avoid shrinking an entire diagram to fit unnecessary prose.
+- Example typography at that design size, based on the reviewed Ceph cluster: worker headings 19px, MySQL 16px, filesystem 14px, RBD 15px, OSD 17px, disk 16px, secondary text 11–12px, icons 24–26px. These are starting points, not universal maxima; increase legibility where room permits.
+- Keep icon lanes separate from text, typically 12–16 design units; actual row bounds separated by 4–6 units. Measure after fonts load. No text/icon or badge collisions.
+- Use consistent sibling widths, alignment, corner radii and restrained borders. Give stored-object indicators their own row; never overlay capacity labels.
+
+## Architecture layouts
+- Establish a complete cluster view, then focus attention without changing topology or silently removing nodes.
+- For the current Ceph lookup/write/read sequence, retain three workers, two OSDs and two disks per worker, Monitor and application context. Keep Worker 2's MySQL, ext4, RBD volume and kernel client readable; leave room for explanatory annotations in side columns. Explicitly label annotations as views of client/monitor information, not separate services running on those workers.
+- Use a single strong bottom takeaway for these wide scenes, not a dense footer panel. Two-column teaching views are appropriate for the interactive object explorer or Linux write breakdown.
+- Prefer a stationary stage with spotlights for the pinned Ceph sequences; avoid camera movement unless explicitly useful and requested. Preserve approved native Reveal.js behavior elsewhere.
+- Use meaningful real objects and visible data changes instead of generic boxes alone.
+
+## Acceptance
+Compare rendered screenshots with the approved reference and Longhorn read/write lessons. Verify every label, icon, path, boundary, footer, theme and viewport per AGENTS.md. A source-only check is not visual approval.
