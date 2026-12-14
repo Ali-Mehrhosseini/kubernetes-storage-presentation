@@ -1824,7 +1824,7 @@ function lifeSizeScene(){
  const sizes=["64 KiB","1 MiB","16 MiB","128 MiB"];
  return `<div class="q1-test"><svg class="q1-test-art" viewBox="0 0 1168 354" role="img" aria-label="Object size experiment. Four sizes, one outstanding request. Separate upload and prefilled download trials on each backend. Animation illustrates one request from each condition, not observed performance or timing.">
  <defs>${["blue","purple"].map(c=>`<marker id="q1-${c}-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L9 5L1 9Z" class="q1-${c}-fill"/></marker>`).join("")}</defs>
- <text x="14" y="21" class="q1-kicker">CHANGE ONLY OBJECT SIZE</text>
+ <text x="14" y="21" class="q1-kicker">OBJECT SIZES TESTED</text>
  ${sizes.map((size,i)=>`<g class="q1-size${i===0?" active":""}" data-q1-size="${i}"><rect x="${14+i*290}" y="34" width="270" height="48" rx="9"/><text x="${149+i*290}" y="64" text-anchor="middle">${size}</text></g>`).join("")}
  <rect x="14" y="112" width="276" height="222" rx="16" class="q1-node"/>
  ${lifeIcon("aws/ec2.svg",32,130,32)}<text x="80" y="154" class="q1-title">Warp</text>
@@ -1832,7 +1832,7 @@ function lifeSizeScene(){
  <rect x="32" y="201" width="240" height="58" rx="9" class="q1-client-slot"/>
  <text x="152" y="225" text-anchor="middle" class="q1-slot-title" data-q1-client="">PUT · 64 KiB</text>
  <text x="152" y="246" text-anchor="middle" class="q1-secondary" data-q1-client-state="">Sending object</text>
- <text x="152" y="298" text-anchor="middle" class="q1-secondary">Next request waits</text>
+ <text x="152" y="298" text-anchor="middle" class="q1-secondary" data-q1-next="">Next request waits</text>
  <rect x="878" y="112" width="276" height="222" rx="16" class="q1-node"/>
  <text x="1016" y="147" text-anchor="middle" class="q1-title">S3 storage</text>
  <text x="1016" y="171" text-anchor="middle" class="q1-secondary">Ceph RGW or MinIO</text>
@@ -2466,6 +2466,7 @@ function paintQ1(root,f){
  root.querySelectorAll('[data-q1-size]').forEach((n,i)=>n.classList.toggle('active',i===index));
  label('operation',get?'Download run (GET)':'Upload run (PUT)');
  label('client',op+' · '+size);
+ label('next',phase==='done'?'Ready for next request':'Next request waits');
  label('client-state',phase==='done'?(get?'Object received':'Upload confirmed'):phase==='request'?(get?'Requesting object':'Sending object'):'Waiting for response');
  label('storage',size+' object');
  label('storage-state',get?(phase==='process'?'Reading stored object':'Object already stored'):stored?'Object stored':phase==='process'?'Storing object':'Waiting for upload');
