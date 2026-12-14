@@ -261,6 +261,13 @@ body.dark{--life-ok:#65d78c;--life-ok-fill:#19372d;--life-ok-line:#397a55;--life
 @keyframes life-phase-done{0%{background:var(--bg);color:var(--muted);border-color:var(--line)}80%,100%{background:var(--life-ok-fill);color:var(--life-ok);border-color:var(--life-ok-line)}}
 @media(prefers-reduced-motion:reduce){.lesson-active .living-scene *{animation:none!important}.living-scene .life-packet{opacity:0!important}}
 
+
+/* Completion-state consistency when motion is paused or reduced. */
+.living-scene .life-tracked{fill:var(--life-ok-fill);stroke:var(--life-ok)}
+.living-scene .life-tracked+.life-slot-a{opacity:0}
+.living-scene .life-slot-free{opacity:1}
+.living-scene .life-mix span{font-size:10px}
+
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1228,8 +1235,8 @@ function livingTopology({backend="lab",mode="",size="16 MiB",count=1,workload=""
     ${lifeDisk(x+21,302)}${lifeText(x+57,314,"100 GiB","life-component")}${lifeText(x+57,330,ce?"gp3 · BlueStore":mi?"gp3 · ext4":"gp3 · dedicated","life-small")}
     ${hasObjects?`<rect x="${x+22}" y="343" width="132" height="42" rx="7" class="life-empty"/>${lifeText(x+88,367,"Object data","life-small","middle")}<g class="life-shard ${i>1?"life-parity":""}"><rect x="${x+22}" y="343" width="132" height="42" rx="7" class="life-shard-tile"/><text x="${x+37}" y="369" class="life-shard-id">${shardLabel}</text><text x="${x+64}" y="359" class="life-shard-label">${objectName}</text><text x="${x+64}" y="374" class="life-shard-note">${get?"Prefilled":"Object A"}</text></g>`:`<rect x="${x+22}" y="343" width="132" height="42" rx="7" class="life-empty"/>${lifeText(x+88,361,"3,000 IOPS","life-small","middle")}${lifeText(x+88,376,"125 MiB/s","life-small","middle")}`}
   </g>`}).join("");
- const requestRoute="M238 45H278",ingressRoute="M389 110V127H192V235H210",reverseIngress="M210 235H192V127H389V110",responseRoute="M278 81H238";
- const routes=active?`<path d="${requestRoute}" class="life-route" stroke="${opColor}"/><path d="M270 39l8 6-8 6" class="life-route" stroke="${opColor}"/><path d="${ingressRoute}" class="life-route" stroke="${opColor}"/><path d="M202 229l8 6-8 6" class="life-route" stroke="${opColor}"/><path d="${responseRoute} M246 75l-8 6 8 6" class="life-route life-return-route" stroke="#7255bc"/>${lifeText(258,30,mode,"life-tiny","middle")}<g class="life-complete-tag"><rect x="238" y="92" width="40" height="17" rx="4" fill="var(--panel)" stroke="#15803d"/><text x="258" y="104" fill="#15803d" text-anchor="middle" font-size="10" font-weight="800">OK ✓</text></g>`:`<path d="${requestRoute} M270 39l8 6-8 6" class="life-route life-quiet-route"/>`;
+ const requestRoute="M238 45H278",ingressRoute="M389 110V127H286V167",reverseIngress="M286 167V127H389V110",responseRoute="M278 81H238";
+ const routes=active?`<path d="${requestRoute}" class="life-route" stroke="${opColor}"/><path d="M270 39l8 6-8 6" class="life-route" stroke="${opColor}"/><path d="${ingressRoute}" class="life-route" stroke="${opColor}"/><path d="M280 159l6 8 6-8" class="life-route" stroke="${opColor}"/><path d="${responseRoute} M246 75l-8 6 8 6" class="life-route life-return-route" stroke="#7255bc"/>${lifeText(258,30,mode,"life-tiny","middle")}<g class="life-complete-tag"><rect x="238" y="92" width="40" height="17" rx="4" fill="var(--panel)" stroke="var(--life-ok)"/><text x="258" y="104" fill="var(--life-ok)" text-anchor="middle" font-size="10" font-weight="800">OK ✓</text></g>`:`<path d="${requestRoute} M270 39l8 6-8 6" class="life-route life-quiet-route"/>`;
  const packets=active?lifePacket("life-send",requestRoute,mode,opColor,30)+lifePacket("life-ingress",ingressRoute,get?"GET":"A",opColor,27)+lifePacket("life-return-ingress",reverseIngress,get?"A":"OK","#7255bc",27)+lifePacket("life-return",responseRoute,get?"A":"OK","#7255bc",28):"";
  return `<svg class="living-topology ${layout}" viewBox="0 0 760 432" role="img" aria-label="AWS lab: dedicated Warp virtual machine, private S3 ClusterIP, separate control plane, four Kubernetes workers and four dedicated 100 GiB gp3 disks. ${esc(backend==="ceph"?"Four RGW endpoints and four OSDs.":backend==="minio"?"Four MinIO servers.":generic?"One backend per test.":"Same nominal hardware, separate deployments.")} ${active?"Illustrative request to one selected endpoint; shard positions schematic, not a measured trace.":""}">
  <rect x="2" y="2" width="756" height="422" rx="16" class="life-canvas"/>
@@ -1240,9 +1247,8 @@ function livingTopology({backend="lab",mode="",size="16 MiB",count=1,workload=""
  ${icon("kubernetes/api.svg",290,20,25)}${lifeText(325,37,"Private S3 Service","life-top-title")}${lifeText(292,62,"ClusterIP · HTTP","life-label")}${lifeText(292,85,"4 ready endpoints","life-small")}
  <rect x="542" y="10" width="208" height="100" rx="11" class="life-control-shell"/>
  ${icon("kubernetes/control-plane.svg",554,20,25)}${lifeText(586,37,"Control plane","life-top-title")}${lifeText(554,62,"m6i.large · 2 vCPU","life-label")}${lifeText(554,84,"8 GiB · management","life-small")}
- ${routes}
- <g>${lifeText(12,147,"KUBERNETES STORAGE WORKERS","life-kicker")}${active?lifeText(215,147,"Example S3 endpoint → Worker 2","life-small"):lifeText(284,147,"Separate backend deployments","life-small")}${lifeText(748,147,ce?"3 MONs + 1 MGR · control":mi?"EC 2+2 · four-drive set":generic?"EC 2+2 · schematic":"AWS Ireland · eu-west-1c","life-small","end")}</g>
- ${workers}${packets}
+ <g>${lifeText(12,147,"KUBERNETES STORAGE WORKERS","life-kicker")}${active?lifeText(303,147,"Example endpoint: Worker 2","life-small"):lifeText(284,147,"Separate backend deployments","life-small")}${lifeText(748,147,ce?"3 MONs + 1 MGR · control":mi?"EC 2+2 · four-drive set":generic?"EC 2+2 · schematic":"AWS Ireland · eu-west-1c","life-small","end")}</g>
+ ${workers}${routes}${packets}
  ${lifeText(12,421,active?"Illustrative object motion; shard positions and timing are schematic.":"Four dedicated encrypted gp3 disks · 400 GiB raw capacity","life-tiny")}
  </svg>`;
 }
@@ -1260,7 +1266,7 @@ function lifeArchitecture(kind){
 function lifeRequest(mode,size,count,mix=0){
  const get=mode==="GET",mixed=mix>0;
  let more="";
- if(mixed){more=`<div class="life-mix">${Array.from({length:10},(_,i)=>`<span class="${i<mix/10?"get":"put"}">${i<mix/10?"G":"P"}</span>`).join("")}</div><div class="life-note">${mix}% GET · ${100-mix}% PUT target weights. Motion follows one representative ${mode}, not the actual request order.</div>`;}
+ if(mixed){more=`<div class="life-mix">${Array.from({length:10},(_,i)=>`<span class="${i<mix/10?"get":"put"}">${i<mix/10?"GET":"PUT"}</span>`).join("")}</div><div class="life-note">${mix}% GET · ${100-mix}% PUT target weights. Motion follows one representative ${mode}, not the actual request order.</div>`;}
  else{more=`<div class="life-facts">${lifeFact("Object size",size)}${lifeFact("Concurrency",`${count} outstanding request${count===1?"":"s"} allowed`)}</div>`}
  return lifeFrame(livingTopology({backend:"either",mode,size,count,animate:true}),lifeAside(mixed?"MIXED WORKLOAD":`${mode} · C${count}`,mixed?(mix===90?"Mostly downloads.":"Mostly uploads."):count===1?(get?"Read an existing object.":"Send a new object."):`${count} requests can overlap.`,mixed?"The operation weights change, while object size and concurrency stay fixed.":count===1?(get?"Warp requests object A. Its existing protected data remains in storage while the object returns to the client.":"Warp sends object A. A successful response marks the request complete, and the slot becomes available."):"The same benchmark client may have several operations outstanding. Follow request A through the cluster; its slot becomes free after the response.",more,true,get));
 }
@@ -1270,7 +1276,7 @@ function lifeSizeScene(){
  return lifeFrame(livingTopology({backend:"either",mode:"PUT",size:"variable size",count:1,animate:true}),lifeAside("OBJECT SIZE","Same path. Different payload.","Warp repeats the same request pattern for four object sizes. The concurrency remains one; PUT and GET are tested separately.",objects+'<div class="life-note">Object tiles are illustrative, not drawn to physical byte scale.</div>',true,false));
 }
 function lifeWarp(){
- return lifeFrame(livingTopology({backend:"either",mode:"PUT",size:"64 KiB",count:1,animate:true}),lifeAside("ACTUAL RUN · CEPH RGW","How Warp measures speed.","The benchmark records successful transferred bytes and elapsed time. Here is one recorded 64 KiB PUT trial.",`<div class="life-facts">${lifeFact("Successful uploads","4,222")}${lifeFact("Payload transferred","263.875 MiB")}${lifeFact("Measurement window","30.0017 s")}</div><div class="life-answer"><span>Measured throughput</span><b>8.80 MiB/s</b></div><div class="life-note">14 conditions × 3 runs × 2 backends = 84 performance trials.</div>`));
+ return lifeFrame(livingTopology({backend:"ceph",mode:"PUT",size:"64 KiB",count:1,animate:true}),lifeAside("ACTUAL RUN · CEPH RGW","How Warp measures speed.","The benchmark records successful transferred bytes and elapsed time. Here is one recorded 64 KiB PUT trial.",`<div class="life-facts">${lifeFact("Successful uploads","4,222")}${lifeFact("Payload transferred","263.875 MiB")}${lifeFact("Measurement window","30.0017 s")}</div><div class="life-answer"><span>Measured throughput</span><b>8.80 MiB/s</b></div><div class="life-note">14 conditions × 3 runs × 2 backends = 84 performance trials.</div>`));
 }
 function lifeStory(ref,source,example,question,changed,fixed,metric){
  const captions={"Object size":"Change the object size.","Concurrency":"Change the request limit.","Latency":"Measure request duration.","Read/write mix":"Change the operation mix.","Resource use":"Compare worker resource use."};
