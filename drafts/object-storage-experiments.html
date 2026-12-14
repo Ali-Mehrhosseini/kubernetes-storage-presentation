@@ -656,6 +656,26 @@ body.dark .lat-motivation{--lat-green:#63d5bf;--lat-green-bg:#173f39;--lat-warn:
 .lat-method b{font-size:16px;line-height:1.2}.lat-method span{font-size:14px;line-height:1.25;color:var(--muted);font-weight:600}
 .page:has(.lat-motivation) .take{font-size:27px;line-height:1.18}
 .page:has(.lat-motivation) .take strong{color:var(--blue)}
+/* Q2 C1: show occupied slot and non-overlapping request timeline. */
+.c1-scene{display:block;width:100%;height:auto;max-height:410px}
+.c1-scene text{font-family:inherit;fill:var(--ink)}
+.c1-panel{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
+.c1-slot{fill:#eaf1ff;stroke:#2563eb;stroke-width:1.5}
+.c1-wait{fill:var(--panel);stroke:var(--line);stroke-dasharray:4 3}
+.c1-stored{fill:#dff7eb;stroke:#059669}
+.c1-scene .c1-head{font-size:24px;font-weight:850}
+.c1-scene .c1-label{font-size:18px;font-weight:750}
+.c1-scene .c1-sub{font-size:15px;font-weight:650;fill:var(--muted)}
+.c1-scene .c1-tiny{font-size:12px;font-weight:650;fill:#047857}
+.c1-scene .c1-blue{fill:#2563eb}.c1-scene .c1-purple{fill:#7c3aed}
+.c1-request{stroke:#2563eb;stroke-width:2.5;fill:none}.c1-response{stroke:#7c3aed;stroke-width:2.5;fill:none;stroke-dasharray:6 4}
+.c1-fill{fill:#dbeafe;stroke:none}.c1-fill.done{fill:#dff7eb}
+.c1-scene .c1-count{font-size:20px;font-weight:800;fill:#047857}
+.c1-scene [data-c1-packet] rect{fill:#2563eb}.c1-scene [data-c1-packet].response rect{fill:#7c3aed}
+.c1-scene [data-c1-packet] text{fill:white;font-size:13px;font-weight:800}
+body.dark .c1-slot,body.dark .c1-fill{fill:#203b64}body.dark .c1-stored,body.dark .c1-fill.done{fill:#173f39}
+body.dark .c1-scene .c1-blue{fill:#85aeff}body.dark .c1-scene .c1-purple{fill:#b699ff}body.dark .c1-scene .c1-count,body.dark .c1-scene .c1-tiny{fill:#63d5bf}
+.page:has(.c1-scene) .take strong{color:var(--blue)}
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -2048,7 +2068,7 @@ function teaching(legacy,extra){
     result("Q1 · Measured downloads","If your workload downloads objects","C1 · GET after prefill",DATA.get,"MiB/s · higher is better",520,"MinIO leads at 64 KiB; Ceph leads at 16 and 128 MiB. <strong>At 1 MiB, they are nearly equal.</strong>",P,"GET runs: 30 seconds scheduled, three repetitions per size and backend, one outstanding request; objects prefilled outside the timed test. Throughput is successful payload MiB divided by actual elapsed seconds. Observed mean differences: 64kib MinIO 18% higher; 1mib MinIO 1% higher; 16mib Ceph 4% higher; 128mib Ceph 8% higher. These are observed differences, not statistical significance claims. Some observed trial ranges overlap; preparation dataset size changes with object size. Sample SD describes run-to-run variation. Do not generalize the PUT ranking to GET or to other concurrency/deployments.")
   ]);
   groups.push([
-    add("Q2 · Concurrency","Do more simultaneous requests make it faster?","16 MiB objects · concurrency 1 · separate PUT and GET tests",lifeRequest("GET","16 MiB",1),"At C1, Warp waits for one request to complete before starting another.",M),
+    add("Q2 · Concurrency","One request at a time","16 MiB objects · concurrency 1 · separate PUT and GET tests",singleConcurrency(),"The next request starts <strong>only after the previous one completes.</strong>",M,"Illustrative GET sequence; prefilled objects remain stored. One outstanding request at a time; full object response completion frees the slot. The same concurrency limit applies to separate PUT tests. Timeline and durations are schematic, not measured latency or throughput."),
     add("Q2 · Concurrency","Now allow eight outstanding requests","Same object size · same endpoint · concurrency 8",lifeRequest("GET","16 MiB",8),"At C8, requests overlap; when A completes, its slot is freed.",M),
     add("Q2 · Concurrency","Now allow 32 outstanding requests","Same test · only configured concurrency changes",lifeRequest("GET","16 MiB",32),"At C32, more work can be outstanding, but speed need not increase.",M),
     result("Q2 · Measured PUT","Do more parallel uploads keep helping?","16 MiB PUT · C1, C8, C32",DATA.cput,"MiB/s · higher is better",320,"Both reach about 255 MiB/s at C8; C32 adds practically no throughput.",P),
@@ -2129,6 +2149,24 @@ function latencyMotivation(){
  </svg><div class="lat-method"><div><b>Typical and slow requests</b><span>64 KiB PUT · one at a time</span></div><div><b>Effect of concurrency</b><span>16 MiB PUT · 1, 8, 32 at a time</span></div><div><b>Reuse Warp measurements</b><span>30 s scheduled · 3 runs per condition and backend</span></div></div></div>`;
 }
 
+function singleConcurrency(){
+return `<svg class="c1-scene" viewBox="0 0 1168 410" role="img" aria-label="One request at a time. Warp sends a GET request, waits for the complete 16 MiB object, then starts the next request. The timeline is illustrative.">
+<defs><marker id="c1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#2563eb"/></marker><marker id="c1-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#7c3aed"/></marker></defs>
+<rect x="14" y="12" width="270" height="244" rx="18" class="c1-panel"/><rect x="884" y="12" width="270" height="244" rx="18" class="c1-panel"/>
+<text x="36" y="48" class="c1-head">Warp</text><text x="36" y="74" class="c1-sub">One request slot</text>
+<rect x="36" y="96" width="226" height="72" rx="10" class="c1-slot"/><text x="149" y="125" text-anchor="middle" class="c1-label" data-c1-id="">Object 01</text><text x="149" y="148" text-anchor="middle" class="c1-sub" data-c1-state="">In progress</text>
+<text x="36" y="196" class="c1-sub">Next request</text><rect x="36" y="208" width="226" height="30" rx="6" class="c1-wait"/><text x="149" y="228" text-anchor="middle" class="c1-sub" data-c1-next="">Object 02 · waiting</text>
+<text x="1019" y="48" text-anchor="middle" class="c1-head">S3 storage</text><text x="1019" y="74" text-anchor="middle" class="c1-sub">Ceph RGW or MinIO</text>
+${[0,1,2].map((j)=>`<g transform="translate(${906+j*75} 105)"><rect width="66" height="66" rx="8" class="c1-stored"/><text x="33" y="29" text-anchor="middle" class="c1-label" data-c1-stored="${j}">0${j+1}</text><text x="33" y="48" text-anchor="middle" class="c1-tiny">16 MiB</text></g>`).join("")}
+<text x="1019" y="207" text-anchor="middle" class="c1-sub" data-c1-storage="">Objects already stored</text>
+<path d="M284 101H884" class="c1-request" marker-end="url(#c1-b)"/><path d="M884 195H284" class="c1-response" marker-end="url(#c1-v)"/>
+<text x="584" y="76" text-anchor="middle" class="c1-blue c1-label">GET request</text><text x="584" y="226" text-anchor="middle" class="c1-purple c1-label">16 MiB response</text>
+<text x="584" y="150" text-anchor="middle" class="c1-head" data-c1-phase="">Waiting for response</text>
+<g data-c1-packet="" visibility="hidden"><rect x="-42" y="-13" width="84" height="26" rx="6"/><text x="0" y="5" text-anchor="middle">GET</text></g>
+<text x="14" y="289" class="c1-label">Request timeline</text><text x="1154" y="289" text-anchor="end" class="c1-sub">Illustrative timing</text>
+${[0,1,2].map(j=>`<g><rect x="${14+j*380}" y="307" width="365" height="55" rx="8" class="c1-wait"/><rect x="${14+j*380}" y="307" width="0" height="55" rx="8" class="c1-fill" data-c1-bar="${j}"/><text x="${196.5+j*380}" y="340" text-anchor="middle" class="c1-label" data-c1-time="${j}">Object 0${j+1}</text></g>`).join("")}
+<text x="14" y="395" class="c1-sub">Start next only after completion</text><text x="1154" y="395" text-anchor="end" class="c1-count" data-c1-count="">0 completed</text>
+</svg>`}
 function applyStories(){
  const q=[
  {group:2,tag:"Q1 · Motivation & method",title:"Does your workload use many small or a few large objects?",sub:"",kind:"Object size",ref:"change",question:"An app uploads many small files; another uploads large files.",changed:"64 KiB → 1 MiB → 16 MiB → 128 MiB",fixed:"C1 · separate PUT and GET · matched nominal lab",metric:"Successful bytes/s · requests/s",take:"Same 16 MiB of data. <strong>16 requests versus 1.</strong>",source:"data/aws-object-storage/README.md; performance.csv",note:"Equal-payload illustration only: 16 × 1 MiB = 16 MiB, or a single 16 MiB object. Both sizes are among the actual tested sizes. The equal-length bars represent equal payload; the sixteen small tiles represent separate objects, not physical storage blocks. Assumes one PUT per object; no multipart operations in this illustration. This is not an equal-total-data benchmark, a timing comparison, or a measured count. Actual tests vary object size (64 KiB, 1 MiB, 16 MiB, 128 MiB), keep concurrency at one, use separate PUT and GET workloads and compare matched nominal Ceph/MinIO lab hardware, three 30-second scheduled runs per condition. Measure successful payload MiB/s and S3 requests/s, not disk IOPS. GET prefill sizes differ by object size; this can affect the comparison."},
@@ -2620,6 +2658,33 @@ function syncLatencyMotivation(){
  function tick(now){if(latRun!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=Math.min(LAT_FINAL,now-run.start);paintLatency(root,latFrame(run.elapsed));if(run.elapsed<LAT_FINAL)run.raf=requestAnimationFrame(tick);}if(run.elapsed<LAT_FINAL)run.raf=requestAnimationFrame(tick);
 }
 
+let c1Run=null;const c1Resume=new WeakMap(),C1_MS=5600;
+function c1Frame(elapsed){
+ const id=Math.floor(elapsed/C1_MS)+1,t=elapsed%C1_MS;
+ const phase=t<1300?'send':t<2900?'wait':t<4800?'return':'done';
+ return {id,phase,progress:phase==='send'?t/1300:phase==='return'?(t-2900)/1900:0,completed:id-1+(phase==='done'?1:0),fraction:Math.min(1,t/4800)};
+}
+function paintC1(root,f){
+ const key=n=>String(n).padStart(2,'0'),set=(k,v)=>{root.querySelector('[data-c1-'+k+']').textContent=v;};
+ set('id','Object '+key(f.id));set('next','Object '+key(f.id+1)+(f.phase==='done'?' · ready':' · waiting'));
+ set('state',f.phase==='done'?'Complete · slot free':'In progress');
+ set('phase',{send:'Send request',wait:'Wait for storage',return:'Receive full object',done:'Ready for next request'}[f.phase]);
+ set('storage',f.phase==='wait'?'Reading object '+key(f.id):'Objects already stored');set('count',f.completed+' completed');
+ root.querySelectorAll('[data-c1-stored]').forEach((el,j)=>el.textContent=key(f.id+j));
+ const p=root.querySelector('[data-c1-packet]'),moving=f.phase==='send'||f.phase==='return',rev=f.phase==='return';
+ p.setAttribute('visibility',moving?'visible':'hidden');p.classList.toggle('response',rev);
+ if(moving){p.setAttribute('transform','translate('+(rev?836-504*f.progress:332+504*f.progress)+' '+(rev?195:101)+')');p.querySelector('text').textContent=rev?'16 MiB':'GET '+key(f.id);}
+ const group=Math.floor((f.id-1)/3)*3,idx=(f.id-1)%3;
+ root.querySelectorAll('[data-c1-bar]').forEach((b,j)=>{b.setAttribute('width',365*(j<idx?1:j===idx?f.fraction:0));b.classList.toggle('done',j<idx||j===idx&&f.phase==='done');});
+ root.querySelectorAll('[data-c1-time]').forEach((el,j)=>el.textContent='Object '+key(group+j+1));
+}
+function syncC1(){
+ const root=stage.querySelector('.lesson-active .c1-scene'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,allowed=root&&!paused&&!document.hidden&&!reduced;
+ if(c1Run&&(!allowed||c1Run.root!==root)){cancelAnimationFrame(c1Run.raf);if(c1Run.root===root&&!reduced)c1Resume.set(root,c1Run.elapsed);else{c1Resume.delete(c1Run.root);paintC1(c1Run.root,c1Frame(4800));}c1Run=null;}
+ if(!allowed){if(root&&!c1Resume.has(root))paintC1(root,c1Frame(4800));return;}if(c1Run)return;
+ const run={root,raf:0,start:null,elapsed:c1Resume.get(root)||0};c1Run=run;
+ function tick(now){if(c1Run!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintC1(root,c1Frame(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
+}
 function applyMotion(){
   document.body.classList.toggle('motion-on',!paused&&!document.hidden);
   syncLabOverview();
@@ -2630,6 +2695,7 @@ function applyMotion(){
   syncQ1Test();
   syncLatencyMotivation();
   syncCm();
+  syncC1();
 }
 function render(){if(mode==='scroll'){stage.innerHTML=all.map((s,i)=>`<div class="scroll-wrap" data-i="${i}">${page(s,i)}</div>`).join('')}else stage.innerHTML=page(groups[h][v],flatIndex());resize();sync()}
 function go(a,b){h=Math.max(0,Math.min(groups.length-1,a));v=Math.max(0,Math.min(groups[h].length-1,b));try{history.replaceState(null,'',`#/${h}/${v}`)}catch(e){};if(native&&mode==='deck'){deck.slide(h,v);sync()}else if(mode==='scroll'){sync();stage.querySelector(`[data-i="${flatIndex()}"]`)?.scrollIntoView({block:'start',behavior:'instant'})}else render()}
