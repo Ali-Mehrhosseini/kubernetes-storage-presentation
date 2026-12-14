@@ -397,6 +397,25 @@ body.dark .put-life{--put-blue:#79a7ff;--put-purple:#b699ff;--put-green:#63d5bf;
 .page:has(.put-life) .take strong{color:var(--blue)}
 @media(prefers-reduced-motion:reduce){.motion-on .lesson-active .put-life *{animation:none!important}}
 
+
+/* Recognizable object pieces: explicit kind, object identity, and distinct pattern. */
+.put-life{--put-parity:#b45309;--put-parity-bg:#fff0d6}
+body.dark .put-life{--put-parity:#fbbf24;--put-parity-bg:#48341c}
+.put-life .put-shard-kind{font-size:11.5px;font-weight:800}
+.put-life .put-shard-kind.data{fill:var(--put-green)}
+.put-life .put-shard-kind.parity{fill:var(--put-parity)}
+.put-history.data .put-piece{fill:var(--put-green-bg);stroke:var(--put-green);stroke-width:1}
+.put-history.parity .put-piece{fill:var(--put-parity-bg);stroke:var(--put-parity);stroke-width:1;stroke-dasharray:3 2}
+.put-history.data .put-piece-stripe{stroke:var(--put-green)}
+.put-history.parity .put-piece-stripe{stroke:var(--put-parity);stroke-dasharray:2 2}
+.put-piece-stripe{fill:none;stroke-width:1.6;stroke-linecap:round}
+.put-life .put-piece-id{font-size:11px;font-weight:800;fill:var(--ink)}
+.put-shard-packet.parity rect{fill:var(--put-parity);stroke-dasharray:3 2}
+.put-packet-symbol{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round}
+.put-life .put-shard-packet text{font-size:11px}
+body.dark .put-life .put-shard-packet text{fill:#152033}
+body.dark .put-packet-symbol{stroke:#152033}
+
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1450,7 +1469,7 @@ function lifeRequest(mode,size,count,mix=0){
  return lifeFrame(livingTopology({backend:"either",mode,size,count,animate:true}),lifeAside(mixed?"MIXED WORKLOAD":`${mode} · C${count}`,mixed?(mix===90?"Mostly downloads.":"Mostly uploads."):count===1?(get?"Read an existing object.":"Send a new object."):`${count} requests can overlap.`,mixed?"The operation weights change, while object size and concurrency stay fixed.":count===1?(get?"Warp requests object A. Its existing protected data remains in storage while the object returns to the client.":"Warp sends object A. A successful response marks the request complete, and the slot becomes available."):"The same benchmark client may have several operations outstanding. Follow request A through the cluster; its slot becomes free after the response.",more,true,get));
 }
 function putLifecycle(){
-const workers=[0,1,2,3].map(i=>{const x=470+i*163;return `<g class="put-worker"><rect x="${x}" y="276" width="145" height="118" rx="13" class="put-worker-bg"/>${lifeIcon("kubernetes/node.svg",x+13,287,25)}<text x="${x+48}" y="306" class="put-worker-title">Worker ${i+1}</text><rect x="${x+13}" y="320" width="119" height="58" rx="7" class="put-disk-bg"/>${lifeDisk(x+19,325)}<text x="${x+59}" y="341" class="put-small">100 GiB</text><text x="${x+72.5}" y="365" text-anchor="middle" class="put-shard-history" data-put-history="${i}">${i<2?"D"+(i+1):"P"+(i-1)} · 01</text></g>`}).join("");
+const workers=[0,1,2,3].map(i=>{const x=470+i*163,kind=i<2?"data":"parity";return `<g class="put-worker"><rect x="${x}" y="276" width="145" height="118" rx="13" class="put-worker-bg"/>${lifeIcon("kubernetes/node.svg",x+13,287,25)}<text x="${x+48}" y="306" class="put-worker-title">Worker ${i+1}</text><rect x="${x+13}" y="320" width="119" height="58" rx="7" class="put-disk-bg"/>${lifeDisk(x+19,323)}<text x="${x+55}" y="339" class="put-shard-kind ${kind}">${i<2?"Data pieces":"Parity pieces"}</text><g data-put-history="${i}" class="put-history ${kind}">${[0,1,2].map(j=>`<g transform="translate(${x+20+j*35} 350)" data-put-tile="${j}" visibility="${j===0?"visible":"hidden"}"><rect width="31" height="22" rx="4" class="put-piece"/><path d="M5 5H26" class="put-piece-stripe"/><text x="15.5" y="16" text-anchor="middle" class="put-piece-id">01</text></g>`).join("")}</g></g>`}).join("");
 return `<svg class="put-life" viewBox="0 0 1168 442" role="img" aria-label="Warp uploads one 16 MiB object through the private S3 Service to the backend under test. Once the object is stored and a successful response returns, the request slot becomes available. The backend protects the object across four worker disks using a simplified EC 2+2 example. Sequential uploads retain previously stored objects.">
 <defs><marker id="put-life-green-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" style="fill:var(--put-green)"/></marker><marker id="put-life-blue-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-blue"/></marker><marker id="put-life-purple-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9Z" class="put-purple"/></marker></defs>
 <rect x="434" y="13" width="719" height="413" rx="24" class="put-cluster"/>
@@ -1485,8 +1504,8 @@ ${[0,1,2,3].map(i=>{const x=470+i*163,g=x-8;return `<path d="M${g} 248V349H${x+1
 <circle cx="997" cy="248" r="4" class="put-junction"/>
 </g>
 ${workers}
-${[0,1,2,3].map(i=>`<g class="put-shard-packet" data-put-shard="${i}" visibility="hidden"><rect x="-14" y="-8" width="28" height="16" rx="4"/><text x="0" y="4" text-anchor="middle">${i<2?"D"+(i+1):"P"+(i-1)}</text></g>`).join("")}
-<text x="470" y="414" class="put-small">EC 2+2 · 2 data + 2 parity shards</text><text x="1127" y="414" text-anchor="end" class="put-small" data-put-count="">1 object stored</text>
+${[0,1,2,3].map(i=>`<g class="put-shard-packet ${i<2?"data":"parity"}" data-put-shard="${i}" visibility="hidden"><rect x="-20" y="-10" width="40" height="20" rx="5"/><path d="${i<2?"M-14 -4H-7M-14 0H-7M-14 4H-7":"M-14 -4L-7 4M-14 4L-7 -4"}" class="put-packet-symbol"/><text x="5" y="4" text-anchor="middle" data-put-piece-id="">01</text></g>`).join("")}
+<text x="470" y="414" class="put-small">2 data pieces + 2 parity pieces</text><text x="1127" y="414" text-anchor="end" class="put-small" data-put-count="">1 object stored</text>
 </svg>`;
 }
 function lifeSizeScene(){
@@ -1643,7 +1662,7 @@ function teaching(legacy,extra){
     add("AWS · benchmark method","What is Warp, and how did we run our tests?","An S3 load generator — not a storage system",lifeWarp(),"Throughput means <strong>how much data is uploaded per second, on average.</strong>",M,"Warp 1.8.2 ran on a dedicated VM and used a private HTTP S3 ClusterIP. Separate deployments; matched nominal hardware, not identical purchasing history. PUT uploads, GET downloads from prefilled objects, mixed runs use target weights. For each of 14 unique performance conditions we scheduled 30 seconds, ran three repetitions per backend, and measured successful bytes over the actual first-start to last-completion span. Concurrency 1 at 16 MiB is reused, not counted twice. Actual Ceph 64 KiB PUT repetition 1: 4,222 requests, 276,692,992 bytes, 30.001718044 s, 8.795329641 MiB/s. Warp request records support throughput and latency; separate host telemetry supports CPU, memory, disk and network metrics. 84 performance trials; capacity trials are separate. Animation is illustrative, not measured timing."),
     add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",lifeArchitecture("ceph"),"RGW handles S3 requests; OSDs store protected object data.",A,"Rook 1.21.0 / Ceph 20.2.4. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. Dedicated BlueStore disks. Animated S3 ingress is illustrative and not measured timing or an internal data-placement trace."),
     add("AWS · architecture","How does MinIO receive S3 requests?","Four MinIO endpoints, one dedicated ext4 disk each",lifeArchitecture("minio"),"MinIO serves S3 directly and distributes protected data across four drives.",A),
-    add("AWS · method","What is a PUT?","Warp 1.8.2 · S3 over private HTTP · scheduled 30 seconds",putLifecycle(),"PUT uploads an object. <strong>Concurrency 1 means waiting for the response.</strong>",M,"16 MiB PUT, concurrency 1, scheduled 30 seconds; three runs per workload and backend. Warp uploads one object and waits for the response before the next request can occupy the slot. The logical bucket shows the latest stored object and the accumulated count. EC 2+2 is a simplified healthy-write example across four disks; shard labels and placements are schematic, not a measured physical placement or a claim that both backends have identical internal write or quorum behavior. Sequential numbered objects continue after each successful response; prior objects remain stored. The six-second per-object timing is illustrative, not measured. Throughput = successful bytes / measured first-start to last-completion span."),
+    add("AWS · method","What is a PUT?","",putLifecycle(),"PUT uploads an object. <strong>Concurrency 1 means waiting for the response.</strong>",M,"Warp 1.8.2 over private HTTP; 16 MiB PUT, concurrency 1, scheduled 30 seconds; three runs per workload and backend. Each worker uses a dedicated 100 GiB disk. Warp uploads one object and waits for the response before the next request can occupy the slot. The logical bucket shows the latest stored object and the accumulated count. EC 2+2 is a simplified healthy-write example across four disks; shard labels and placements are schematic, not a measured physical placement or a claim that both backends have identical internal write or quorum behavior. Sequential numbered objects continue after each successful response; prior objects remain stored. The six-second per-object timing is illustrative, not measured. Throughput = successful bytes / measured first-start to last-completion span."),
     add("AWS · method","What is a GET?","Prefill objects before the timed download run",lifeRequest("GET","16 MiB",1),"GET downloads an existing object; prefill uploads are excluded.",M,"16 MiB GET prefill: 2,048 objects (32 GiB). GET and PUT performance runs are separate.")
   ]);
   groups.push([add("Research questions","Which storage fits our workload?","84 valid performance trials · 14 conditions per backend · three runs",`<div class="t-questions">${[["01","Does object size change the winner?","Small and large S3 objects"],["02","Do more requests make it faster?","Concurrency 1, 8 and 32"],["03","How long does a request wait?","Typical and slow requests"],["04","What if reads or writes dominate?","90/10 and 10/90 mixes"],["05","Same work, same resource use?","CPU, memory and disk counters"]].map(q=>`<div><b>${q[0]}</b><span><strong>${q[1]}</strong><small>${q[2]}</small></span></div>`).join("")}</div>`,"Five questions lead to one workload-based storage choice.",M,"Capacity remains in the original research view: different allocation metrics and two incomplete MinIO trials prevent a winner.")]);
@@ -1834,8 +1853,12 @@ function paintPut(root,frame){
  show('.put-busy',busy);show('.put-free',!busy);
  show('.put-empty',completed===0);show('.put-stored',completed>0);
  root.querySelectorAll('[data-put-packet-label]').forEach(n=>n.textContent=putId(id)+' ›');
- const recent=Array.from({length:Math.min(3,completed)},(_,i)=>putId(completed-Math.min(3,completed)+i+1)).join(' · ');
- root.querySelectorAll('[data-put-history]').forEach((n,i)=>n.textContent=(i<2?'D'+(i+1):'P'+(i-1))+(recent?' · '+recent:' · empty'));
+ const recent=Array.from({length:Math.min(3,completed)},(_,i)=>putId(completed-Math.min(3,completed)+i+1));
+ root.querySelectorAll('[data-put-history]').forEach(n=>n.querySelectorAll('[data-put-tile]').forEach((tile,j)=>{
+  tile.setAttribute('visibility',recent[j]?'visible':'hidden');
+  tile.querySelector('.put-piece-id').textContent=recent[j]||'';
+ }));
+ root.querySelectorAll('[data-put-piece-id]').forEach(n=>n.textContent=putId(id));
  const lanes={'send-a':[287,461,108],'send-b':[706,868,108],'reply-a':[868,706,187],'reply-b':[461,287,187]};
  for(const [name,lane] of Object.entries(lanes)){
   const packet=root.querySelector('.put-'+name);packet.style.opacity=phase===name?'1':'0';
