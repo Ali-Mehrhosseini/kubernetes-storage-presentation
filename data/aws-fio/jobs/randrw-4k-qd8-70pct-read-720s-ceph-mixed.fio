@@ -1,0 +1,19 @@
+; Reconstructed from the options recorded in original fio JSON reports.
+; The original target was /data/fio-test.bin. FIO_TEST_FILE must be a disposable benchmark file.
+; Runtime-only flags and the original Kubernetes launcher may be absent.
+[randrw-4k-qd8-70pct-read-720s-ceph-mixed]
+allow_file_create=0
+bs=4k
+direct=1
+filename=${FIO_TEST_FILE}
+iodepth=8
+ioengine=libaio
+log_alternate_epoch=1
+log_avg_msec=1000
+log_hist_msec=1000
+runtime=720
+rw=randrw
+rwmixread=70
+size=512M
+write_hist_log=ceph-mixed
+write_iops_log=ceph-mixed
