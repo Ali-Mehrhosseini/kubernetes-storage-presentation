@@ -1106,7 +1106,7 @@ function cleanTable(rows,unit){
 }
 function cleanPlot(rows,unit,ceiling){
  const u=unit.split(" · ")[0];
- return '<div class="clean-plot"><div class="clean-heading"><div class="clean-legend"><span class="ceph"><i></i>Ceph RGW</span><span class="minio"><i></i>MinIO</span></div><div class="clean-metric">'+esc(unit)+'</div><button type="button" class="clean-toggle" data-clean-toggle aria-pressed="false">Show 3 runs</button></div><div class="clean-main">'+cleanBars(rows,u,ceiling)+'<p class="clean-explain">Bar height = mean of 3 runs. ± number and black whisker = one sample standard deviation.</p></div><div class="clean-detail" hidden>'+cleanTable(rows,u)+'</div></div>';
+ return '<div class="clean-plot"><div class="clean-heading"><div class="clean-legend"><span class="ceph"><i></i>Ceph RGW</span><span class="minio"><i></i>MinIO</span></div><div class="clean-metric">'+esc(unit)+'</div><button type="button" class="clean-toggle" data-clean-toggle aria-pressed="false">Show 3 runs</button></div><div class="clean-main">'+cleanBars(rows,u,ceiling)+'<p class="clean-explain">Each pair = one tested condition. Bar = mean of 3 runs; whiskers and ± values = sample SD.</p></div><div class="clean-detail" hidden>'+cleanTable(rows,u)+'</div></div>';
 }
 function cleanResources(rows){
  let out='<div class="clean-resource-grid">';
@@ -1153,7 +1153,7 @@ function teaching(legacy,extra){
     svg+=rs.map((row,i)=>{let x=l+w*(i+.5);return `<text x="${x}" y="279" text-anchor="middle" class="t-label">${esc(row.label)}</text>`+row.data.map((d,j)=>{let bx=x+(j?9:-bw-9),cx=bx+bw/2,c=j?"var(--minio)":"var(--ceph)";return `<g style="--delay:${i*90+j*80}ms"><rect class="t-bar" x="${bx}" y="${y(d.mean)}" width="${bw}" height="${b-y(d.mean)}" rx="3" fill="${c}"/><path d="M${cx} ${y(d.min)}V${y(d.max)} M${cx-6} ${y(d.min)}h12 M${cx-6} ${y(d.max)}h12" stroke="${c}" stroke-width="2.5"/><text x="${cx}" y="${Math.max(14,y(d.max)-9)}" text-anchor="middle" fill="${c}" font-weight="750" font-size="17">${number(d.mean)}</text></g>`}).join("")}).join("");
     return `<div class="t-plot"><div class="t-legend"><b class="ceph">● Ceph RGW</b><b class="minio">◆ MinIO</b><span>${esc(u)} · 3-trial mean · whiskers: min–max</span></div><svg viewBox="0 0 1090 300" role="img" aria-label="${esc(info(rs,u))}">${svg}</svg></div>`;
   }
-  function result(tag,title,sub,rs,u,max,take,src,note=""){const exactRows=STAT_DATA[tag];if(!exactRows)throw Error("Missing chart evidence "+tag);const ordered=exactRows.length>1&&!tag.includes('mixed');return add(tag,title,sub,ordered?linePlot(exactRows,u,max):cleanPlot(exactRows,u,max),take,src,exactRows.map(r=>r.label+": "+r.data.map((d,i)=>backends[i]+" mean "+statFmt(d.mean)+"; sample SD "+statFmt(d.sd)+"; trials "+d.trials.map(statFmt).join(", ")).join(" / ")).join(". ")+". "+note)}
+  function result(tag,title,sub,rs,u,max,take,src,note=""){const exactRows=STAT_DATA[tag];if(!exactRows)throw Error("Missing chart evidence "+tag);return add(tag,title,sub,cleanPlot(exactRows,u,max),take,src,exactRows.map(r=>r.label+": "+r.data.map((d,i)=>backends[i]+" mean "+statFmt(d.mean)+"; sample SD "+statFmt(d.sd)+"; trials "+d.trials.map(statFmt).join(", ")).join(" / ")).join(". ")+". "+note)}
   function arch(type){
   const common=type==="lab",ce=type==="ceph";
   const accent=common?"var(--blue)":ce?"var(--ceph)":"var(--minio)";
