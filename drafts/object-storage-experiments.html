@@ -286,6 +286,48 @@ body.dark .lab-full-storage{fill:#30425a}
 .page:has(.lab-full) .take{font-size:30px;line-height:1.13;letter-spacing:-.035em;font-weight:850}
 .page:has(.lab-full) .take strong{color:var(--blue)}
 
+
+/* Overview request cycle: a logical service-to-endpoint route, not a measured trace.
+   All motion is gated by the existing Reveal-ready/slidechanged active state. */
+.lab-full-route{fill:none;stroke:var(--blue);stroke-width:1.6;opacity:.38;stroke-linecap:round;stroke-linejoin:round}
+.lab-full-trail{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.lab-full-forward{stroke:var(--blue)}.lab-full-backward{stroke:var(--read)}
+.lab-full-dot{opacity:0;offset-distance:0%;offset-rotate:0deg;fill:var(--blue);stroke:var(--bg);stroke-width:1.2}
+.lab-full-back1,.lab-full-back2{fill:var(--read)}
+.lab-full-state-bg{fill:var(--bg);stroke:var(--line);stroke-width:.7}
+.lab-full .lab-full-state-kicker{font-size:10px;font-weight:800;letter-spacing:.07em;fill:var(--muted)}
+.lab-full .lab-full-state{font-size:15px;font-weight:750}
+.lab-full .lab-full-state-send,.lab-full .lab-full-state-handle{fill:var(--blue)}
+.lab-full .lab-full-state-return{fill:var(--read)}
+.lab-full-state-send,.lab-full-state-handle,.lab-full-state-return{opacity:0}
+.lab-full-worker[data-lab-worker="2"] .lab-full-endpoint{stroke:var(--blue);stroke-width:1.3}
+.motion-on .lesson-active .lab-full-send1{animation:lab-full-send1 8s linear infinite}
+.motion-on .lesson-active .lab-full-send2{animation:lab-full-send2 8s linear infinite}
+.motion-on .lesson-active .lab-full-back2{animation:lab-full-back2 8s linear infinite}
+.motion-on .lesson-active .lab-full-back1{animation:lab-full-back1 8s linear infinite}
+.motion-on .lesson-active .lab-full-forward{animation:lab-full-forward 8s steps(1,end) infinite}
+.motion-on .lesson-active .lab-full-backward{animation:lab-full-backward 8s steps(1,end) infinite}
+.motion-on .lesson-active .lab-full-state-static{opacity:0}
+.motion-on .lesson-active .lab-full-state-send{animation:lab-full-phase-send 8s steps(1,end) infinite}
+.motion-on .lesson-active .lab-full-state-handle{animation:lab-full-phase-handle 8s steps(1,end) infinite}
+.motion-on .lesson-active .lab-full-state-return{animation:lab-full-phase-return 8s steps(1,end) infinite}
+.motion-on .lesson-active .lab-full-worker[data-lab-worker="2"] .lab-full-endpoint{animation:lab-full-receive 8s steps(1,end) infinite}
+@keyframes lab-full-send1{0%{opacity:1;offset-distance:0%}14%{opacity:1;offset-distance:100%}14.1%,100%{opacity:0;offset-distance:100%}}
+@keyframes lab-full-send2{0%,14%{opacity:0;offset-distance:0%}14.1%{opacity:1;offset-distance:0%}34%{opacity:1;offset-distance:100%}34.1%,100%{opacity:0;offset-distance:100%}}
+@keyframes lab-full-back2{0%,54%{opacity:0;offset-distance:0%}54.1%{opacity:1;offset-distance:0%}74%{opacity:1;offset-distance:100%}74.1%,100%{opacity:0;offset-distance:100%}}
+@keyframes lab-full-back1{0%,74%{opacity:0;offset-distance:0%}74.1%{opacity:1;offset-distance:0%}88%{opacity:1;offset-distance:100%}88.1%,100%{opacity:0;offset-distance:100%}}
+@keyframes lab-full-forward{0%{opacity:.9}34%,100%{opacity:0}}
+@keyframes lab-full-backward{0%{opacity:0}54%{opacity:.85}88%,100%{opacity:0}}
+@keyframes lab-full-phase-send{0%{opacity:1}34%,100%{opacity:0}}
+@keyframes lab-full-phase-handle{0%{opacity:0}34%{opacity:1}54%,100%{opacity:0}}
+@keyframes lab-full-phase-return{0%{opacity:0}54%,100%{opacity:1}}
+@keyframes lab-full-receive{0%{fill:var(--bg);stroke:var(--line)}34%{fill:var(--life-blue-fill);stroke:var(--blue);stroke-width:2}88%,100%{fill:var(--bg);stroke:var(--line)}}
+@media(prefers-reduced-motion:reduce){
+ .motion-on .lesson-active .lab-full *{animation:none!important}
+ .motion-on .lesson-active .lab-full-state-static{opacity:1}
+ .lab-full-dot,.lab-full-trail,.lab-full-state-send,.lab-full-state-handle,.lab-full-state-return{opacity:0!important}
+}
+
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1290,11 +1332,16 @@ function lifeLabOverview(){
  ${lifeDisk(25,140)}${t(65,150,"100 GiB","lab-full-title")}${t(65,169,"gp3 disk","lab-full-small")}
  </g>`;
  }).join("");
- return `<svg class="lab-full" viewBox="0 0 1168 418" role="img" aria-label="AWS Ireland eu-west-1c: dedicated Warp benchmark VM outside Kubernetes, private HTTP ClusterIP with four ready S3 endpoints, one control plane and four workers inside Kubernetes. Four encrypted 100 GiB gp3 disks. Separate Ceph RGW and MinIO deployments on matched nominal hardware.">
+ return `<svg class="lab-full" viewBox="0 0 1168 418" role="img" aria-label="AWS Ireland eu-west-1c: dedicated Warp benchmark VM outside Kubernetes, private HTTP ClusterIP with four ready S3 endpoints, one control plane and four workers inside Kubernetes. Four encrypted 100 GiB gp3 disks. Separate Ceph RGW and MinIO deployments on matched nominal hardware. Illustrative S3 request from Warp through the service to one selected worker endpoint, then response; timing and endpoint selection are schematic.">
  <rect x="226" y="17" width="930" height="386" rx="23" class="lab-full-cluster"/>
  ${t(246,46,"Kubernetes Cluster","lab-full-cluster-title")}
  ${t(1136,46,"AWS Ireland · eu-west-1c","lab-full-small","end")}
- <path d="M194 103H246" class="lab-full-connection"/>
+ <g aria-hidden="true">
+ <path d="M194 103H246" class="lab-full-route"/>
+ <path d="M463 141V237H485" class="lab-full-route"/>
+ <path d="M194 103H246 M463 141V237H485" class="lab-full-trail lab-full-forward"/>
+ <path d="M194 103H246 M463 141V237H485" class="lab-full-trail lab-full-backward"/>
+ </g>
  <g transform="translate(6 66)">
  <rect width="188" height="75" rx="14" class="lab-full-client"/>
  ${lifeIcon("aws/ec2.svg",14,20,34)}${t(60,33,"Warp VM","lab-full-title")}${t(60,53,"Benchmark client","lab-full-small")}
@@ -1304,6 +1351,18 @@ function lifeLabOverview(){
  <rect x="866" y="66" width="264" height="75" rx="13" class="lab-full-endpoint"/>
  ${lifeIcon("kubernetes/control-plane.svg",881,85,34)}${t(929,96,"Control plane","lab-full-title")}${t(929,117,"Cluster management","lab-full-small")}
  ${workers}
+ <g aria-hidden="true" class="lab-full-live">
+ <rect x="581" y="71" width="270" height="66" rx="11" class="lab-full-state-bg"/>
+ <text x="716" y="91" text-anchor="middle" class="lab-full-state-kicker">ILLUSTRATIVE S3 REQUEST</text>
+ <text x="716" y="116" text-anchor="middle" class="lab-full-state lab-full-state-static">One selected endpoint</text>
+ <text x="716" y="116" text-anchor="middle" class="lab-full-state lab-full-state-send">Sending request</text>
+ <text x="716" y="116" text-anchor="middle" class="lab-full-state lab-full-state-handle">Worker 2 handles S3</text>
+ <text x="716" y="116" text-anchor="middle" class="lab-full-state lab-full-state-return">Returning response</text>
+ <circle r="5" class="lab-full-dot lab-full-send1" style="offset-path:path('M194 103H246')"/>
+ <circle r="5" class="lab-full-dot lab-full-send2" style="offset-path:path('M463 141V237H485')"/>
+ <circle r="5" class="lab-full-dot lab-full-back2" style="offset-path:path('M485 237H463V141')"/>
+ <circle r="5" class="lab-full-dot lab-full-back1" style="offset-path:path('M246 103H194')"/>
+ </g>
  ${t(246,380,"4 × m6i.large workers","lab-full-small")}
  ${t(1130,380,"400 GiB dedicated raw storage","lab-full-small","end")}
  </svg>`;
@@ -1428,7 +1487,7 @@ function teaching(legacy,extra){
   if(groups.flat().length!==23)throw Error("Legacy baseline changed");
   groups.length=0;
   groups.push([
-    add("AWS · infrastructure","What did we actually build?","One benchmark VM · one control plane · four storage workers",lifeArchitecture("lab"),"We tested Ceph and MinIO separately<br>on the <strong>same nominal AWS hardware.</strong>",A,"AWS Ireland · eu-west-1c. Dedicated Warp VM: c6i.xlarge, 4 vCPU, 8 GiB RAM. Control plane and four workers: m6i.large, 2 vCPU and 8 GiB RAM each. Total: 6 VMs, 14 vCPU, 48 GiB RAM. Four encrypted gp3 disks, 100 GiB each, 3,000 IOPS and 125 MiB/s each (400 GiB raw). Private HTTP ClusterIP with four ready endpoints. Matched nominal hardware; purchasing model and deployment history differ. Ubuntu 24.04; Kubernetes v1.35.9; Warp 1.8.2. Ceph Spot workers; first successful MinIO Spot, later On-Demand."),
+    add("AWS · infrastructure","What did we actually build?","One benchmark VM · one control plane · four storage workers",lifeArchitecture("lab"),"We tested Ceph and MinIO separately<br>on the <strong>same nominal AWS hardware.</strong>",A,"AWS Ireland · eu-west-1c. Dedicated Warp VM: c6i.xlarge, 4 vCPU, 8 GiB RAM. Control plane and four workers: m6i.large, 2 vCPU and 8 GiB RAM each. Total: 6 VMs, 14 vCPU, 48 GiB RAM. Four encrypted gp3 disks, 100 GiB each, 3,000 IOPS and 125 MiB/s each (400 GiB raw). Private HTTP ClusterIP with four ready endpoints. Matched nominal hardware; purchasing model and deployment history differ. Ubuntu 24.04; Kubernetes v1.35.9; Warp 1.8.2. Ceph Spot workers; first successful MinIO Spot, later On-Demand. Opening animation illustrates one S3 request through the logical ClusterIP to one example endpoint (Worker 2), then a response. It is not measured timing, a real load-balancing trace, or an internal disk-write/protection trace; control plane is not on the payload path."),
     add("AWS · benchmark method","What is Warp, and how did we run our tests?","An S3 load generator — not a storage system",lifeWarp(),"Warp generates the same workload against each backend and records the results.",M,"Warp 1.8.2 ran on a dedicated VM and used a private HTTP S3 ClusterIP. Separate deployments; matched nominal hardware, not identical purchasing history. PUT uploads, GET downloads from prefilled objects, mixed runs use target weights. For each of 14 unique performance conditions we scheduled 30 seconds, ran three repetitions per backend, and measured successful bytes over the actual first-start to last-completion span. Concurrency 1 at 16 MiB is reused, not counted twice. Actual Ceph 64 KiB PUT repetition 1: 4,222 requests, 276,692,992 bytes, 30.001718044 s, 8.795329641 MiB/s. Warp request records support throughput and latency; separate host telemetry supports CPU, memory, disk and network metrics. 84 performance trials; capacity trials are separate. Animation is illustrative, not measured timing."),
     add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",lifeArchitecture("ceph"),"RGW handles S3 requests; OSDs store protected object data.",A,"Rook 1.21.0 / Ceph 20.2.4. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. Dedicated BlueStore disks. Animated S3 ingress is illustrative and not measured timing or an internal data-placement trace."),
     add("AWS · architecture","How does MinIO receive S3 requests?","Four MinIO endpoints, one dedicated ext4 disk each",lifeArchitecture("minio"),"MinIO serves S3 directly and distributes protected data across four drives.",A),
