@@ -272,18 +272,19 @@ body.dark{--life-ok:#65d78c;--life-ok-fill:#19372d;--life-ok-line:#397a55;--life
 /* Full-width structural test-bed overview only; shared animated topology unchanged. */
 .lab-full{display:block;width:100%;height:auto;max-height:418px;overflow:visible}
 .lab-full text{font-family:inherit;fill:var(--ink)}
-.lab-full-cluster{fill:var(--bg);stroke:var(--line-strong);stroke-width:1.6;stroke-dasharray:7 4}
-.lab-full-cluster-title{font-size:21px;font-weight:800}
-.lab-full-title{font-size:18px;font-weight:800}
-.lab-full-label{font-size:14px;font-weight:650}
+.lab-full-cluster{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
+.lab-full-worker-shell{fill:#edf1f5}
+.lab-full-client,.lab-full-endpoint{fill:var(--bg);stroke:var(--line);stroke-width:.8}
+.lab-full-storage{fill:#e2eaf4}
+body.dark .lab-full-worker-shell{fill:#243349}
+body.dark .lab-full-storage{fill:#30425a}
+.lab-full-connection{fill:none;stroke:var(--line-strong);stroke-width:1.6}
+.lab-full-cluster-title{font-size:17px;font-weight:800;fill:var(--muted)}
+.lab-full-title{font-size:20px;font-weight:800;letter-spacing:-.025em}
+.lab-full-label{font-size:16px;font-weight:750}
 .lab-full .lab-full-small{font-size:13px;font-weight:600;fill:var(--muted)}
-.lab-full .lab-full-micro{font-size:11px;font-weight:750;fill:var(--blue)}
-.lab-full-endpoint{fill:var(--life-blue-fill);stroke:var(--line);stroke-width:1.1}
-.lab-full-disk{fill:var(--panel);stroke:var(--line-strong);stroke-width:1.4}
-.lab-full-disk-top{fill:var(--bg);stroke:var(--line-strong);stroke-width:1.4}
-.lab-full-disk-line{fill:none;stroke:var(--line-strong);stroke-width:1.1}
-.lab-full-divider{stroke:var(--line);stroke-width:1}
-.lab-full-total{font-size:17px;font-weight:800}
+.page:has(.lab-full) .take{font-size:30px;line-height:1.13;letter-spacing:-.035em;font-weight:850}
+.page:has(.lab-full) .take strong{color:var(--blue)}
 
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
@@ -1278,43 +1279,33 @@ function lifeFact(a,b){return `<div class="life-fact"><span>${esc(a)}</span><str
 function lifeLabOverview(){
  const t=(x,y,s,cls="lab-full-label",anchor="start")=>lifeText(x,y,s,cls,anchor);
  const workers=Array.from({length:4},(_,i)=>{
- const x=268+i*216;
- return `<g class="lab-full-worker" data-lab-worker="${i+1}" transform="translate(${x} 165)">
- <rect width="204" height="174" rx="12" class="life-worker-shell"/>
- ${lifeIcon("kubernetes/node.svg",14,12,30)}${t(56,34,"Worker "+(i+1),"lab-full-title")}
- <rect x="14" y="52" width="176" height="42" rx="7" class="lab-full-endpoint"/>
- ${lifeIcon("kubernetes/pod.svg",25,62,22)}${t(59,79,"S3 endpoint","lab-full-label")}
- <path d="M102 94V108" class="life-local-link"/>
- <g transform="translate(22 111)">
- <path d="M0 9V31C0 43 48 43 48 31V9" class="lab-full-disk"/>
- <ellipse cx="24" cy="9" rx="24" ry="9" class="lab-full-disk-top"/>
- <path d="M0 20C0 32 48 32 48 20" class="lab-full-disk-line"/>
- </g>
- ${t(82,131,"100 GiB","lab-full-title")}${t(82,151,"gp3 disk","lab-full-small")}
+ const x=246+i*225;
+ return `<g class="lab-full-worker" data-lab-worker="${i+1}" transform="translate(${x} 153)">
+ <rect width="209" height="196" rx="17" class="lab-full-worker-shell"/>
+ ${lifeIcon("kubernetes/node.svg",14,15,32)}${t(58,38,"Worker "+(i+1),"lab-full-title")}
+ <rect x="14" y="58" width="181" height="52" rx="11" class="lab-full-endpoint"/>
+ ${lifeIcon("kubernetes/pod.svg",25,70,26)}${t(65,91,"S3 endpoint","lab-full-label")}
+ <path d="M104.5 110V127" class="life-local-link"/>
+ <rect x="14" y="127" width="181" height="54" rx="10" class="lab-full-storage"/>
+ ${lifeDisk(25,140)}${t(65,150,"100 GiB","lab-full-title")}${t(65,169,"gp3 disk","lab-full-small")}
  </g>`;
  }).join("");
- return `<svg class="lab-full" viewBox="0 0 1168 418" role="img" aria-label="AWS Ireland eu-west-1c: a dedicated Warp benchmark VM outside Kubernetes, private HTTP ClusterIP with four ready S3 endpoints, one control plane and four workers inside Kubernetes. Four encrypted 100 GiB gp3 disks, 3000 IOPS and 125 MiB per second each. Six VMs, 14 vCPU, 48 GiB RAM. Separate Ceph RGW and MinIO deployments on matched nominal hardware.">
- <rect x="248" y="5" width="912" height="366" rx="16" class="lab-full-cluster"/>
- ${lifeIcon("kubernetes/node.svg",268,19,29)}${t(309,39,"Kubernetes cluster","lab-full-cluster-title")}
- ${t(1140,38,"AWS Ireland · eu-west-1c","lab-full-small","end")}
- <g transform="translate(10 75)">
- <rect width="198" height="114" rx="12" class="life-client-shell"/>
- ${lifeIcon("aws/ec2.svg",14,14,34)}${t(61,29,"Warp VM","lab-full-title")}${t(61,48,"Benchmark client","lab-full-small")}
- ${t(14,79,"c6i.xlarge · Warp 1.8.2","lab-full-label")}${t(14,99,"4 vCPU · 8 GiB RAM","lab-full-small")}
+ return `<svg class="lab-full" viewBox="0 0 1168 418" role="img" aria-label="AWS Ireland eu-west-1c: dedicated Warp benchmark VM outside Kubernetes, private HTTP ClusterIP with four ready S3 endpoints, one control plane and four workers inside Kubernetes. Four encrypted 100 GiB gp3 disks. Separate Ceph RGW and MinIO deployments on matched nominal hardware.">
+ <rect x="226" y="17" width="930" height="386" rx="23" class="lab-full-cluster"/>
+ ${t(246,46,"Kubernetes Cluster","lab-full-cluster-title")}
+ ${t(1136,46,"AWS Ireland · eu-west-1c","lab-full-small","end")}
+ <path d="M194 103H246" class="lab-full-connection"/>
+ <g transform="translate(6 66)">
+ <rect width="188" height="75" rx="14" class="lab-full-client"/>
+ ${lifeIcon("aws/ec2.svg",14,20,34)}${t(60,33,"Warp VM","lab-full-title")}${t(60,53,"Benchmark client","lab-full-small")}
  </g>
- <path d="M208 109H268 M259 103l9 6-9 6" class="life-route life-quiet-route"/>
- ${t(238,96,"HTTP","lab-full-micro","middle")}
- <rect x="268" y="57" width="350" height="90" rx="10" class="life-service-shell"/>
- ${lifeIcon("kubernetes/api.svg",282,74,34)}${t(330,89,"Private S3 Service","lab-full-title")}${t(330,111,"ClusterIP · HTTP · 4 ready endpoints","lab-full-label")}
- <rect x="879" y="57" width="261" height="90" rx="10" class="life-control-shell"/>
- ${lifeIcon("kubernetes/control-plane.svg",893,74,34)}${t(941,89,"Control plane","lab-full-title")}${t(941,111,"m6i.large · 2 vCPU · 8 GiB","lab-full-small")}${t(941,130,"Management, not S3 data","lab-full-small")}
- ${t(748,87,"One backend","lab-full-title","middle")}${t(748,109,"per deployment","lab-full-small","middle")}
+ <rect x="246" y="66" width="316" height="75" rx="13" class="lab-full-endpoint"/>
+ ${lifeIcon("kubernetes/api.svg",261,85,34)}${t(309,96,"Private S3 Service","lab-full-title")}${t(309,117,"ClusterIP · HTTP · 4 endpoints","lab-full-small")}
+ <rect x="866" y="66" width="264" height="75" rx="13" class="lab-full-endpoint"/>
+ ${lifeIcon("kubernetes/control-plane.svg",881,85,34)}${t(929,96,"Control plane","lab-full-title")}${t(929,117,"Cluster management","lab-full-small")}
  ${workers}
- ${t(268,359,"Each worker: m6i.large · 2 vCPU · 8 GiB RAM","lab-full-small")}
- ${t(1140,359,"Each encrypted disk: 3,000 IOPS · 125 MiB/s","lab-full-small","end")}
- <path d="M10 385H1158" class="lab-full-divider"/>
- ${t(10,409,"6 VMs · 14 vCPU · 48 GiB RAM","lab-full-total")}
- ${t(1158,409,"400 GiB dedicated raw storage","lab-full-total","end")}
+ ${t(246,380,"4 × m6i.large workers","lab-full-small")}
+ ${t(1130,380,"400 GiB dedicated raw storage","lab-full-small","end")}
  </svg>`;
 }
 function lifeArchitecture(kind){
@@ -1437,7 +1428,7 @@ function teaching(legacy,extra){
   if(groups.flat().length!==23)throw Error("Legacy baseline changed");
   groups.length=0;
   groups.push([
-    add("AWS · infrastructure","What did we actually build?","One benchmark VM · one control plane · four storage workers",lifeArchitecture("lab"),"Same nominal hardware, separate Ceph and MinIO deployments.",A,"Four encrypted gp3 disks, 100 GiB each, 3,000 IOPS and 125 MiB/s each. Matched nominal hardware; purchasing model and deployment history differ. Ubuntu 24.04; Kubernetes v1.35.9; Warp 1.8.2. Ceph Spot workers; first successful MinIO Spot, later On-Demand."),
+    add("AWS · infrastructure","What did we actually build?","One benchmark VM · one control plane · four storage workers",lifeArchitecture("lab"),"We tested Ceph and MinIO separately<br>on the <strong>same nominal AWS hardware.</strong>",A,"AWS Ireland · eu-west-1c. Dedicated Warp VM: c6i.xlarge, 4 vCPU, 8 GiB RAM. Control plane and four workers: m6i.large, 2 vCPU and 8 GiB RAM each. Total: 6 VMs, 14 vCPU, 48 GiB RAM. Four encrypted gp3 disks, 100 GiB each, 3,000 IOPS and 125 MiB/s each (400 GiB raw). Private HTTP ClusterIP with four ready endpoints. Matched nominal hardware; purchasing model and deployment history differ. Ubuntu 24.04; Kubernetes v1.35.9; Warp 1.8.2. Ceph Spot workers; first successful MinIO Spot, later On-Demand."),
     add("AWS · benchmark method","What is Warp, and how did we run our tests?","An S3 load generator — not a storage system",lifeWarp(),"Warp generates the same workload against each backend and records the results.",M,"Warp 1.8.2 ran on a dedicated VM and used a private HTTP S3 ClusterIP. Separate deployments; matched nominal hardware, not identical purchasing history. PUT uploads, GET downloads from prefilled objects, mixed runs use target weights. For each of 14 unique performance conditions we scheduled 30 seconds, ran three repetitions per backend, and measured successful bytes over the actual first-start to last-completion span. Concurrency 1 at 16 MiB is reused, not counted twice. Actual Ceph 64 KiB PUT repetition 1: 4,222 requests, 276,692,992 bytes, 30.001718044 s, 8.795329641 MiB/s. Warp request records support throughput and latency; separate host telemetry supports CPU, memory, disk and network metrics. 84 performance trials; capacity trials are separate. Animation is illustrative, not measured timing."),
     add("AWS · architecture","How does Ceph receive S3 requests?","Four RGW endpoints and four OSDs",lifeArchitecture("ceph"),"RGW handles S3 requests; OSDs store protected object data.",A,"Rook 1.21.0 / Ceph 20.2.4. Three MONs and one MGR support management, not payload transfer. EC 2+2 data and replicated metadata. Dedicated BlueStore disks. Animated S3 ingress is illustrative and not measured timing or an internal data-placement trace."),
     add("AWS · architecture","How does MinIO receive S3 requests?","Four MinIO endpoints, one dedicated ext4 disk each",lifeArchitecture("minio"),"MinIO serves S3 directly and distributes protected data across four drives.",A),
