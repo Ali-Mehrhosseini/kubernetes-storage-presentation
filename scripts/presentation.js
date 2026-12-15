@@ -275,7 +275,7 @@ const themeButton=header.querySelector(".theme-toggle");
 function applyTheme(){document.documentElement.dataset.theme=theme;themeButton.innerHTML=icon(theme==="dark"?"sun":"moon")+"<span>"+(theme==="dark"?"Light mode":"Dark mode")+"</span>";themeButton.title=theme==="dark"?"Switch to light mode (D)":"Switch to dark mode (D)";themeButton.setAttribute("aria-label",themeButton.title);themeButton.setAttribute("aria-pressed",String(theme==="dark"));}
 function toggleTheme(){theme=theme==="dark"?"light":"dark";window.StorageTheme?.set(theme);applyTheme()}
 themeButton.addEventListener("click",toggleTheme);applyTheme();addEventListener("storage",e=>{if(e.key===themeKey){theme=readTheme();applyTheme()}});
-sidebar.innerHTML='<div class="sidebar-title">SYLLABUS <span>'+allPages.length+' topics</span></div>'+chapters.map(ch=>'<details '+(ch.slides.length?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+(p.profileOnly?pageURL(p):base+p.path)+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
+sidebar.innerHTML='<div class="sidebar-title">SYLLABUS <span>'+allPages.length+' topics</span></div>'+chapters.map(ch=>'<details '+(ch.slides.length?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+(p.id==="storage-types"?base+"slides/storage/types-scroll.html"+P.params(profile,embedded):p.profileOnly?pageURL(p):base+p.path)+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
 const sidebarButton=header.querySelector(".sidebar-toggle");
 let collapsed=matchMedia("(max-width: 850px)").matches;try{const saved=localStorage.getItem("storage-sidebar");if(saved!==null)collapsed=saved==="closed"}catch(e){}
 const narrowWorkspace=matchMedia("(max-width: 850px)");
@@ -304,6 +304,14 @@ if(window.StorageLayout)window.StorageLayout.attach(stage);
 const tools=stage.querySelector(".arch-tools");if(tools)settings.append(tools);
 const stepCounter=headerBar.querySelector(".counter");if(stepCounter)animationNav.insertBefore(stepCounter,animationNav.querySelector(".next"));
 if(window.StorageChrome)window.StorageChrome.attach(stage);
+if(page==="storage-types"&&!embedded){
+ const scrollLink=document.createElement("a");
+ scrollLink.href=base+"slides/storage/types-scroll.html"+P.params(profile,false);
+ scrollLink.className="control-edge";
+ scrollLink.style.textDecoration="none";
+ scrollLink.textContent="Scroll view";
+ headerBar.insertBefore(scrollLink,headerBar.querySelector("button.control-edge"));
+}
 if(custom[page]&&!profile){const f=document.createElement("div");f.className="arch-fragments";f.setAttribute("aria-hidden","true");f.innerHTML=fragmentFrames(page).slice(1).map((_,i)=>'<span class="fragment" data-fragment-index="'+i+'"></span>').join("");stage.append(f)}
 document.body.dataset.chapter=activePage.chapter.id;
 const key=page==="write"?"data-write":"data-act";
