@@ -817,6 +817,48 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .dark .placement-story .placement-card{fill:#172335}
 @media(prefers-reduced-motion:reduce){.placement-story *{transition:none!important}}
 
+
+/* Scoped cinematic evidence tree. */
+.block-decision{width:1168px;min-height:352px;text-align:left}
+.block-decision .bd-panel[hidden]{display:none!important}
+.block-decision .bd-panel{display:grid;gap:12px;align-content:center;min-height:352px}
+.bd-nav{display:grid;grid-template-columns:104px 1fr 104px;align-items:center;gap:14px;color:var(--muted);font-size:14px;text-align:center}
+.bd-nav button,.bd-next{font-size:15px;font-weight:750;padding:7px 12px}
+.bd-question{font-size:29px;letter-spacing:-.025em;line-height:1.13;text-align:center}
+.bd-question:focus{outline:none}
+.bd-context{font-size:15px;color:var(--muted);text-align:center;line-height:1.25}
+.bd-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bd-option{display:grid;grid-template-columns:45px 1fr;gap:12px;align-items:center;text-align:left;padding:13px 15px;min-height:70px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+.bd-option:hover,.bd-option:focus-visible{border-color:var(--blue);background:var(--bg)}
+.bd-symbol{width:42px;height:42px;display:grid;place-items:center;font-size:23px;font-weight:850;color:var(--blue)}
+.bd-symbol svg,.bd-workers svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.bd-option b,.bd-option small{display:block;line-height:1.18}
+.bd-option b{font-size:19px;font-weight:800}.bd-option small{font-size:13px;margin-top:4px;color:var(--muted)}
+.bd-lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.bd-lab-card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;text-align:center}
+.bd-lab-card>b{font-size:24px}.bd-lab-card>small{font-size:14px;color:var(--muted)}
+.bd-workers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0}
+.bd-workers>div{display:grid;justify-items:center;gap:5px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:9px 4px;color:var(--blue)}
+.bd-workers strong{font-size:15px;color:var(--ink)}.bd-workers span{font-size:12px;color:var(--muted)}
+.bd-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;font-size:14px;color:var(--muted);line-height:1.25}
+.bd-next{background:var(--blue);color:#fff;border-color:var(--blue);white-space:nowrap;flex:none}
+body.dark .bd-next{color:#102033}
+.bd-result-grid{display:grid;grid-template-columns: .8fr 1.2fr;gap:22px;align-items:center;min-height:174px}
+.bd-hero{display:grid;gap:9px;padding:12px 20px;align-content:center}
+.bd-hero strong{font-size:42px;letter-spacing:-.045em;line-height:1.03}
+.bd-hero>b{font-size:58px;line-height:1;letter-spacing:-.045em}.bd-hero span{font-size:19px;line-height:1.25;color:var(--muted)}
+.bd-evidence{display:grid;gap:10px}
+.bd-metric{display:grid;gap:5px}.bd-metric h4{font-size:17px;margin:0;font-weight:750}
+.bd-bar-row,.bd-axis{display:grid;grid-template-columns:100px 1fr 80px;gap:10px;align-items:center}
+.bd-bar-row b{font-size:15px}.bd-bar-row strong{font-size:21px;text-align:right;font-variant-numeric:tabular-nums}
+.bd-track{height:24px;background:var(--panel);border-radius:4px;overflow:hidden}.bd-track i{height:100%;display:block;border-radius:4px}
+.bd-axis{font-size:11px;color:var(--muted)}.bd-axis div{display:flex;justify-content:space-between}
+.bd-axis>span:last-child{text-align:right}
+.bd-summary{display:grid;gap:4px}.bd-summary>div{display:grid;grid-template-columns:1.1fr 1fr;gap:2px 8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.bd-summary span,.bd-summary b{font-size:16px}.bd-summary b{text-align:right}.bd-summary small{grid-column:1/-1;color:var(--muted);font-size:13px}
+.bd-unknown{max-width:760px;margin:auto;text-align:center;padding:20px;display:grid;gap:16px;justify-items:center}.bd-unknown strong{font-size:36px}.bd-unknown p{font-size:19px;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.bd-panel:not([hidden]) .bd-track i{animation:bd-grow .65s ease-out both;transform-origin:left center}@keyframes bd-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}}
+
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -1488,10 +1530,114 @@ phases[2]=[
  ['Concept',previousMixedPhases[0][1],previousMixedPhases[0][2],previousMixedPhases[0][3],previousMixedPhases[0][4]],
  ['Results','Which storage responds faster when requests become slow?',slides[2].sub,slides[2].take,()=>mixedMetricPlot(true)]
 ];
+
+/* Final evidence-only decision tree. Keep exact matched conditions; no interpolation. */
+function blockDecisionModel(){
+ const nodes={},leaves={};
+ const metric=(title,unit,values,lower=false)=>({title,unit,values,lower});
+ const opt=(to,title,sub,icon)=>({to,title,sub,icon});
+ const other=opt("unknown","Different workload","No matching benchmark","?");
+ const node=(id,back,question,context,options)=>nodes[id]={back,question,context,options:[...options,other]};
+ const add=(id,back,condition,context,metrics,limit="")=>leaves[id]={id,back,condition,context,metrics,limit};
+ node("root","setup","What does your application need?","Choose a tested workload or recovery requirement.",[
+  opt("random","Random writes","One volume · varying block size / queue depth","random"),
+  opt("sequential","Sequential writes","One volume · continuous data","seq"),
+  opt("mixed","Reads and writes","One volume · 70% reads / 30% writes","mix"),
+  opt("placement","Multiple applications","Four independent volumes","pods"),
+  opt("recovery","Worker restart","Storage health after a fault","restart")]);
+ node("random","root","How large is each random write?","One volume · 512 MiB test file · 60 s configured per run.",[
+  opt("depth","4 KiB","Choose queue depth","4"),
+  opt("small","8 or 16 KiB","Tested at QD16 only","small"),
+  opt("large","32–256 KiB","Tested at QD16 only","large")]);
+ node("depth","random","How many writes can be outstanding?","4 KiB random writes · choose an exact tested queue depth.",[
+  opt("qd1","QD1","Two independent rounds","1"),...[2,4,8,16,32].map((n,k)=>opt("qd-"+(k+2),"QD"+n,"6 runs per backend",String(n)))]);
+ node("qd1","depth","Which recorded QD1 round?","Two independent sets of three trials per backend.",[
+  opt("qd-0","Round 1","3 runs per backend","1"),opt("qd-1","Round 2","3 runs per backend","2")]);
+ qd.forEach((v,k)=>add("qd-"+k,k<2?"qd1":"depth","4 KiB random writes · "+v[0],"One volume · 512 MiB file · 60 s configured · median of "+(k<2?3:6)+" runs per backend",[
+  metric("Write throughput","IOPS",v.slice(1,3)),metric("Write P99 completion latency","ms",v.slice(3,5),true)]));
+ node("small","random","Which tested block size?","Random writes · QD16 only.",[opt("size-1","8 KiB","QD16","8"),opt("size-2","16 KiB","QD16","16")]);
+ node("large","random","Which tested block size?","Random writes · QD16 only.",[opt("size-3","32 KiB","QD16","32"),opt("size64","64 KiB","Two independent campaigns","64"),opt("size-6","128 KiB","QD16","128"),opt("size-7","256 KiB","QD16","256")]);
+ node("size64","large","Which recorded 64 KiB campaign?","Keep the two campaigns separate.",[opt("size-4","Campaign A","6 runs per backend","A"),opt("size-5","Campaign B","6 runs per backend","B")]);
+ sizeEvidence.forEach((v,k)=>{
+  if(k===0)return;const seq=k===8;
+  add("size-"+k,seq?"sequential":k<=2?"small":k===4||k===5?"size64":"large",v.label+(seq?" sequential writes · QD8":" random writes · QD16"),"One volume · "+(seq?"4 GiB":"512 MiB")+" file · 60 s configured · median of 6 runs per backend",[metric("Write throughput","MiB/s",v.backends.map(x=>x.median))],seq?"Other sequential settings were not tested in this comparison.":"Throughput only; do not infer other performance metrics.");
+ });
+ node("sequential","root","Does your workload match this test?","The matched sequential-write condition shown in this deck.",[opt("size-8","1 MiB · QD8","One volume · 4 GiB file","seq")]);
+ node("mixed","root","Does your workload match this test?","One volume · 70% random reads / 30% random writes.",[opt("mix-one","4 KiB · QD8","512 MiB file · single fio client","mix")]);
+ add("mix-one","mixed","70% reads / 30% writes · 4 KiB · QD8","One volume · 512 MiB file · 60 s configured · median of 6 runs per backend",[
+  ...mixedIopsTrials.map((p,j)=>metric(j?"Write throughput":"Read throughput","IOPS",p.map(mixedMedian))),
+  ...mixedP99Trials.map((p,j)=>metric(j?"Write P99 completion latency":"Read P99 completion latency","ms",p.map(mixedMedian),true))]);
+ node("placement","root","Where do your four applications run?","70% reads / 30% writes · 4 KiB · QD8 per pod · separate 1 GiB RWO PVCs.",[
+  opt("place-0","One worker","All four pods together","pods"),opt("place-1","Three workers","2 + 1 + 1 pods","pods")]);
+ slides[3].rows.forEach((v,k)=>add("place-"+k,"placement","Four pods · "+v[0],"70% reads / 30% writes · 4 KiB · QD8 per pod · 512 MiB file each · 60 s · first run per layout",[metric("Total IOPS across four pods","IOPS",v.slice(2,4))],"Repeat campaigns support the ranking; no pooled latency or bottleneck claim."));
+ node("recovery","root","What workload runs during the worker restart?","fio on Worker 1 · Worker 3 rebooted · 4 KiB · QD8.",[
+  opt("recover-0","Random reads","100% reads","read"),opt("recover-1","Mixed requests","70% reads / 30% writes","mix")]);
+ slides[4].rows.forEach((v,k)=>add("recover-"+k,"recovery",v[0]+" during Worker 3 restart","4 KiB · QD8 · 512 MiB file · 720 s configured fio job · one run per backend",[metric("Time to first healthy status check","s",v.slice(2,4),true)],"Backend health criteria differ. Application downtime and data integrity were not established."));
+ return {nodes,leaves};
+}
+function blockDecisionVerdict(m){
+ const [a,b]=m.values,win=m.lower?(a<=b?0:1):(a>=b?0:1),delta=Math.abs(a-b)/m.values[1-win]*100;
+ const similar=!m.lower&&delta<1;
+ return {win,delta,similar,title:similar?"Similar speed":win?"Longhorn":"Ceph RBD",color:similar?"var(--ink)":win?"var(--lh)":"var(--ceph)"};
+}
+function blockDecisionScene(){
+ const {nodes,leaves}=blockDecisionModel(),markup=[];
+ const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const names=["Ceph RBD","Longhorn"],colors=["var(--ceph)","var(--lh)"];
+ const icon=k=>{
+  const paths={random:'<rect x="4" y="6" width="15" height="15" rx="3"/><rect x="29" y="6" width="15" height="15" rx="3"/><rect x="4" y="31" width="15" height="12" rx="3"/><rect x="29" y="31" width="15" height="12" rx="3"/>',seq:'<rect x="4" y="15" width="40" height="18" rx="4"/><path d="M17 15v18M30 15v18"/>',mix:'<path d="M5 15h35m-8-8 8 8-8 8M43 33H8m8-8-8 8 8 8"/>',pods:'<rect x="5" y="5" width="16" height="16" rx="3"/><rect x="27" y="5" width="16" height="16" rx="3"/><rect x="5" y="27" width="16" height="16" rx="3"/><rect x="27" y="27" width="16" height="16" rx="3"/>',restart:'<path d="M39 17A16 16 0 1 0 40 30M39 17V5m0 12H27"/>'};
+  const p=paths[k]||paths[{small:"random",large:"seq",read:"mix"}[k]];
+  return p?'<svg viewBox="0 0 48 48">'+p+'</svg>':esc(k);
+ };
+ const button=(to,label,cl="")=>'<button type="button" class="'+cl+'" data-bd-go="'+esc(to)+'">'+esc(label)+'</button>';
+ const nav=(back,crumb)=>'<div class="bd-nav">'+button(back,"← Back")+'<span>'+esc(crumb)+'</span>'+button("root","Overview")+'</div>';
+ const title=t=>'<h3 class="bd-question" tabindex="-1">'+esc(t)+'</h3>';
+ const panel=(id,body,foot)=>markup.push('<div class="bd-panel" data-bd-panel="'+esc(id)+'" data-bd-foot="'+esc(foot)+'"'+(id==="setup"?"":" hidden")+'>'+body+'</div>');
+ const context=t=>'<p class="bd-context">'+esc(t)+'</p>';
+ const bottom=(text,to,label)=>'<div class="bd-bottom"><span>'+esc(text)+'</span>'+button(to,label,"bd-next")+'</div>';
+ const cards=options=>'<div class="bd-options">'+options.map(o=>'<button type="button" class="bd-option" data-bd-go="'+esc(o.to)+'"><span class="bd-symbol" aria-hidden="true">'+icon(o.icon)+'</span><span><b>'+esc(o.title)+'</b><small>'+esc(o.sub)+'</small></span></button>').join("")+'</div>';
+ const setupCard=j=>'<div class="bd-lab-card"><b style="color:'+colors[j]+'">'+names[j]+'</b><div class="bd-workers">'+[1,2,3].map(n=>'<div><strong>Worker '+n+'</strong><svg viewBox="0 0 48 38" aria-hidden="true"><rect x="5" y="3" width="38" height="32" rx="5"/><circle cx="23" cy="19" r="10"/><path d="M23 19l10 10"/></svg><span>50 GiB gp3</span></div>').join("")+'</div><small>Three participating storage workers</small></div>';
+ panel("setup",title("Same nominal hardware. Different storage systems.")+context("AWS Ireland · eu-west-1c · four t3.large workers (2 vCPU each) · separate tests")+'<div class="bd-lab-grid">'+setupCard(0)+setupCard(1)+'</div>'+bottom("Worker 4 outside matched placement · fio client on Worker 1 in single-client tests","root","Choose your workload →"),"Compare the same workload, not just the storage product.");
+ for(const [id,p] of Object.entries(nodes))panel(id,nav(p.back,id==="root"?"Workload selection":"Match the tested condition")+title(p.question)+context(p.context)+cards(p.options),"Match the request pattern, size, concurrency and placement before choosing.");
+ panel("unknown",nav("root","No matching evidence")+title("Benchmark your workload first.")+'<div class="bd-unknown"><strong>No supported winner</strong><p>We cannot infer performance for a different request size, queue depth, read/write mix, pod layout or failure condition. A matched CPU/RAM comparison is also unavailable.</p>'+button("root","Choose another workload","bd-next")+'</div>',"No measured match means no evidence-based recommendation.");
+ const fmt=(n,unit)=>unit==="IOPS"?n.toLocaleString("en-US",{maximumFractionDigits:0}):unit==="s"?String(n):n.toFixed(2);
+ const bars=m=>{
+  const high=Math.max(...m.values),step=high>=1000?1000:high>=100?100:high>=10?10:1,max=Math.ceil(high/step)*step;
+  return '<div class="bd-metric"><h4>'+esc(m.title)+' ('+esc(m.unit)+')</h4>'+m.values.map((n,j)=>'<div class="bd-bar-row"><b style="color:'+colors[j]+'">'+names[j]+'</b><div class="bd-track"><i style="width:'+(100*n/max)+'%;background:'+colors[j]+'"></i></div><strong style="color:'+colors[j]+'">'+fmt(n,m.unit)+'</strong></div>').join("")+'<div class="bd-axis"><span></span><div><span>0</span><span>'+max+'</span></div><span>'+ (m.lower?"Lower is better":"Higher is better")+'</span></div></div>';
+ };
+ for(const leaf of Object.values(leaves)){
+  const stages=leaf.metrics.length===4?[leaf.metrics.slice(0,2),leaf.metrics.slice(2)]:leaf.metrics.map(m=>[m]);
+  const stepId=k=>leaf.id+"-stage-"+k;
+  const verdicts=leaf.metrics.map(blockDecisionVerdict),wins=verdicts.filter(v=>!v.similar).map(v=>v.win),agree=wins.length&&wins.every(w=>w===wins[0]),recovery=leaf.id.startsWith("recover"),allSimilar=verdicts.every(v=>v.similar);
+  stages.forEach((ms,k)=>{
+   const vs=ms.map(blockDecisionVerdict),consistent=vs.every(v=>v.title===vs[0].title);
+   const v=vs[0],leader=consistent?v.title:"Depends on operation",gain=ms.length===1?(v.similar?"<1%":Math.round(v.delta)+"%"):"";
+   const descriptor=ms.length===1?(v.similar?"difference in measured throughput":ms[0].lower?"lower observed value":"higher observed throughput"):(consistent?"Same measured leader for both operations.":"Read and write results favor different systems.");
+   panel(stepId(k),nav(k?stepId(k-1):leaf.back,"Evidence "+(k+1)+" / "+(stages.length+1))+title(leaf.condition)+context(leaf.context)+'<div class="bd-result-grid"><div class="bd-hero"><strong style="color:'+(consistent?v.color:"var(--ink)")+'">'+esc(leader)+'</strong>'+(gain?'<b style="color:'+v.color+'">'+esc(gain)+'</b>':'')+'<span>'+esc(descriptor)+'</span></div><div class="bd-evidence">'+ms.map(bars).join("")+'</div></div>'+bottom("Compare only within this measured condition.",k+1<stages.length?stepId(k+1):leaf.id+"-choice",k+1<stages.length?"Compare latency →":"Make the choice →"),recovery?leaf.limit:ms.length===1?leader+" · "+descriptor+".":"Compare the two operations within this workload.");
+  });
+  const choice=allSimilar?"Similar speed":agree?(wins[0]?"Longhorn":"Ceph RBD"):"Choose by priority";
+  const explanation=recovery?"Earlier reported healthy status only, not a downtime or resilience winner.":allSimilar?"Throughput alone does not distinguish the two systems.":agree?"Candidate based on the displayed metric"+(leaf.metrics.length>1?"s":"")+" for this exact workload.":"Throughput and latency do not favor the same backend for every operation.";
+  panel(leaf.id+"-choice",nav(stepId(stages.length-1),"Evidence "+(stages.length+1)+" / "+(stages.length+1))+title("What does the evidence suggest?")+context(leaf.condition)+'<div class="bd-result-grid"><div class="bd-hero"><strong style="color:'+(agree?colors[wins[0]]:"var(--ink)")+'">'+esc(choice)+'</strong><span>'+esc(explanation)+'</span></div><div class="bd-summary">'+leaf.metrics.map((m,k)=>'<div><span>'+esc(m.title)+'</span><b style="color:'+verdicts[k].color+'">'+esc(verdicts[k].title)+'</b><small>Ceph '+fmt(m.values[0],m.unit)+' · Longhorn '+fmt(m.values[1],m.unit)+' '+esc(m.unit)+'</small></div>').join("")+'</div></div>'+bottom(leaf.limit||"Only the tested workload supports this comparison.","root","Choose another workload →"),recovery?leaf.limit:allSimilar?"Nearly identical measured throughput; benchmark other priorities before choosing.":agree?"A candidate for this tested workload, not a universal winner.":"Choose according to the application's measured performance priority.");
+ }
+ const html=markup.join("").replace(/data-bd-go="([^"]+)"/g,(all,id)=>leaves[id]?'data-bd-go="'+id+'-stage-0"':all);
+ return '<div class="decision-lab block-decision" data-bd data-bd-current="setup">'+html+'</div>';
+}
+function showBlockDecision(root,id,focus=true){
+ const panels=[...root.querySelectorAll("[data-bd-panel]")],target=panels.find(p=>p.dataset.bdPanel===id);
+ if(!target)return false;
+ panels.forEach(p=>{p.hidden=p!==target});
+ root.dataset.bdCurrent=id;
+ const footer=root.closest(".page")?.querySelector(".take > div");
+ if(footer)footer.textContent=target.dataset.bdFoot;
+ if(focus)target.querySelector(".bd-question")?.focus({preventScroll:true});
+ return true;
+}
+phases[4].push(["Decision","Which block storage fits your workload?","An evidence-based guide to Ceph RBD versus Longhorn.","Compare the same workload, not just the storage product.",blockDecisionScene]);
+
 function pageMarkup(h,v=0){
  const [phase,title,sub,take,visual]=phases[h][v],d=slides[h];
  if(!visual)return resultMarkup(h);
- return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${phase==="Tool"?"BENCHMARK TOOL":chapterTag(h)}</span><span class="num">${phase==="Tool"?"Before the experiments":`Question ${chapterNumber(h)} / 5 · ${phase}`}</span></header><div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="lesson-art">${visual()}</div><footer class="take"><div>${phase==="Results"?awsTakeHighlight(take):take}</div></footer></article>`
+ return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${phase==="Decision"?"FINAL DECISION":phase==="Tool"?"BENCHMARK TOOL":chapterTag(h)}</span><span class="num">${phase==="Decision"?"After the experiments":phase==="Tool"?"Before the experiments":`Question ${chapterNumber(h)} / 5 · ${phase}`}</span></header><div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="lesson-art">${visual()}</div><footer class="take"><div>${phase==="Results"?awsTakeHighlight(take):take}</div></footer></article>`
 }
 
 const qd=[['QD1 · R1',235.892137,463.834539,8.093696,5.537792,'07'],['QD1 · R2',262.370215,505.924901,6.782976,4.42368,'08'],['QD2',515.811821,993.500272,7.438336,4.521984,'12'],['QD4',853.875198,1807.69126,9.764864,5.701632,'13'],['QD8',1444.276028,2688.727043,11.927552,7.831552,'09'],['QD16',2197.633265,3022.339722,16.646144,13.303808,'10'],['QD32',2537.361806,3035.906344,27.394048,24.24832,'14']];
@@ -1678,13 +1824,13 @@ function focusPoint(k){
  const page=activePage(),el=page?.querySelector('.inspect');
  if(!el||k< -1||k>+el.dataset.last)return false;
  if(el.classList.contains('aws-qd-plot'))return selectQd(el,String(k));
- if(el.querySelector('[data-aws-pair]')){selectAwsPair(el,k);$('nextStep').disabled=i===4&&k===+el.dataset.last;return true}
+ if(el.querySelector('[data-aws-pair]')){selectAwsPair(el,k);$('nextStep').disabled=i===4&&s===phases[i].length-1&&k===+el.dataset.last;return true}
  const v=plotView(i,k);el.outerHTML=v.body;page.querySelector('.take>div').innerHTML=awsTakeHighlight(v.take);
- $('nextStep').disabled=i===4&&k===+el.dataset.last;
+ $('nextStep').disabled=i===4&&s===phases[i].length-1&&k===+el.dataset.last;
  if(!motionPreference.matches)page.querySelector('.inspect aside')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250);
  return true
 }
-stage.addEventListener('click',e=>{const wp=e.target.closest?.('[data-wp-replay]');if(wp){syncWritePattern(activePage(),true);return}const ap=e.target.closest?.('[data-aws-pair]');if(ap){toggleAwsPair(ap);return}const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';if(root.querySelector('[data-aws-pair]'))selectAwsPair(root,awsPairReset(root));return}const b=e.target.closest('[data-pick]');if(b){const size=b.closest('.size-result');if(size){const key=Number(b.dataset.pick);selectAwsPair(size,key===Number(size.dataset.last)?-1:key);return}focusPoint(+b.dataset.pick);activePage().querySelector('[data-pick][aria-pressed=true]')?.focus({preventScroll:true})}});
+stage.addEventListener('click',e=>{const bd=e.target.closest?.('[data-bd-go]');if(bd){showBlockDecision(bd.closest('[data-bd]'),bd.dataset.bdGo);return}const wp=e.target.closest?.('[data-wp-replay]');if(wp){syncWritePattern(activePage(),true);return}const ap=e.target.closest?.('[data-aws-pair]');if(ap){toggleAwsPair(ap);return}const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';if(root.querySelector('[data-aws-pair]'))selectAwsPair(root,awsPairReset(root));return}const b=e.target.closest('[data-pick]');if(b){const size=b.closest('.size-result');if(size){const key=Number(b.dataset.pick);selectAwsPair(size,key===Number(size.dataset.last)?-1:key);return}focusPoint(+b.dataset.pick);activePage().querySelector('[data-pick][aria-pressed=true]')?.focus({preventScroll:true})}});
 function resultMarkup(h){
  const d=slides[h],v=plotView(h);
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${awsTakeHighlight(v.take)}</div></footer></article>`
@@ -1708,7 +1854,7 @@ function updateClocks(reset=false){
  });
  }
  page.getAnimations({subtree:true}).forEach(a=>{if(document.hidden||notes.classList.contains('open'))a.pause();else if(a.playState==='paused')a.play()});
- if(reset){const plot=page.querySelector('.inspect');if(plot?.classList.contains('aws-qd-plot'))selectQd(plot,'0');if(plot)focusPoint(-1);const size=page.querySelector('.size-result');if(size)selectAwsPair(size,-1);}
+ if(reset){const bd=page.querySelector('[data-bd]');if(bd)showBlockDecision(bd,'setup',false);const plot=page.querySelector('.inspect');if(plot?.classList.contains('aws-qd-plot'))selectQd(plot,'0');if(plot)focusPoint(-1);const size=page.querySelector('.size-result');if(size)selectAwsPair(size,-1);}
 }
 function syncUi(){
  const d=slides[i===1&&s>=1&&s<=2?0:i];jump.value=String(i);$('chapterLabel').textContent=chapterNumber(i)+' / '+slides.length;
@@ -1716,9 +1862,10 @@ function syncUi(){
  document.querySelector('#progress b').style.width=(chapterNumber(i)/slides.length*100)+'%';
  $('noteBody').innerHTML=(activePage()?.querySelector('.fio-intro')?fioIntroNotes:'<p><b>'+d.title+'</b></p><p>'+d.notes+'</p>')+(activePage()?.querySelector('.qd-lifecycle')?'<p>Queue-depth animation: numbered blue writes and purple I/O completions are illustrative, not measured timing. One slot is occupied from submission until completion; QD4 allows up to four unfinished operations, not four guaranteed simultaneous physical disk writes. Each free slot can be reused independently. Completion indicates the I/O returned to fio, not an additional durability guarantee. Both lanes use the same illustrative request lifetime; actual device and software behavior can differ. Request numbering loops after twenty cycles to keep labels readable.</p>':'')+'<div class="refs">'+d.refs.map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
  if(activePage()?.querySelector('.shop-load-scene'))$('noteBody').insertAdjacentHTML('beforeend','<p>Illustration only: each order triggers one example storage write. Real database transactions can generate multiple I/Os or be buffered; customer count does not equal queue depth. The same architecture alternates between quiet and busy periods. Requests overlap in the busy period and remain outstanding until completion. The example uses one write per order and deliberately omits request IDs and counters; the next concept slide explains queue depth precisely. No customer throughput, latency, or optimum queue depth is inferred from this animation. The following fio chart uses matched 4 KiB random writes at QD1, 2, 4, 8, 16 and 32. QD1 has two independent rounds of three trials per backend; QD2–32 have six trials per backend and depth.</p>');
+ if(activePage()?.querySelector('[data-bd]'))$('noteBody').innerHTML='<p><b>Evidence-based decision tree</b></p><p>All choices match the measured conditions in the preceding five questions. Compare only within each condition. QD1 rounds and 64 KiB campaigns remain separate. P99 is a median of per-run completion percentiles. Worker recovery is time to backend-specific healthy status, not application downtime. No complete matched CPU/RAM comparison or healthy pure-read sweep is available.</p><div class="refs">'+[...new Set(slides.flatMap(d=>d.refs))].map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
  $('counter').textContent=(s+1)+'/'+phases[i].length;
  $('pills').replaceChildren(...phases[i].map(([label],k)=>{const b=document.createElement('button');b.className='step-pill';b.title=label;b.setAttribute('aria-label',label);if(k===s)b.setAttribute('aria-current','step');b.onclick=()=>go(i,k);return b}));
- $('backStep').disabled=chapterIndex(i)===0&&!s;$('nextStep').disabled=i===4&&s===phases[i].length-1&&activePage()?.querySelector('.inspect')?.dataset.point==='2';
+ $('backStep').disabled=chapterIndex(i)===0&&!s;$('nextStep').disabled=i===4&&s===phases[i].length-1;
  const hash='#'+chapterNumber(i)+'/'+(s+1);if(location.hash!==hash)history.replaceState(null,'',hash);scale();
 }
 function renderOffline(){stage.innerHTML=pageMarkup(i,s);syncUi();updateClocks(true)}
