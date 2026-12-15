@@ -786,28 +786,7 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .wp-controls button{font-size:14px;padding:5px 12px;font-weight:750}
 
 
-/* fio introduction: three fixed-width teaching zones, no overlapping routes. */
-.fio-intro{width:100%;text-align:left;padding:0 10px}
-.fio-workflow{display:grid;grid-template-columns:1fr 32px 1.08fr 32px 1fr;align-items:stretch;gap:7px}
-.fio-card{min-width:0;height:340px;padding:22px 20px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-.fio-kicker{font-size:15px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:var(--blue)}
-.fio-card h3{font-size:26px;line-height:1.13;font-weight:800;letter-spacing:-.03em}
-.fio-example{color:var(--muted);font-size:15px;font-weight:650;margin-top:3px}
-.fio-setting{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px}
-.fio-setting span{color:var(--muted)}.fio-setting b{white-space:nowrap}
-.fio-next{align-self:center;text-align:center;font-size:30px;font-weight:600;color:var(--muted)}
-.fio-version{display:flex;align-items:center;gap:12px;padding:8px 0}
-.fio-version img{width:51px;height:51px;flex:none}
-.fio-version b{display:block;font-size:23px}
-.fio-version small{display:block;color:var(--muted);font-size:15px;margin-top:3px}
-.fio-target>span{display:block;text-align:center;font-size:15px;font-weight:650;color:var(--muted);margin:0 0 8px}
-.fio-backends{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.fio-backends>div{display:grid;justify-items:center;gap:3px;font-size:17px;white-space:nowrap}
-.fio-backends svg{display:block;width:52px;height:54px}
-.fio-repeat{margin-top:auto;color:var(--muted);font-size:15px;line-height:1.2;font-weight:650}
-.fio-metric{display:flex;flex-direction:column;gap:3px;padding:5px 0 8px;border-bottom:1px solid var(--line)}
-.fio-metric b{font-size:22px;color:var(--blue)}.fio-metric span{font-size:16px;color:var(--muted)}
-
+.fio-architecture{--fio-purple:#7255bc}.dark .fio-architecture{--fio-purple:#c4b5fd}.fio-architecture [data-fio-packet]{pointer-events:none}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -1168,16 +1147,74 @@ function syncWritePattern(page,reset){
 
 
 /* Introductory benchmark workflow. The settings are a recorded example, not universal defaults. */
-function fioIntroduction(){
- const disk=(color)=>'<svg viewBox="0 0 64 66" aria-hidden="true"><path d="M7 15v36a25 10 0 0 0 50 0V15" fill="'+color+'"/><ellipse cx="32" cy="15" rx="25" ry="10" fill="'+color+'" stroke="var(--bg)" stroke-width="2"/><path d="M7 32a25 10 0 0 0 50 0" fill="none" stroke="var(--bg)" stroke-width="2"/></svg>';
- return '<div class="fio-intro"><div class="fio-workflow">'+
- '<div class="fio-card fio-config"><div class="fio-kicker">01 · Configure</div><h3>Choose a workload</h3><div class="fio-example">Example from our tests</div><div class="fio-setting"><span>Operation</span><b>Random writes</b></div><div class="fio-setting"><span>Request size</span><b>4 KiB</b></div><div class="fio-setting"><span>Queue depth</span><b>16</b></div><div class="fio-setting"><span>Test file</span><b>512 MiB</b></div><div class="fio-setting"><span>Duration</span><b>60 seconds</b></div></div>'+
- '<div class="fio-next" aria-hidden="true">→</div>'+
- '<div class="fio-card fio-run"><div class="fio-kicker">02 · Run</div><h3>Generate real I/O</h3><div class="fio-version"><img src="../icons/official/kubernetes/pod.svg" alt="" /><span><b>fio 3.36</b><small>Inside a Kubernetes pod</small></span></div><div class="fio-target"><span>Run separately on</span><div class="fio-backends"><div>'+disk("var(--ceph)")+'<b style="color:var(--ceph)">Ceph RBD</b></div><div>'+disk("var(--lh)")+'<b style="color:var(--lh)">Longhorn</b></div></div></div><div class="fio-repeat">6 runs per backend in this example</div></div>'+
- '<div class="fio-next" aria-hidden="true">→</div>'+
- '<div class="fio-card fio-output"><div class="fio-kicker">03 · Measure</div><h3>Read the JSON report</h3><div class="fio-metric"><b>IOPS</b><span>Operations per second</span></div><div class="fio-metric"><b>MiB/s</b><span>Data transferred per second</span></div><div class="fio-metric"><b>Latency (ms)</b><span>Time to complete an I/O</span></div><div class="fio-repeat">Keep individual runs · compare medians</div></div></div></div>';
+
+/* One illustrative I/O at a time; the two backend lanes represent separate benchmark runs. */
+const fioMotion={run:4400,send:1450,wait:2050,ack:3500,left:430,right:704};
+function fioSceneState(elapsed){
+ const t=Math.max(0,elapsed),lane=Math.floor(t/fioMotion.run)%2,p=t%fioMotion.run;
+ const phase=p<fioMotion.send?"write":p<fioMotion.wait?"wait":p<fioMotion.ack?"ack":"done";
+ const progress=phase==="write"?p/fioMotion.send:phase==="ack"?(p-fioMotion.wait)/(fioMotion.ack-fioMotion.wait):0;
+ return {lane,phase,x:phase==="ack"?fioMotion.right-(fioMotion.right-fioMotion.left)*progress:fioMotion.left+(fioMotion.right-fioMotion.left)*progress};
 }
-const fioIntroNotes='<p><b>fio (Flexible I/O Tester)</b> generates configurable storage I/O and records operation counts, bandwidth and latency. It is not a database or backup application. Our matched AWS example uses fio 3.36 in a pod on worker-1, with each backend tested separately. The test file was prepared before the timed runs. Two rounds of three trials per backend were recorded, with alternating backend order.</p><p><b>Recorded job settings for the 4 KiB random-write example:</b> <code>--filename=/data/fio-test.bin --size=512M --rw=randwrite --bs=4k --ioengine=libaio --iodepth=16 --direct=1 --runtime=60 --time_based --output-format=json</code>. These are recovered settings, not a verified complete launcher command. Queue depth means the configured number of outstanding requests; it is not the measured achieved depth.</p><p>We also varied random-write block sizes (4–256 KiB, including two independent 64 KiB campaigns), queue depth, and other workload conditions. The separate 1 MiB sequential-write test used QD8 and a 4 GiB test file. The mixed test used 4 KiB, QD8, a 512 MiB file and a 70% read target. These profiles must not be ranked against one another as identical workloads. Latency charts use the recorded completion-latency percentiles; P99 is a tail-latency measurement. Do not equate fio IOPS to database transactions.</p>';
+function fioIntroduction(){
+ const ink="var(--ink)",muted="var(--muted)",blue="var(--blue)",purple="var(--fio-purple)";
+ const tx=(x,y,v,size=18,color=ink,anchor="middle",weight=700)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+color+'" font-weight="'+weight+'">'+v+'</text>';
+ const box=(x,y,w,h,fill,stroke="none",r=12)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ const disk=(x,y,color)=>'<g transform="translate('+x+' '+y+')"><path d="M-29 -19v38a29 10 0 0 0 58 0v-38" fill="'+color+'"/><ellipse cy="-19" rx="29" ry="10" fill="'+color+'" stroke="var(--bg)" stroke-width="1.6"/><path d="M-29 -2a29 10 0 0 0 58 0" fill="none" stroke="var(--bg)" stroke-width="1.6"/></g>';
+ const arrow=(x1,y,x2,color,reverse=false)=>'<path d="M'+x1+' '+y+'H'+x2+'" stroke="'+color+'" stroke-width="2.2" fill="none"/><path d="M'+(reverse?x1:x2)+' '+y+'l'+(reverse?10:-10)+' -6v12Z" fill="'+color+'"/>';
+ const settings=[["Operation","Random writes"],["Block size","4 KiB"],["Queue depth","16"],["Test file","512 MiB"],["Duration","60 s"]];
+ const config=box(8,18,262,308,"var(--panel)","var(--line)",14)+box(8,18,262,48,"#17243a","none",14)+box(8,50,262,16,"#17243a","none",0)+tx(24,49,"&gt; fio job",22,"white","start",800)+tx(24,92,"Example workload",16,muted,"start")+
+ settings.map(([k,v],i)=>tx(24,121+36*i,k,16,muted,"start",600)+tx(252,121+36*i,v,17,ink,"end",800)).join("")+
+ '<path d="M24 279H252" stroke="var(--line)"/>'+tx(139,307,"Same settings for both",16,blue);
+ const packet=(kind,y)=>'<g data-fio-packet="'+kind+'" transform="translate(567 '+y+')" visibility="hidden">'+box(-22,-11,44,22,kind==="write"?"#2563eb":"#7255bc","none",5)+tx(0,5,kind==="write"?"4K":"ACK",12,"white")+'</g>';
+ const lane=(k,y,name,color)=>'<g data-fio-lane="'+k+'" transform="translate(0 '+y+')">'+box(300,0,550,126,"var(--panel)","var(--line)",13)+
+ '<rect data-fio-outline="" x="300" y="0" width="550" height="126" rx="13" fill="none" stroke="'+color+'" stroke-width="2.5" opacity="0"/>'+
+ tx(316,22,"Separate run "+(k+1),15,muted,"start",750)+
+ '<text data-fio-status="" x="834" y="22" text-anchor="end" font-size="15" font-weight="800" fill="'+color+'">Ready to test</text>'+
+ '<image href="../icons/official/kubernetes/pod.svg" x="326" y="37" width="55" height="55"/>'+tx(353,111,"fio pod",17)+
+ disk(788,65,color)+tx(788,111,name,18,color,"middle",800)+
+ tx(567,38,"WRITE",13,muted)+arrow(402,51,732,blue)+arrow(402,81,732,purple,true)+tx(567,106,"COMPLETION",13,muted)+
+ packet("write",51)+packet("ack",81)+'</g>';
+ const report=box(890,18,270,308,"var(--panel)","var(--line)",14)+
+ '<path d="M908 32h20l10 10v27h-30Z" fill="none" stroke="'+blue+'" stroke-width="2.2"/><path d="M928 32v10h10M915 49h16M915 56h16" fill="none" stroke="'+blue+'" stroke-width="1.8"/>'+
+ tx(950,54,"fio JSON report",21,ink,"start",800)+tx(906,88,"Saved after each run",16,muted,"start",600)+
+ [["IOPS","Operations per second"],["MiB/s","Data per second"],["Latency (ms)","Time to complete an I/O"]].map(([k,v],i)=>tx(906,123+i*61,k,23,blue,"start",800)+tx(906,146+i*61,v,16,muted,"start",600)).join("")+
+ '<path d="M906 279H1144" stroke="var(--line)"/>'+tx(1025,307,"Compare recorded medians",16,ink);
+ return '<svg class="show-test fio-intro fio-architecture" viewBox="0 0 1168 344" role="img" aria-label="fio benchmark workflow. The same 4 KiB random-write example is run separately on Ceph RBD and Longhorn. Blue write and purple completion paths illustrate one I/O, not measured timing or the full configured queue depth. Each run produces a JSON report with IOPS, throughput and latency.">'+config+
+ arrow(276,172,294,muted)+arrow(856,172,884,muted)+tx(575,25,"fio 3.36 inside Kubernetes",23,ink,"middle",800)+
+ lane(0,42,"Ceph RBD","var(--ceph)")+lane(1,182,"Longhorn","var(--lh)")+
+ tx(575,335,"6 runs per backend in this example",17,muted)+report+'</svg>';
+}
+let fioIntroFrame=null,fioIntroClock=null;
+function paintFioIntro(root,elapsed,staticMode=false){
+ const state=fioSceneState(elapsed);
+ for(const row of root.querySelectorAll("[data-fio-lane]")){
+  const active=!staticMode&&+row.dataset.fioLane===state.lane;
+  row.querySelector("[data-fio-outline]").setAttribute("opacity",active?"1":"0");
+  row.querySelector("[data-fio-status]").textContent=staticMode?"Separate run":active?(state.phase==="done"?"I/O completed":"Example I/O"):"Other run";
+  for(const kind of ["write","ack"]){
+   const el=row.querySelector('[data-fio-packet="'+kind+'"]');
+   el.setAttribute("visibility",active&&state.phase===kind?"visible":"hidden");
+   el.setAttribute("transform","translate("+state.x+" "+(kind==="write"?51:81)+")");
+  }
+ }
+}
+function syncFioIntro(page,reset){
+ if(fioIntroFrame!==null){cancelAnimationFrame(fioIntroFrame);fioIntroFrame=null}
+ const root=page?.querySelector(".fio-architecture");if(!root){fioIntroClock=null;return}
+ if(reset||fioIntroClock?.root!==root)fioIntroClock={root,elapsed:0,last:null};
+ fioIntroClock.last=null;
+ if(motionPreference.matches){paintFioIntro(root,0,true);return}
+ if(document.hidden||notes.classList.contains("open"))return;
+ paintFioIntro(root,fioIntroClock.elapsed);
+ const tick=now=>{
+  if(!root.isConnected||!activePage()?.contains(root)||document.hidden||notes.classList.contains("open")||motionPreference.matches){fioIntroFrame=null;return}
+  if(fioIntroClock.last!==null)fioIntroClock.elapsed+=Math.min(now-fioIntroClock.last,100);
+  fioIntroClock.last=now;paintFioIntro(root,fioIntroClock.elapsed);fioIntroFrame=requestAnimationFrame(tick);
+ };
+ fioIntroFrame=requestAnimationFrame(tick);
+}
+const fioIntroNotes='<p><b>fio (Flexible I/O Tester)</b> generates configurable storage I/O and records operation counts, bandwidth and latency. It is not a database or backup application. Our matched AWS example uses fio 3.36 in a pod on worker-1, with each backend tested separately. The test file was prepared before the timed runs. Two rounds of three trials per backend were recorded, with alternating backend order.</p><p><b>Recorded job settings for the 4 KiB random-write example:</b> <code>--filename=/data/fio-test.bin --size=512M --rw=randwrite --bs=4k --ioengine=libaio --iodepth=16 --direct=1 --runtime=60 --time_based --output-format=json</code>. These are recovered settings, not a verified complete launcher command. The alternating animation represents separate test runs and one illustrative I/O lifecycle, not the measured timing, full queue occupancy, or actual run order. JSON is saved after a benchmark run, not after each illustrated I/O. Queue depth means the configured number of outstanding requests; it is not the measured achieved depth.</p><p>We also varied random-write block sizes (4–256 KiB, including two independent 64 KiB campaigns), queue depth, and other workload conditions. The separate 1 MiB sequential-write test used QD8 and a 4 GiB test file. The mixed test used 4 KiB, QD8, a 512 MiB file and a 70% read target. These profiles must not be ranked against one another as identical workloads. Latency charts use the recorded completion-latency percentiles; P99 is a tail-latency measurement. Do not equate fio IOPS to database transactions.</p>';
 
 const infrastructure=phases[0].splice(0,2);
 const previousSizePhases=phases[1].slice(); // Original sequence retained in source; expanded measured results below.
@@ -1382,7 +1419,7 @@ function resultMarkup(h){
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${awsTakeHighlight(v.take)}</div></footer></article>`
 }
 function updateClocks(reset=false){
- const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);if(!page)return;
+ const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);syncFioIntro(page,reset);if(!page)return;
  stage.querySelectorAll('.aws-lab-sequence').forEach(el=>{if(!page.contains(el)||motionPreference.matches)el.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName&&!a.transitionProperty)a.cancel()})});
  if(reset)page.getAnimations({subtree:true}).filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel());
  const move=(el,frames,duration,delay=0,iterations=1)=>el.animate(frames,{duration,delay,iterations,easing:'ease-in-out',fill:'both'});
