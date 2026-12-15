@@ -675,6 +675,28 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 #stage>.page .large-label,.native-engine .reveal .slides section.present>section.present .large-label{animation:aws-large-label .3s ease-out calc(var(--large-delay,0ms) + 450ms) both}
 }
 
+
+/* Stationary progressive disclosure for the first AWS infrastructure step. */
+.page .aws-lab-sequence{height:378px;text-align:left}
+.aws-lab-sequence .lab-shared-hardware{position:absolute;left:8px;top:8px;display:grid;gap:4px;color:var(--ink);font-size:17px}
+.aws-lab-sequence .lab-shared-hardware small{font-size:15px;color:var(--muted)}
+.aws-lab-sequence .aws-lab-links{height:362px}
+.page .aws-lab-sequence .lab-sequence-host{height:240px;padding:14px;display:grid;grid-template-rows:44px 40px 76px 20px;gap:8px;align-content:space-between;opacity:1}
+.page .aws-lab-sequence .lab-sequence-host header{height:44px;justify-content:flex-start;gap:12px}
+.page .aws-lab-sequence .lab-sequence-host .aws-lab-role{height:40px;font-size:16px;line-height:1.13}
+.page .aws-lab-sequence .lab-sequence-host .aws-lab-device{min-height:76px;height:76px;padding:8px 10px;gap:11px;box-shadow:none;border:1px solid var(--line);text-align:left}
+.page .aws-lab-sequence .lab-sequence-host .aws-lab-device b{font-size:17px}
+.page .aws-lab-sequence .lab-sequence-host .aws-lab-device small{font-size:13px}
+.page .aws-lab-sequence .lab-sequence-host .aws-lab-device svg{width:44px;height:44px}
+.page .aws-lab-sequence .lab-included .aws-lab-device{border-color:color-mix(in srgb,var(--lh) 45%,var(--line))}
+.page .aws-lab-sequence .lab-included .aws-lab-device svg,.page .aws-lab-sequence .lab-included .aws-host-state{color:var(--lh)}
+.page .aws-lab-sequence .lab-excluded .aws-lab-device{border-style:dashed}
+.page .aws-lab-sequence .lab-excluded .aws-host-state,.page .aws-lab-sequence .lab-outside{color:var(--muted)}
+.page .aws-lab-sequence .lab-fio{border:1px solid var(--blue);color:var(--blue);display:flex;flex-direction:column;justify-content:center;gap:2px}
+.aws-lab-sequence .lab-fio small{font-size:12px;color:var(--muted);font-weight:550}
+.aws-lab-sequence .lab-matched-summary{position:absolute;left:0;top:340px;width:872px;border-top:2px solid var(--lh);display:flex;align-items:center;justify-content:center;gap:16px;padding-top:10px;font-size:17px;line-height:1.2;color:var(--lh)}
+.aws-lab-sequence .lab-matched-summary span{font-size:16px;color:var(--muted)}
+
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -692,7 +714,7 @@ const slides=[
  unit:'Writes per second',higher:true,dec:0,
  rows:[['Up to 8 writes','Queue depth 8',1444.276028,2688.727043],['Up to 16 writes','Queue depth 16',2197.633265,3022.339722]],
  take:'Longhorn completed more small writes at both depths. With eight in flight, it handled 86% more writes per second.',
- notes:'QD1 was tested in two separate runs. See the individual trial records. One client, three copies. A database with similar disk requests is a candidate for testing, but these runs did not measure transactions.',refs:[7,8,12,13,9,10,14].map(rec).concat(aggregate)},
+ notes:'AWS Ireland (eu-west-1c): one Kubernetes v1.35.9 control plane and four t3.large workers (2 vCPU each). Matched storage placement used workers 1–3, each with a 50 GiB gp3 disk; Worker 4 remained a cluster member, with Ceph OSD weight 0 and no Longhorn test replica. The fio client ran on Worker 1. Copy numbers and the sequence reveal are illustrative placement labels, not measured traffic or an actual provisioning timeline. QD1 was tested in two separate runs. See the individual trial records. One client, three copies. A database with similar disk requests is a candidate for testing, but these runs did not measure transactions.',refs:[7,8,12,13,9,10,14].map(rec).concat(aggregate)},
  {tag:'Larger writes',title:'If your workload performs larger writes',
  sub:'Random writes · QD16 · One volume · 60 s configured per run · Median of 6 runs per size and backend',
  unit:'Data written per second (MiB/s)',higher:true,dec:1,
@@ -719,7 +741,15 @@ const slides=[
  notes:'Ceph required all four OSDs up and all 33 placement groups active and clean. Longhorn required a healthy volume. Read runs in UTC 10:13:43–10:16:10 and 10:30:03–10:34:03. Mixed runs 13:42:11–13:45:47 and 14:05:48–14:10:09. The write-only tests lack comparable timestamps. A gap in sampling cannot establish downtime. Data integrity was not verified.',refs:[...seq(25,28),...['P0216--ceph-timeline.log','P0683--longhorn-timeline.log','P0141--ceph-timeline.log','P0209--longhorn-timeline.log'].map(p=>'evidence/telemetry/'+p)]}
 ];
 const diskIcon=`<svg viewBox="0 0 50 50" aria-hidden="true"><rect x="5" y="4" width="40" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="3" fill="currentColor"/><path d="M25 23 38 38" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`;
-function labOverview(){return '<div class="lab-arch aws-lab"><div class="aws-control"><img src="../icons/official/kubernetes/node.svg" alt=""><div><b>Kubernetes control plane</b><small>v1.35.9 · Ireland · eu-west-1c</small></div></div><svg class="aws-lab-links" viewBox="0 0 1168 306" aria-hidden="true"><path d="M584 58V76H140V89M584 76H436V89M584 76H732V89M584 76H1028V89" fill="none" stroke="var(--line-strong)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="aws-lab-workers">'+[0,1,2,3].map(n=>'<article class="aws-lab-worker '+(n===3?'aws-excluded':'')+'"><header><img src="../icons/official/kubernetes/node.svg" alt=""><div><b>Worker '+(n+1)+'</b><small>t3.large · 2 vCPU</small></div></header><div class="aws-lab-role">'+(n===0?'fio client pod':n===3?'Outside matched set':'Storage worker')+'</div><div class="aws-lab-device">'+(n<3?diskIcon+'<div><b>50 GiB gp3</b><small>Participating storage</small></div>':'<div><b>Ceph OSD weight 0</b><small>No Longhorn test replica</small></div>')+'</div><div class="aws-host-state">'+(n<3?'Included in matched tests':'Excluded from matched placement')+'</div></article>').join('')+'</div></div>'}
+function labOverview(){
+ const workers=[0,1,2,3].map(n=>{
+  const included=n<3;
+  const role=n===0?'<div class="aws-lab-role lab-fio" data-lab-reveal="client"><b>fio client pod</b><small>Generates I/O requests</small></div>':n===3?'<div class="aws-lab-role lab-outside" data-lab-reveal="placement">Outside matched set</div>':'<div class="aws-lab-role lab-neutral" data-lab-reveal="placement">Storage worker</div>';
+  const disk=included?diskIcon+'<div><b>Storage copy '+(n+1)+'</b><small>Participating disk</small></div>':'<div><b>Ceph OSD weight 0</b><small>No Longhorn test replica</small></div>';
+  return '<article class="aws-lab-worker lab-sequence-host '+(included?'lab-included':'lab-excluded')+'"><header><img src="../icons/official/kubernetes/node.svg" alt=""><b>Worker '+(n+1)+'</b></header>'+role+'<div class="aws-lab-device" data-lab-reveal="placement">'+disk+'</div><div class="aws-host-state" data-lab-reveal="placement">'+(included?'Matched placement':'Excluded from placement')+'</div></article>';
+ }).join('');
+ return '<div class="lab-arch aws-lab aws-lab-sequence"><div class="lab-shared-hardware"><b>Four identical worker types</b><small>t3.large · 2 vCPU each</small></div><div class="aws-control"><img src="../icons/official/kubernetes/node.svg" alt=""><div><b>Kubernetes control plane</b><small>v1.35.9</small></div></div><svg class="aws-lab-links" viewBox="0 0 1168 362" aria-hidden="true"><path d="M584 58V76H140V89M584 76H436V89M584 76H732V89M584 76H1028V89" fill="none" stroke="var(--line-strong)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="aws-lab-workers">'+workers+'</div><div class="lab-matched-summary" data-lab-reveal="placement"><b>Three participating workers</b><span>50 GiB gp3 per disk · three storage copies</span></div></div>';
+}
 function paths(){
  const panel=(ce,i)=>{
   const name=ce?'Ceph RBD':'Longhorn V1',pod=ce?'fio-ceph-rbd':'fio-longhorn',claim=pod+'-data',color=ce?'var(--ceph)':'var(--lh)';
@@ -808,7 +838,7 @@ let art='';
 }
 
 const phases=[
- [['Infrastructure','Where did we run the tests?','AWS Ireland · eu-west-1c · One Kubernetes control plane and four workers. fio is the program that generates requests.','Workers 1–3 held the three storage copies. Worker 4 stayed outside the matched placement.',labOverview],
+ [['Infrastructure','Where did we run the tests?','AWS Ireland · eu-west-1c · One Kubernetes control plane and four workers.','Same participating storage workers. Same disk specifications. <b>A fairer comparison.</b>',labOverview],
  ['Write paths','How does one write reach three copies?','The pod requests a persistent volume through a PVC. We tested the two storage systems separately.','Ceph sends a write to a primary storage daemon (OSD), which replicates it. The Longhorn engine writes to three replicas.',paths]],
  ...Array.from({length:4},()=>[])
 ];
@@ -922,11 +952,14 @@ function resultMarkup(h){
 }
 function updateClocks(reset=false){
  const page=activePage();if(!page)return;
+ stage.querySelectorAll('.aws-lab-sequence').forEach(el=>{if(!page.contains(el)||motionPreference.matches)el.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName&&!a.transitionProperty)a.cancel()})});
  if(reset)page.getAnimations({subtree:true}).filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel());
  const move=(el,frames,duration,delay=0,iterations=1)=>el.animate(frames,{duration,delay,iterations,easing:'ease-in-out',fill:'both'});
  if(reset&&!motionPreference.matches){
  page.querySelectorAll('.flow-tile').forEach((el,k)=>move(el,[{opacity:0,transform:'translateX(0)'},{opacity:1,offset:.12},{opacity:1,offset:.88},{opacity:0,transform:'translateX('+el.dataset.travel+'px)'}],4600,k*450,Infinity));
- page.querySelectorAll('.aws-lab-worker,.pod-arrive,.sample-dot').forEach((el,k)=>move(el,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],450,k*(el.matches('.sample-dot')?16:135)));
+ page.querySelectorAll('.aws-lab-worker:not(.lab-sequence-host),.pod-arrive,.sample-dot').forEach((el,k)=>move(el,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],450,k*(el.matches('.sample-dot')?16:135)));
+ page.querySelectorAll('.aws-lab-sequence [data-lab-reveal="placement"]').forEach(el=>move(el,[{opacity:0},{opacity:1}],500,1200));
+ page.querySelectorAll('.aws-lab-sequence [data-lab-reveal="client"]').forEach(el=>move(el,[{opacity:0},{opacity:1}],500,2800));
  page.querySelectorAll('.restart').forEach(el=>move(el,[{opacity:1},{opacity:1,offset:.25},{opacity:.12,offset:.4},{opacity:.12,offset:.73},{opacity:1}],6500,0,Infinity));
  page.querySelectorAll('.matched-packet').forEach(el=>{
  const pts=JSON.parse(el.dataset.points),start=+el.dataset.delay;
