@@ -650,6 +650,31 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .aws-recovery-plot .recovery-bar{transform-box:fill-box;transform-origin:center bottom}
 @media(prefers-reduced-motion:no-preference){#stage>.page .recovery-bar,.native-engine .reveal .slides section.present>section.present .recovery-bar{animation:aws-bar-enter .65s cubic-bezier(.2,.8,.2,1) both}}
 
+
+/* Larger writes: paired measurements, not interpolation between block sizes. */
+.proof .aws-large-plot.inspect{display:grid;grid-template-columns:1fr;gap:8px;align-items:center;width:100%}
+.aws-large-plot .large-key{display:flex;align-items:center;gap:24px;font-size:18px;font-weight:750}
+.aws-large-plot .key-swatch{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:8px}
+.aws-large-plot .large-direction{color:var(--muted);font-size:16px;margin-left:auto}
+.aws-large-plot .large-detail-toggle{padding:7px 12px;font-size:14px;font-weight:750}
+.aws-large-plot .large-main svg{display:block;width:100%;height:315px}
+.aws-large-plot svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.aws-large-plot .inspect-buttons{gap:8px;margin-top:3px}
+.aws-large-plot .inspect-buttons button{padding:7px 12px;font-size:14px}
+.aws-large-plot .large-bar{transform-box:fill-box;transform-origin:center bottom}
+.aws-large-plot .large-details{font-variant-numeric:tabular-nums;min-height:315px}
+.aws-large-plot .large-details table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px;text-align:right}
+.aws-large-plot .large-details th,.aws-large-plot .large-details td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.aws-large-plot .large-details th:first-child,.aws-large-plot .large-details td:first-child{text-align:left;width:13%}
+.aws-large-plot .large-details th:nth-child(2),.aws-large-plot .large-details td:nth-child(2){text-align:left;width:15%}
+.aws-large-plot .large-details p{font-size:16px;color:var(--muted);line-height:1.3;margin:10px 0}
+.aws-large-plot [hidden]{display:none!important}
+@keyframes aws-large-label{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+#stage>.page .large-bar,.native-engine .reveal .slides section.present>section.present .large-bar{animation:aws-bar-enter .65s cubic-bezier(.2,.8,.2,1) var(--large-delay,0ms) both}
+#stage>.page .large-label,.native-engine .reveal .slides section.present>section.present .large-label{animation:aws-large-label .3s ease-out calc(var(--large-delay,0ms) + 450ms) both}
+}
+
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -668,12 +693,12 @@ const slides=[
  rows:[['Up to 8 writes','Queue depth 8',1444.276028,2688.727043],['Up to 16 writes','Queue depth 16',2197.633265,3022.339722]],
  take:'Longhorn completed more small writes at both depths. With eight in flight, it handled 86% more writes per second.',
  notes:'QD1 was tested in two separate runs. See the individual trial records. One client, three copies. A database with similar disk requests is a candidate for testing, but these runs did not measure transactions.',refs:[7,8,12,13,9,10,14].map(rec).concat(aggregate)},
- {tag:'Larger writes',title:'Does the lead change with larger writes?',
- sub:'We kept the limit at 16 unfinished random writes and compared two request sizes on one volume.',
+ {tag:'Larger writes',title:'If your workload performs larger writes',
+ sub:'Random writes · QD16 · One volume · 60 s configured per run · Median of 6 runs per size and backend',
  unit:'Data written per second (MiB/s)',higher:true,dec:1,
  rows:[['16 KiB','Per write',31.330592,33.209877],['128 KiB','Per write',123.064071,97.231349]],
- take:'Longhorn led narrowly at 16 KiB. At 128 KiB, Ceph wrote about 27% more data per second.',
- notes:'Six trials per system and size. The two sizes came from separate campaigns. Both 64 KiB comparisons also favored Ceph. We cannot pinpoint a universal crossover size.',refs:[rec(16),rec(17),rec(20),rec(21),aggregate]},
+ take:'Longhorn leads narrowly at 16 KiB. Ceph delivers 27% higher median throughput at 128 KiB.',
+ notes:'Six 60-second configured trials per system and size, one volume, direct libaio, 512 MiB test file, queue depth 16. Bars represent medians of job-level throughput, not means. The Show 6 runs detail displays derived MiB/s from the verified per-job index, in round/trial order. The two sizes came from separate campaigns. Both 64 KiB comparisons also favored Ceph. We cannot pinpoint a universal crossover size.',refs:[rec(16),rec(17),rec(20),rec(21),aggregate]},
  {tag:'Mixed reads and writes',title:'Which system keeps slow requests shorter?',
  sub:'We mixed 70% reads with 30% writes. Each request was 4 KiB, with up to eight in flight.',
  unit:'99th percentile of request completion time (ms)',higher:false,dec:2,
@@ -833,7 +858,31 @@ function recoveryPlot(k){
  const take=all?d.take:(rows[k][0]+': Ceph reported healthy '+(rows[k][3]-rows[k][2])+' seconds sooner. Application downtime remains unknown.');
  return {take,body:'<div class="inspect aws-recovery-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="aws-recovery-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="aws-recovery-direction">Lower is better</span></div><svg viewBox="0 0 1168 334" role="img" aria-label="Time in seconds from Worker 3 restart to first healthy check after a fault. Random reads: Ceph 147 seconds, Longhorn 240 seconds. Mixed requests: Ceph 216 seconds, Longhorn 261 seconds. One run per backend and workload.">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j)+'">'+name+'</button>').join('')+'</div></div>'};
 }
+const largerWriteTrials=[[[31.37993621826172,31.56455707550049,30.60761547088623,31.28124713897705,30.604491233825684,31.383580207824707],[33.5573205947876,33.40454292297363,33.036309242248535,33.16396617889404,33.255788803100586,32.85163593292236]],[[123.2690954208374,123.5481824874878,122.81271839141846,123.66476058959961,122.85904693603516,121.80448532104492],[98.5009412765503,96.9912338256836,95.51975154876709,97.47146511077881,96.80678176879883,97.65384101867676]]];
+function largerWritePlot(k){
+ const d=slides[1],rows=d.rows,all=k===rows.length;
+ const l=118,r=1090,t=35,b=248,limit=160,groupW=(r-l)/rows.length,bw=112,y=v=>b-(b-t)*v/limit;
+ const text=(x,y,v,opts='')=>'<text x="'+x+'" y="'+y+'" '+opts+'>'+v+'</text>';
+ let art='';
+ [0,40,80,120,160].forEach(v=>{art+='<path d="M'+l+' '+y(v)+'H'+r+'" fill="none" stroke="var(--line)"/>'+text(l-12,y(v)+5,v,'text-anchor="end" fill="var(--muted)" font-size="16"')});
+ art+='<path d="M'+l+' '+t+'V'+b+'H'+r+'" stroke="var(--muted)" fill="none" stroke-width="1"/>';
+ art+='<text x="24" y="'+((t+b)/2)+'" transform="rotate(-90 24 '+((t+b)/2)+')" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="650">Write throughput (MiB/s)</text>';
+ rows.forEach((row,j)=>{
+  const center=l+groupW*(j+.5),delay=k===0?j*900:0;
+  row.slice(2,4).forEach((v,m)=>{
+   const x=center+(m?10:-bw-10),c=m?'var(--lh)':'var(--ceph)';
+   art+='<g style="--large-delay:'+delay+'ms"><rect class="large-bar" x="'+x+'" y="'+y(v)+'" width="'+bw+'" height="'+(b-y(v))+'" rx="5" fill="'+c+'"><title>'+(m?'Longhorn':'Ceph RBD')+' · '+v.toFixed(6)+' MiB/s (median)</title></rect>'+text(x+bw/2,y(v)-11,v.toFixed(1),'class="large-label" text-anchor="middle" fill="'+c+'" font-size="23" font-weight="800"')+'</g>';
+  });
+  const a=row[2],z=row[3],winner=z>a?"Longhorn":"Ceph RBD",gain=Math.round((Math.max(a,z)/Math.min(a,z)-1)*100);
+  art+=text(center,274,row[0],'text-anchor="middle" font-size="21" font-weight="750" fill="var(--ink)"')+text(center,298,winner+' +'+gain+'%','class="large-label" style="--large-delay:'+delay+'ms" text-anchor="middle" font-size="17" font-weight="800" fill="'+(z>a?'var(--lh)':'var(--ceph)')+'"');
+ });
+ art+=text((l+r)/2,323,'Block size per write','text-anchor="middle" font-size="17" font-weight="650" fill="var(--ink)"');
+ const detailRows=rows.map((row,j)=>row.slice(2,4).map((v,m)=>'<tr><th scope="row">'+row[0]+'</th><td class="'+(m?'lh':'ceph')+'">'+(m?'Longhorn':'Ceph RBD')+'</td><td><strong>'+v.toFixed(2)+'</strong></td>'+largerWriteTrials[j][m].map(x=>'<td>'+x.toFixed(2)+'</td>').join('')+'</tr>').join('')).join('');
+ const details='<div class="large-details" hidden><table><thead><tr><th>Block size</th><th>Backend</th><th>Median</th>'+Array.from({length:6},(_,i)=>'<th>Run '+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+detailRows+'</tbody></table><p>All values in MiB/s. Six 60-second configured fio runs per size and backend, at queue depth 16. Runs are ordered by round and trial number; medians are computed from unrounded values.</p><p>The 16 KiB and 128 KiB tests came from separate campaigns. No continuous crossover or statistical significance is established.</p></div>';
+ return {take:d.take,body:'<div class="inspect aws-large-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="large-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="large-direction">Higher is better</span><button type="button" class="large-detail-toggle" data-large-detail aria-pressed="false">Show 6 runs</button></div><div class="large-main"><svg viewBox="0 0 1168 334" role="img" aria-label="Median write throughput in MiB/s at queue depth 16. 16 KiB: Ceph 31.3, Longhorn 33.2. 128 KiB: Ceph 123.1, Longhorn 97.2. Six 60-second configured runs per size and backend.">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j)+'">'+name+'</button>').join('')+'</div></div>'+details+'</div>'};
+}
 function plotView(h,k=0){
+ if(h===1)return largerWritePlot(k);
  if(h===4)return recoveryPlot(k);
  const d=slides[h],rows=h?d.rows:qd.map(([name,c,l],j)=>[name.replace(' · ',' '),j<2?'One write at a time · Run '+(j+1):'Up to '+name.slice(2)+' unfinished writes',c,l]);
  const all=k===rows.length,limit=[3500,160,16,6000,300][h],unit=['IOPS','MiB/s','ms','IOPS','s'][h];
@@ -866,7 +915,7 @@ function focusPoint(k){
  if(!motionPreference.matches)page.querySelector('.inspect aside')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250);
  return true
 }
-stage.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){focusPoint(+b.dataset.pick);activePage().querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}});
+stage.addEventListener('click',e=>{const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';return}const b=e.target.closest('[data-pick]');if(b){focusPoint(+b.dataset.pick);activePage().querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}});
 function resultMarkup(h){
  const d=slides[h],v=plotView(h);
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${d.tag}</span><span class="num">Question ${h+1} / 5 · Results</span></header><div><h2>${h?d.title:'When does throughput level off?'}</h2><p class="sub">${h?d.sub:'We changed how many writes the app could leave unfinished at once. That limit is the queue depth (QD).'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${v.take}</div></footer></article>`
