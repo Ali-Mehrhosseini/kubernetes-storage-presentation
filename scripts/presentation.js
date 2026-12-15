@@ -280,7 +280,7 @@ const syllabusChapters=chapters.map(ch=>ch.id==="longhorn"?{...ch,slides:[
  {id:"longhorn-architecture-intro",label:"Longhorn architecture · 20 slides",path:"drafts/longhorn-architecture-intro.html"},
  ...ch.slides
 ]}:ch.id==="ceph"?{...ch,slides:[
- {id:"ceph-full-deck",label:"Ceph architecture · Full presentation",path:"drafts/ceph-beginner-deck.html"},
+ {id:"ceph-full-deck",label:"Ceph architecture · 14 slides",path:"drafts/ceph-beginner-deck.html#/slide-cluster-overview"},
  ...ch.slides.map(p=>p.id==="ceph-client-test"&&!profile?{...p,path:p.path+"#/slide-ceph-architecture"}:p)
 ]}:ch);
 sidebar.innerHTML='<div class="sidebar-title">SYLLABUS <span>'+syllabusChapters.reduce((n,ch)=>n+ch.slides.length,0)+' topics</span></div>'+syllabusChapters.map(ch=>'<details '+(ch.slides.length?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+(p.id==="storage-types"?base+"slides/storage/types-scroll.html"+P.params(profile,embedded):p.profileOnly?pageURL(p):base+p.path)+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
