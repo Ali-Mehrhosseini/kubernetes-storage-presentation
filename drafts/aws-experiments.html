@@ -818,6 +818,21 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @media(prefers-reduced-motion:reduce){.placement-story *{transition:none!important}}
 
 
+
+/* Worker restart teaching states — independent of result plots and deck navigation. */
+.recovery-story{width:100%;display:grid;gap:12px;justify-items:center}
+.recovery-story svg{width:100%;height:304px;display:block}
+.recovery-story svg text{font-family:inherit}
+.recovery-story .recovery-controls{display:flex;gap:8px;align-items:center;justify-content:center}
+.recovery-story .recovery-controls button{font-size:17px;font-weight:750;padding:8px 18px;white-space:nowrap}
+.recovery-story .recovery-controls button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.dark .recovery-story .recovery-controls button[aria-pressed="true"]{color:#131c2b}
+.recovery-story .rec-restoring{animation:rec-copy-fill 2s ease-in-out infinite alternate}
+.recovery-story .rec-restoring:nth-of-type(2){animation-delay:.3s}
+.recovery-story .rec-restoring:nth-of-type(3){animation-delay:.6s}
+@keyframes rec-copy-fill{from{opacity:.15}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.recovery-story .rec-restoring{animation:none!important;opacity:.65}}
+
 /* Scoped cinematic evidence tree. */
 .block-decision{width:1168px;min-height:352px;text-align:left}
 .block-decision .bd-panel[hidden]{display:none!important}
@@ -904,7 +919,7 @@ const slides=[
  unit:'Seconds from restart to the first healthy check after a fault',higher:false,dec:0,
  rows:[['Random reads','100% reads',147,240],['Mixed requests','70% reads, 30% writes',216,261]],
  take:'Ceph reported healthy sooner in both tests. Application downtime remains unknown.',
- notes:'Ceph required all four OSDs up and all 33 placement groups active and clean. Longhorn required a healthy volume. Read runs in UTC 10:13:43–10:16:10 and 10:30:03–10:34:03. Mixed runs 13:42:11–13:45:47 and 14:05:48–14:10:09. The write-only tests lack comparable timestamps. A gap in sampling cannot establish downtime. Data integrity was not verified.',refs:[...seq(25,28),...['P0216--ceph-timeline.log','P0683--longhorn-timeline.log','P0141--ceph-timeline.log','P0209--longhorn-timeline.log'].map(p=>'evidence/telemetry/'+p)]}
+ notes:'Ceph required all four OSDs up and all 33 placement groups active and clean. Longhorn required a healthy volume. These are different health endpoints (cluster versus volume). The recovery concept uses illustrative states, not measured timing or a specific repair route. Worker 4 has zero CRUSH weight and no tested Longhorn replica. Storage may serve I/O before full redundancy returns; health timing is not application downtime. Read runs in UTC 10:13:43–10:16:10 and 10:30:03–10:34:03. Mixed runs 13:42:11–13:45:47 and 14:05:48–14:10:09. The write-only tests lack comparable timestamps. A gap in sampling cannot establish downtime. Data integrity was not verified.',refs:[...seq(25,28),...['P0216--ceph-timeline.log','P0683--longhorn-timeline.log','P0141--ceph-timeline.log','P0209--longhorn-timeline.log'].map(p=>'evidence/telemetry/'+p)]}
 ];
 const diskIcon=`<svg viewBox="0 0 50 50" aria-hidden="true"><rect x="5" y="4" width="40" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="3" fill="currentColor"/><path d="M25 23 38 38" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 function labOverview(){
@@ -1019,6 +1034,63 @@ function syncQdLifecycle(page,reset){
  qdAnimation=requestAnimationFrame(tick);
 }
 
+
+/* A conceptual state sequence; the sync animation is not a recorded duration or repair route. */
+const recoveryStates=[
+ {label:"1 · Healthy",take:"Three storage copies protect the application. Worker 4 is outside the tested data placement."},
+ {label:"2 · Restart",take:"Worker 3 restarts. One storage component becomes unavailable, reducing redundancy."},
+ {label:"3 · Recover",take:"The worker returns and storage restores redundancy. I/O may resume before full health."},
+ {label:"4 · Healthy again",take:"We measured the return of storage health, not the time a customer waited."}
+];
+function recoveryStateArt(step){
+ const tx=(x,y,t,size=17,fill="var(--ink)",weight=700,anchor="middle")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+t+'</text>';
+ const rect=(x,y,w,h,fill,stroke="none",rx=10,extra="")=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" '+extra+'/>';
+ const blue="var(--blue)",muted="var(--muted)",amber="var(--amber)",good="var(--lh)",bad="var(--ceph)";
+ let art="";
+ for(let row=0;row<2;row++){
+  const ce=row===0,y=6+row*151,backend=ce?"Ceph RBD":"Longhorn",accent=ce?bad:good;
+  art+=tx(8,y+62,backend,23,accent,800,"start");
+  for(let n=0;n<4;n++){
+   const x=150+n*171,cx=x+77,excluded=n===3,offline=n===2&&step===1,restoring=n===2&&step===2;
+   const state=offline?bad:restoring?amber:excluded?muted:blue;
+   art+='<g data-recovery-worker="'+row+':'+n+'" data-copy-state="'+(excluded?"excluded":offline?"unavailable":restoring?"restoring":"available")+'">';
+   art+=rect(x,y,154,134,"var(--panel)",offline?bad:restoring?amber:"var(--line)",11,excluded?'stroke-dasharray="5 4"':'');
+   art+=tx(cx,y+21,"Worker "+(n+1),17)+tx(cx,y+40,n===0?"fio client":excluded?"Outside placement":n===2&&step===1?"Restarting":n===2&&step===2?"Back online":"Storage worker",12,offline?bad:muted,650);
+   if(excluded&&!ce){art+=tx(cx,y+80,"—",28,muted,600)+tx(cx,y+117,"No test replica",15,muted,650)}
+   else{
+    const diskColor=offline||excluded?muted:restoring?amber:blue;
+    art+='<g transform="translate('+cx+' '+(y+76)+')" opacity="'+(offline?.30:excluded?.55:1)+'"><path d="M-25 -14v28a25 8 0 0 0 50 0v-28" fill="'+diskColor+'"/><ellipse cy="-14" rx="25" ry="8" fill="'+diskColor+'" stroke="var(--bg)" stroke-width="1.5"/><path d="M-25 0a25 8 0 0 0 50 0" fill="none" stroke="var(--bg)" stroke-width="1.5"/></g>';
+    if(offline)art+='<path d="M'+(cx-14)+' '+(y+66)+'l28 28m0 -28l-28 28" stroke="'+bad+'" stroke-width="4" stroke-linecap="round"/>';
+    if(restoring)for(let k=0;k<3;k++)art+=rect(cx-28+k*20,y+94,16,6,amber,"none",2,'class="rec-restoring" style="animation-delay:'+k*.3+'s"');
+    art+=tx(cx,y+121,excluded?"OSD 3 · weight 0":ce?"OSD "+n:"Replica "+(n+1),15,state,750);
+   }
+   art+="</g>";
+  }
+  const statusX=841,statusY=y+13;
+  art+=rect(statusX,statusY,318,108,"var(--bg)","var(--line)",12);
+  const title=step===1?"Redundancy reduced":step===2?"Restoring redundancy":ce?"Cluster health":"Volume health";
+  const c=step===1?bad:step===2?amber:good;
+  art+=tx(statusX+159,statusY+28,title,19,c,800);
+  const line1=step===1?(ce?"One eligible OSD down":"One replica unavailable"):step===2?(ce?"OSD returns · PGs recover":"Replica resynchronizing"):ce?"33 / 33 PGs active + clean":"Volume healthy";
+  const line2=step===1?"Worker 3 unavailable":step===2?"Health check pending":ce?"All 4 OSDs up":"Three configured replicas";
+  art+=tx(statusX+159,statusY+59,line1,16,"var(--ink)",750)+tx(statusX+159,statusY+82,line2,14,muted,650);
+ }
+ return art;
+}
+function recoveryConcept(){
+ return '<div class="recovery-story" data-recovery-step="0"><svg viewBox="0 0 1168 304" role="img" aria-label="Conceptual worker restart: three participating storage workers, an excluded fourth worker, and the health criteria for each backend.">'+recoveryStateArt(0)+'</svg><div class="recovery-controls" role="group" aria-label="Recovery teaching steps">'+recoveryStates.map((d,k)=>'<button type="button" data-recovery-go="'+k+'" aria-pressed="'+(k===0)+'">'+d.label+'</button>').join("")+'</div></div>';
+}
+function showRecoveryState(root,step){
+ if(!root||!Number.isInteger(step)||step<0||step>=recoveryStates.length)return false;
+ root.dataset.recoveryStep=String(step);
+ root.querySelector("svg").innerHTML=recoveryStateArt(step);
+ root.querySelector("svg").setAttribute("aria-label",recoveryStates[step].take+" Conceptual state, not measured timing.");
+ root.querySelectorAll("[data-recovery-go]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.recoveryGo)===step)));
+ const footer=root.closest(".page")?.querySelector(".take > div");
+ if(footer)footer.textContent=recoveryStates[step].take;
+ return true;
+}
+
 function drawTest(h,concept){
  if(h===0&&concept)return queueDepthConcept();
  const blue='var(--blue)',green='var(--lh)',red='var(--ceph)',muted='var(--muted)';
@@ -1059,14 +1131,7 @@ let art='';
  return wrap(art+label(584,334,concept?'Each PVC requests a separate volume.':'Four volumes in each run · 4 KiB requests · Up to eight per pod',19,muted))
  }
  if(h===4){
- if(concept){
- for(let j=0;j<2;j++){let y=85+166*j;
- art+=label(119,y+5,j?'Longhorn':'Ceph RBD',26,j?green:red)+rect(237,y-62,872,124,'var(--panel)',14);
- for(let m=0;m<3;m++)art+='<g class="pod-arrive">'+disk(315+m*116,y)+'</g>';
- art+=label(837,y-9,j?'Volume status':'Placement groups',22)+label(837,y+27,j?'Healthy again':'33 of 33 active and clean',21,j?green:red)
- }
- return wrap(art)
- }
+ if(concept)return recoveryConcept();
  art=pod(120,158,92)+label(120,238,'fio · Worker 1')+arrow(195,158,435)+label(315,120,'I/O requests',18)+rect(444,45,686,256,'var(--panel)',20)+label(787,85,'Storage volume');
    for(let j=0;j<3;j++){let x=568+220*j;art+=`<g class="${j===2?'restart':''}">${disk(x,161)}</g>`+label(x,233,'Worker '+(j+1))+label(x,265,j===2?'Restart':'Online',18,j===2?red:green)}
  return wrap(art+'<g class="flow-tile" data-travel="175">'+packet(223,158,'I/O',46)+'</g>')
@@ -1100,7 +1165,7 @@ const concepts=[
  ['What changes when your application writes more data?','Database updates and backup writes can carry different amounts of data in each request.','Block size determines how much data each I/O request carries.'],
  ['What does p99 tell us?','An average can hide slow requests. Sort the completion times and find the point that covers 99% of them.','A lower p99 means that 99% of requests finished within a shorter time. The dots are an illustration.'],
  ['What does each application own?','Each pod has its own persistent volume claim (PVC). The pods share a worker but write to separate volumes.','We can move the clients between workers while keeping four independent volumes.'],
- ['What counts as healthy again?','After a fault, we checked the status of each storage system. Ceph needed all four OSDs up, including the one outside placement.','We timed the return of storage health. This cannot tell us how long a customer waited.']
+ ['What happens to storage when a worker restarts?','Worker 1 runs fio while Worker 3 restarts. Follow the three participating storage copies from failure to recovery.','Three storage copies protect the application. Worker 4 is outside the tested data placement.']
 ];
 const tests=[
  ['How did we test small writes?','The fio pod on Worker 1 wrote to random locations. We ran each system six times at each depth.','Keep each write at 4 KiB. Change the queue limit from 8 to 16 and count completed writes per second.'],
@@ -1836,7 +1901,7 @@ function focusPoint(k){
  if(!motionPreference.matches)page.querySelector('.inspect aside')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250);
  return true
 }
-stage.addEventListener('click',e=>{const bd=e.target.closest?.('[data-bd-go]');if(bd){showBlockDecision(bd.closest('[data-bd]'),bd.dataset.bdGo);return}const wp=e.target.closest?.('[data-wp-replay]');if(wp){syncWritePattern(activePage(),true);return}const ap=e.target.closest?.('[data-aws-pair]');if(ap){toggleAwsPair(ap);return}const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';if(root.querySelector('[data-aws-pair]'))selectAwsPair(root,awsPairReset(root));return}const b=e.target.closest('[data-pick]');if(b){const size=b.closest('.size-result');if(size){const key=Number(b.dataset.pick);selectAwsPair(size,key===Number(size.dataset.last)?-1:key);return}focusPoint(+b.dataset.pick);activePage().querySelector('[data-pick][aria-pressed=true]')?.focus({preventScroll:true})}});
+stage.addEventListener('click',e=>{const rc=e.target.closest?.('[data-recovery-go]');if(rc){showRecoveryState(rc.closest('.recovery-story'),Number(rc.dataset.recoveryGo));return}const bd=e.target.closest?.('[data-bd-go]');if(bd){showBlockDecision(bd.closest('[data-bd]'),bd.dataset.bdGo);return}const wp=e.target.closest?.('[data-wp-replay]');if(wp){syncWritePattern(activePage(),true);return}const ap=e.target.closest?.('[data-aws-pair]');if(ap){toggleAwsPair(ap);return}const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';if(root.querySelector('[data-aws-pair]'))selectAwsPair(root,awsPairReset(root));return}const b=e.target.closest('[data-pick]');if(b){const size=b.closest('.size-result');if(size){const key=Number(b.dataset.pick);selectAwsPair(size,key===Number(size.dataset.last)?-1:key);return}focusPoint(+b.dataset.pick);activePage().querySelector('[data-pick][aria-pressed=true]')?.focus({preventScroll:true})}});
 function resultMarkup(h){
  const d=slides[h],v=plotView(h);
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${awsTakeHighlight(v.take)}</div></footer></article>`
@@ -1860,7 +1925,7 @@ function updateClocks(reset=false){
  });
  }
  page.getAnimations({subtree:true}).forEach(a=>{if(document.hidden||notes.classList.contains('open'))a.pause();else if(a.playState==='paused')a.play()});
- if(reset){const bd=page.querySelector('[data-bd]');if(bd)showBlockDecision(bd,'setup',false);const plot=page.querySelector('.inspect');if(plot?.classList.contains('aws-qd-plot'))selectQd(plot,'0');if(plot)focusPoint(-1);const size=page.querySelector('.size-result');if(size)selectAwsPair(size,-1);}
+ if(reset){const recovery=page.querySelector('.recovery-story');if(recovery)showRecoveryState(recovery,0);const bd=page.querySelector('[data-bd]');if(bd)showBlockDecision(bd,'setup',false);const plot=page.querySelector('.inspect');if(plot?.classList.contains('aws-qd-plot'))selectQd(plot,'0');if(plot)focusPoint(-1);const size=page.querySelector('.size-result');if(size)selectAwsPair(size,-1);}
 }
 function syncUi(){
  const d=slides[i===1&&s>=1&&s<=2?0:i];jump.value=String(i);$('chapterLabel').textContent=chapterNumber(i)+' / '+slides.length;
