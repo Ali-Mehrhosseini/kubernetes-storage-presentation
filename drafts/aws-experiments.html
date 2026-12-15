@@ -636,6 +636,7 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page.proof .take>div{max-width:1050px}
 .page.proof h2{font-size:45px}
 
+.qd-lifecycle{--qd-complete:#7255bc}.dark .qd-lifecycle{--qd-complete:#c4b5fd}.qd-lifecycle [data-qd-write],.qd-lifecycle [data-qd-ack]{pointer-events:none}
 .lesson-art{align-self:center;width:1168px;text-align:center}.lesson-art .show-test{display:block;width:100%;height:344px}.lesson-art .matched-note{font-size:17px;margin-top:8px}.lesson-art .aws-lab{margin:auto}.lesson-art .matched-diagram{height:254px}.lesson-art .matched-packet{pointer-events:none}
 
 /* Worker-restart results — full-width grouped bars, matching object-storage chart grammar. */
@@ -824,7 +825,76 @@ function paths(){
   return '<div class="matched-backend '+(ce?'matched-ceph':'matched-lh')+'" data-backend="'+(ce?'ceph':'longhorn')+'"><div class="matched-backend-head"><b>'+name+'</b><span>'+(ce?'Pool size = 3':'Replica count = 3')+'</span></div><svg viewBox="0 0 560 254" class="matched-diagram" role="img" aria-label="'+name+' with fio pod and PVC on worker 1 and three storage copies across workers 1 to 3">'+art+'</svg></div>';
  };
 return '<div class="matched-io"><div class="matched-pair">'+panel(true,0)+panel(false,1)+'</div><div class="matched-note">* Example placement. The primary OSD depends on the object.</div></div>'}
+
+/* Teaching model: one outstanding slot per submitted, not yet completed I/O. */
+const qdCycle=3800,qdSend=1050,qdWaitEnd=2300,qdComplete=3300,qdStagger=500;
+function qdLifecycleState(depth,elapsed){
+ const slots=Array.from({length:depth},(_,j)=>{
+  const t=elapsed-j*qdStagger;
+  if(t<0)return {slot:j,id:j+1,phase:"free",progress:0,started:false};
+  const turn=Math.floor(t/qdCycle),p=t-turn*qdCycle;
+  return {slot:j,id:turn*depth+j+1,phase:p<qdSend?"send":p<qdWaitEnd?"wait":p<qdComplete?"ack":"free",progress:p<qdSend?p/qdSend:p<qdWaitEnd?0:p<qdComplete?(p-qdWaitEnd)/(qdComplete-qdWaitEnd):0,started:true};
+ });
+ const active=slots.filter(x=>x.phase!=="free").length;
+ const message=depth===1?({send:"Submit one write.",wait:"Wait — no new write until completion.",ack:"Completion returns to fio.",free:"Slot freed. Ready for the next write."})[slots[0].phase]:active===depth?"All four slots occupied. Writes can overlap.":slots.some(x=>x.started&&x.phase==="free")?"Completion frees a slot; the next write can enter.":"Submit writes while other slots are still occupied.";
+ return {slots,active,message};
+}
+function queueDepthConcept(){
+ const blue="#2563eb",purple="var(--qd-complete)",ink="var(--ink)",muted="var(--muted)";
+ const text=(x,y,t,size=17,fill=ink,anchor="middle",weight=700)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+fill+'" font-size="'+size+'" font-weight="'+weight+'">'+t+'</text>';
+ const rect=(x,y,w,h,fill,stroke="none",r=7)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ const route=(y,reverse)=>'<path d="M'+(reverse?991:177)+' '+y+'H'+(reverse?177:991)+'" stroke="'+(reverse?purple:"var(--blue)")+'" stroke-width="2.5" fill="none"/><path d="M'+(reverse?177:991)+' '+y+'l'+(reverse?12:-12)+' -7v14Z" fill="'+(reverse?purple:"var(--blue)")+'"/>';
+ const pod=(y)=>'<image href="../icons/official/kubernetes/pod.svg" x="68" y="'+(y-33)+'" width="66" height="66"/>'+text(101,y+52,"fio pod",19);
+ const disk=(y)=>'<g transform="translate(1067 '+y+')"><path d="M-39 -22v44a39 12 0 0 0 78 0v-44" fill="var(--blue)"/><ellipse cy="-22" rx="39" ry="12" fill="var(--blue)" stroke="white" stroke-width="1.8"/><path d="M-39 -7a39 12 0 0 0 78 0M-39 7a39 12 0 0 0 78 0" fill="none" stroke="white" stroke-width="1.8"/></g>'+text(1067,y+52,"Volume",19);
+ const tag=(x,y,id,ack,visible)=>'<g data-qd-'+(ack?"ack":"write")+'="'+id.slot+'" transform="translate('+x+' '+y+')" visibility="'+(visible?"visible":"hidden")+'">'+rect(-28,-13,56,26,ack?"#7255bc":blue,"none",5)+'<text y="5" text-anchor="middle" fill="white" font-size="12" font-weight="800">'+(ack?"ACK ":"W")+id.id+'</text></g>';
+ let body="";
+ for(const [k,depth] of [1,4].entries()){
+  const st=qdLifecycleState(depth,1800);
+  body+='<g data-qd-lifecycle-row="'+depth+'" transform="translate(0 '+(k*172)+')">'+text(177,24,"Queue depth "+depth,24,ink,"start",800)+text(429,23,"Outstanding slots",15,muted,"end")+pod(98)+disk(98)+route(77,false)+route(119,true)+text(177,61,"WRITE →",13,muted,"start")+text(177,143,"← COMPLETION",13,purple,"start")+'<text data-qd-active="" x="991" y="24" text-anchor="end" fill="'+ink+'" font-size="20" font-weight="800">'+st.active+' / '+depth+' outstanding</text>';
+  for(const a of st.slots){
+   const x=445+a.slot*67,free=a.phase==="free";
+   body+='<g data-qd-slot-state="'+a.slot+'">'+rect(x,3,58,29,free?"var(--panel)":blue,free?"var(--line)":"none",6)+'<text x="'+(x+29)+'" y="23" text-anchor="middle" fill="'+(free?muted:"white")+'" font-size="15" font-weight="800">'+(free?"Free":"W"+a.id)+'</text></g>';
+   body+=tag(205+758*a.progress,77,a,false,a.phase==="send")+tag(963-758*a.progress,119,a,true,a.phase==="ack");
+  }
+  body+='<text data-qd-message="" x="584" y="160" text-anchor="middle" fill="'+muted+'" font-size="17" font-weight="700">'+st.message+'</text></g>';
+ }
+ return '<svg class="show-test qd-lifecycle" viewBox="0 0 1168 344" role="img" aria-label="Illustrative fio queue depth 1 and 4. Blue numbered writes move toward the volume; purple completions return. An occupied slot becomes free only after completion returns to fio.">'+body+'</svg>';
+}
+let qdAnimation=null,qdClock=null;
+function paintQdLifecycle(root,elapsed){
+ for(const row of root.querySelectorAll("[data-qd-lifecycle-row]")){
+  const depth=+row.dataset.qdLifecycleRow,st=qdLifecycleState(depth,elapsed);
+  row.querySelector("[data-qd-active]").textContent=st.active+" / "+depth+" outstanding";
+  row.querySelector("[data-qd-message]").textContent=st.message;
+  for(const a of st.slots){
+   const slot=row.querySelector('[data-qd-slot-state="'+a.slot+'"]'),free=a.phase==="free";
+   slot.querySelector("rect").setAttribute("fill",free?"var(--panel)":"#2563eb");slot.querySelector("rect").setAttribute("stroke",free?"var(--line)":"none");
+   const label=slot.querySelector("text");label.setAttribute("fill",free?"var(--muted)":"white");label.textContent=free?"Free":"W"+a.id;
+   for(const [type,phase,x,y] of [["write","send",205+758*a.progress,77],["ack","ack",963-758*a.progress,119]]){
+    const packet=row.querySelector('[data-qd-'+type+'="'+a.slot+'"]');packet.setAttribute("visibility",a.phase===phase?"visible":"hidden");packet.setAttribute("transform","translate("+x+" "+y+")");packet.querySelector("text").textContent=(type==="ack"?"ACK ":"W")+a.id;
+   }
+  }
+ }
+}
+function syncQdLifecycle(page,reset){
+ if(qdAnimation!==null){cancelAnimationFrame(qdAnimation);qdAnimation=null}
+ const root=page?.querySelector(".qd-lifecycle");
+ if(!root){qdClock=null;return}
+ if(reset||qdClock?.root!==root)qdClock={root,elapsed:0,last:null};
+ qdClock.last=null;
+ if(motionPreference.matches){paintQdLifecycle(root,1800);return}
+ if(document.hidden||notes.classList.contains("open"))return;
+ paintQdLifecycle(root,qdClock.elapsed);
+ const tick=now=>{
+  if(!root.isConnected||!activePage()?.contains(root)||document.hidden||notes.classList.contains("open")||motionPreference.matches){qdAnimation=null;return}
+  if(qdClock.last!==null)qdClock.elapsed+=Math.min(now-qdClock.last,100);
+  qdClock.last=now;paintQdLifecycle(root,qdClock.elapsed);qdAnimation=requestAnimationFrame(tick);
+ };
+ qdAnimation=requestAnimationFrame(tick);
+}
+
 function drawTest(h,concept){
+ if(h===0&&concept)return queueDepthConcept();
  const blue='var(--blue)',green='var(--lh)',red='var(--ceph)',muted='var(--muted)';
  const label=(x,y,t,size=21,fill='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-size="${size}" font-weight="700">${t}</text>`;
  const rect=(x,y,w,h,fill,r=7)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
@@ -885,7 +955,7 @@ const phases=[
  ...Array.from({length:4},()=>[])
 ];
 const concepts=[
- ['What does queue depth mean?','Imagine saving several independent changes. Must each change finish before the next one starts?','Queue depth limits how many requests can be unfinished at once. Each blue tile is one write.'],
+ ['What does queue depth mean?','Imagine saving several independent changes. Must each change finish before the next one starts?','Queue depth controls how many I/O requests can be outstanding at the same time.'],
  ['What does block size change?','Imagine updating a small piece of an image or a whole tile. Block size is the amount of data sent per request.','One 128 KiB write carries as much data as eight 16 KiB writes. Compare bytes per second here.'],
  ['What does p99 tell us?','An average can hide slow requests. Sort the completion times and find the point that covers 99% of them.','A lower p99 means that 99% of requests finished within a shorter time. The dots are an illustration.'],
  ['What does each application own?','Each pod has its own persistent volume claim (PVC). The pods share a worker but write to separate volumes.','We can move the clients between workers while keeping four independent volumes.'],
@@ -1075,7 +1145,7 @@ function resultMarkup(h){
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${v.take}</div></footer></article>`
 }
 function updateClocks(reset=false){
- const page=activePage();if(!page)return;
+ const page=activePage();syncQdLifecycle(page,reset);if(!page)return;
  stage.querySelectorAll('.aws-lab-sequence').forEach(el=>{if(!page.contains(el)||motionPreference.matches)el.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName&&!a.transitionProperty)a.cancel()})});
  if(reset)page.getAnimations({subtree:true}).filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel());
  const move=(el,frames,duration,delay=0,iterations=1)=>el.animate(frames,{duration,delay,iterations,easing:'ease-in-out',fill:'both'});
@@ -1098,7 +1168,7 @@ function syncUi(){
  const d=slides[i===1&&s<2?0:i];jump.value=String(i);$('chapterLabel').textContent=chapterNumber(i)+' / '+slides.length;
  $('prev').disabled=chapterIndex(i)===0;$('next').disabled=chapterIndex(i)===slides.length-1;
  document.querySelector('#progress b').style.width=(chapterNumber(i)/slides.length*100)+'%';
- $('noteBody').innerHTML='<p><b>'+d.title+'</b></p><p>'+d.notes+'</p><div class="refs">'+d.refs.map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
+ $('noteBody').innerHTML='<p><b>'+d.title+'</b></p><p>'+d.notes+'</p>'+(activePage()?.querySelector('.qd-lifecycle')?'<p>Queue-depth animation: numbered blue writes and purple I/O completions are illustrative, not measured timing. One slot is occupied from submission until completion; QD4 allows up to four unfinished operations, not four guaranteed simultaneous physical disk writes. Each free slot can be reused independently. Completion indicates the I/O returned to fio, not an additional durability guarantee. Both lanes use the same illustrative request lifetime; actual device and software behavior can differ.</p>':'')+'<div class="refs">'+d.refs.map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
  $('counter').textContent=(s+1)+'/'+phases[i].length;
  $('pills').replaceChildren(...phases[i].map(([label],k)=>{const b=document.createElement('button');b.className='step-pill';b.title=label;b.setAttribute('aria-label',label);if(k===s)b.setAttribute('aria-current','step');b.onclick=()=>go(i,k);return b}));
  $('backStep').disabled=chapterIndex(i)===0&&!s;$('nextStep').disabled=i===4&&s===phases[i].length-1&&activePage()?.querySelector('.inspect')?.dataset.point==='2';
