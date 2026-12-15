@@ -20,10 +20,10 @@ try{
  await page.emulateMedia({reducedMotion:"no-preference"});
  for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
   await page.setViewportSize(viewport);await page.goto(origin+"/slides/storage/types-scroll.html");await page.waitForFunction(()=>document.body.dataset.ready==="true");
-  const count=await page.locator("section.fs-scene").count();assert.equal(count,35);assert.equal(await page.evaluate(()=>StorageFoundationsDeck.isScrollView()),true);
+  const count=await page.locator("section.fs-scene").count();assert.equal(count,33);assert.equal(await page.evaluate(()=>StorageFoundationsDeck.isScrollView()),true);
   const current=()=>page.locator('section.fs-scene[data-active="true"]');
   const go=async(n)=>{await page.evaluate(n=>{StorageFoundationsGo(n)},n);await page.waitForFunction(n=>document.body.dataset.current===String(n),n)};
-  const scenes=await page.locator("section.fs-scene").evaluateAll(els=>els.map(e=>({id:e.dataset.stage,beat:e.dataset.beat})));const order=scenes.map(s=>s.id);assert.deepEqual(order,["overview","basics","block-intro","ssd","rw","format-mount","files","allocation","stack","remote","block-apps","file-basics","file-intro","local","conflict","server","shared","ownership","k8s","file-apps","shop-start","growth","object-intro","object","bucket","interface","api","distributed","object-apps","update","compare","shop","tech","quiz","rule"]);
+  const scenes=await page.locator("section.fs-scene").evaluateAll(els=>els.map(e=>({id:e.dataset.stage,beat:e.dataset.beat})));const order=scenes.map(s=>s.id);assert.deepEqual(order,["overview","basics","block-intro","ssd","rw","format-mount","files","allocation","stack","remote","block-apps","file-basics","file-intro","local","conflict","server","shared","ownership","k8s","file-apps","shop-start","growth","object-intro","object","bucket","interface","api","distributed","object-apps","update","compare","shop","tech"]);
   for(let n=0;n<count;n++){await go(n);const s=current();assert.equal(await s.count(),1);await page.waitForTimeout(70);const model=scenes[n];if(model.id==="remote"){
      assert.equal(await s.locator(".rv-slide").count(),1);assert.equal(await s.locator(".fs-focus-marker").count(),4);assert.equal(await page.locator('section[data-stage="remote"]').count(),1);
      const phase=async p=>{await page.evaluate(([n,p])=>StorageFoundationsGo(n,p),[n,p]);await page.waitForFunction(p=>document.querySelector('section[data-stage="remote"] .rv-slide').dataset.step===String(p),p);await page.waitForTimeout(900)};
