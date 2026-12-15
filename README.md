@@ -66,4 +66,11 @@ Use the on-screen controls to navigate between slides and teaching steps. Some s
 
 The latest lessons and experimental evidence are on the review branch. The published website follows the approved main branch and may not yet include all review content.
 
+## License
+
+- **Code and animation implementation:** [MIT License](LICENSES/MIT.txt).
+- **Original educational and research content:** [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.md).
+
+See [licensing scope and third-party notices](LICENSE.md) for the distinction between software, teaching content and private evidence.
+
 *Independent educational and research project. Not an official Kubernetes or CNCF website.*
