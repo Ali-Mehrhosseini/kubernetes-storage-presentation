@@ -1450,11 +1450,13 @@ function awsTakeHighlight(text){
 }
 function qdCaption(key){
  const k=Number(key);
- if(k<0||k===qd.length)return "Longhorn leads at every tested queue depth, but its throughput levels off beyond QD16.";
+ const lhGain=((qd[6][2]/qd[5][2]-1)*100).toFixed(2),cephGain=((qd[6][1]/qd[5][1]-1)*100).toFixed(1);
+ const comparison="Longhorn gains only "+lhGain+"%, while Ceph gains "+cephGain+"%.";
+ if(k<0||k===qd.length)return "Longhorn leads at every tested queue depth. From QD16 to QD32, "+comparison;
  const row=qd[k],gain=Math.round((row[2]/row[1]-1)*100),name=k<2?"QD1 · Round "+(k+1):row[0];
  const values=name+": "+qdFmt(row[1])+" vs "+qdFmt(row[2])+" IOPS.";
  if(k===5)return values+" Longhorn reaches about 3,000 writes/s.";
- if(k===6)return values+" Longhorn barely improves; Ceph still gains.";
+ if(k===6)return values+" From QD16: "+comparison;
  return values+" Longhorn completes "+gain+"% more writes per second.";
 }
 function queueDepthPlot(k){
