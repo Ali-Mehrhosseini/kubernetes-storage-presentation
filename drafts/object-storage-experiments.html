@@ -2064,6 +2064,10 @@ function lifeResources(){
 }
 function lifeIconHTML(name){return `<img src="../icons/official/${name}" alt="">`}
 const LAT_SCALE=50,LAT_START=600,LAT_DURATION=120,LAT_DONE=LAT_START+LAT_DURATION*LAT_SCALE,LAT_CYCLE=9000;
+function mixRibbon(read,n){
+ const y=read?113:224,h=n*.78/2,a=read?900:268,b=read?268:900,d=read?-1:1,tip=24;
+ return `M${a} ${y-h}H${b-d*tip}V${y-h-6}L${b} ${y} ${b-d*tip} ${y+h+6}V${y+h}H${a}Z`;
+}
 function teaching(legacy,extra){
   if(legacy)return null;
   const P="data/aws-object-storage/performance.csv · means of three trials";
@@ -2241,10 +2245,6 @@ function sizeMotivation(){
  </svg>
  <div class="sz-method"><div class="sz-sizes"><b>Object sizes tested</b><div class="sz-size-list"><span>64 KiB</span><span>1 MiB</span><span>16 MiB</span><span>128 MiB</span></div></div><div><b>Same test conditions</b><span>One request at a time<br>Separate PUT and GET tests</span></div><div><b>What we measure</b><span>Data per second (MiB/s)<br>Requests per second</span></div></div>
  </div>`;
-}
-function mixRibbon(read,n){
- const y=read?113:224,h=n*.78/2,a=read?900:268,b=read?268:900,d=read?-1:1,tip=24;
- return `M${a} ${y-h}H${b-d*tip}V${y-h-6}L${b} ${y} ${b-d*tip} ${y+h+6}V${y+h}H${a}Z`;
 }
 function mixMotivation(){
  return `<div class="mix-motivation mxm-live"><svg viewBox="0 0 1168 320" role="img" aria-label="Same application and S3 backend, two independent tests: 90 percent GET and 10 percent PUT, then 10 percent GET and 90 percent PUT. The thickness of each data arrow represents target request share, not speed. Both operations use shared storage resources.">
@@ -2920,19 +2920,19 @@ function syncPercentileLesson(){
  function tick(now){if(pctRun!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintPercentile(root,percentileTime(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
 }
 // Q4: change the target mix; do not simulate throughput or actual scheduling.
-let mxmRun=null;const mxmResume=new WeakMap(),MXM_CYCLE=14000;
+let mxmRun=null;const mxmResume=new WeakMap(),MXM_CYCLE=12000;
 function mxmFrame(elapsed){
  const t=Math.max(0,elapsed)%MXM_CYCLE;
- if(t<6000)return {read:90,test:0,changing:false};
- if(t<7000)return {read:90-80*(t-6000)/1000,test:1,changing:true};
- if(t<13000)return {read:10,test:1,changing:false};
- return {read:10+80*(t-13000)/1000,test:0,changing:true};
+ if(t<3000)return {read:90,test:0,changing:false};
+ if(t<6000){const p=(t-3000)/3000,e=p*p*(3-2*p);return {read:90-80*e,test:1,changing:true};}
+ if(t<9000)return {read:10,test:1,changing:false};
+ const p=(t-9000)/3000,e=p*p*(3-2*p);return {read:10+80*e,test:0,changing:true};
 }
 function paintMxm(root,f){
  const get=k=>root.querySelector('[data-mxm-'+k+']'),set=(k,v)=>{const e=get(k);if(e.textContent!==v)e.textContent=v;};
  get('read').setAttribute('d',mixRibbon(true,f.read));get('write').setAttribute('d',mixRibbon(false,100-f.read));
- set('scene',f.changing?'Change the request mix':f.test===0?'Read-heavy workload':'Write-heavy workload');
- set('read-label',f.changing?'GET · Downloads':f.read+'% GET · Downloads');set('write-label',f.changing?'PUT · Uploads':(100-f.read)+'% PUT · Uploads');
+ set('scene',f.changing?'Changing request mix · illustration':f.test===0?'Read-heavy workload':'Write-heavy workload');
+ const share=Math.round(f.read);set('read-label',share+'% GET · Downloads');set('write-label',(100-share)+'% PUT · Uploads');
 }
 function syncMxm(){
  const root=stage.querySelector('.lesson-active .mxm-live'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,allowed=root&&!paused&&!document.hidden&&!reduced;
