@@ -327,3 +327,6 @@ PR #38 merged to main as a3a865f5a63a95f61c1469797b727c79d5b07081. Verified all 
 
 ## 2026-12-15 Longhorn navigation
 Preview 09ec056ca012ee35feed0aa2ebaba20024f3eda0 at http://localhost:8082/drafts/longhorn-architecture-intro.html. Match AWS keyboard and wheel conventions. Left/right jump pages, up/down and rail arrows step via existing Reveal snap points. Verified page 1 step 2, right to page 2 step 1, up to 1/5th step, wheel to page 2, left to start and step button. Both controls fit viewport. Full deck and touch matrix untested. Preview only.
+
+## 2026-12-15 Longhorn syllabus
+Preview d055f239ef33a000a5104514a5ecc47cc56a1929 adds the full 20-slide deck first under Longhorn at http://localhost:8082/index.html. Standalone sidebar link keeps all seven topic lessons and builder order. Syntax and browser checks passed, including opening slide 1 with step controls and returning via Back. Preview only.
