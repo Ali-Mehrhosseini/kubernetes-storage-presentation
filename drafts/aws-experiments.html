@@ -752,6 +752,12 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 [data-aws-pair]:focus-visible .aws-pair-hit{stroke:var(--blue);stroke-width:2}
 @media(prefers-reduced-motion:no-preference){#stage>.page .pair-bar,.native-engine .reveal .slides section.present>section.present .pair-bar{animation:aws-bar-enter .65s cubic-bezier(.2,.8,.2,1) both}}
 
+
+/* Presenter takeaway: use the same semantic colors as the measured bars. */
+.page.proof .take .aws-take-ceph{color:var(--ceph);font-weight:850}
+.page.proof .take .aws-take-lh{color:var(--lh);font-weight:850}
+.page.proof .take .aws-take-neutral{color:var(--blue);font-weight:850}
+
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -1020,12 +1026,26 @@ phases[1]=[...infrastructure,['Use case','Does your workload write small or larg
 function pageMarkup(h,v=0){
  const [phase,title,sub,take,visual]=phases[h][v],d=slides[h];
  if(!visual)return resultMarkup(h);
- return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · ${phase}</span></header><div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="lesson-art">${visual()}</div><footer class="take"><div>${take}</div></footer></article>`
+ return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · ${phase}</span></header><div><h2>${title}</h2><p class="sub">${sub}</p></div><div class="lesson-art">${visual()}</div><footer class="take"><div>${phase==="Results"?awsTakeHighlight(take):take}</div></footer></article>`
 }
 
 const qd=[['QD1 · R1',235.892137,463.834539,8.093696,5.537792,'07'],['QD1 · R2',262.370215,505.924901,6.782976,4.42368,'08'],['QD2',515.811821,993.500272,7.438336,4.521984,'12'],['QD4',853.875198,1807.69126,9.764864,5.701632,'13'],['QD8',1444.276028,2688.727043,11.927552,7.831552,'09'],['QD16',2197.633265,3022.339722,16.646144,13.303808,'10'],['QD32',2537.361806,3035.906344,27.394048,24.24832,'14']];
 const qdTrials=[[[235.892137,230.905121,245.079249],[452.568248,463.834539,490.483651]],[[260.607273,262.370215,263.041232],[502.691622,517.324711,505.924901]],[[508.882741,519.074046,513.299557,518.915406,518.324084,508.449718],[990.40016,993.333667,993.666878,1017.416376,992.066799,998.38336]],[[897.888439,854.757262,810.042831,852.993134,877.510207,837.299603],[1855.642957,1797.390087,1795.420076,1791.606946,1817.992434,1825.589147]],[[1469.735351,1385.757616,1468.260978,1426.764436,1447.720152,1440.831903],[2657.60616,2665.577814,2717.659411,2656.250521,2720.321328,2711.876271]],[[2216.245042,2213.595307,2138.302836,2174.806298,2240.038662,2181.671222],[3048.064263,2885.681909,2970.267658,3034.76377,3009.915675,3036.061858]],[[2527.331511,2556.527681,2476.669777,2547.392101,2514.080987,2569.643036],[2992.001866,2965.10349,3048.514241,3048.612616,3049.108482,3023.298447]]];
 const qdFmt=v=>Math.round(v).toLocaleString('en-US');
+// Color only important measured values and result phrases, never the whole caption.
+function awsTakeHighlight(text){
+ const escape=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const mark=(s,kind)=>'<strong class="aws-take-'+kind+'">'+escape(s)+'</strong>';
+ const pattern=/(\d[\d,.]*) vs (\d[\d,.]*) IOPS\b|(?:Ceph(?: RBD)?|Longhorn)(?: (?:completes|completed|recorded|had|gains(?: only)?|reported healthy|reaches about) \d[\d,.]*(?:% (?:more|higher|lower)|%| seconds sooner| writes\/s)| barely improves| still gains| levels off)?|\b(?:[Ll]ess than 1% difference|[Ss]imilar speed)\b/g;
+ let out="",end=0;
+ for(const m of String(text).matchAll(pattern)){
+  out+=escape(text.slice(end,m.index));
+  if(m[1]!==undefined)out+=mark(m[1],"ceph")+" vs "+mark(m[2],"lh")+" IOPS";
+  else out+=mark(m[0],m[0].startsWith("Ceph")?"ceph":m[0].startsWith("Longhorn")?"lh":"neutral");
+  end=m.index+m[0].length;
+ }
+ return out+escape(text.slice(end));
+}
 function qdCaption(key){
  const k=Number(key);
  if(k===qd.length)return "QD16 → QD32: Longhorn gains only "+(100*(qd[6][2]/qd[5][2]-1)).toFixed(1)+"%; Ceph gains "+Math.round(100*(qd[6][1]/qd[5][1]-1))+"%. Longhorn levels off in the tested range.";
@@ -1153,7 +1173,7 @@ function paintQd(root,key){
  const footer=root.closest('.page')?.querySelector('.take>div');if(!footer)return;
  const focus=Number(key)<2?"both":String(key);
  root.querySelectorAll('[data-qd-pair]').forEach(p=>{const pin=root.dataset.qdPinned,selected=Number(pin)<2?"both":pin;p.classList.toggle('qd-focused',p.dataset.qdPair===focus);p.setAttribute('aria-pressed',String(p.dataset.qdPair===selected))});
- footer.textContent=qdCaption(key);
+ footer.innerHTML=awsTakeHighlight(qdCaption(key));
 }
 function selectQd(root,key){
  if(Number(key)<2){root.dataset.qdRoundShown=String(key);root.querySelectorAll("[data-qd-round]").forEach(g=>g.style.display=g.dataset.qdRound===String(key)?"":"none");root.querySelector('[data-qd-pair="both"]')?.setAttribute("aria-label",qdCaption(String(key)))}
@@ -1172,7 +1192,7 @@ function paintAwsPair(root,key){
  const page=root.closest('.page'),h=Number(page.dataset.slide),footer=page.querySelector('.take>div');
  let caption;
  root.querySelectorAll('[data-aws-pair]').forEach(p=>{const selected=Number(p.dataset.awsPair)===key;p.classList.toggle('aws-pair-focused',selected);p.setAttribute('aria-pressed',String(p.dataset.awsPair===root.dataset.point));if(selected)caption=p.dataset.pairCaption});
- footer.textContent=caption??root.dataset.pairOverview??awsPairCaption(h,Number(root.dataset.last));
+ footer.innerHTML=awsTakeHighlight(caption??root.dataset.pairOverview??awsPairCaption(h,Number(root.dataset.last)));
 }
 function selectAwsPair(root,key){
  root.dataset.point=String(key);
@@ -1192,7 +1212,7 @@ function focusPoint(k){
  if(!el||k<0||k>+el.dataset.last)return false;
  if(el.classList.contains('aws-qd-plot'))return selectQd(el,String(k));
  if(el.querySelector('[data-aws-pair]')){selectAwsPair(el,k);$('nextStep').disabled=i===4&&k===+el.dataset.last;return true}
- const v=plotView(i,k);el.outerHTML=v.body;page.querySelector('.take>div').textContent=v.take;
+ const v=plotView(i,k);el.outerHTML=v.body;page.querySelector('.take>div').innerHTML=awsTakeHighlight(v.take);
  $('nextStep').disabled=i===4&&k===+el.dataset.last;
  if(!motionPreference.matches)page.querySelector('.inspect aside')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250);
  return true
@@ -1200,7 +1220,7 @@ function focusPoint(k){
 stage.addEventListener('click',e=>{const ap=e.target.closest?.('[data-aws-pair]');if(ap){toggleAwsPair(ap);return}const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';if(root.querySelector('[data-aws-pair]'))selectAwsPair(root,awsPairReset(root));return}const b=e.target.closest('[data-pick]');if(b){focusPoint(+b.dataset.pick);activePage().querySelector('[data-pick][aria-pressed=true]')?.focus({preventScroll:true})}});
 function resultMarkup(h){
  const d=slides[h],v=plotView(h);
- return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${v.take}</div></footer></article>`
+ return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${awsTakeHighlight(v.take)}</div></footer></article>`
 }
 function updateClocks(reset=false){
  const page=activePage();syncQdLifecycle(page,reset);if(!page)return;
