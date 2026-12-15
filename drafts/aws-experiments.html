@@ -1049,9 +1049,35 @@ function sizeResults(groupIndex){
  return '<div class="aws-large-plot size-result" data-pair-overview="'+g.take.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" data-point="-1" data-last="'+rows.length+'"><div class="large-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="large-direction">Higher is better</span><button type="button" class="large-detail-toggle" data-large-detail aria-pressed="false">Show 6 runs</button></div><div class="large-main"><svg viewBox="0 0 1168 344" role="group" aria-label="Matched six-run median write throughput in MiB/s">'+art+'</svg>'+(groupIndex===1?'<p class="size-campaign-note">64 KiB A and B = independent campaigns</p>':'')+'<div class="inspect-buttons">'+[...rows.map(row=>row.label),'Compare'].map((name,j)=>'<button type="button" data-pick="'+j+'" aria-pressed="'+(j===rows.length)+'">'+name+'</button>').join('')+'</div></div><div class="large-details" hidden><table><thead><tr><th>Block size</th><th>Backend</th><th>Median</th>'+Array.from({length:6},(_,i)=>'<th>Run '+(i+1)+'</th>').join('')+'</tr></thead>'+detail+'</table><p>MiB/s · Two rounds of three trials · '+(groupIndex===1?'64 KiB A and B are separate campaigns.':'Each pair uses the same workload.')+'</p></div></div>';
 }
 
+
+function sizeMethodology(){
+ const ink="var(--ink)",muted="var(--muted)",blue="var(--blue)";
+ const label=(x,y,t,size=20,color=ink,anchor="middle",weight=700)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'" font-weight="'+weight+'">'+t+'</text>';
+ const rect=(x,y,w,h,fill,stroke="none",r=12)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ const backend=(x,name,color)=>{
+   const y=43;
+   const disk='<g transform="translate('+(x+335)+' '+y+')"><path d="M-25 -14v28a25 8 0 0 0 50 0v-28" fill="'+color+'"/><ellipse cy="-14" rx="25" ry="8" fill="'+color+'" stroke="var(--bg)" stroke-width="1.5"/><path d="M-25 0a25 8 0 0 0 50 0" fill="none" stroke="var(--bg)" stroke-width="1.5"/></g>';
+   return rect(x,4,530,80,"var(--panel)","var(--line)")+
+    '<image href="../icons/official/kubernetes/pod.svg" x="'+(x+26)+'" y="21" width="44" height="44"/>'+label(x+84,50,"fio pod",19,ink,"start")+
+    '<path d="M'+(x+170)+' '+y+'H'+(x+280)+'" fill="none" stroke="'+muted+'" stroke-width="2.5"/><path d="M'+(x+280)+' '+y+'l-10 -6v12Z" fill="'+muted+'"/>'+disk+label(x+374,50,name,23,color,"start",800);
+ };
+ const random=sizeEvidence.slice(0,8),seq=sizeEvidence[8];
+ const chips=random.map((row,j)=>{const x=264+j*106;return '<g data-method-size="'+row.label+'">'+rect(x,151,98,37,"var(--bg)","var(--line)",7)+label(x+49,175,row.label,15,blue,"middle",800)+'</g>'}).join("");
+ return '<svg class="show-test size-method" viewBox="0 0 1168 344" role="img" aria-label="Each backend was tested separately with fio. Eight random-write conditions from 4 to 256 KiB, including two independent 64 KiB campaigns, used queue depth 16 and a 512 MiB test file. The separate 1 MiB sequential-write condition used queue depth 8 and a 4 GiB test file. Six 60-second configured runs per condition and backend. Measure write throughput in MiB per second.">'+
+  backend(40,"Ceph RBD","var(--ceph)")+backend(598,"Longhorn","var(--lh)")+
+  label(584,111,"60 seconds per run · 6 runs per condition and backend · one volume",20,muted)+
+  rect(40,132,1088,116,"var(--panel)","var(--line)")+
+  label(60,163,"Random writes",23,ink,"start",800)+label(60,187,"8 test conditions",16,muted,"start")+
+  chips+label(264,215,"QD16 · 512 MiB test file · direct libaio",19,ink,"start")+label(264,235,"64 KiB A and B: independent campaigns",15,muted,"start")+
+  rect(40,263,1088,72,"var(--panel)","var(--line)")+
+  label(60,291,"Sequential writes",21,ink,"start",800)+label(60,313,"Separate test",16,muted,"start")+
+  '<g data-method-size="'+seq.label+'">'+rect(264,279,98,40,"var(--bg)","var(--line)",7)+label(313,305,seq.label,17,blue,"middle",800)+'</g>'+
+  label(390,305,"QD8 · 4 GiB test file · direct libaio",19,ink,"start")+'</svg>';
+}
+
 const infrastructure=phases[0].splice(0,2);
 const previousSizePhases=phases[1].slice(); // Original sequence retained in source; expanded measured results below.
-phases[1]=[...infrastructure,['Use case','Does your workload write small or large blocks?','Different applications send different amounts of data to their volumes.','Block size is the number of bytes in one I/O request.',sizeUseCase],previousSizePhases[0],['Experiment','How did we test different block sizes?','Random writes · QD16 · 512 MiB test file · 60 s per run · 6 runs per size and backend','Change only the request size within the random-write comparison. Measure MiB/s.',()=>drawTest(1,false)],...sizeGroups.map((g,k)=>['Results',g.title,g.sub,g.take,()=>sizeResults(k)])];
+phases[1]=[...infrastructure,['Use case','Does your workload write small or large blocks?','Different applications send different amounts of data to their volumes.','Block size is the number of bytes in one I/O request.',sizeUseCase],previousSizePhases[0],['Experiment','How did we compare the two storage systems?','Same fio settings for each matched workload. Ceph RBD and Longhorn were tested separately.','Compare the median write throughput (MiB/s) for the same workload.',sizeMethodology],...sizeGroups.map((g,k)=>['Results',g.title,g.sub,g.take,()=>sizeResults(k)])];
 function pageMarkup(h,v=0){
  const [phase,title,sub,take,visual]=phases[h][v],d=slides[h];
  if(!visual)return resultMarkup(h);
