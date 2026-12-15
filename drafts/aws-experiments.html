@@ -788,16 +788,21 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 
 .fio-architecture{--fio-purple:#7255bc}.dark .fio-architecture{--fio-purple:#c4b5fd}.fio-architecture [data-fio-packet]{pointer-events:none}
 
-/* Mixed workload: concrete application context, scoped to this chapter. */
-.mixed-app-scene{display:grid;grid-template-columns:1fr .95fr 1fr;gap:24px;align-items:center;width:100%;padding:14px 30px}
-.mixed-app-action,.mixed-app-db{border:1px solid var(--line);border-radius:18px;background:var(--panel);min-width:0;padding:24px;display:grid;gap:12px;align-content:center;min-height:250px}
-.mixed-app-action h3,.mixed-app-db h3{margin:0;font-size:26px;line-height:1.15}.mixed-app-action p,.mixed-app-db p{margin:0;font-size:18px;line-height:1.3;color:var(--muted)}
-.mixed-app-action .mixed-count{font-size:52px;font-weight:850;line-height:1;color:var(--blue)}
-.mixed-app-action.mixed-write .mixed-count{color:#8b5cf6}
-.mixed-app-db{text-align:center;justify-items:center}.mixed-app-db svg{width:62px;height:62px;color:var(--blue)}
-.mixed-app-product{width:100%;display:grid;grid-template-columns:1fr auto;gap:8px;font-size:19px;border-top:1px solid var(--line);padding-top:12px;text-align:left}
-.mixed-app-product strong{font-variant-numeric:tabular-nums}.mixed-app-arrow{font-size:18px;font-weight:800;color:var(--blue)}.mixed-write .mixed-app-arrow{color:#8b5cf6}
-.mixed-app-note{text-align:center;font-size:15px;color:var(--muted);font-weight:650;margin-top:8px}
+
+/* Mixed application: one shared database and volume, with actual read/write state changes. */
+.mixed-app-scene{--read:#2563eb;--write:#8054cc;width:100%;text-align:left}
+.dark .mixed-app-scene{--read:#60a5fa;--write:#c4b5fd}
+.mixed-app-scene svg{width:100%;height:344px;display:block}
+.mixed-app-scene svg text{font-family:inherit}
+.mixed-app-scene [data-mix-packet]{pointer-events:none}
+.mixed-app-scene [data-mix-stock]{font-variant-numeric:tabular-nums}
+.mixed-app-scene [data-mix-record][data-active="true"] rect{stroke:var(--write);stroke-width:2.5}
+.mixed-app-scene [data-mix-route]{transition:opacity .2s}
+.mixed-app-scene [data-mix-route][data-active="false"]{opacity:.42}
+.mixed-app-scene [data-mix-tile][data-done="false"]{opacity:.25}
+.mixed-app-scene [data-mix-tile]{transition:opacity .2s}
+@media(prefers-reduced-motion:reduce){.mixed-app-scene *{transition:none!important}}
+
 
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
@@ -832,7 +837,7 @@ const slides=[
  unit:'99th percentile of request completion time (ms)',higher:false,dec:2,
  rows:[['Reads','70% of requests',5.341184,5.865472],['Writes','30% of requests',11.665408,7.012352]],
  take:'Ceph has lower read P99; Longhorn has lower write P99.',
- notes:'For each operation, the bar shows the median of six trial-level completion p99 values. This is the 99th percentile of individual requests within a trial. Longhorn also completed about 11% more reads and writes per second. The new IOPS comparison and latency comparison show operation-wise medians from the same six matched runs per backend. The product catalog example is illustrative; fio did not execute SQL. No healthy pure-read sweep is available. The optional details retain all 24 operation-level IOPS rates and 24 P99 values; the read/write observations come from the same 12 fio jobs.',refs:[rec(11),aggregate]},
+ notes:'For each operation, the bar shows the median of six trial-level completion p99 values. This is the 99th percentile of individual requests within a trial. Longhorn also completed about 11% more reads and writes per second. The new IOPS comparison and latency comparison show operation-wise medians from the same six matched runs per backend. The product catalog example is illustrative; fio did not execute SQL. The lookup assumes a cache miss, returns a snapshot of 12 headphones, and does not change stored data. The separate order writes an illustrative new inventory count of 11; the stored value changes only on arrival and application confirmation follows completion. This is a simplified conceptual path, not a transaction durability guarantee, measured timing, or a one-to-one mapping of SQL to block I/O. The ten colored tiles describe the configured fio read/write target, not actual application transaction counts. Use Settings → Replay step to replay the animation. No healthy pure-read sweep is available. The optional details retain all 24 operation-level IOPS rates and 24 P99 values; the read/write observations come from the same 12 fio jobs.',refs:[rec(11),aggregate]},
  {tag:'Pod placement',title:'Does pod placement change which system leads?',
  sub:'4 independent volumes · 70% reads / 30% writes · 4 KiB · QD8 per pod · 60 s per run · First run of each layout',
  unit:'Total operations per second across four pods',higher:true,dec:0,
@@ -1233,8 +1238,83 @@ const infrastructure=phases[0].splice(0,2);
 const mixedIopsTrials=[[[2100.093327,2237.613532,2284.931005,2126.458236,2188.404106,2212.135858],[2309.056365,2402.603247,2456.577171,2432.235592,2457.893772,2446.503566]],[[898.990067,956.83693,976.951537,909.572695,935.05433,945.453636],[987.550415,1028.365721,1050.380814,1040.215326,1050.847458,1046.246917]]];
 const mixedP99Trials=[[[5.537792,5.210112,4.947968,5.341184,5.341184,5.40672],[6.455296,5.996544,5.799936,5.865472,5.865472,5.603328]],[[11.599872,11.730944,11.206656,11.4688,12.12416,12.386304],[7.962624,7.307264,6.979584,6.979584,7.04512,6.848512]]];
 const mixedMedian=xs=>{const sorted=[...xs].sort((a,b)=>a-b);return (sorted[2]+sorted[3])/2};
+// An illustrative app lifecycle, not measured SQL or block-I/O timing.
+const mixAppDuration=11000;
+function mixedAppState(elapsed){
+ const t=Math.max(0,Math.min(mixAppDuration,elapsed));
+ const read=t>=700&&t<3600,write=t>=4200&&t<8200;
+ let x=0,y=0,kind="",visible=false;
+ // A cache-miss example: request to the database, request to volume, data back, then page result.
+ const segment=(a,b,x1,x2,yy,k)=>{if(t>=a&&t<b){x=x1+(x2-x1)*(t-a)/(b-a);y=yy;kind=k;visible=true}};
+ segment(700,1400,262,435,95,"lookup");
+ segment(1400,2050,715,875,95,"lookup");
+ segment(2050,2750,875,715,137,"read");
+ segment(2750,3600,435,262,137,"read");
+ // Inventory update: application order reaches DB; new value moves to volume; completion returns.
+ segment(4200,5050,262,435,221,"order");
+ segment(5050,6100,715,875,221,"write");
+ segment(6100,7000,875,715,263,"done");
+ segment(7000,8200,435,262,263,"done");
+ return {read,write,x,y,kind,visible,stock:t>=6100?11:12,dbStock:t>=7000?11:12,view:t>=3600,confirmed:t>=8200,complete:t>=9500};
+}
 function mixedApplication(){
- return '<div class="mixed-app-scene"><div class="mixed-app-action"><span class="mixed-count">70%</span><h3>Retrieve products</h3><p>Customers browse the online shop and look up product information.</p><span class="mixed-app-arrow">READ ←</span></div><div class="mixed-app-db">'+diskIcon+'<h3>Product database</h3><div class="mixed-app-product"><span>Headphones</span><strong>12 in stock</strong><span>Keyboard</span><strong>8 in stock</strong></div><p>Persistent volume</p></div><div class="mixed-app-action mixed-write"><span class="mixed-count">30%</span><h3>Update inventory</h3><p>When an order arrives, the application records the change in stock.</p><span class="mixed-app-arrow">← WRITE</span></div></div><div class="mixed-app-note">Illustrative application · 70/30 is our configured fio I/O mix, not a measured SQL workload.</div>';
+ const tx=(x,y,v,size=18,color="var(--ink)",anchor="start",weight=650,attr="")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'" font-weight="'+weight+'" '+attr+'>'+v+'</text>';
+ const rect=(x,y,w,h,fill,stroke="var(--line)",r=12,attr="")=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" '+attr+'/>';
+ const route=(x1,x2,y,color,key)=>'<g data-mix-route="'+key+'" data-active="false"><path d="M'+x1+' '+y+'H'+x2+'" fill="none" stroke="'+color+'" stroke-width="2.5"/><path d="M'+x2+' '+y+'l'+(x2>x1?-9:9)+' -5v10Z" fill="'+color+'"/></g>';
+ const icon='<g transform="translate(40 43)" fill="none" stroke="var(--read)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 16h40v28H0zM-2 16l7-12h30l7 12M6 4v12m9-12v12m10-12v12m9-12v12M14 44V27h12v17"/></g>';
+ let art=rect(12,16,250,276,"var(--panel)")+icon+tx(94,59,"Online shop",22)+tx(94,82,"Application",15,"var(--muted)");
+ art+=rect(30,104,214,78,"var(--bg,#fff)")+tx(44,125,"Browse products",17)+tx(44,150,"Headphones",17)+tx(230,150,"12 in stock",17,"var(--read)","end",800,'data-mix-view=""')+tx(44,170,"Read product details",13,"var(--muted)");
+ art+=rect(30,194,214,80,"var(--bg,#fff)")+tx(44,217,"Place an order",17)+tx(44,239,"Buy 1 headphone",15,"var(--muted)")+tx(44,260,"Order confirmed",15,"var(--write)","start",750,'data-mix-confirm=""');
+ art+=rect(435,16,280,276,"var(--panel)")+tx(575,49,"Product database",24,"var(--ink)","middle",800)+tx(575,73,"MySQL · illustrative",15,"var(--muted)","middle");
+ art+=rect(453,106,244,56,"var(--bg,#fff)")+tx(469,129,"SELECT product",16,"var(--read)")+tx(469,150,"Return existing data",14,"var(--muted)");
+ art+=rect(453,185,244,82,"var(--bg,#fff)")+tx(469,207,"UPDATE inventory",16,"var(--write)")+tx(469,230,"Headphones",15)+tx(680,230,"12",23,"var(--ink)","end",800,'data-mix-db=""')+tx(469,251,"Keyboard",15,"var(--muted)")+tx(680,251,"8",17,"var(--muted)","end");
+ art+=rect(875,16,281,276,"var(--panel)")+tx(1015,49,"Persistent volume",23,"var(--ink)","middle",800)+tx(1015,73,"Shared by reads and writes",15,"var(--muted)","middle");
+ art+='<g transform="translate(1015 111)" fill="var(--read)" stroke="var(--bg,#fff)" stroke-width="1.5"><path d="M-34 -12v25a34 9 0 0 0 68 0v-25Z"/><ellipse cy="-12" rx="34" ry="9"/><path d="M-34 0a34 9 0 0 0 68 0" fill="none"/></g>';
+ art+='<g data-mix-record="" data-active="false">'+rect(893,160,245,56,"var(--bg,#fff)")+tx(907,181,"Headphones",17)+tx(1124,196,"12",30,"var(--ink)","end",850,'data-mix-stock=""')+tx(907,202,"Stored inventory",14,"var(--muted)")+'</g>';
+ art+=rect(893,226,245,48,"var(--bg,#fff)")+tx(907,255,"Keyboard",17)+tx(1124,255,"8",22,"var(--muted)","end",750);
+ for(const [a,b] of [[262,435],[715,875]]){
+  art+=route(a,b,95,"var(--read)","read")+route(b,a,137,"var(--read)","read")+route(a,b,221,"var(--write)","write")+route(b,a,263,"var(--write)","write");
+  art+=tx((a+b)/2,82,"Request",14,"var(--read)","middle")+tx((a+b)/2,158,"Data returns",14,"var(--read)","middle")+tx((a+b)/2,208,"Update",14,"var(--write)","middle")+tx((a+b)/2,284,"Completion",14,"var(--write)","middle");
+ }
+ art+='<g data-mix-packet="" visibility="hidden"><rect x="-32" y="-13" width="64" height="26" rx="6" fill="var(--read)" data-mix-fill=""/><text x="0" y="5" font-size="12" font-weight="850" fill="white" text-anchor="middle" data-mix-packet-text="">READ</text></g>';
+ // The ratio is explicitly the benchmark target; tiles are not the two demo transactions.
+ art+=tx(12,326,"fio target mix",17,"var(--muted)");
+ for(let i=0;i<10;i++)art+=rect(184+i*43,304,37,29,i<7?"var(--read)":"var(--write)","none",5)+tx(202.5+i*43,325,i<7?"R":"W",15,"white","middle",800);
+ art+=tx(638,325,"70% reads",20,"var(--read)")+tx(812,325,"30% writes",20,"var(--write)")+tx(1155,325,"Illustrative app",14,"var(--muted)","end");
+ return '<div class="mixed-app-scene"><svg viewBox="0 0 1168 344" role="img" aria-label="An illustrative online shop and MySQL database use one persistent volume. Product lookup returns data without changing stock. An inventory update changes stored headphones from 12 to 11 before completion. The separate fio target is 70 percent reads, 30 percent writes.">'+art+'</svg></div>';
+}
+let mixedAppClock=null,mixedAppFrame=null;
+function paintMixedApp(root,elapsed){
+ const state=mixedAppState(elapsed),p=root.querySelector("[data-mix-packet]");
+ root.querySelectorAll("[data-mix-route]").forEach(r=>r.dataset.active=String(state[r.dataset.mixRoute]));
+ root.querySelector("[data-mix-stock]").textContent=String(state.stock);
+ root.querySelector("[data-mix-db]").textContent=String(state.dbStock);
+ root.querySelector("[data-mix-record]").dataset.active=String(state.write&&state.stock===11);
+ const view=root.querySelector("[data-mix-view]");view.textContent=state.view?"12 in stock":"…";view.setAttribute("opacity",state.view?"1":".45");
+ const confirm=root.querySelector("[data-mix-confirm]");confirm.textContent=state.confirmed?"Order confirmed":"Order pending";confirm.setAttribute("opacity",state.confirmed?"1":".55");
+ p.setAttribute("visibility",state.visible?"visible":"hidden");
+ if(state.visible){
+  p.setAttribute("transform","translate("+state.x+" "+state.y+")");
+  p.querySelector("[data-mix-fill]").setAttribute("fill",state.read?"#2563eb":"#8054cc");
+  p.querySelector("[data-mix-packet-text]").textContent=({lookup:"READ",read:"DATA",order:"ORDER",write:"11",done:"DONE"})[state.kind];
+ }
+}
+function syncMixedApp(page,reset){
+ if(mixedAppFrame!==null){cancelAnimationFrame(mixedAppFrame);mixedAppFrame=null}
+ const root=page?.querySelector(".mixed-app-scene");if(!root){mixedAppClock=null;return}
+ if(reset||mixedAppClock?.root!==root)mixedAppClock={root,elapsed:0,last:null};
+ const clock=mixedAppClock;clock.last=null;
+ if(motionPreference.matches){paintMixedApp(root,mixAppDuration);return}
+ paintMixedApp(root,clock.elapsed);
+ if(document.hidden||notes.classList.contains("open")||clock.elapsed>=mixAppDuration)return;
+ const tick=now=>{
+  mixedAppFrame=null;
+  if(!root.isConnected||!activePage()?.contains(root)||document.hidden||notes.classList.contains("open")||motionPreference.matches)return;
+  if(clock.last!==null)clock.elapsed=Math.min(mixAppDuration,clock.elapsed+Math.min(now-clock.last,100));
+  clock.last=now;paintMixedApp(root,clock.elapsed);
+  if(clock.elapsed<mixAppDuration)mixedAppFrame=requestAnimationFrame(tick);
+ };
+ mixedAppFrame=requestAnimationFrame(tick);
 }
 const mixedIopsTake="Longhorn recorded about 11% higher read and write IOPS in this mixed workload.";
 function mixedMetricCaption(lat,j){
@@ -1474,7 +1554,7 @@ function resultMarkup(h){
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${awsTakeHighlight(v.take)}</div></footer></article>`
 }
 function updateClocks(reset=false){
- const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);syncFioIntro(page,reset);if(!page)return;
+ const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);syncFioIntro(page,reset);syncMixedApp(page,reset);if(!page)return;
  stage.querySelectorAll('.aws-lab-sequence').forEach(el=>{if(!page.contains(el)||motionPreference.matches)el.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName&&!a.transitionProperty)a.cancel()})});
  if(reset)page.getAnimations({subtree:true}).filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel());
  const move=(el,frames,duration,delay=0,iterations=1)=>el.animate(frames,{duration,delay,iterations,easing:'ease-in-out',fill:'both'});
@@ -1525,7 +1605,7 @@ document.addEventListener('wheel',e=>{
  const dir=Math.sign(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX);if(!dir)return;
  e.preventDefault();const now=performance.now(),fresh=now-lastEvent>120||dir!==wheelDir;wheelDir=dir;lastEvent=now;
  if(now-lastWheelStep<450||(!fresh&&e.deltaMode===0))return;lastWheelStep=now;scroll(dir);
-},{passive:false});let touchStart=null;viewport.addEventListener('touchstart',e=>touchStart=e.target.closest('.decision-lab')?null:e.touches[0].clientY,{passive:true});viewport.addEventListener('touchend',e=>{if(touchStart!==null){let d=touchStart-e.changedTouches[0].clientY;if(Math.abs(d)>45)scroll(Math.sign(d));touchStart=null}},{passive:true});window.addEventListener('resize',scale);document.addEventListener('visibilitychange',()=>updateClocks());motionPreference.addEventListener('change',()=>{if(nativeReady)nativeDeck.configure({autoAnimate:!motionPreference.matches,transition:motionPreference.matches?'none':'fade'});updateClocks(!!activePage()?.querySelector('.checkout-lab,.io-pattern,.write-pattern-demo'))});
+},{passive:false});let touchStart=null;viewport.addEventListener('touchstart',e=>touchStart=e.target.closest('.decision-lab')?null:e.touches[0].clientY,{passive:true});viewport.addEventListener('touchend',e=>{if(touchStart!==null){let d=touchStart-e.changedTouches[0].clientY;if(Math.abs(d)>45)scroll(Math.sign(d));touchStart=null}},{passive:true});window.addEventListener('resize',scale);document.addEventListener('visibilitychange',()=>updateClocks());motionPreference.addEventListener('change',()=>{if(nativeReady)nativeDeck.configure({autoAnimate:!motionPreference.matches,transition:motionPreference.matches?'none':'fade'});updateClocks(!!activePage()?.querySelector('.checkout-lab,.io-pattern,.write-pattern-demo,.mixed-app-scene'))});
 function fromHash(){const hash=location.hash.match(/^#(\d+)\/(\d+)$/);if(hash)go(chapterOrder[Math.max(0,Math.min(4,+hash[1]-1))],+hash[2]-1)}window.addEventListener('hashchange',fromHash);const hash=location.hash.match(/^#(\d+)\/(\d+)$/);go(hash?chapterOrder[Math.max(0,Math.min(4,+hash[1]-1))]:chapterOrder[0],hash?+hash[2]-1:0);
 function loadAsset(tag,url){return new Promise((resolve,reject)=>{const el=document.createElement(tag);let timer;const done=(ok)=>{clearTimeout(timer);el.onload=el.onerror=null;if(ok)resolve(el);else{el.remove();reject(new Error('Unavailable: '+url))}};el.onload=()=>done(true);el.onerror=()=>done(false);if(tag==='link'){el.rel='stylesheet';el.href=url}else el.src=url;timer=setTimeout(()=>done(false),6000);document.head.append(el)})}
 async function bootReveal(){if(new URLSearchParams(location.search).get('engine')==='offline'){engineLabel.textContent='Offline preview · selected';return}engineLabel.textContent='Offline preview · loading Reveal.js';const sources=['../vendor/reveal-5.2.1/','./vendor/reveal-5.2.1/','https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/'];for(const path of sources){let css;try{css=await loadAsset('link',path+'reveal.css');await loadAsset('script',path+'reveal.js');if(await startReveal(css))return}catch{css?.remove()}}engineLabel.textContent='Offline preview · native Reveal.js unavailable';}
