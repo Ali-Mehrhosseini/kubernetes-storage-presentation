@@ -2,6 +2,8 @@
 
 **Interactive lessons, real experiments, and evidence-based storage decisions.**
 
+**Cloud Computing course report — Politecnico di Torino, Italy.**
+
 This project explores how storage works in Kubernetes and compares Rook/Ceph, Longhorn and MinIO using animated architecture diagrams and measured AWS workloads.
 
 The goal is simple: understand how data moves through each system, then use real measurements to evaluate which storage fits an application's needs.
