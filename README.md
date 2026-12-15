@@ -1,38 +1,77 @@
-# Kubernetes Storage — interactive engineering presentation
+# Kubernetes Storage
 
-Kubernetes-inspired, independent learning presentation. Not an official Kubernetes or CNCF website.
+**Interactive lessons, real experiments, and evidence-based storage decisions.**
 
-- `slides/<chapter>/`: individual HTML slides; original root URLs remain compatible.
-- `styles/tokens.css`: shared color, typography and accessibility tokens.
-- `styles/layout.css`: documentation shell, breadcrumbs and chapter navigation.
-- `styles/slides.css`: 16:9 Reveal.js layout, diagram styles and simulation controls.
-- `scripts/chapters.js`: single catalog of chapters and slide URLs. Register every new slide here.
-- `scripts/presentation.js`: existing Longhorn simulations and shared slide runtime.
-- `scripts/presenter.js` + `present.html`: dedicated presenter mode with a persistent fullscreen container.
-- `icons/`: local Lucide SVG subset and license notice.
-- `assets/`: project mark and legacy assets retained for compatibility.
+**Cloud Computing course report — Politecnico di Torino, Italy.**
 
-## Design conventions
-Use Kubernetes blue (#326CE5), flat neutral surfaces, compact Lucide controls, fixed-position SVG components, clearly distinguished request/response/failure colors, and local step navigation independent from slide navigation. Maintain accessible labels, keyboard support, reduced-motion handling, and light/dark palettes. Use illustrative numbers unless backed by verified lab results.
+This project explores how storage works in Kubernetes and compares Rook/Ceph, Longhorn and MinIO using animated architecture diagrams and measured AWS workloads.
 
-## Add a topic
-Create an HTML slide in the appropriate chapter directory using the shared shell, register its path and ID in the catalog, and add its simulation renderer/step state to the runtime (or a chapter-specific module when the catalog grows). Kubernetes, Ceph and MinIO currently have no published slides. Do not invent content just to fill chapters.
+The goal is simple: understand how data moves through each system, then use real measurements to evaluate which storage fits an application's needs.
 
-## Keys
-Left/right or Page Up/Down: slide. Up/down or Space: animation step. Home: restart. D: theme. F: presentation mode. In presenter mode, use the outer fullscreen control to keep fullscreen while changing topics.
+[Open the published presentation](https://ali-mehrhosseini.github.io/kubernetes-storage-presentation/) · [Open the builder](https://ali-mehrhosseini.github.io/kubernetes-storage-presentation/builder.html) · [Browse the evidence](#experimental-evidence) · [Run locally](#run-locally)
 
-Visual references: https://kubernetes.io/docs/home/ and https://lucide.dev/icons/.
+## Learn the architecture
 
-## Architecture application framework
+| Topic | What you will learn | Lesson source |
+| --- | --- | --- |
+| Storage fundamentals | Block, file and object storage | [Storage types](slides/storage/types.html) |
+| Kubernetes | PersistentVolumes, PersistentVolumeClaims and StorageClasses | [PV, PVC and StorageClass](slides/kubernetes/pv-pvc-sc.html) |
+| Longhorn | Volume engines, replicas, reads, writes and failure handling | [Longhorn introduction](drafts/longhorn-architecture-intro.html) |
+| Rook / Ceph | Clients, objects, OSDs, placement groups and CRUSH | [Ceph introduction](drafts/ceph-beginner-deck.html) |
 
-- `scripts/core/layout.js` + `styles/architecture-layout.css`: shared 70/30 diagram/explanation split, drag/keyboard resizing, SVG viewBox zoom/pan/fit, explanation-only and native fullscreen architecture view. Layout state is separate from step state.
-- `scripts/components/catalog.js`: 54 semantic types for Kubernetes, Longhorn, Ceph, AWS, S3, MinIO, networking and multi-cluster diagrams.
-- `scripts/components/architecture.js`: fixed-position SVG renderer for nodes, nested boundaries, labeled management/data/response/failure/recovery/hash flows, packet animation, legends and official-icon lookup. `styles/components.css` defines technology palettes and traffic semantics.
-- `icons/official/`: 17 source-tracked upstream SVGs and attribution. Unavailable icons use custom schematic glyphs. AWS files are from a public distribution mirror; see attribution for sources and release limitations.
-- `scripts/lessons/longhorn-control-data.js`: first declarative lesson. Register via `window.StorageLessons[id]`, with `steps`, `notes` (array or function), `initial()`, `render(state, root)` and optional controls. Optional `onStep(state, step)`, `onAction(state, action, value)` and `onInput(state, key, value)` allow interactive simulations using data-lesson-action and data-lesson-input attributes. Native Reveal.js fragment indices synchronize with animation steps for registered lessons. Existing six simulations remain compatible through their original renderers.
-- Layout shortcuts: +/− zoom; 0 reset while the slide has focus. Drag diagram to pan, drag the divider to resize. Fullscreen architecture keeps the step and slide controls. Presenter mode remains available separately.
+## Compare real workloads
 
-The new lesson uses the Longhorn V1 ordinary replicated RWO model and logical controller grouping; it is not an exhaustive pod/process topology. See https://longhorn.io/docs/1.13.0/concepts/ and https://longhorn.io/docs/1.13.0/terminology/. No benchmark values are implied.
+The AWS experiments compare two storage systems at a time under matched workload conditions.
 
-## Global navigation contract
-Every topic uses the catalog-driven shared runtime. Keep Reveal's native slide counter disabled (`slideNumber: false`) and use `.topic-slide-number` for the custom counter. Counters are passive, and explicit Previous slide / Next slide links do not depend on animation state. Left/right and Page Up/Down navigate topics; up/down and Space advance animation steps. Reuse the shared footer and current asset cache versions on every new slide. Run the Chromium visual/navigation regression suite before publishing.
+| | Block storage | Object storage |
+| --- | --- | --- |
+| Systems | Ceph RBD vs. Longhorn | Ceph RGW vs. MinIO |
+| Benchmark tool | fio 3.36 | Warp 1.8.2 |
+| Questions | Write size, queue depth, mixed I/O, pod placement and worker recovery | Object size, concurrency, latency, mixed requests and resource usage |
+| Evidence coverage | 222 selected fio reports | 84 performance trials, plus 10 completed capacity trials |
+| Live presentations | [Block storage](https://ali-mehrhosseini.github.io/kubernetes-storage-presentation/drafts/aws-experiments.html) | [Object storage](https://ali-mehrhosseini.github.io/kubernetes-storage-presentation/drafts/object-storage-experiments.html) |
+| Presentation source | [Block-storage experiments](drafts/aws-experiments.html) | [Object-storage experiments](drafts/object-storage-experiments.html) |
+| Results and methodology | [Browse fio evidence](evidence/aws-block-storage/README.md) | [Browse Warp evidence](evidence/aws-object-storage/README.md) |
+
+Both presentations end with workload-based decisions. A result supports a comparison only under the conditions actually tested; it does not establish a universal winner.
+
+## Experimental evidence
+
+Each evidence collection is organized by research question, with readable CSV measurements, test conditions, methodology and references to original benchmark reports.
+
+- [fio job templates and full report index](data/aws-fio/README.md)
+- [Block-storage results and trial evidence](evidence/aws-block-storage/README.md)
+- [Object-storage dataset and trial evidence](evidence/aws-object-storage/README.md)
+
+Public evidence contains sanitized measurements. Original private reports and request traces require access to the research archive. Reconstructed job files are not complete original orchestration scripts.
+
+## Run locally
+
+The presentation uses HTML, CSS, JavaScript and Reveal.js. To run the published version locally, clone the repository and serve the files with Python 3.
+
+```bash
+git clone https://github.com/Ali-Mehrhosseini/kubernetes-storage-presentation.git
+cd kubernetes-storage-presentation
+python3 -m http.server 8080
+```
+
+Open [the presentation](http://localhost:8080/), [block-storage experiments](http://localhost:8080/drafts/aws-experiments.html), or [object-storage experiments](http://localhost:8080/drafts/object-storage-experiments.html). The [presentation builder](http://localhost:8080/builder.html) lets you organize available lessons.
+
+Use the on-screen controls to navigate between slides and teaching steps. Some shared assets load from a CDN.
+
+## Development
+
+- [Developer guide](docs/DEVELOPMENT.md) — project structure, architecture and navigation.
+- [Visual quality and contribution rules](AGENTS.md)
+- [Release testing](qa/README.md)
+
+GitHub Pages publishes the `main` branch. The review branch contains work in progress.
+
+## License
+
+- **Code and animation implementation:** [MIT License](LICENSES/MIT.txt).
+- **Original educational and research content:** [CC BY-NC-SA 4.0](LICENSES/CC-BY-NC-SA-4.0.md).
+
+See [licensing scope and third-party notices](LICENSE.md) for the distinction between software, teaching content and private evidence.
+
+*Independent educational and research project. Not an official Kubernetes or CNCF website.*
