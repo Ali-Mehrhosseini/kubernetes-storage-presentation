@@ -804,7 +804,7 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @media(prefers-reduced-motion:reduce){.mixed-app-scene *{transition:none!important}}
 
 
-.shop-load-scene{--shop-ack:#7255bc}.dark .shop-load-scene{--shop-ack:#c4b5fd}.shop-load-scene [data-shop-order],.shop-load-scene [data-shop-write],.shop-load-scene [data-shop-ack]{pointer-events:none}
+.shop-load-scene{--shop-ack:#7255bc}.dark .shop-load-scene{--shop-ack:#c4b5fd}.shop-load-scene [data-shop-simple]{pointer-events:none}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -1236,61 +1236,56 @@ const fioIntroNotes='<p><b>fio (Flexible I/O Tester)</b> generates configurable 
 
 
 /* Illustrative shop demand. Each order causes one example write, not a measured SQL workload. */
-const shopTiming={order:650,write:1000,wait:650,ack:900,quietCycle:3550,busyCycle:5400,stagger:520};
-function shopLoadState(busy,elapsed){
- const t=shopTiming,cycle=busy?t.busyCycle:t.quietCycle,turn=Math.floor(Math.max(0,elapsed)/cycle),p=Math.max(0,elapsed)%cycle,n=busy?4:1,end=t.order+t.write+t.wait+t.ack;
- const requests=Array.from({length:n},(_,i)=>{
-  const a=p-i*t.stagger,id=(turn%20)*n+i+1;
-  if(a<0)return {i,id,phase:"pending",x:0};
-  if(a<t.order)return {i,id,phase:"order",x:155+115*a/t.order};
-  if(a<t.order+t.write)return {i,id,phase:"write",x:455+489*(a-t.order)/t.write};
-  if(a<t.order+t.write+t.wait)return {i,id,phase:"wait",x:944};
-  if(a<end)return {i,id,phase:"ack",x:944-489*(a-t.order-t.write-t.wait)/t.ack};
-  return {i,id,phase:"done",x:0};
+
+const shopTiming={order:650,write:1250,wait:550,ack:1250,quietCycle:4400,busyCycle:6600,stagger:650};
+function shopLoadState(elapsed){
+ const t=shopTiming,p=Math.max(0,elapsed)%(t.quietCycle+t.busyCycle),busy=p>=t.quietCycle,local=busy?p-t.quietCycle:p;
+ const n=busy?4:1,end=t.order+t.write+t.wait+t.ack;
+ const requests=Array.from({length:4},(_,i)=>{
+  const a=local-i*t.stagger;
+  if(i>=n||a<0||a>=end)return {i,phase:"hidden",x:0};
+  if(a<t.order)return {i,phase:"order",x:220+165*a/t.order};
+  if(a<t.order+t.write)return {i,phase:"write",x:555+390*(a-t.order)/t.write};
+  if(a<t.order+t.write+t.wait)return {i,phase:"wait",x:945};
+  return {i,phase:"ack",x:945-390*(a-t.order-t.write-t.wait)/t.ack};
  });
- return {requests,active:requests.filter(r=>["write","wait","ack"].includes(r.phase)).length,completed:requests.filter(r=>r.phase==="done").length};
+ return {busy,requests,active:requests.filter(r=>["write","wait","ack"].includes(r.phase)).length};
 }
 function shopLoadScene(){
  const ink="var(--ink)",muted="var(--muted)",blue="var(--blue)",violet="var(--shop-ack)";
- const tx=(x,y,s,size=17,fill=ink,anchor="middle",weight=700)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" text-anchor="'+anchor+'" font-weight="'+weight+'">'+s+'</text>';
- const rect=(x,y,w,h,fill,stroke="none",r=8)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
- const route=(x1,y,x2,color,reverse=false)=>'<path d="M'+x1+' '+y+'H'+x2+'" stroke="'+color+'" stroke-width="2" fill="none"/><path d="M'+(reverse?x1:x2)+' '+y+'l'+(reverse?10:-10)+' -5v10Z" fill="'+color+'"/>';
- const cart='<g transform="translate(78 82)" stroke="'+blue+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-31 -25h10l10 36h36l9-27h-51"/><circle cx="-7" cy="21" r="4" fill="'+blue+'"/><circle cx="23" cy="21" r="4" fill="'+blue+'"/></g>';
- const disk=(x,y,color)=>'<g transform="translate('+x+' '+y+')"><path d="M-30 -19v38a30 10 0 0 0 60 0v-38" fill="'+color+'"/><ellipse cy="-19" rx="30" ry="10" fill="'+color+'" stroke="var(--bg)" stroke-width="1.5"/><path d="M-30 -1a30 10 0 0 0 60 0" fill="none" stroke="var(--bg)" stroke-width="1.5"/></g>';
- const tile=(r,phase,visible)=>'<g data-shop-'+phase+'="'+r.i+'" visibility="'+(visible?"visible":"hidden")+'" transform="translate('+r.x+' '+(phase==="ack"?111:77)+')">'+rect(-20,-10,40,20,phase==="order"?"#b45309":phase==="ack"?"#7255bc":"#2563eb","none",5)+tx(0,4,(phase==="order"?"O":phase==="ack"?"A":"W")+r.id,11,"white","middle",800)+'</g>';
- const lane=(busy,y)=>{
-  const st=shopLoadState(busy,2450),title=busy?"Busy shop":"Quiet shop",subtitle=busy?"Orders arrive close together":"Orders arrive one at a time";
-  let out='<g data-shop-lane="'+(busy?1:0)+'" transform="translate(0 '+y+')">'+rect(5,3,1158,159,"var(--panel)","var(--line)",14)+tx(22,28,title,23,ink,"start",800)+tx(22,48,subtitle,14,muted,"start",600)+
-  tx(439,27,"Unfinished writes",15,muted,"start")+ '<text data-shop-count="" x="1141" y="28" font-size="21" text-anchor="end" fill="'+ink+'" font-weight="800">'+st.active+' outstanding</text>'+
-  cart+tx(78,141,"Orders",17)+disk(350,84,blue)+tx(350,141,"Shop database",17)+disk(1084,84,blue)+tx(1084,141,"Volume",17)+
-  route(126,77,298,"#b45309")+route(426,77,973,blue)+route(426,111,973,violet,true)+tx(212,61,"ORDER",12,muted)+tx(700,61,"WRITE",12,muted)+tx(700,139,"COMPLETION",12,muted);
-  for(const r of st.requests){
-   const active=["write","wait","ack"].includes(r.phase),x=585+r.i*54;
-   out+='<g data-shop-slot="'+r.i+'">'+rect(x,8,47,25,active?"#2563eb":"var(--bg)",active?"none":"var(--line)",5)+tx(x+23.5,26,active?"W"+r.id:"—",13,active?"white":muted)+'</g>';
-   for(const ph of ["order","write","ack"])out+=tile(r,ph,r.phase===ph);
-  }
-  return out+'</g>';
- };
- return '<svg class="show-test shop-load-scene" viewBox="0 0 1168 344" role="img" aria-label="Illustrative online shop with quiet and busy order arrivals. Each order causes one example write; this does not represent actual database or customer measurements. Outstanding writes remain counted until completion.">'+lane(false,0)+lane(true,174)+'</svg>';
+ const tx=(x,y,s,size=22,fill=ink,weight=700,attrs="")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" text-anchor="middle" font-weight="'+weight+'" '+attrs+'>'+s+'</text>';
+ const route=(x1,y,x2,color,reverse=false)=>'<path d="M'+x1+' '+y+'H'+x2+'" stroke="'+color+'" stroke-width="2.6" fill="none"/><path d="M'+(reverse?x1:x2)+' '+y+'l'+(reverse?12:-12)+' -7v14Z" fill="'+color+'"/>';
+ const disk=(x,y,color)=>'<g transform="translate('+x+' '+y+')"><path d="M-45 -27v54a45 15 0 0 0 90 0v-54" fill="'+color+'"/><ellipse cy="-27" rx="45" ry="15" fill="'+color+'" stroke="var(--bg)" stroke-width="2"/><path d="M-45 0a45 15 0 0 0 90 0" fill="none" stroke="var(--bg)" stroke-width="2"/></g>';
+ const cart='<g transform="translate(145 166)" stroke="'+blue+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-46 -36h15l14 52h51l14-40h-70"/><circle cx="-11" cy="31" r="6" fill="'+blue+'"/><circle cx="31" cy="31" r="6" fill="'+blue+'"/></g>';
+ let tiles='';
+ for(let i=0;i<4;i++)for(const phase of ["order","write","ack"]){
+  const color=phase==="order"?"#b45309":phase==="ack"?"#7255bc":"#2563eb",y=phase==="ack"?190:142;
+  tiles+='<g data-shop-simple="'+i+'-'+phase+'" visibility="hidden" transform="translate(0 '+y+')"><rect x="-18" y="-12" width="36" height="24" rx="6" fill="'+color+'"/>'+(phase==="ack"?'<path d="M-7 0l5 5 10-10" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M-8 -4H8M-8 3H4" stroke="white" stroke-width="2.4" stroke-linecap="round"/>')+'</g>';
+ }
+ return '<svg class="show-test shop-load-scene" viewBox="0 0 1168 344" role="img" aria-label="The same online shop database and volume during a quiet period and a busy period. Illustrative writes and completions overlap when orders arrive close together.">'+
+ tx(584,45,"Quiet shop",32,ink,800,'data-shop-title=""')+tx(584,79,"One order at a time",21,muted,600,'data-shop-sub=""')+
+ cart+tx(145,246,"Online shop",25)+disk(465,166,blue)+tx(465,246,"Database",25)+
+ '<circle data-shop-glow="" cx="1040" cy="166" r="61" fill="none" stroke="'+blue+'" stroke-width="3" opacity="0"/>'+disk(1040,166,blue)+tx(1040,246,"Volume",25)+
+ route(194,142,414,"#b45309")+route(520,142,981,blue)+route(520,190,981,violet,true)+
+ tx(305,112,"Orders",17,muted)+tx(750,112,"Writes",17,muted)+tx(750,223,"Completions",17,muted)+tiles+'</svg>';
 }
 let shopFrame=null,shopClock=null;
 function paintShopLoad(root,elapsed){
- for(const row of root.querySelectorAll("[data-shop-lane]")){
-  const state=shopLoadState(row.dataset.shopLane==="1",elapsed);
-  row.querySelector("[data-shop-count]").textContent=state.active+" outstanding";
-  for(const r of state.requests){
-   const occupied=["write","wait","ack"].includes(r.phase),slot=row.querySelector('[data-shop-slot="'+r.i+'"]');
-   slot.querySelector("rect").setAttribute("fill",occupied?"#2563eb":"var(--bg)");slot.querySelector("rect").setAttribute("stroke",occupied?"none":"var(--line)");
-   slot.querySelector("text").textContent=occupied?"W"+r.id:"—";slot.querySelector("text").setAttribute("fill",occupied?"white":"var(--muted)");
-   for(const ph of ["order","write","ack"]){const el=row.querySelector('[data-shop-'+ph+'="'+r.i+'"]');el.setAttribute("visibility",ph===r.phase?"visible":"hidden");el.setAttribute("transform","translate("+r.x+" "+(ph==="ack"?111:77)+")");el.querySelector("text").textContent=(ph==="order"?"O":ph==="ack"?"A":"W")+r.id;}
-  }
+ const state=shopLoadState(elapsed);
+ root.querySelector("[data-shop-title]").textContent=state.busy?"Busy shop":"Quiet shop";
+ root.querySelector("[data-shop-sub]").textContent=state.busy?"Orders arrive close together":"One order at a time";
+ root.querySelector("[data-shop-glow]").setAttribute("opacity",state.requests.some(r=>r.phase==="wait")?".8":"0");
+ for(const r of state.requests)for(const ph of ["order","write","ack"]){
+  const el=root.querySelector('[data-shop-simple="'+r.i+'-'+ph+'"]');
+  el.setAttribute("visibility",ph===r.phase?"visible":"hidden");
+  el.setAttribute("transform","translate("+r.x+" "+(ph==="ack"?190:142)+")");
  }
 }
 function syncShopLoad(page,reset){
  if(shopFrame!==null){cancelAnimationFrame(shopFrame);shopFrame=null}
  const root=page?.querySelector(".shop-load-scene");if(!root){shopClock=null;return}
  if(reset||shopClock?.root!==root)shopClock={root,elapsed:0,last:null};shopClock.last=null;
- if(motionPreference.matches){paintShopLoad(root,2450);return}
+ if(motionPreference.matches){paintShopLoad(root,7450);return}
  if(document.hidden||notes.classList.contains("open"))return;
  paintShopLoad(root,shopClock.elapsed);
  const tick=now=>{
@@ -1304,7 +1299,7 @@ function syncShopLoad(page,reset){
 const infrastructure=phases[0].splice(0,2);
 // Preserve superseded teaching illustration in source.
 const hiddenQueueDepthTest=phases[0][1];
-phases[0]=[['Use case','What happens when more customers place orders?','Illustrative online shop: each order generates one example storage write.','When writes arrive close together, several I/O requests can be unfinished at once.',shopLoadScene],phases[0][0],phases[0][2]];
+phases[0]=[['Use case','What happens when more customers place orders?','Imagine the same online shop during a quiet hour and a busy hour.','More writes can be in progress at the same time.',shopLoadScene],phases[0][0],phases[0][2]];
 // Read and write measurements come from the same matched 70/30 fio trials.
 const mixedIopsTrials=[[[2100.093327,2237.613532,2284.931005,2126.458236,2188.404106,2212.135858],[2309.056365,2402.603247,2456.577171,2432.235592,2457.893772,2446.503566]],[[898.990067,956.83693,976.951537,909.572695,935.05433,945.453636],[987.550415,1028.365721,1050.380814,1040.215326,1050.847458,1046.246917]]];
 const mixedP99Trials=[[[5.537792,5.210112,4.947968,5.341184,5.341184,5.40672],[6.455296,5.996544,5.799936,5.865472,5.865472,5.603328]],[[11.599872,11.730944,11.206656,11.4688,12.12416,12.386304],[7.962624,7.307264,6.979584,6.979584,7.04512,6.848512]]];
@@ -1400,7 +1395,7 @@ function mixedMetricPlot(lat=false){
  let art='';
  ticks.forEach(v=>{art+='<path d="M'+l+' '+y(v)+'H'+r+'" fill="none" stroke="var(--line)"/>'+tx(l-12,y(v)+5,v.toLocaleString("en-US"),'text-anchor="end" fill="var(--muted)" font-size="16"')});
  art+='<path d="M'+l+' '+t+'V'+b+'H'+r+'" stroke="var(--muted)" fill="none" stroke-width="1"/>';
- art+='<text x="24" y="'+((t+b)/2)+'" transform="rotate(-90 24 '+((t+b)/2)+')" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="650">'+(lat?"Median P99 latency (ms)":"Median operations per second (IOPS)")+'</text>';
+ art+='<text x="24" y="'+((t+b)/2)+'" transform="rotate(-90 24 '+((t+b)/2)+')" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="650">'+(lat?"Median P99 latency (ms)":"Median IOPS")+'</text>';
  trials.forEach((p,j)=>{
   const center=l+w*(j+.5),med=p.map(mixedMedian);
   art+=awsPairOpen(j,-1,mixedMetricCaption(lat,j),center,w,t,b);
@@ -1652,7 +1647,7 @@ function syncUi(){
  $('prev').disabled=chapterIndex(i)===0;$('next').disabled=chapterIndex(i)===slides.length-1;
  document.querySelector('#progress b').style.width=(chapterNumber(i)/slides.length*100)+'%';
  $('noteBody').innerHTML=(activePage()?.querySelector('.fio-intro')?fioIntroNotes:'<p><b>'+d.title+'</b></p><p>'+d.notes+'</p>')+(activePage()?.querySelector('.qd-lifecycle')?'<p>Queue-depth animation: numbered blue writes and purple I/O completions are illustrative, not measured timing. One slot is occupied from submission until completion; QD4 allows up to four unfinished operations, not four guaranteed simultaneous physical disk writes. Each free slot can be reused independently. Completion indicates the I/O returned to fio, not an additional durability guarantee. Both lanes use the same illustrative request lifetime; actual device and software behavior can differ. Request numbering loops after twenty cycles to keep labels readable.</p>':'')+'<div class="refs">'+d.refs.map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
- if(activePage()?.querySelector('.shop-load-scene'))$('noteBody').insertAdjacentHTML('beforeend','<p>Illustration only: each order triggers one example storage write. Real database transactions can generate multiple I/Os or be buffered; customer count does not equal queue depth. Both scenes use the same illustrative I/O lifetime, but arrivals overlap in the busy shop. A slot remains occupied until completion. No customer throughput, latency, or optimum queue depth is inferred from this animation. The following fio chart uses matched 4 KiB random writes at QD1, 2, 4, 8, 16 and 32. QD1 has two independent rounds of three trials per backend; QD2–32 have six trials per backend and depth.</p>');
+ if(activePage()?.querySelector('.shop-load-scene'))$('noteBody').insertAdjacentHTML('beforeend','<p>Illustration only: each order triggers one example storage write. Real database transactions can generate multiple I/Os or be buffered; customer count does not equal queue depth. The same architecture alternates between quiet and busy periods. Requests overlap in the busy period and remain outstanding until completion. The example uses one write per order and deliberately omits request IDs and counters; the next concept slide explains queue depth precisely. No customer throughput, latency, or optimum queue depth is inferred from this animation. The following fio chart uses matched 4 KiB random writes at QD1, 2, 4, 8, 16 and 32. QD1 has two independent rounds of three trials per backend; QD2–32 have six trials per backend and depth.</p>');
  $('counter').textContent=(s+1)+'/'+phases[i].length;
  $('pills').replaceChildren(...phases[i].map(([label],k)=>{const b=document.createElement('button');b.className='step-pill';b.title=label;b.setAttribute('aria-label',label);if(k===s)b.setAttribute('aria-current','step');b.onclick=()=>go(i,k);return b}));
  $('backStep').disabled=chapterIndex(i)===0&&!s;$('nextStep').disabled=i===4&&s===phases[i].length-1&&activePage()?.querySelector('.inspect')?.dataset.point==='2';
