@@ -321,3 +321,6 @@ Preview 109e38e removed quiz and rule at owner request. Both routes use the same
 
 ## 2026-12-15 Syllabus scroll access
 Preview 4bb2f948bc5fdb2b81c4d361e87206fedc389ee4 links the storage-types sidebar entry directly to http://localhost:8082/slides/storage/types-scroll.html and provides Scroll view beside Controls in types.html. Verified both links and clicked sidebar. First load showed a dash, reload succeeded and one scroll advanced 1/33 to 2/33. No scene edits.
+
+## 2026-12-15 Approved release
+PR #38 merged to main as a3a865f5a63a95f61c1469797b727c79d5b07081. Verified all four files on main against the scoped release. Preserved main growth camera. Local preview http://localhost:8082/slides/storage/types-scroll.html. GitHub Pages deployment not yet verified at handover.
