@@ -345,3 +345,6 @@ Preview 14e90d1 http://localhost:8082/index.html. Approved main releases #40 951
 
 ## 2026-12-15 Experiment step controls
 Preview 977ca98 and b55afbc move step controls to right rail with up/down arrows. Tested 1→2→1 in both http://localhost:8082/drafts/aws-experiments.html and http://localhost:8082/drafts/object-storage-experiments.html. Preview only. Full chapter matrix untested.
+
+## 2026-12-15 Course release
+Approved PR #43 merged 2443e37. Published README with main setup, guide, linked public evidence, MIT and CC BY-NC-SA 4.0 files and both experiment controls. Checked 17 relative links, GitHub homepage and public step buttons 1→2→1 in both decks using ?v=2443e37. Preview http://localhost:8082/drafts/aws-experiments.html. Keep main setup instructions when updating the README.
