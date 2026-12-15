@@ -897,6 +897,15 @@ body.dark .sw{--sw-red:#ff9b94;--sw-green:#7de3aa;--sw-blue:#a7c0ff;--sw-purple:
 .page:has(.p99-size-bars) .take .p99-ceph{color:var(--ceph)}
 .page:has(.p99-size-bars) .take .p99-minio{color:var(--minio)}
 
+
+/* Presenter captions across measured plot pairs; no changes to chart scales. */
+[data-plot-caption]{cursor:pointer;outline:none}
+.plot-pair-hit{fill:transparent;stroke:transparent;stroke-width:1.5;pointer-events:all}
+[data-plot-caption].p99-focused .plot-pair-hit{fill:var(--blue);fill-opacity:.055;stroke:var(--blue);stroke-opacity:.55}
+[data-plot-caption]:focus-visible .plot-pair-hit{stroke:var(--blue);stroke-opacity:1;stroke-width:2}
+.page:has([data-plot-caption]) .take .p99-ceph{color:var(--ceph)}
+.page:has([data-plot-caption]) .take .p99-minio{color:var(--minio)}
+
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -1777,6 +1786,25 @@ function readableNumber(n){if(Math.abs(n)>=100)return n.toLocaleString("en-US",{
 function readableSD(n){if(n>=10)return n.toFixed(1);if(n>=1)return n.toFixed(2);if(n>=.1)return n.toFixed(2);if(n>=.001)return n.toFixed(3);return n.toPrecision(2)}
 function niceUpper(v){const p=10**Math.floor(Math.log10(v/4)),q=v/(4*p);return 4*p*([1,2,2.5,5,10].find(x=>x>=q)||10)}
 const CHART_CONTEXT={"Q1 · Measured small uploads":{"x":"Object size","y":"Upload speed (MiB/s)","subtitle":"PUT · 30 seconds scheduled per run · 3 runs per size and backend · one request at a time","method":"","direction":"Higher is better","scale":""},"Q1 · Measured large uploads":{"x":"Object size","y":"Upload speed (MiB/s)","subtitle":"PUT · 30 seconds scheduled per run · 3 runs per size and backend · one request at a time","method":"","direction":"Higher is better","scale":""},"Q1 · Measured downloads":{"x":"Object size","y":"Download speed (MiB/s)","subtitle":"GET · 30 seconds scheduled per run · 3 runs per size and backend · one request at a time · prefilled objects","method":"","direction":"Higher is better","scale":""},"Q2 · Measured PUT":{"x":"Configured concurrent requests","y":"Upload speed (MiB/s)","subtitle":"PUT · 16 MiB objects · 30 seconds scheduled per run · 3 runs per concurrency and backend","method":"","direction":"Higher is better","scale":"","revealByGroup":true,"plateauCallout":true},"Q2 · Measured GET":{"x":"Configured concurrent requests","y":"Download speed (MiB/s)","subtitle":"GET · 16 MiB objects · 30 seconds scheduled per run · 3 runs per concurrency and backend","method":"","direction":"Higher is better","scale":"","revealByGroup":true},"Q3 · Typical request":{"x":"Median request latency (ms)","y":"Backend","subtitle":"64 KiB PUT · one request at a time · 30 seconds scheduled per run · 3 runs per backend","method":"","direction":"Lower is better","scale":"","latencyPair":true},"Q3 · Slow requests":{"x":"Tested workload","y":"P99 request latency (ms)","subtitle":"64 KiB S3 uploads · one request at a time · P99 (99th percentile)","method":"Measured: time within which about 99% of successful requests finished per run, then averaged.","direction":"Lower is better"},"Q3 · Concurrency trade-off":{"x":"Configured concurrent requests","y":"P99 request latency (seconds)","subtitle":"16 MiB PUT · 30 seconds scheduled per run · 3 runs per concurrency and backend","method":"","direction":"Lower latency is better","scale":""},"Q4 · Measured mixed":{"x":"Target read/write request mix","y":"Total transfer speed (MiB/s)","subtitle":"1 MiB objects · 8 concurrent requests · 30 seconds scheduled per run · 3 runs per mix/backend","method":"","direction":"Higher is better","scale":"","revealByGroup":true,"mixedWinners":true}};
+// Compare only the two measured backends within the selected condition.
+function presenterPair(label,pair,metric,unit,higher,options={}){
+ const [a,b]=pair.map(d=>d.mean),fmt=v=>v.toFixed(2),j=higher?(b>a?1:0):(b<a?1:0),w=pair[j],other=pair[1-j],name=backends[j];
+ const ratio=Math.max(a,b)/Math.min(a,b),pct=higher?(w.mean/other.mean-1)*100:(1-w.mean/other.mean)*100;
+ const overlap=Math.max(Math.min(...w.trials),Math.min(...other.trials))<=Math.min(Math.max(...w.trials),Math.max(...other.trials));
+ const first=label+" · "+metric+": Ceph "+fmt(a)+" "+unit+" / MinIO "+fmt(b)+" "+unit+".";
+ let outcome;
+ if(options.similar&&ratio<1.01)outcome="Less than 1% difference in observed throughput.";
+ else if(a===b)outcome="Same observed mean.";
+ else if(overlap)outcome=name+" has the "+(higher?"higher":"lower")+" observed mean; run ranges overlap.";
+ else if(higher&&ratio>=2)outcome=name+" delivers "+ratio.toFixed(1)+"× the observed throughput.";
+ else if(!higher&&ratio>=10)outcome=backends[1-j]+" takes "+ratio.toFixed(1)+"× as long.";
+ else outcome=name+" has "+(pct<1?pct.toFixed(1):Math.round(pct))+"% "+(higher?"higher":"lower")+" observed "+metric+".";
+ if(options.resource)outcome=name+" recorded lower "+metric+" in this near-matched test; telemetry coverage differs.";
+ return {first,outcome,color:options.similar&&ratio<1.01||a===b?"":j?"p99-minio":"p99-ceph"};
+}
+function presenterOpen(c,x,y,w,h){
+ return '<g data-plot-caption="'+esc(c.first)+'" data-plot-outcome="'+esc(c.outcome)+'" data-plot-color="'+esc(c.color)+'" role="button" tabindex="0" aria-pressed="false" aria-label="'+esc(c.first+" "+c.outcome)+'"><rect class="plot-pair-hit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6"/>';
+}
 function cleanBars(rows,unit,ceiling,context){
  const highest=Math.max(...rows.flatMap(r=>r.data.flatMap(d=>[d.mean+d.sd,...d.trials]))),max=niceUpper(Math.max(highest*1.18,ceiling*.95)),l=118,r=1095,t=40,b=280,w=(r-l)/rows.length,y=v=>b-(b-t)*v/max,bw=Math.min(118,w*.29);
  let g=statText(20,(t+b)/2,context.y,"middle","var(--ink)",16).replace("<text ","<text transform=\"rotate(-90 20 "+((t+b)/2)+")\" ")+(context.mixedWinners?"":statText((l+r)/2,337,context.x,"middle","var(--ink)",16));
@@ -1784,18 +1812,20 @@ function cleanBars(rows,unit,ceiling,context){
  rows.forEach((row,i)=>{
   const center=l+w*(i+.5);
   const label=context.x.startsWith("Configured")?row.label.replace(/^C/,""):context.x==="Target read/write request mix"?(row.label==="90% GET"?"90% reads / 10% writes":"10% reads / 90% writes"):row.label.replace(" PUT"," uploads");
+  const condition=context.x.startsWith("Configured")?"16 MiB "+(context.y.startsWith("Upload")?"uploads":"downloads")+" · "+row.label:context.x==="Target read/write request mix"?label+" · 1 MiB · C8":row.label+" "+(context.y.startsWith("Upload")?"uploads":"downloads");
+  g+=presenterOpen(presenterPair(condition,row.data,"throughput",unit,true,{similar:true}),center-w/2+3,t-10,w-6,(context.mixedWinners?344:320)-t);
   g+=statText(center,307,label,"middle","var(--ink)",19);
   if(context.mixedWinners){const a=row.data[0].mean,b=row.data[1].mean,j=b>a?1:0,gain=Math.round((Math.max(a,b)/Math.min(a,b)-1)*100);g+='<g class="clean-result" style="--delay:'+(i*1500+650)+'ms">'+statText(center,333,backends[j]+" wins · "+gain+"% higher","middle",statColor(j),19)+'</g>';}
   row.data.forEach((d,j)=>{
    const x=center+(j?10:-bw-10),cx=x+bw/2,c=statColor(j),meanY=y(d.mean),top=y(d.mean+d.sd),low=y(Math.max(0,d.mean-d.sd)),labelY=Math.min(top-10,b-25);
    g+='<g class="clean-series" style="--delay:'+(context.revealByGroup?i*1500:i*95+j*70)+'ms"><rect class="clean-bar" x="'+x+'" y="'+meanY+'" width="'+bw+'" height="'+(b-meanY)+'" rx="4" fill="'+c+'"><title>'+esc(backends[j]+": "+statFmt(d.mean)+" ± "+statFmt(d.sd)+" "+unit)+'</title></rect><g class="clean-result">'+statLine(cx,top,cx,low,"var(--ink)",2)+statLine(cx-7,top,cx+7,top,"var(--ink)",2)+statLine(cx-7,low,cx+7,low,"var(--ink)",2)+statText(cx,labelY-17,readableNumber(d.mean),"middle",c,21)+statText(cx,labelY+1,"± "+readableSD(d.sd),"middle","var(--muted)",13)+'</g></g>';
-  })
+  });g+='</g>';
  });
  if(context.plateauCallout){
   const x1=l+w*1.5-bw-10,x2=l+w*2.5+bw+10,by=73;
   g+='<g class="clean-result" style="--delay:3400ms"><path d="M'+x1+' '+(by+8)+'V'+by+'H'+x2+'V'+(by+8)+'" fill="none" stroke="var(--blue)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'+statText((x1+x2)/2,by-9,"C8 to C32: less than 1% change","middle","var(--blue)",17)+'</g>';
  }
- return '<svg class="clean-chart" viewBox="0 0 1120 350" role="img" aria-label="'+esc(context.y+" by "+context.x+"; linear zero-based scale; three-run means and sample standard deviations")+'">'+g+'</svg>';
+ return '<svg class="clean-chart" viewBox="0 0 1120 350" role="group" aria-label="'+esc(context.y+" by "+context.x+"; linear zero-based scale; three-run means and sample standard deviations")+'">'+g+'</svg>';
 }
 const LATENCY_SIZE_P50=[{"label":"64 KiB","ops":[{"op":"PUT","data":[{"mean":6.786132333333334,"sd":0.17368515179508948,"trials":[6.8990054999999995,6.5861295,6.873262]},{"mean":7.878811833333333,"sd":0.40412371968628974,"trials":[7.4211875,8.186687,8.028561]}]},{"op":"GET","data":[{"mean":2.3225111666666667,"sd":0.2245554269864867,"trials":[2.066845,2.412911,2.4877775]},{"mean":1.822533,"sd":0.18908747776360024,"trials":[1.604372,1.9392559999999999,1.923971]}]}]},{"label":"1 MiB","ops":[{"op":"PUT","data":[{"mean":16.244867833333334,"sd":0.3588434142464974,"trials":[16.4993055,15.834427,16.400871000000002]},{"mean":17.895218333333332,"sd":0.3091032290034082,"trials":[17.571502,17.926882,18.187271]}]},{"op":"GET","data":[{"mean":4.9679986666666665,"sd":0.12075632256877211,"trials":[4.840325,4.98329,5.080381]},{"mean":5.988359,"sd":0.18292265767531385,"trials":[5.7788889999999995,6.06959,6.116598]}]}]},{"label":"16 MiB","ops":[{"op":"PUT","data":[{"mean":120.17288983333333,"sd":0.5909495570884958,"trials":[120.78453400000001,119.6050755,120.12906]},{"mean":85.2100305,"sd":1.5277385096448053,"trials":[85.32132200000001,83.62968950000001,86.67908]}]},{"op":"GET","data":[{"mean":46.532960333333335,"sd":2.539233478626243,"trials":[43.639653,47.56817,48.391058]},{"mean":43.83740783333334,"sd":0.0605121710615576,"trials":[43.82736,43.782548500000004,43.902315]}]}]},{"label":"128 MiB","ops":[{"op":"PUT","data":[{"mean":544.417761,"sd":24.386752067268077,"trials":[572.549612,529.273459,531.430212]},{"mean":518.289613,"sd":0.21134072319774586,"trials":[518.3326695000001,518.0600595000001,518.4761100000001]}]},{"op":"GET","data":[{"mean":280.3712106666667,"sd":5.275514538754523,"trials":[279.483772,275.595697,286.034163]},{"mean":310.186646,"sd":0.15551626938123503,"trials":[310.2172795,310.324566,310.01809249999997]}]}]}];
 function latencyWinnerCell(o,k,j,fmt){
@@ -1817,16 +1847,17 @@ function sizeMedianBars(rows){
   g+=statText(off+(l+r)/2,337,"Object size","middle","var(--ink)",16);
   rows.forEach((row,i)=>{
    const center=off+l+w*(i+.5);
+   g+=presenterOpen(presenterPair(row.label+" "+op.toLowerCase()+"s",row.ops[k].data,"P50 latency","ms",false),center-w/2+2,t-12,w-4,309-t+22);
    g+=statText(center,309,row.label,"middle","var(--ink)",16);
    const pair=row.ops[k].data;
    pair.forEach((d,j)=>{
     const cx=center+(j?29:-29),x=cx-bw/2,top=y(d.mean+d.sd),low=y(Math.max(0,d.mean-d.sd)),meanY=y(d.mean),c=statColor(j);
     g+='<g class="clean-series" style="--delay:'+(i*360+j*60)+'ms"><rect class="clean-bar" x="'+x+'" y="'+meanY+'" width="'+bw+'" height="'+(b-meanY)+'" rx="3" fill="'+c+'"><title>'+esc(backends[j]+": "+d.mean.toFixed(2)+" ± "+d.sd.toFixed(2)+" ms")+'</title></rect><g class="clean-result">'+statLine(cx,top,cx,low,"var(--ink)",1.5)+statLine(cx-5,top,cx+5,top,"var(--ink)",1.5)+statLine(cx-5,low,cx+5,low,"var(--ink)",1.5)+statText(cx,top-10,d.mean.toFixed(2),"middle",c,16)+'</g></g>';
-   });
+   });g+='</g>';
   });
  });
  g+=statLine(584,12,584,325,"var(--line)",1.5);
- return '<svg class="clean-chart p50-size-bars" viewBox="0 0 1168 350" role="img" aria-label="P50 latency for uploads and downloads by object size. Both panels use the same zero-based scale from 0 to 600 milliseconds. Bars are three-run means and whiskers are sample standard deviations.">'+g+'</svg>';
+ return '<svg class="clean-chart p50-size-bars" viewBox="0 0 1168 350" role="group" aria-label="P50 latency for uploads and downloads by object size. Both panels use the same zero-based scale from 0 to 600 milliseconds. Bars are three-run means and whiskers are sample standard deviations.">'+g+'</svg>';
 }
 function sizeMedianComparison(){
  const fmt=v=>v.toFixed(2),rows=LATENCY_SIZE_P50;
@@ -1930,13 +1961,15 @@ function concurrencyTradeoff(){
   }
   data.forEach((row,i)=>{
    const center=l+w*(i+.5),n=Number(row.label.slice(1));
+   const pair=lat?row.data.map(d=>({mean:d.mean/1000,trials:d.trials.map(v=>v/1000)})):row.data;
+   g+=presenterOpen(presenterPair("16 MiB uploads · "+n+" at a time",pair,lat?"P99 latency":"throughput",lat?"s":"MiB/s",!lat,{similar:!lat}),center-w/2+3,t-10,w-6,295-t+10);
    g+=tx(center,281,String(n),"middle","var(--ink)",17);
    row.data.forEach((d,j)=>{
     const bw=49,c=statColor(j),cx=center+(j?29:-29),bx=cx-bw/2,hi=y(d.mean+d.sd),lo=y(Math.max(0,d.mean-d.sd));
     const label=lat?(d.mean/1000).toFixed(2):d.mean.toFixed(1),delay=i*1500;
     g+=`<g style="--delay:${delay}ms" data-trade-metric="${lat?"latency":"throughput"}" data-trade-concurrency="${n}" data-trade-backend="${j}" data-trade-mean="${d.mean}"><rect class="clean-bar" x="${bx}" y="${y(d.mean)}" width="${bw}" height="${b-y(d.mean)}" rx="3" fill="${c}"><title>${esc(backends[j]+": "+statFmt(d.mean)+" ± "+statFmt(d.sd)+" "+(lat?"ms":"MiB/s"))}</title></rect><g class="clean-result">`;
     g+=statLine(cx,hi,cx,lo,"var(--ink)",1.4)+statLine(cx-5,hi,cx+5,hi,"var(--ink)",1.4)+statLine(cx-5,lo,cx+5,lo,"var(--ink)",1.4)+tx(cx,hi-8,label,"middle",c,14)+"</g></g>";
-   });
+   });g+='</g>';
   });
   g+=tx((l+r)/2,304,"Concurrent requests (tested levels)","middle","var(--muted)",14);
   g+=`<g class="clean-result" style="--delay:3700ms">`+tx((l+r)/2,333,lat?"8 → 32: "+Math.min(...ratios).toFixed(1)+"–"+Math.max(...ratios).toFixed(1)+"× as long":"8 → 32: less than 1% change","middle",lat?"var(--read)":"var(--blue)",19)+"</g>";
@@ -1944,7 +1977,7 @@ function concurrencyTradeoff(){
  };
  const g=panel(0,false)+statLine(560,12,560,335,"var(--line)",1)+panel(568,true);
  const details=rows.map((row,i)=>row.data.map((d,j)=>{const p=speed[i].data[j];return '<tr><td>'+row.label+'</td><td class="'+(j?'minio':'ceph')+'">'+backends[j]+'</td><td>'+d.trials.map(statFmt).join(' / ')+'</td><td>'+statFmt(d.mean)+' ± '+readableSD(d.sd)+'</td><td>'+p.trials.map(statFmt).join(' / ')+'</td><td>'+statFmt(p.mean)+' ± '+readableSD(p.sd)+'</td></tr>'}).join('')).join('');
- return '<div class="clean-plot tradeoff"><div class="trade-test-plan"><strong>Tested: 1 → 8 → 32 requests at a time</strong><span>4 and 16 were not tested.</span></div><div class="clean-heading"><div class="clean-legend"><span class="ceph"><i></i>Ceph RGW</span><span class="minio"><i></i>MinIO</span></div><button type="button" class="clean-toggle" data-clean-toggle aria-pressed="false" style="margin-left:auto">Show 3 runs</button></div><div class="clean-main"><svg class="clean-chart" viewBox="0 0 1120 342" role="img" aria-label="Measured 1, 8 and 32 concurrent 16 MiB uploads. Separate zero-based throughput and latency charts. Error bars show sample standard deviation over three runs. Four and sixteen concurrent requests were not tested. No optimal concurrency is established.">'+g+'</svg></div><div class="clean-detail" hidden><div class="clean-table-wrap"><table class="clean-trial-table trade-trials"><thead><tr><th>Condition</th><th>Backend</th><th>P99 runs (ms)</th><th>Mean ± SD (ms)</th><th>Upload runs (MiB/s)</th><th>Mean ± SD (MiB/s)</th></tr></thead><tbody>'+details+'</tbody></table><p class="clean-explain">P99 is calculated per run, then averaged. SD is across the three repetitions.</p></div></div></div>';
+ return '<div class="clean-plot tradeoff"><div class="trade-test-plan"><strong>Tested: 1 → 8 → 32 requests at a time</strong><span>4 and 16 were not tested.</span></div><div class="clean-heading"><div class="clean-legend"><span class="ceph"><i></i>Ceph RGW</span><span class="minio"><i></i>MinIO</span></div><button type="button" class="clean-toggle" data-clean-toggle aria-pressed="false" style="margin-left:auto">Show 3 runs</button></div><div class="clean-main"><svg class="clean-chart" viewBox="0 0 1120 342" role="group" aria-label="Measured 1, 8 and 32 concurrent 16 MiB uploads. Separate zero-based throughput and latency charts. Error bars show sample standard deviation over three runs. Four and sixteen concurrent requests were not tested. No optimal concurrency is established.">'+g+'</svg></div><div class="clean-detail" hidden><div class="clean-table-wrap"><table class="clean-trial-table trade-trials"><thead><tr><th>Condition</th><th>Backend</th><th>P99 runs (ms)</th><th>Mean ± SD (ms)</th><th>Upload runs (MiB/s)</th><th>Mean ± SD (MiB/s)</th></tr></thead><tbody>'+details+'</tbody></table><p class="clean-explain">P99 is calculated per run, then averaged. SD is across the three repetitions.</p></div></div></div>';
 }
 function cleanTable(rows,unit){
  let body="";
@@ -1964,9 +1997,12 @@ function matchedResourceBars(metric,max,ticks,l,r,t,b,groups,compact=false){
  g+=statLine(l,t,l,b,"var(--muted)",1)+statLine(l,b,r,b,"var(--muted)",1)+statText((l+r)/2,metric==="throughput"?357:309,"Tested workload","middle","var(--ink)",16);
  groups.forEach((row,i)=>{
   const center=l+xw*(i+.5),delay=i*1000;
+  const metricLabel={throughput:"throughput",cpu:"host CPU",ram:"host RAM"}[metric],unit={throughput:"MiB/s",cpu:"%",ram:"GiB"}[metric];
+  g+=presenterOpen(presenterPair(row.label+" · "+row.c,row.data.map(d=>d[metric]),metricLabel,unit,metric==="throughput",{similar:metric==="throughput",resource:metric!=="throughput"}),center-xw/2+3,t-8,xw-6,(metric==="throughput"?340:b+46)-t+8);
   g+=statText(center,b+22,row.label,"middle","var(--ink)",compact?14:18)+statText(center,b+40,row.c,"middle","var(--muted)",compact?13:15);
   row.data.forEach((d,j)=>{const a=d[metric],x=center+(j?5:-bw-5),cx=x+bw/2,c=statColor(j),meanY=y(a.mean),hi=y(a.mean+a.sd),lo=y(Math.max(0,a.mean-a.sd));g+='<g style="--delay:'+delay+'ms"><rect class="clean-bar" x="'+x+'" y="'+meanY+'" width="'+bw+'" height="'+(b-meanY)+'" rx="4" fill="'+c+'"><title>'+esc(backends[j]+": "+a.mean.toFixed(2)+" ± "+a.sd.toFixed(2))+'</title></rect><g class="clean-result">'+statLine(cx,hi,cx,lo,"var(--ink)",1.8)+statLine(cx-5,hi,cx+5,hi,"var(--ink)",1.8)+statLine(cx-5,lo,cx+5,lo,"var(--ink)",1.8)+statText(cx,hi-9,a.mean.toFixed(compact?2:1),"middle",c,compact?14:20)+'</g></g>';});
   if(metric==="throughput"){const [a,b]=row.data.map(d=>d.throughput.mean),gap=(Math.max(a,b)/Math.min(a,b)-1)*100;g+='<g class="clean-result" style="--delay:'+(delay+650)+'ms">'+statText(center,331,gap.toFixed(2)+"% difference","middle","var(--ink)",18)+'</g>';}
+  g+='</g>';
  });return g;
 }
 function matchedResourceLegend(){return '<div class="clean-legend"><span class="ceph"><i></i>Ceph RGW</span><span class="minio"><i></i>MinIO</span></div>';}
@@ -1981,7 +2017,7 @@ function cleanResources(rows){
  const cell=d=>'<td><b>'+d.mean.toFixed(2)+' ± '+d.sd.toFixed(2)+'</b><small>'+d.trials.map(t=>t.toFixed(2)).join(' / ')+'</small></td>';
  const summary=groups.map(row=>'<tr><th scope="row">'+esc(row.label)+'<small>'+esc(row.c.replace("C",""))+(row.c==="C1"?' concurrent request':' concurrent requests')+'</small></th>'+["cpu","ram"].map(k=>row.data.map((d,j)=>'<td class="'+(j?'minio':'ceph')+'">'+d[k].mean.toFixed(2)+(d[k].mean<row.data[1-j][k].mean?'<span class="mr-winner">'+esc(backends[j])+' wins</span>':'')+'</td>').join('')).join('')+'</tr>').join('');
  const detail=groups.map(row=>row.data.map((d,j)=>'<tr><td>'+esc(row.label+' '+row.c)+'</td><td class="'+(j?'minio':'ceph')+'">'+esc(backends[j])+'</td>'+metrics.map(([k])=>cell(d[k])).join('')+'</tr>').join('')).join('');
- return '<div class="clean-plot matched-resource-results"><div class="clean-heading">'+matchedResourceLegend()+'<div class="clean-metric">Lower observed usage is better at similar throughput</div><button type="button" class="clean-toggle" data-clean-toggle data-detail-label="View measurements" aria-pressed="false">View measurements</button></div><div class="clean-main"><svg class="clean-chart" viewBox="0 0 1168 358" role="img" aria-label="Tested workload on each horizontal axis; vertical axes show CPU utilization from 0 to 100 percent in intervals of 25, and host memory usage from 0 to 12 GiB in intervals of 3. All values are three-run means, whiskers indicate sample standard deviation.">'+g+'</svg></div><div class="clean-detail" hidden><details class="mr-raw"><summary>Individual runs and telemetry</summary><div class="clean-table-wrap"><table class="clean-trial-table"><thead><tr><th>Workload</th><th>Backend</th>'+metrics.map(([,label])=>'<th>'+esc(label)+'</th>').join('')+'</tr></thead><tbody>'+detail+'</tbody></table><p class="clean-explain">Mean ± sample SD. Below: run 1 / run 2 / run 3. Coverage = sampled share of the request window. Host-level, not process usage.</p></div></details><div class="mr-summary"><table class="mr-summary-table"><thead><tr><th rowspan="2" scope="col">Tested workload</th><th colspan="2" scope="colgroup">CPU utilization (%)</th><th colspan="2" scope="colgroup">Memory used (GiB)</th></tr><tr><th class="ceph">Ceph RGW</th><th class="minio">MinIO</th><th class="ceph">Ceph RGW</th><th class="minio">MinIO</th></tr></thead><tbody>'+summary+'</tbody></table><p class="mr-summary-caption">Winner = lower measured mean · 3 runs per backend</p></div></div></div>';
+ return '<div class="clean-plot matched-resource-results"><div class="clean-heading">'+matchedResourceLegend()+'<div class="clean-metric">Lower observed usage is better at similar throughput</div><button type="button" class="clean-toggle" data-clean-toggle data-detail-label="View measurements" aria-pressed="false">View measurements</button></div><div class="clean-main"><svg class="clean-chart" viewBox="0 0 1168 358" role="group" aria-label="Tested workload on each horizontal axis; vertical axes show CPU utilization from 0 to 100 percent in intervals of 25, and host memory usage from 0 to 12 GiB in intervals of 3. All values are three-run means, whiskers indicate sample standard deviation.">'+g+'</svg></div><div class="clean-detail" hidden><details class="mr-raw"><summary>Individual runs and telemetry</summary><div class="clean-table-wrap"><table class="clean-trial-table"><thead><tr><th>Workload</th><th>Backend</th>'+metrics.map(([,label])=>'<th>'+esc(label)+'</th>').join('')+'</tr></thead><tbody>'+detail+'</tbody></table><p class="clean-explain">Mean ± sample SD. Below: run 1 / run 2 / run 3. Coverage = sampled share of the request window. Host-level, not process usage.</p></div></details><div class="mr-summary"><table class="mr-summary-table"><thead><tr><th rowspan="2" scope="col">Tested workload</th><th colspan="2" scope="colgroup">CPU utilization (%)</th><th colspan="2" scope="colgroup">Memory used (GiB)</th></tr><tr><th class="ceph">Ceph RGW</th><th class="minio">MinIO</th><th class="ceph">Ceph RGW</th><th class="minio">MinIO</th></tr></thead><tbody>'+summary+'</tbody></table><p class="mr-summary-caption">Winner = lower measured mean · 3 runs per backend</p></div></div></div>';
 }
 function clearLineChart(rows,unit,ceiling){
  const highest=Math.max(...rows.flatMap(r=>r.data.flatMap(d=>[d.mean+d.sd,...d.trials]))),max=niceUpper(Math.max(highest*1.1,ceiling*.9));
@@ -2478,7 +2514,7 @@ function resourceMotivation(){
 }
 function lifeResources(){
  const g=statText(609,29,"Measured application throughput","middle","var(--ink)",23)+matchedResourceBars("throughput",300,[0,100,200,300],98,1120,48,265,MATCHED_RESOURCE_ROWS);
- return '<div class="matched-resources"><div class="clean-heading">'+matchedResourceLegend()+'<div class="clean-metric">3 of 14 tested configurations</div></div><svg viewBox="0 0 1168 373" role="img" aria-label="Tested workload on the horizontal axis; throughput on the vertical axis from 0 to 300 MiB per second in intervals of 100. Three workload pairs with less than one percent difference in mean throughput.">'+g+'</svg><div class="mr-note">C = concurrent requests · Selected after reviewing the data: less than 1% difference in mean throughput.</div></div>';
+ return '<div class="matched-resources"><div class="clean-heading">'+matchedResourceLegend()+'<div class="clean-metric">3 of 14 tested configurations</div></div><svg viewBox="0 0 1168 373" role="group" aria-label="Tested workload on the horizontal axis; throughput on the vertical axis from 0 to 300 MiB per second in intervals of 100. Three workload pairs with less than one percent difference in mean throughput.">'+g+'</svg><div class="mr-note">C = concurrent requests · Selected after reviewing the data: less than 1% difference in mean throughput.</div></div>';
 }
 function lifeIconHTML(name){return `<img src="../icons/official/${name}" alt="">`}
 const LAT_SCALE=50,LAT_START=600,LAT_DURATION=120,LAT_DONE=LAT_START+LAT_DURATION*LAT_SCALE,LAT_CYCLE=9000;
@@ -3416,43 +3452,48 @@ function applyMotion(){
 function render(){if(mode==='scroll'){stage.innerHTML=all.map((s,i)=>`<div class="scroll-wrap" data-i="${i}">${page(s,i)}</div>`).join('')}else stage.innerHTML=page(groups[h][v],flatIndex());resize();sync()}
 function go(a,b){h=Math.max(0,Math.min(groups.length-1,a));v=Math.max(0,Math.min(groups[h].length-1,b));try{history.replaceState(null,'',`#/${h}/${v}`)}catch(e){};if(native&&mode==='deck'){deck.slide(h,v);sync()}else if(mode==='scroll'){sync();stage.querySelector(`[data-i="${flatIndex()}"]`)?.scrollIntoView({block:'start',behavior:'instant'})}else render()}
 // Hover previews a comparison; clicking pins it for the presenter. No timers or slide navigation changes.
+const presenterSelector='[data-p99-pair],[data-plot-caption]';
+function presenterKey(p){return p.dataset.p99Pair??p.dataset.plotCaption}
 function paintP99Focus(chart,key){
  const footer=chart.closest('.page')?.querySelector('.take>div');if(!footer)return;
  if(chart.dataset.p99Overview===undefined)chart.dataset.p99Overview=footer.innerHTML;
- chart.querySelectorAll('[data-p99-pair]').forEach(p=>{
-  p.classList.toggle('p99-focused',p.dataset.p99Pair===key);
-  p.setAttribute('aria-pressed',String(p.dataset.p99Pair===chart.dataset.p99Pinned));
+ let selected;
+ chart.querySelectorAll(presenterSelector).forEach(p=>{
+  const id=presenterKey(p);
+  p.classList.toggle('p99-focused',id===key);
+  p.setAttribute('aria-pressed',String(id===chart.dataset.p99Pinned));
+  if(id===key)selected=p;
  });
- const next=key?p99PairCaption(...key.split(':').map(Number)).html:chart.dataset.p99Overview;
+ const next=!selected?chart.dataset.p99Overview:selected.hasAttribute('data-p99-pair')?p99PairCaption(...key.split(':').map(Number)).html:esc(selected.dataset.plotCaption)+' <strong class="'+esc(selected.dataset.plotColor)+'">'+esc(selected.dataset.plotOutcome)+'</strong>';
  if(footer.innerHTML!==next)footer.innerHTML=next;
 }
 function toggleP99Pair(pair){
- const chart=pair.closest('.p99-size-bars'),key=pair.dataset.p99Pair;
+ const chart=pair.closest('svg'),key=presenterKey(pair);
  chart.dataset.p99Pinned=chart.dataset.p99Pinned===key?'':key;
  paintP99Focus(chart,key);
 }
 stage.addEventListener('pointerover',event=>{
- const pair=event.target.closest?.('[data-p99-pair]');if(!pair||pair.contains(event.relatedTarget))return;
- paintP99Focus(pair.closest('.p99-size-bars'),pair.dataset.p99Pair);
+ const pair=event.target.closest?.(presenterSelector);if(!pair||pair.contains(event.relatedTarget))return;
+ paintP99Focus(pair.closest('svg'),presenterKey(pair));
 });
 stage.addEventListener('pointerout',event=>{
- const pair=event.target.closest?.('[data-p99-pair]');if(!pair||pair.contains(event.relatedTarget))return;
- const chart=pair.closest('.p99-size-bars');paintP99Focus(chart,chart.dataset.p99Pinned||'');
+ const pair=event.target.closest?.(presenterSelector);if(!pair||pair.contains(event.relatedTarget))return;
+ const chart=pair.closest('svg');paintP99Focus(chart,chart.dataset.p99Pinned||'');
 });
 stage.addEventListener('focusin',event=>{
- const pair=event.target.closest?.('[data-p99-pair]');if(pair)paintP99Focus(pair.closest('.p99-size-bars'),pair.dataset.p99Pair);
+ const pair=event.target.closest?.(presenterSelector);if(pair)paintP99Focus(pair.closest('svg'),presenterKey(pair));
 });
 stage.addEventListener('focusout',event=>{
- const pair=event.target.closest?.('[data-p99-pair]');if(!pair||pair.contains(event.relatedTarget))return;
- const chart=pair.closest('.p99-size-bars');paintP99Focus(chart,chart.dataset.p99Pinned||'');
+ const pair=event.target.closest?.(presenterSelector);if(!pair||pair.contains(event.relatedTarget))return;
+ const chart=pair.closest('svg');paintP99Focus(chart,chart.dataset.p99Pinned||'');
 });
 stage.addEventListener('keydown',event=>{
- const pair=event.target.closest?.('[data-p99-pair]');if(!pair)return;
+ const pair=event.target.closest?.(presenterSelector);if(!pair)return;
  if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();toggleP99Pair(pair)}
- if(event.key==='Escape'){event.preventDefault();event.stopPropagation();const chart=pair.closest('.p99-size-bars');chart.dataset.p99Pinned='';paintP99Focus(chart,'')}
+ if(event.key==='Escape'){event.preventDefault();event.stopPropagation();const chart=pair.closest('svg');chart.dataset.p99Pinned='';paintP99Focus(chart,'')}
 });
 stage.addEventListener('click',event=>{
-  {const pair=event.target.closest?.('[data-p99-pair]');if(pair){toggleP99Pair(pair);return;}}
+  {const pair=event.target.closest?.(presenterSelector);if(pair){toggleP99Pair(pair);return;}}
   {const choice=event.target.closest('button[data-dc-go]');if(choice){
     const root=choice.closest('[data-dc]'),current=choice.closest('[data-dc-panel]'),next=Array.from(root.querySelectorAll('[data-dc-panel]')).find(p=>p.dataset.dcPanel===choice.dataset.dcGo);
     if(!next||next===current)return;
@@ -3461,7 +3502,7 @@ stage.addEventListener('click',event=>{
     next.style.setProperty('--dc-x',Math.max(0,Math.min(100,x))+'%');next.style.setProperty('--dc-y',Math.max(0,Math.min(100,y))+'%');
     next.classList.remove('dc-motion');next.getBoundingClientRect();next.classList.add('dc-motion');next.querySelector('.dc-question')?.focus({preventScroll:true});return;
   }}
- {const cleanButton=event.target.closest('button[data-clean-toggle]');if(cleanButton){const root=cleanButton.closest('.clean-plot'),show=cleanButton.getAttribute('aria-pressed')!=='true';cleanButton.setAttribute('aria-pressed',String(show));cleanButton.textContent=show?'Back to comparison':(cleanButton.dataset.detailLabel||'Show 3 runs');root.querySelector('.clean-main').hidden=show;root.querySelector('.clean-detail').hidden=!show;const p99=root.querySelector('.p99-size-bars');if(p99){p99.dataset.p99Pinned='';paintP99Focus(p99,'')}return;}}
+ {const cleanButton=event.target.closest('button[data-clean-toggle]');if(cleanButton){const root=cleanButton.closest('.clean-plot'),show=cleanButton.getAttribute('aria-pressed')!=='true';cleanButton.setAttribute('aria-pressed',String(show));cleanButton.textContent=show?'Back to comparison':(cleanButton.dataset.detailLabel||'Show 3 runs');root.querySelector('.clean-main').hidden=show;root.querySelector('.clean-detail').hidden=!show;root.querySelectorAll('svg').forEach(chart=>{if(chart.querySelector(presenterSelector)){chart.dataset.p99Pinned='';paintP99Focus(chart,'')}});return;}}
 
   {const statButton=event.target.closest('button[data-stat-choice]');
   if(statButton){const widget=statButton.closest('.stat-widget'),i=Number(statButton.dataset.statChoice);widget.querySelectorAll('[data-stat-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b===statButton)));widget.querySelectorAll('[data-stat-panel]').forEach(p=>p.hidden=Number(p.dataset.statPanel)!==i);widget.querySelectorAll('[data-stat-focus]').forEach(p=>p.setAttribute('opacity',Number(p.dataset.statFocus)===i?'.06':'0'));return;}}
