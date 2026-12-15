@@ -339,3 +339,6 @@ Preview d9e0f4a and 769f7f8. Both screenshots showed one four-step slide. Remove
 
 ## 2026-12-15 Experiment decks in builder
 Preview 3c1a967, 5cc4617, 264457d. http://localhost:8082/builder.html offers direct previews and two profile-only full decks under AWS architecture. Preserve internal navigation, use presenter topic buttons between decks. Verified both preview pages and builder rows in browser and reversed order round trip in isolated storage. No live profile changed. Full embedded transitions not browser tested.
+
+## 2026-12-15 Published AWS decks
+Preview 14e90d1 http://localhost:8082/index.html. Approved main releases #40 9516ebc and #41 3292c59. Pages runs 43 and 44 succeeded. Verified public syllabus AWS experiments links, both live deck openings and builder checkboxes after reload. Version shared scripts together when updating the catalog to avoid stale builder code. Preserve #41 URL versions in future releases.
