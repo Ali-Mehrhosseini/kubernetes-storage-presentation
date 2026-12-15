@@ -787,6 +787,18 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 
 
 .fio-architecture{--fio-purple:#7255bc}.dark .fio-architecture{--fio-purple:#c4b5fd}.fio-architecture [data-fio-packet]{pointer-events:none}
+
+/* Mixed workload: concrete application context, scoped to this chapter. */
+.mixed-app-scene{display:grid;grid-template-columns:1fr .95fr 1fr;gap:24px;align-items:center;width:100%;padding:14px 30px}
+.mixed-app-action,.mixed-app-db{border:1px solid var(--line);border-radius:18px;background:var(--panel);min-width:0;padding:24px;display:grid;gap:12px;align-content:center;min-height:250px}
+.mixed-app-action h3,.mixed-app-db h3{margin:0;font-size:26px;line-height:1.15}.mixed-app-action p,.mixed-app-db p{margin:0;font-size:18px;line-height:1.3;color:var(--muted)}
+.mixed-app-action .mixed-count{font-size:52px;font-weight:850;line-height:1;color:var(--blue)}
+.mixed-app-action.mixed-write .mixed-count{color:#8b5cf6}
+.mixed-app-db{text-align:center;justify-items:center}.mixed-app-db svg{width:62px;height:62px;color:var(--blue)}
+.mixed-app-product{width:100%;display:grid;grid-template-columns:1fr auto;gap:8px;font-size:19px;border-top:1px solid var(--line);padding-top:12px;text-align:left}
+.mixed-app-product strong{font-variant-numeric:tabular-nums}.mixed-app-arrow{font-size:18px;font-weight:800;color:var(--blue)}.mixed-write .mixed-app-arrow{color:#8b5cf6}
+.mixed-app-note{text-align:center;font-size:15px;color:var(--muted);font-weight:650;margin-top:8px}
+
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -820,7 +832,7 @@ const slides=[
  unit:'99th percentile of request completion time (ms)',higher:false,dec:2,
  rows:[['Reads','70% of requests',5.341184,5.865472],['Writes','30% of requests',11.665408,7.012352]],
  take:'Ceph has lower read P99; Longhorn has lower write P99.',
- notes:'For each operation, the bar shows the median of six trial-level completion p99 values. This is the 99th percentile of individual requests within a trial. Longhorn also completed about 11% more reads and writes per second.',refs:[rec(11),aggregate]},
+ notes:'For each operation, the bar shows the median of six trial-level completion p99 values. This is the 99th percentile of individual requests within a trial. Longhorn also completed about 11% more reads and writes per second. The new IOPS comparison and latency comparison show operation-wise medians from the same six matched runs per backend. The product catalog example is illustrative; fio did not execute SQL. No healthy pure-read sweep is available. The optional details retain all 24 operation-level IOPS rates and 24 P99 values; the read/write observations come from the same 12 fio jobs.',refs:[rec(11),aggregate]},
  {tag:'Pod placement',title:'Does pod placement change which system leads?',
  sub:'4 independent volumes · 70% reads / 30% writes · 4 KiB · QD8 per pod · 60 s per run · First run of each layout',
  unit:'Total operations per second across four pods',higher:true,dec:0,
@@ -1217,8 +1229,51 @@ function syncFioIntro(page,reset){
 const fioIntroNotes='<p><b>fio (Flexible I/O Tester)</b> generates configurable storage I/O and records operation counts, bandwidth and latency. It is not a database or backup application. Our matched AWS example uses fio 3.36 in a pod on worker-1, with each backend tested separately. The test file was prepared before the timed runs. Two rounds of three trials per backend were recorded, with alternating backend order.</p><p><b>Recorded job settings for the 4 KiB random-write example:</b> <code>--filename=/data/fio-test.bin --size=512M --rw=randwrite --bs=4k --ioengine=libaio --iodepth=16 --direct=1 --runtime=60 --time_based --output-format=json</code>. These are recovered settings, not a verified complete launcher command. The alternating animation represents separate test runs and one illustrative I/O lifecycle, not the measured timing, full queue occupancy, or actual run order. JSON is saved after a benchmark run, not after each illustrated I/O. Queue depth means the configured number of outstanding requests; it is not the measured achieved depth.</p><p>We also varied random-write block sizes (4–256 KiB, including two independent 64 KiB campaigns), queue depth, and other workload conditions. The separate 1 MiB sequential-write test used QD8 and a 4 GiB test file. The mixed test used 4 KiB, QD8, a 512 MiB file and a 70% read target. These profiles must not be ranked against one another as identical workloads. Latency charts use the recorded completion-latency percentiles; P99 is a tail-latency measurement. Do not equate fio IOPS to database transactions.</p>';
 
 const infrastructure=phases[0].splice(0,2);
+// Read and write measurements come from the same matched 70/30 fio trials.
+const mixedIopsTrials=[[[2100.093327,2237.613532,2284.931005,2126.458236,2188.404106,2212.135858],[2309.056365,2402.603247,2456.577171,2432.235592,2457.893772,2446.503566]],[[898.990067,956.83693,976.951537,909.572695,935.05433,945.453636],[987.550415,1028.365721,1050.380814,1040.215326,1050.847458,1046.246917]]];
+const mixedP99Trials=[[[5.537792,5.210112,4.947968,5.341184,5.341184,5.40672],[6.455296,5.996544,5.799936,5.865472,5.865472,5.603328]],[[11.599872,11.730944,11.206656,11.4688,12.12416,12.386304],[7.962624,7.307264,6.979584,6.979584,7.04512,6.848512]]];
+const mixedMedian=xs=>{const sorted=[...xs].sort((a,b)=>a-b);return (sorted[2]+sorted[3])/2};
+function mixedApplication(){
+ return '<div class="mixed-app-scene"><div class="mixed-app-action"><span class="mixed-count">70%</span><h3>Retrieve products</h3><p>Customers browse the online shop and look up product information.</p><span class="mixed-app-arrow">READ ←</span></div><div class="mixed-app-db">'+diskIcon+'<h3>Product database</h3><div class="mixed-app-product"><span>Headphones</span><strong>12 in stock</strong><span>Keyboard</span><strong>8 in stock</strong></div><p>Persistent volume</p></div><div class="mixed-app-action mixed-write"><span class="mixed-count">30%</span><h3>Update inventory</h3><p>When an order arrives, the application records the change in stock.</p><span class="mixed-app-arrow">← WRITE</span></div></div><div class="mixed-app-note">Illustrative application · 70/30 is our configured fio I/O mix, not a measured SQL workload.</div>';
+}
+const mixedIopsTake="Longhorn recorded about 11% higher read and write IOPS in this mixed workload.";
+function mixedMetricCaption(lat,j){
+ const op=j?"Writes":"Reads",pair=(lat?mixedP99Trials:mixedIopsTrials)[j].map(mixedMedian),a=pair[0],b=pair[1];
+ if(lat){const win=a<b?"Ceph RBD":"Longhorn";return op+": "+win+" had "+Math.round((1-Math.min(a,b)/Math.max(a,b))*100)+"% lower median P99."}
+ return op+": "+(b>a?"Longhorn":"Ceph RBD")+" completed "+Math.round((Math.max(a,b)/Math.min(a,b)-1)*100)+"% more operations per second.";
+}
+function mixedMetricPlot(lat=false){
+ const trials=lat?mixedP99Trials:mixedIopsTrials,overview=lat?slides[2].take:mixedIopsTake,limit=lat?16:3000,ticks=lat?[0,4,8,12,16]:[0,1000,2000,3000],l=118,r=1090,t=35,b=248,w=(r-l)/2,bw=112,y=v=>b-(b-t)*v/limit;
+ const fmt=v=>v.toLocaleString("en-US",{minimumFractionDigits:lat?2:0,maximumFractionDigits:lat?2:0});
+ const tx=(x,y,v,opts='')=>'<text x="'+x+'" y="'+y+'" '+opts+'>'+v+'</text>';
+ let art='';
+ ticks.forEach(v=>{art+='<path d="M'+l+' '+y(v)+'H'+r+'" fill="none" stroke="var(--line)"/>'+tx(l-12,y(v)+5,v.toLocaleString("en-US"),'text-anchor="end" fill="var(--muted)" font-size="16"')});
+ art+='<path d="M'+l+' '+t+'V'+b+'H'+r+'" stroke="var(--muted)" fill="none" stroke-width="1"/>';
+ art+='<text x="24" y="'+((t+b)/2)+'" transform="rotate(-90 24 '+((t+b)/2)+')" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="650">'+(lat?"Median P99 latency (ms)":"Median operations per second (IOPS)")+'</text>';
+ trials.forEach((p,j)=>{
+  const center=l+w*(j+.5),med=p.map(mixedMedian);
+  art+=awsPairOpen(j,-1,mixedMetricCaption(lat,j),center,w,t,b);
+  med.forEach((v,m)=>{
+   const x=center+(m?10:-bw-10),c=m?'var(--lh)':'var(--ceph)';
+   art+='<rect class="large-bar" x="'+x+'" y="'+y(v)+'" width="'+bw+'" height="'+(b-y(v))+'" rx="5" fill="'+c+'"><title>'+(m?'Longhorn':'Ceph RBD')+' · '+v.toFixed(6)+' '+(lat?"ms":"IOPS")+'</title></rect>'+tx(x+bw/2,y(v)-11,fmt(v),'text-anchor="middle" fill="'+c+'" font-size="23" font-weight="800"');
+  });
+  const a=med[0],z=med[1],win=lat?z<a:z>a,gain=Math.round((lat?1-Math.min(a,z)/Math.max(a,z):Math.max(a,z)/Math.min(a,z)-1)*100);
+  art+=tx(center,274,j?"Writes":"Reads",'text-anchor="middle" font-size="21" font-weight="750" fill="var(--ink)"')+tx(center,294,j?"30% target":"70% target",'text-anchor="middle" font-size="14" font-weight="600" fill="var(--muted)"')+tx(center,316,(win?'Longhorn':'Ceph RBD')+(lat?' −':' +')+gain+'%','text-anchor="middle" font-size="17" font-weight="800" fill="'+(win?'var(--lh)':'var(--ceph)')+'"')+'</g>';
+ });
+ const detail=trials.map((p,j)=>p.map((xs,m)=>'<tr><th scope="row">'+(j?"Writes":"Reads")+'</th><td class="'+(m?'lh':'ceph')+'">'+(m?'Longhorn':'Ceph RBD')+'</td><td><strong>'+fmt(mixedMedian(xs))+'</strong></td>'+xs.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')).join('');
+ return '<div class="aws-large-plot size-result" data-pair-overview="'+overview+'" data-point="-1" data-last="2"><div class="large-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="large-direction">'+(lat?"Lower":"Higher")+' is better</span><button type="button" class="large-detail-toggle" data-large-detail aria-pressed="false">Show 6 runs</button></div><div class="large-main"><svg viewBox="0 0 1168 334" role="group" aria-label="'+(lat?"Median P99 latency in milliseconds":"Median IOPS by operation")+' · same mixed workload">'+art+'</svg><div class="inspect-buttons">'+["Reads","Writes","Compare"].map((name,j)=>'<button type="button" data-pick="'+j+'" aria-pressed="'+(j===2)+'">'+name+'</button>').join('')+'</div></div><div class="large-details" hidden><table><thead><tr><th>Operation</th><th>Backend</th><th>Median</th>'+Array.from({length:6},(_,i)=>'<th>Run '+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+detail+'</tbody></table><p>'+(lat?"Milliseconds · median of run-level completion P99 values, not a pooled P99.":"IOPS · median of six individual run rates, rounded to whole IOPS.")+' Same 70/30 target mix · 4 KiB · QD8 · 60 s per run.</p></div></div>';
+}
+
 const previousSizePhases=phases[1].slice(); // Original sequence retained in source; expanded measured results below.
 phases[1]=[['Tool','How did we test storage with fio?','fio (Flexible I/O Tester) generates controlled read and write requests and records storage performance.','Run the same workload on both systems, then compare the measured results.',fioIntroduction],...infrastructure,['Concept','Random writes or sequential writes?','Same amount of data. Different logical locations on the volume.','Random writes jump between locations. Sequential writes continue through neighboring blocks.',writePatternScene],['Use case','How large are your random writes?','Now focus on random writes: an application can update small or large regions of its volume.','Block size is the amount of data in one I/O request.',sizeUseCase],['Concept','What changes when a random write carries more data?','The request goes to a logical location; its size determines how many bytes it carries.','Access pattern tells us where. Block size tells us how much.',previousSizePhases[0][4]],...sizeGroups.slice(0,2).map((g,k)=>['Results',g.title,g.sub,g.take,()=>sizeResults(k)]),['Results',sizeGroups[2].title,sizeGroups[2].sub,sizeGroups[2].take,()=>sizeResults(2)]];
+const previousMixedPhases=phases[2].slice();
+phases[2]=[
+ ['Use case','Does your application both read and write?','A product catalog retrieves existing information and updates inventory.','Reads and writes can compete for the same storage volume.',mixedApplication],
+ ['Test',previousMixedPhases[1][1],'fio · 70% random reads / 30% random writes · 4 KiB · QD8 · 512 MiB · 60 s per run.','Six runs per backend. Measure read and write IOPS and P99 separately.',previousMixedPhases[1][4]],
+ ['Results','Which system handles more reads and writes?','Same mixed workload · 4 KiB · QD8 · 60 s per run · Median of 6 runs per backend',mixedIopsTake,()=>mixedMetricPlot(false)],
+ ['Concept',previousMixedPhases[0][1],previousMixedPhases[0][2],previousMixedPhases[0][3],previousMixedPhases[0][4]],
+ ['Results',slides[2].title,slides[2].sub,slides[2].take,()=>mixedMetricPlot(true)]
+];
 function pageMarkup(h,v=0){
  const [phase,title,sub,take,visual]=phases[h][v],d=slides[h];
  if(!visual)return resultMarkup(h);
