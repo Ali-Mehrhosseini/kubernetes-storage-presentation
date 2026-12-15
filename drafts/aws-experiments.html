@@ -804,6 +804,7 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @media(prefers-reduced-motion:reduce){.mixed-app-scene *{transition:none!important}}
 
 
+.shop-load-scene{--shop-ack:#7255bc}.dark .shop-load-scene{--shop-ack:#c4b5fd}.shop-load-scene [data-shop-order],.shop-load-scene [data-shop-write],.shop-load-scene [data-shop-ack]{pointer-events:none}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -1233,7 +1234,77 @@ function syncFioIntro(page,reset){
 }
 const fioIntroNotes='<p><b>fio (Flexible I/O Tester)</b> generates configurable storage I/O and records operation counts, bandwidth and latency. It is not a database or backup application. Our matched AWS example uses fio 3.36 in a pod on worker-1, with each backend tested separately. The test file was prepared before the timed runs. Two rounds of three trials per backend were recorded, with alternating backend order.</p><p><b>Recorded job settings for the 4 KiB random-write example:</b> <code>--filename=/data/fio-test.bin --size=512M --rw=randwrite --bs=4k --ioengine=libaio --iodepth=16 --direct=1 --runtime=60 --time_based --output-format=json</code>. These are recovered settings, not a verified complete launcher command. The alternating animation represents separate test runs and one illustrative I/O lifecycle, not the measured timing, full queue occupancy, or actual run order. JSON is saved after a benchmark run, not after each illustrated I/O. Queue depth means the configured number of outstanding requests; it is not the measured achieved depth.</p><p>We also varied random-write block sizes (4–256 KiB, including two independent 64 KiB campaigns), queue depth, and other workload conditions. The separate 1 MiB sequential-write test used QD8 and a 4 GiB test file. The mixed test used 4 KiB, QD8, a 512 MiB file and a 70% read target. These profiles must not be ranked against one another as identical workloads. Latency charts use the recorded completion-latency percentiles; P99 is a tail-latency measurement. Do not equate fio IOPS to database transactions.</p>';
 
+
+/* Illustrative shop demand. Each order causes one example write, not a measured SQL workload. */
+const shopTiming={order:650,write:1000,wait:650,ack:900,quietCycle:3550,busyCycle:5400,stagger:520};
+function shopLoadState(busy,elapsed){
+ const t=shopTiming,cycle=busy?t.busyCycle:t.quietCycle,turn=Math.floor(Math.max(0,elapsed)/cycle),p=Math.max(0,elapsed)%cycle,n=busy?4:1,end=t.order+t.write+t.wait+t.ack;
+ const requests=Array.from({length:n},(_,i)=>{
+  const a=p-i*t.stagger,id=(turn%20)*n+i+1;
+  if(a<0)return {i,id,phase:"pending",x:0};
+  if(a<t.order)return {i,id,phase:"order",x:155+115*a/t.order};
+  if(a<t.order+t.write)return {i,id,phase:"write",x:455+489*(a-t.order)/t.write};
+  if(a<t.order+t.write+t.wait)return {i,id,phase:"wait",x:944};
+  if(a<end)return {i,id,phase:"ack",x:944-489*(a-t.order-t.write-t.wait)/t.ack};
+  return {i,id,phase:"done",x:0};
+ });
+ return {requests,active:requests.filter(r=>["write","wait","ack"].includes(r.phase)).length,completed:requests.filter(r=>r.phase==="done").length};
+}
+function shopLoadScene(){
+ const ink="var(--ink)",muted="var(--muted)",blue="var(--blue)",violet="var(--shop-ack)";
+ const tx=(x,y,s,size=17,fill=ink,anchor="middle",weight=700)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" text-anchor="'+anchor+'" font-weight="'+weight+'">'+s+'</text>';
+ const rect=(x,y,w,h,fill,stroke="none",r=8)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ const route=(x1,y,x2,color,reverse=false)=>'<path d="M'+x1+' '+y+'H'+x2+'" stroke="'+color+'" stroke-width="2" fill="none"/><path d="M'+(reverse?x1:x2)+' '+y+'l'+(reverse?10:-10)+' -5v10Z" fill="'+color+'"/>';
+ const cart='<g transform="translate(78 82)" stroke="'+blue+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-31 -25h10l10 36h36l9-27h-51"/><circle cx="-7" cy="21" r="4" fill="'+blue+'"/><circle cx="23" cy="21" r="4" fill="'+blue+'"/></g>';
+ const disk=(x,y,color)=>'<g transform="translate('+x+' '+y+')"><path d="M-30 -19v38a30 10 0 0 0 60 0v-38" fill="'+color+'"/><ellipse cy="-19" rx="30" ry="10" fill="'+color+'" stroke="var(--bg)" stroke-width="1.5"/><path d="M-30 -1a30 10 0 0 0 60 0" fill="none" stroke="var(--bg)" stroke-width="1.5"/></g>';
+ const tile=(r,phase,visible)=>'<g data-shop-'+phase+'="'+r.i+'" visibility="'+(visible?"visible":"hidden")+'" transform="translate('+r.x+' '+(phase==="ack"?111:77)+')">'+rect(-20,-10,40,20,phase==="order"?"#b45309":phase==="ack"?"#7255bc":"#2563eb","none",5)+tx(0,4,(phase==="order"?"O":phase==="ack"?"A":"W")+r.id,11,"white","middle",800)+'</g>';
+ const lane=(busy,y)=>{
+  const st=shopLoadState(busy,2450),title=busy?"Busy shop":"Quiet shop",subtitle=busy?"Orders arrive close together":"Orders arrive one at a time";
+  let out='<g data-shop-lane="'+(busy?1:0)+'" transform="translate(0 '+y+')">'+rect(5,3,1158,159,"var(--panel)","var(--line)",14)+tx(22,28,title,23,ink,"start",800)+tx(22,48,subtitle,14,muted,"start",600)+
+  tx(439,27,"Unfinished writes",15,muted,"start")+ '<text data-shop-count="" x="1141" y="28" font-size="21" text-anchor="end" fill="'+ink+'" font-weight="800">'+st.active+' outstanding</text>'+
+  cart+tx(78,141,"Orders",17)+disk(350,84,blue)+tx(350,141,"Shop database",17)+disk(1084,84,blue)+tx(1084,141,"Volume",17)+
+  route(126,77,298,"#b45309")+route(426,77,973,blue)+route(426,111,973,violet,true)+tx(212,61,"ORDER",12,muted)+tx(700,61,"WRITE",12,muted)+tx(700,139,"COMPLETION",12,muted);
+  for(const r of st.requests){
+   const active=["write","wait","ack"].includes(r.phase),x=585+r.i*54;
+   out+='<g data-shop-slot="'+r.i+'">'+rect(x,8,47,25,active?"#2563eb":"var(--bg)",active?"none":"var(--line)",5)+tx(x+23.5,26,active?"W"+r.id:"—",13,active?"white":muted)+'</g>';
+   for(const ph of ["order","write","ack"])out+=tile(r,ph,r.phase===ph);
+  }
+  return out+'</g>';
+ };
+ return '<svg class="show-test shop-load-scene" viewBox="0 0 1168 344" role="img" aria-label="Illustrative online shop with quiet and busy order arrivals. Each order causes one example write; this does not represent actual database or customer measurements. Outstanding writes remain counted until completion.">'+lane(false,0)+lane(true,174)+'</svg>';
+}
+let shopFrame=null,shopClock=null;
+function paintShopLoad(root,elapsed){
+ for(const row of root.querySelectorAll("[data-shop-lane]")){
+  const state=shopLoadState(row.dataset.shopLane==="1",elapsed);
+  row.querySelector("[data-shop-count]").textContent=state.active+" outstanding";
+  for(const r of state.requests){
+   const occupied=["write","wait","ack"].includes(r.phase),slot=row.querySelector('[data-shop-slot="'+r.i+'"]');
+   slot.querySelector("rect").setAttribute("fill",occupied?"#2563eb":"var(--bg)");slot.querySelector("rect").setAttribute("stroke",occupied?"none":"var(--line)");
+   slot.querySelector("text").textContent=occupied?"W"+r.id:"—";slot.querySelector("text").setAttribute("fill",occupied?"white":"var(--muted)");
+   for(const ph of ["order","write","ack"]){const el=row.querySelector('[data-shop-'+ph+'="'+r.i+'"]');el.setAttribute("visibility",ph===r.phase?"visible":"hidden");el.setAttribute("transform","translate("+r.x+" "+(ph==="ack"?111:77)+")");el.querySelector("text").textContent=(ph==="order"?"O":ph==="ack"?"A":"W")+r.id;}
+  }
+ }
+}
+function syncShopLoad(page,reset){
+ if(shopFrame!==null){cancelAnimationFrame(shopFrame);shopFrame=null}
+ const root=page?.querySelector(".shop-load-scene");if(!root){shopClock=null;return}
+ if(reset||shopClock?.root!==root)shopClock={root,elapsed:0,last:null};shopClock.last=null;
+ if(motionPreference.matches){paintShopLoad(root,2450);return}
+ if(document.hidden||notes.classList.contains("open"))return;
+ paintShopLoad(root,shopClock.elapsed);
+ const tick=now=>{
+  if(!root.isConnected||!activePage()?.contains(root)||document.hidden||notes.classList.contains("open")||motionPreference.matches){shopFrame=null;return}
+  if(shopClock.last!==null)shopClock.elapsed+=Math.min(now-shopClock.last,100);
+  shopClock.last=now;paintShopLoad(root,shopClock.elapsed);shopFrame=requestAnimationFrame(tick);
+ };
+ shopFrame=requestAnimationFrame(tick);
+}
+
 const infrastructure=phases[0].splice(0,2);
+// Preserve superseded teaching illustration in source.
+const hiddenQueueDepthTest=phases[0][1];
+phases[0]=[['Use case','What happens when more customers place orders?','Illustrative online shop: each order generates one example storage write.','When writes arrive close together, several I/O requests can be unfinished at once.',shopLoadScene],phases[0][0],phases[0][2]];
 // Read and write measurements come from the same matched 70/30 fio trials.
 const mixedIopsTrials=[[[2100.093327,2237.613532,2284.931005,2126.458236,2188.404106,2212.135858],[2309.056365,2402.603247,2456.577171,2432.235592,2457.893772,2446.503566]],[[898.990067,956.83693,976.951537,909.572695,935.05433,945.453636],[987.550415,1028.365721,1050.380814,1040.215326,1050.847458,1046.246917]]];
 const mixedP99Trials=[[[5.537792,5.210112,4.947968,5.341184,5.341184,5.40672],[6.455296,5.996544,5.799936,5.865472,5.865472,5.603328]],[[11.599872,11.730944,11.206656,11.4688,12.12416,12.386304],[7.962624,7.307264,6.979584,6.979584,7.04512,6.848512]]];
@@ -1554,7 +1625,7 @@ function resultMarkup(h){
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${awsTakeHighlight(v.take)}</div></footer></article>`
 }
 function updateClocks(reset=false){
- const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);syncFioIntro(page,reset);syncMixedApp(page,reset);if(!page)return;
+ const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);syncFioIntro(page,reset);syncMixedApp(page,reset);syncShopLoad(page,reset);if(!page)return;
  stage.querySelectorAll('.aws-lab-sequence').forEach(el=>{if(!page.contains(el)||motionPreference.matches)el.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName&&!a.transitionProperty)a.cancel()})});
  if(reset)page.getAnimations({subtree:true}).filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel());
  const move=(el,frames,duration,delay=0,iterations=1)=>el.animate(frames,{duration,delay,iterations,easing:'ease-in-out',fill:'both'});
@@ -1579,6 +1650,7 @@ function syncUi(){
  $('prev').disabled=chapterIndex(i)===0;$('next').disabled=chapterIndex(i)===slides.length-1;
  document.querySelector('#progress b').style.width=(chapterNumber(i)/slides.length*100)+'%';
  $('noteBody').innerHTML=(activePage()?.querySelector('.fio-intro')?fioIntroNotes:'<p><b>'+d.title+'</b></p><p>'+d.notes+'</p>')+(activePage()?.querySelector('.qd-lifecycle')?'<p>Queue-depth animation: numbered blue writes and purple I/O completions are illustrative, not measured timing. One slot is occupied from submission until completion; QD4 allows up to four unfinished operations, not four guaranteed simultaneous physical disk writes. Each free slot can be reused independently. Completion indicates the I/O returned to fio, not an additional durability guarantee. Both lanes use the same illustrative request lifetime; actual device and software behavior can differ. Request numbering loops after twenty cycles to keep labels readable.</p>':'')+'<div class="refs">'+d.refs.map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
+ if(activePage()?.querySelector('.shop-load-scene'))$('noteBody').insertAdjacentHTML('beforeend','<p>Illustration only: each order triggers one example storage write. Real database transactions can generate multiple I/Os or be buffered; customer count does not equal queue depth. Both scenes use the same illustrative I/O lifetime, but arrivals overlap in the busy shop. A slot remains occupied until completion. No customer throughput, latency, or optimum queue depth is inferred from this animation. The following fio chart uses matched 4 KiB random writes at QD1, 2, 4, 8, 16 and 32. QD1 has two independent rounds of three trials per backend; QD2–32 have six trials per backend and depth.</p>');
  $('counter').textContent=(s+1)+'/'+phases[i].length;
  $('pills').replaceChildren(...phases[i].map(([label],k)=>{const b=document.createElement('button');b.className='step-pill';b.title=label;b.setAttribute('aria-label',label);if(k===s)b.setAttribute('aria-current','step');b.onclick=()=>go(i,k);return b}));
  $('backStep').disabled=chapterIndex(i)===0&&!s;$('nextStep').disabled=i===4&&s===phases[i].length-1&&activePage()?.querySelector('.inspect')?.dataset.point==='2';
