@@ -730,7 +730,7 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .size-story-card h3{font-size:29px}.size-story-card strong{font-size:23px}.size-story-card small{font-size:18px;color:var(--muted)}
 .size-story-card svg{width:105px;height:84px;display:block}.size-story-bytes{display:flex;gap:12px;height:48px;align-items:center}
 .size-story-bytes i{width:28px;height:30px;background:var(--blue);border-radius:5px}.size-story-wide i{width:190px;height:30px}
-.size-result{width:100%;text-align:left}.size-result .large-main svg{height:320px}
+.size-result{width:100%;text-align:left}.size-result .large-main svg{height:290px}.size-result .inspect-buttons{margin-top:5px;flex-wrap:wrap}.size-story-packet{pointer-events:none}
 .size-result .size-campaign-note{text-align:center;color:var(--muted);font-size:15px;margin-top:0}
 .size-result .large-details{min-height:0}.size-result .large-details th,.size-result .large-details td{padding:6px 6px;font-size:15px}
 .size-result .large-details tbody:nth-child(even){background:var(--panel)}
@@ -799,7 +799,7 @@ const slides=[
  unit:'Data written per second (MiB/s)',higher:true,dec:1,
  rows:[['16 KiB','Per write',31.330592,33.209877],['128 KiB','Per write',123.064071,97.231349]],
  take:'Longhorn leads narrowly at 16 KiB. Ceph delivers 27% higher median throughput at 128 KiB.',
- notes:'Six 60-second configured trials per system and size, one volume, direct libaio, 512 MiB test file, queue depth 16. Bars represent medians of job-level throughput, not means. The Show 6 runs detail displays derived MiB/s from the verified per-job index, in round/trial order. The expanded request-size chapter reports all eight random-write conditions (4–256 KiB, QD16, 512 MiB test file), including two independent 64 KiB campaigns, and the separate sequential 1 MiB QD8, 4 GiB test-file condition. Six trial throughputs per backend and condition are retained. The comparisons are descriptive; no universal crossover, statistical equivalence or EBS bottleneck is established. Application examples and animation are illustrative. No matched healthy read-size sweep is available. The previously approved infrastructure and write paths now introduce this chapter; their detailed infrastructure and queue-depth notes remain in the next chapter.',refs:[10,15,16,17,18,19,20,21,22].map(rec).concat(aggregate,'indexes/phase3/fio-per-job-results.csv')},
+ notes:'Six 60-second configured trials per system and size, one volume, direct libaio, 512 MiB test file, queue depth 16. Bars represent medians of job-level throughput, not means. The Show 6 runs detail displays derived MiB/s from the verified per-job index, in round/trial order. The expanded request-size chapter reports all eight random-write conditions (4–256 KiB, QD16, 512 MiB test file), including two independent 64 KiB campaigns, and the separate sequential 1 MiB QD8, 4 GiB test-file condition. Six trial throughputs per backend and condition are retained. The comparisons are descriptive; no universal crossover, statistical equivalence or EBS bottleneck is established. Application examples and animation are illustrative. The 16 and 128 KiB request sizes are tested fio conditions, not measured database or backup I/O sizes. The animation uses proportional payload widths and illustrative timing; the internal divisions of the larger payload represent bytes in one request, not separate operations. No matched healthy read-size sweep is available. The previously approved infrastructure and write paths now introduce this chapter; their detailed infrastructure and queue-depth notes remain in the next chapter.',refs:[10,15,16,17,18,19,20,21,22].map(rec).concat(aggregate,'indexes/phase3/fio-per-job-results.csv')},
  {tag:'Mixed reads and writes',title:'Which system keeps slow requests shorter?',
  sub:'70% reads · 30% writes · 4 KiB · QD8 · 60 s per run · Median of 6 runs per backend',
  unit:'99th percentile of request completion time (ms)',higher:false,dec:2,
@@ -943,10 +943,25 @@ function drawTest(h,concept){
 let art='';
  const wrap=body=>'<svg class="show-test" viewBox="0 0 1168 344" role="img" aria-label="'+slides[h].tag+' example">'+body+'</svg>';
  const packet=(x,y,n,w=32,color=blue)=>rect(x-w/2,y-17,w,34,color,6)+label(x,y+6,n,17,'white');
+
  if(h===1&&concept){
- const units=n=>Array.from({length:n},(_,j)=>'<g class="pod-arrive">'+rect(584-32*n+j*64+2,n===1?64:214,60,60,blue)+label(584-32*n+j*64+32,n===1?100:250,'16',20,'white')+'</g>').join('');
- return wrap(label(584,40,'One 16 KiB write')+units(1)+label(584,190,'One 128 KiB write')+units(8)+label(584,320,'The same number of requests can carry eight times as much data.',20,muted));
+ const appIcons=[
+ '<ellipse cx="50" cy="17" rx="33" ry="12" fill="var(--blue)"/><path d="M17 17V61a33 12 0 0 0 66 0V17M17 39a33 12 0 0 0 66 0" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>',
+ '<path d="M20 6H60L80 26V72H20Z" fill="var(--blue)" opacity=".15" stroke="var(--blue)" stroke-width="3"/><path d="M60 6V26H80M31 39H69M31 50H69M31 61H69" stroke="var(--blue)" stroke-width="3" fill="none"/>'
+ ];
+ const lane=(k)=>{
+  const y=76+145*k,w=k?320:40,app=k?"File or backup writer":"Database updates",size=k?"128 KiB":"16 KiB";
+  // A single enclosing payload per request; the faint internal divisions indicate equal byte units, not extra operations.
+  let parts=rect(-w/2,-19,w,38,"#2563eb",5);
+  if(k)for(let j=1;j<8;j++)parts+='<path d="M'+(-w/2+j*40)+' -17V17" stroke="white" stroke-opacity=".38" stroke-width="1.5"/>';
+  return '<svg x="71" y="'+(y-40)+'" width="100" height="80" viewBox="0 0 100 80">'+appIcons[k]+'</svg>'+
+   label(121,y+61,app,19)+arrow(265,y,991)+disk(1060,y)+label(1060,y+61,"Volume",19)+
+   label(620,y-34,size+" · one write request",23)+
+   '<g transform="translate(620 '+y+')"><g class="size-story-packet" data-size-bytes="'+(k?131072:16384)+'">'+parts+'</g></g>';
+ };
+ return wrap('<g class="size-flow-story">'+lane(0)+lane(1)+'<path d="M265 148H991" stroke="var(--line)" stroke-width="1"/>'+label(620,327,"Same number of requests. 8× more data in the larger request.",22,muted)+'</g>');
  }
+
  if(h===3){
  const layouts=concept?[[1,0,0],[4,0,0]]:[[4,0,0],[2,1,1]];
    art=[0,1,2].map(j=>label(412+286*j,36,'Worker '+(j+1))).join('');
@@ -995,7 +1010,7 @@ const phases=[
 ];
 const concepts=[
  ['What does queue depth mean?','Imagine saving several independent changes. Must each change finish before the next one starts?','Queue depth controls how many I/O requests can be outstanding at the same time.'],
- ['What does block size change?','Imagine updating a small piece of an image or a whole tile. Block size is the amount of data sent per request.','One 128 KiB write carries as much data as eight 16 KiB writes. Compare bytes per second here.'],
+ ['What changes when your application writes more data?','Database updates and backup writes can carry different amounts of data in each request.','Block size determines how much data each I/O request carries.'],
  ['What does p99 tell us?','An average can hide slow requests. Sort the completion times and find the point that covers 99% of them.','A lower p99 means that 99% of requests finished within a shorter time. The dots are an illustration.'],
  ['What does each application own?','Each pod has its own persistent volume claim (PVC). The pods share a worker but write to separate volumes.','We can move the clients between workers while keeping four independent volumes.'],
  ['What counts as healthy again?','After a fault, we checked the status of each storage system. Ceph needed all four OSDs up, including the one outside placement.','We timed the return of storage health. This cannot tell us how long a customer waited.']
@@ -1031,7 +1046,7 @@ function sizeResults(groupIndex){
  });
  art+=tx((l+r)/2,331,'Block size per write','text-anchor="middle" font-size="17" fill="var(--ink)"');
  const detail=rows.map(row=>'<tbody><tr><th rowspan="2" scope="rowgroup">'+row.label+'</th>'+row.backends.map((d,m)=>(m?'<tr>':'')+'<th scope="row" class="'+(m?'lh':'ceph')+'">'+(m?'Longhorn':'Ceph RBD')+'</th><td><strong>'+d.median.toFixed(2)+'</strong></td>'+d.trials.map(v=>'<td>'+v.toFixed(2)+'</td>').join('')+'</tr>').join('')+'</tbody>').join('');
- return '<div class="aws-large-plot size-result" data-pair-overview="'+g.take.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" data-point="-1"><div class="large-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="large-direction">Higher is better</span><button type="button" class="large-detail-toggle" data-large-detail aria-pressed="false">Show 6 runs</button></div><div class="large-main"><svg viewBox="0 0 1168 344" role="group" aria-label="Matched six-run median write throughput in MiB/s">'+art+'</svg>'+(groupIndex===1?'<p class="size-campaign-note">64 KiB A and B = independent campaigns</p>':'')+'</div><div class="large-details" hidden><table><thead><tr><th>Block size</th><th>Backend</th><th>Median</th>'+Array.from({length:6},(_,i)=>'<th>Run '+(i+1)+'</th>').join('')+'</tr></thead>'+detail+'</table><p>MiB/s · Two rounds of three trials · '+(groupIndex===1?'64 KiB A and B are separate campaigns.':'Each pair uses the same workload.')+'</p></div></div>';
+ return '<div class="aws-large-plot size-result" data-pair-overview="'+g.take.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" data-point="-1" data-last="'+rows.length+'"><div class="large-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="large-direction">Higher is better</span><button type="button" class="large-detail-toggle" data-large-detail aria-pressed="false">Show 6 runs</button></div><div class="large-main"><svg viewBox="0 0 1168 344" role="group" aria-label="Matched six-run median write throughput in MiB/s">'+art+'</svg>'+(groupIndex===1?'<p class="size-campaign-note">64 KiB A and B = independent campaigns</p>':'')+'<div class="inspect-buttons">'+[...rows.map(row=>row.label),'Compare'].map((name,j)=>'<button type="button" data-pick="'+j+'" aria-pressed="'+(j===rows.length)+'">'+name+'</button>').join('')+'</div></div><div class="large-details" hidden><table><thead><tr><th>Block size</th><th>Backend</th><th>Median</th>'+Array.from({length:6},(_,i)=>'<th>Run '+(i+1)+'</th>').join('')+'</tr></thead>'+detail+'</table><p>MiB/s · Two rounds of three trials · '+(groupIndex===1?'64 KiB A and B are separate campaigns.':'Each pair uses the same workload.')+'</p></div></div>';
 }
 
 const infrastructure=phases[0].splice(0,2);
@@ -1231,7 +1246,7 @@ function focusPoint(k){
  if(!motionPreference.matches)page.querySelector('.inspect aside')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250);
  return true
 }
-stage.addEventListener('click',e=>{const ap=e.target.closest?.('[data-aws-pair]');if(ap){toggleAwsPair(ap);return}const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';if(root.querySelector('[data-aws-pair]'))selectAwsPair(root,awsPairReset(root));return}const b=e.target.closest('[data-pick]');if(b){focusPoint(+b.dataset.pick);activePage().querySelector('[data-pick][aria-pressed=true]')?.focus({preventScroll:true})}});
+stage.addEventListener('click',e=>{const ap=e.target.closest?.('[data-aws-pair]');if(ap){toggleAwsPair(ap);return}const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';if(root.querySelector('[data-aws-pair]'))selectAwsPair(root,awsPairReset(root));return}const b=e.target.closest('[data-pick]');if(b){const size=b.closest('.size-result');if(size){const key=Number(b.dataset.pick);selectAwsPair(size,key===Number(size.dataset.last)?-1:key);return}focusPoint(+b.dataset.pick);activePage().querySelector('[data-pick][aria-pressed=true]')?.focus({preventScroll:true})}});
 function resultMarkup(h){
  const d=slides[h],v=plotView(h);
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${awsTakeHighlight(v.take)}</div></footer></article>`
@@ -1242,6 +1257,7 @@ function updateClocks(reset=false){
  if(reset)page.getAnimations({subtree:true}).filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel());
  const move=(el,frames,duration,delay=0,iterations=1)=>el.animate(frames,{duration,delay,iterations,easing:'ease-in-out',fill:'both'});
  if(reset&&!motionPreference.matches){
+ page.querySelectorAll('.size-story-packet').forEach((el,k)=>move(el,[{transform:'translateX(-170px)',opacity:0},{transform:'translateX(-170px)',opacity:1,offset:.12},{transform:'translateX(170px)',opacity:1,offset:.72},{transform:'translateX(170px)',opacity:1,offset:.88},{transform:'translateX(170px)',opacity:0}],4400,k*450,Infinity));
  page.querySelectorAll('.flow-tile').forEach((el,k)=>move(el,[{opacity:0,transform:'translateX(0)'},{opacity:1,offset:.12},{opacity:1,offset:.88},{opacity:0,transform:'translateX('+el.dataset.travel+'px)'}],4600,k*450,Infinity));
  page.querySelectorAll('.aws-lab-worker:not(.lab-sequence-host),.pod-arrive,.sample-dot').forEach((el,k)=>move(el,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],450,k*(el.matches('.sample-dot')?16:135)));
  page.querySelectorAll('.aws-lab-sequence [data-lab-reveal="placement"]').forEach(el=>move(el,[{opacity:0},{opacity:1}],500,1200));
