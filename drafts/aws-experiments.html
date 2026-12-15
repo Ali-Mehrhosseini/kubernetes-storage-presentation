@@ -858,8 +858,6 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .dc .dc-track{height:20px;border-radius:8px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.dc .dc-fill{display:block;height:100%;border-radius:8px;transform-origin:left center}
 .dc .dc-row strong{font-size:23px;text-align:right;white-space:nowrap}.dc .dc-axis{display:grid;grid-template-columns:102px 1fr 95px;gap:12px;font-size:13px;font-weight:650;color:var(--muted)}.dc .dc-axis div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px}
 .dc .dc-context{color:var(--muted);font-size:15px;font-weight:650;line-height:1.3}
-@keyframes dc-camera{from{transform:scale(.76);opacity:.2}to{transform:scale(1);opacity:1}}@keyframes dc-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:reduce){
 
 /* Final decision: establish the matched test bed before selecting a workload. */
 .dc .dc-lab{gap:10px;align-content:center;min-height:320px}
@@ -909,7 +907,6 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .dc .dc-decision-line small{grid-column:1/-1;font-size:14px;font-weight:650;color:var(--muted);text-align:right}
 .dc .dc-choice-grid .dc-hero,.dc .dc-latency-grid .dc-hero{gap:10px}
 
-@media(prefers-reduced-motion:reduce){
 
 /* Adapt reference to four actual workloads and AWS page geometry. */
 .block-decision.dc{width:1168px;text-align:left;line-height:1.2}
@@ -940,6 +937,8 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page.proof:has(.block-decision) .take{font-size:24px}
 
 
+
+@media (prefers-reduced-motion: reduce){.block-decision .dc-option{transition:none}}
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
