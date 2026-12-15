@@ -318,3 +318,6 @@ Preview review/longhorn-intro-18-slides 79fe70e136ceae78e5a819be39a967a53daf2f2d
 
 ## 2026-12-15 Storage fundamentals
 Preview 109e38e removed quiz and rule at owner request. Both routes use the same online-shop lesson. Tests bba3ed7 and 8024d88 expect 33 stages. Compared render output, controls, cues and teaching for all 33 retained steps unchanged. Browser verified 1/33 and final Kubernetes storage technologies at http://localhost:8082/slides/storage/types-scroll.html. Syllabus http://localhost:8082/slides/storage/types.html. Full motion and visual suite not run.
+
+## 2026-12-15 Syllabus scroll access
+Preview 4bb2f948bc5fdb2b81c4d361e87206fedc389ee4 links the storage-types sidebar entry directly to http://localhost:8082/slides/storage/types-scroll.html and provides Scroll view beside Controls in types.html. Verified both links and clicked sidebar. First load showed a dash, reload succeeded and one scroll advanced 1/33 to 2/33. No scene edits.
