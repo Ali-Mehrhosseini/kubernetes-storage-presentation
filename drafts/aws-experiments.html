@@ -1651,8 +1651,37 @@ function blockDecisionVerdict(m){
  const similar=!m.lower&&delta<1;
  return {win,delta,similar,title:similar?"Similar speed":win?"Longhorn":"Ceph RBD",color:similar?"var(--ink)":win?"var(--lh)":"var(--ceph)"};
 }
+/* Keep the exhaustive measured-case model above for study; the presenter uses only four examples.
+   Additional P99 medians are from the same six indexed trials as the existing throughput
+   for the 128 KiB random and 1 MiB sequential conditions, not new experiments. */
+function blockDecisionSummaryModel(){
+ const all=blockDecisionModel().leaves;
+ const leaves={};
+ const add=(id,key,title,body,color,foot,extra=[])=>{
+  const l=all[key];
+  leaves[id]={...l,id,back:"root",metrics:[...l.metrics,...extra],decisionTitle:title,decisionBody:body,decisionColor:color,decisionFoot:foot};
+ };
+ const latency=values=>({title:"Write P99 completion latency",unit:"ms",values,lower:true});
+ add("small-case","qd-4","Longhorn candidate","For this tested small random-write workload, Longhorn completes more writes and has lower P99 latency.","var(--lh)","For 4 KiB random writes at QD8, both measured metrics favor Longhorn.");
+ add("large-case","size-6","Ceph RBD candidate","For this tested large random-write workload, Ceph delivers higher throughput and lower P99 latency.","var(--ceph)","For 128 KiB random writes at QD16, both measured metrics favor Ceph RBD.",[latency([35.913728,47.972352])]);
+ add("seq-case","size-8","No clear choice","The measured throughput and P99 are close. These results alone do not justify selecting either system.","var(--ink)","For 1 MiB sequential writes at QD8, neither system has a clear practical advantage from these measurements.",[latency([90.701824,89.653248])]);
+ add("mixed-case","mix-one","Choose by priority","Longhorn has higher read and write IOPS and lower write P99. Ceph has lower read P99. No single winner across metrics.","var(--ink)","For this 70/30 mixed workload, choose which measured metric matters most.");
+ leaves["large-case"].limit="Both metrics come from the same six trials per backend.";
+ leaves["seq-case"].limit="Close observed values do not establish statistical equivalence.";
+ leaves["small-case"].limit="Candidate for this matched workload, not a general storage recommendation.";
+ leaves["mixed-case"].limit="No other read/write ratios are inferred.";
+ const nodes={root:{back:"setup",question:"Which tested workload matches your application?",context:"Four representative measured cases. Choose only an exact match.",options:[
+ {to:"small-case",title:"Small random writes",sub:"4 KiB · QD8",icon:"random"},
+ {to:"large-case",title:"Large random writes",sub:"128 KiB · QD16",icon:"large"},
+ {to:"seq-case",title:"Sequential writes",sub:"1 MiB · QD8",icon:"seq"},
+ {to:"mixed-case",title:"Reads and writes",sub:"70% reads / 30% writes · 4 KiB · QD8",icon:"mix"},
+ {to:"unknown",title:"Other workloads or priorities",sub:"Insufficient evidence for a storage choice",icon:"?"}
+ ]}};
+ return {nodes,leaves};
+}
+
 function blockDecisionScene(){
- const {nodes,leaves}=blockDecisionModel(),markup=[];
+ const {nodes,leaves}=blockDecisionSummaryModel(),markup=[];
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const names=["Ceph RBD","Longhorn"],colors=["var(--ceph)","var(--lh)"];
  const icon=k=>{
@@ -1670,25 +1699,25 @@ function blockDecisionScene(){
  const setupCard=j=>'<div class="bd-lab-card"><b style="color:'+colors[j]+'">'+names[j]+'</b><div class="bd-workers">'+[1,2,3].map(n=>'<div><strong>Worker '+n+'</strong><svg viewBox="0 0 48 38" aria-hidden="true"><rect x="5" y="3" width="38" height="32" rx="5"/><circle cx="23" cy="19" r="10"/><path d="M23 19l10 10"/></svg><span>50 GiB gp3</span></div>').join("")+'</div><small>Three participating storage workers</small></div>';
  panel("setup",title("Same nominal hardware. Different storage systems.")+context("AWS Ireland · eu-west-1c · four t3.large workers (2 vCPU each) · separate tests")+'<div class="bd-lab-grid">'+setupCard(0)+setupCard(1)+'</div>'+bottom("Worker 4 outside matched placement · fio client on Worker 1 in single-client tests","root","Choose your workload →"),"Compare the same workload, not just the storage product.");
  for(const [id,p] of Object.entries(nodes))panel(id,nav(p.back,id==="root"?"Workload selection":"Match the tested condition")+title(p.question)+context(p.context)+cards(p.options),"Match the request pattern, size, concurrency and placement before choosing.");
- panel("unknown",nav("root","No matching evidence")+title("Benchmark your workload first.")+'<div class="bd-unknown"><strong>No supported winner</strong><p>We cannot infer performance for a different request size, queue depth, read/write mix, pod layout or failure condition. A matched CPU/RAM comparison is also unavailable.</p>'+button("root","Choose another workload","bd-next")+'</div>',"No measured match means no evidence-based recommendation.");
+ panel("unknown",nav("root","No matching evidence")+title("Benchmark your workload first.")+'<div class="bd-unknown"><strong>No supported storage choice</strong><p>Pod placement results compare throughput only. Recovery checks use different health criteria. Matched CPU/RAM and other workload evidence are insufficient for a general choice.</p>'+button("root","Choose another workload","bd-next")+'</div>',"A measured result is not automatically a storage recommendation.");
  const fmt=(n,unit)=>unit==="IOPS"?n.toLocaleString("en-US",{maximumFractionDigits:0}):unit==="s"?String(n):n.toFixed(2);
  const bars=m=>{
   const high=Math.max(...m.values),step=high>=1000?1000:high>=100?100:high>=10?10:1,max=Math.ceil(high/step)*step;
   return '<div class="bd-metric"><h4>'+esc(m.title)+' ('+esc(m.unit)+')</h4>'+m.values.map((n,j)=>'<div class="bd-bar-row"><b style="color:'+colors[j]+'">'+names[j]+'</b><div class="bd-track"><i style="width:'+(100*n/max)+'%;background:'+colors[j]+'"></i></div><strong style="color:'+colors[j]+'">'+fmt(n,m.unit)+'</strong></div>').join("")+'<div class="bd-axis"><span></span><div><span>0</span><span>'+max+'</span></div><span>'+ (m.lower?"Lower is better":"Higher is better")+'</span></div></div>';
  };
  for(const leaf of Object.values(leaves)){
-  const stages=leaf.metrics.length===4?[leaf.metrics.slice(0,2),leaf.metrics.slice(2)]:leaf.metrics.map(m=>[m]);
+  const stages=leaf.metrics.length===4?[leaf.metrics.slice(0,2),leaf.metrics.slice(2)]:[leaf.metrics];
   const stepId=k=>leaf.id+"-stage-"+k;
   const verdicts=leaf.metrics.map(blockDecisionVerdict),wins=verdicts.filter(v=>!v.similar).map(v=>v.win),agree=wins.length&&wins.every(w=>w===wins[0]),recovery=leaf.id.startsWith("recover"),allSimilar=verdicts.every(v=>v.similar);
   stages.forEach((ms,k)=>{
    const vs=ms.map(blockDecisionVerdict),consistent=vs.every(v=>v.title===vs[0].title);
-   const v=vs[0],leader=consistent?v.title:"Depends on operation",gain=ms.length===1?(v.similar?"<1%":Math.round(v.delta)+"%"):"";
-   const descriptor=ms.length===1?(v.similar?"difference in measured throughput":ms[0].lower?"lower observed value":"higher observed throughput"):(consistent?"Same measured leader for both operations.":"Read and write results favor different systems.");
-   panel(stepId(k),nav(k?stepId(k-1):leaf.back,"Evidence "+(k+1)+" / "+(stages.length+1))+title(leaf.condition)+context(leaf.context)+'<div class="bd-result-grid"><div class="bd-hero"><strong style="color:'+(consistent?v.color:"var(--ink)")+'">'+esc(leader)+'</strong>'+(gain?'<b style="color:'+v.color+'">'+esc(gain)+'</b>':'')+'<span>'+esc(descriptor)+'</span></div><div class="bd-evidence">'+ms.map(bars).join("")+'</div></div>'+bottom("Compare only within this measured condition.",k+1<stages.length?stepId(k+1):leaf.id+"-choice",k+1<stages.length?"Compare latency →":"Make the choice →"),recovery?leaf.limit:ms.length===1?leader+" · "+descriptor+".":"Compare the two operations within this workload.");
+   const v=vs[0],singleWorkload=leaf.id!=="mixed-case",leader=singleWorkload?leaf.decisionTitle:consistent?v.title:"Depends on operation",gain="";
+   const descriptor=singleWorkload?leaf.decisionBody:(consistent?"Higher observed IOPS for both operations.":"Read and write P99 favor different systems.");
+   panel(stepId(k),nav(k?stepId(k-1):leaf.back,"Evidence "+(k+1)+" / "+(stages.length+1))+title(leaf.condition)+context(leaf.context)+'<div class="bd-result-grid"><div class="bd-hero"><strong style="color:'+(singleWorkload?leaf.decisionColor:consistent?v.color:"var(--ink)")+'">'+esc(leader)+'</strong>'+(gain?'<b style="color:'+v.color+'">'+esc(gain)+'</b>':'')+'<span>'+esc(descriptor)+'</span></div><div class="bd-evidence">'+ms.map(bars).join("")+'</div></div>'+bottom("Compare only within this measured condition.",k+1<stages.length?stepId(k+1):leaf.id+"-choice",k+1<stages.length?"Compare latency →":"Make the choice →"),singleWorkload?leaf.decisionFoot:k===0?"Longhorn recorded higher read and write IOPS in this mixed workload.":"Ceph has lower read P99; Longhorn has lower write P99.");
   });
-  const choice=allSimilar?"Similar speed":agree?(wins[0]?"Longhorn":"Ceph RBD"):"Choose by priority";
-  const explanation=recovery?"Earlier reported healthy status only, not a downtime or resilience winner.":allSimilar?"Throughput alone does not distinguish the two systems.":agree?"Candidate based on the displayed metric"+(leaf.metrics.length>1?"s":"")+" for this exact workload.":"Throughput and latency do not favor the same backend for every operation.";
-  panel(leaf.id+"-choice",nav(stepId(stages.length-1),"Evidence "+(stages.length+1)+" / "+(stages.length+1))+title("What does the evidence suggest?")+context(leaf.condition)+'<div class="bd-result-grid"><div class="bd-hero"><strong style="color:'+(agree?colors[wins[0]]:"var(--ink)")+'">'+esc(choice)+'</strong><span>'+esc(explanation)+'</span></div><div class="bd-summary">'+leaf.metrics.map((m,k)=>'<div><span>'+esc(m.title)+'</span><b style="color:'+verdicts[k].color+'">'+esc(verdicts[k].title)+'</b><small>Ceph '+fmt(m.values[0],m.unit)+' · Longhorn '+fmt(m.values[1],m.unit)+' '+esc(m.unit)+'</small></div>').join("")+'</div></div>'+bottom(leaf.limit||"Only the tested workload supports this comparison.","root","Choose another workload →"),recovery?leaf.limit:allSimilar?"Nearly identical measured throughput; benchmark other priorities before choosing.":agree?"A candidate for this tested workload, not a universal winner.":"Choose according to the application's measured performance priority.");
+  const choice=leaf.decisionTitle;
+  const explanation=leaf.decisionBody;
+  panel(leaf.id+"-choice",nav(stepId(stages.length-1),"Evidence "+(stages.length+1)+" / "+(stages.length+1))+title("What does the evidence suggest?")+context(leaf.condition)+'<div class="bd-result-grid"><div class="bd-hero"><strong style="color:'+leaf.decisionColor+'">'+esc(choice)+'</strong><span>'+esc(explanation)+'</span></div><div class="bd-summary">'+leaf.metrics.map((m,k)=>'<div><span>'+esc(m.title)+'</span><b style="color:'+verdicts[k].color+'">'+esc(verdicts[k].title)+'</b><small>Ceph '+fmt(m.values[0],m.unit)+' · Longhorn '+fmt(m.values[1],m.unit)+' '+esc(m.unit)+'</small></div>').join("")+'</div></div>'+bottom(leaf.limit||"Only the tested workload supports this comparison.","root","Choose another workload →"),leaf.decisionFoot);
  }
  const html=markup.join("").replace(/data-bd-go="([^"]+)"/g,(all,id)=>leaves[id]?'data-bd-go="'+id+'-stage-0"':all);
  return '<div class="decision-lab block-decision" data-bd data-bd-current="setup">'+html+'</div>';
@@ -1933,7 +1962,7 @@ function syncUi(){
  document.querySelector('#progress b').style.width=(chapterNumber(i)/slides.length*100)+'%';
  $('noteBody').innerHTML=(activePage()?.querySelector('.fio-intro')?fioIntroNotes:'<p><b>'+d.title+'</b></p><p>'+d.notes+'</p>')+(activePage()?.querySelector('.qd-lifecycle')?'<p>Queue-depth animation: numbered blue writes and purple I/O completions are illustrative, not measured timing. One slot is occupied from submission until completion; QD4 allows up to four unfinished operations, not four guaranteed simultaneous physical disk writes. Each free slot can be reused independently. Completion indicates the I/O returned to fio, not an additional durability guarantee. Both lanes use the same illustrative request lifetime; actual device and software behavior can differ. Request numbering loops after twenty cycles to keep labels readable.</p>':'')+'<div class="refs">'+d.refs.map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
  if(activePage()?.querySelector('.shop-load-scene'))$('noteBody').insertAdjacentHTML('beforeend','<p>Illustration only: each order triggers one example storage write. Real database transactions can generate multiple I/Os or be buffered; customer count does not equal queue depth. The same architecture alternates between quiet and busy periods. Requests overlap in the busy period and remain outstanding until completion. The example uses one write per order and deliberately omits request IDs and counters; the next concept slide explains queue depth precisely. No customer throughput, latency, or optimum queue depth is inferred from this animation. The following fio chart uses matched 4 KiB random writes at QD1, 2, 4, 8, 16 and 32. QD1 has two independent rounds of three trials per backend; QD2–32 have six trials per backend and depth.</p>');
- if(activePage()?.querySelector('[data-bd]'))$('noteBody').innerHTML='<p><b>Evidence-based decision tree</b></p><p>All choices match the measured conditions in the preceding five questions. Compare only within each condition. QD1 rounds and 64 KiB campaigns remain separate. P99 is a median of per-run completion percentiles. Worker recovery is time to backend-specific healthy status, not application downtime. No complete matched CPU/RAM comparison or healthy pure-read sweep is available.</p><div class="refs">'+[...new Set(slides.flatMap(d=>d.refs))].map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
+ if(activePage()?.querySelector('[data-bd]'))$('noteBody').innerHTML='<p><b>Evidence-based decision tree</b></p><p>Four representative single-volume workloads only; the full measured-case model and all preceding experiment slides are preserved. The 128 KiB and 1 MiB write P99 medians were verified from the same six archived trials per backend as the throughput medians (recomputed fio and per-job indexes). No new experiment was performed. P99 is a median of per-run completion percentiles. Do not compare across different configurations or infer unmeasured conditions. Close point estimates are not statistical equivalence. Placement and recovery do not select an overall winner; worker recovery uses backend-specific health criteria, not application downtime. No matched CPU/RAM or healthy pure-read sweep.</p><div class="refs">'+[...new Set(slides.flatMap(d=>d.refs))].map(r=>'<a href="'+base+r+'" target="_blank" rel="noopener">'+r.split('/').pop()+'</a>').join('')+'</div>';
  $('counter').textContent=(s+1)+'/'+phases[i].length;
  $('pills').replaceChildren(...phases[i].map(([label],k)=>{const b=document.createElement('button');b.className='step-pill';b.title=label;b.setAttribute('aria-label',label);if(k===s)b.setAttribute('aria-current','step');b.onclick=()=>go(i,k);return b}));
  $('backStep').disabled=chapterIndex(i)===0&&!s;$('nextStep').disabled=i===4&&s===phases[i].length-1;
