@@ -77,7 +77,10 @@ window.StorageChapters=[
     "id": "aws",
     "label": "AWS architecture",
     "icon": "layers",
-    "slides": []
+    "slides": [
+      {"id":"aws-block-tests","label":"Block storage experiments · Longhorn vs Ceph RBD","path":"drafts/aws-experiments.html","profileOnly":true,"experiment":true},
+      {"id":"aws-object-tests","label":"Object storage experiments · Ceph RGW vs MinIO","path":"drafts/object-storage-experiments.html","profileOnly":true,"experiment":true}
+    ]
   },
   {
     "id": "s3",
