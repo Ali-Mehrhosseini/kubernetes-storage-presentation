@@ -1,0 +1,12 @@
+; Reconstructed from the options recorded in original fio JSON reports.
+; The original target was /data/fio-test.bin. FIO_TEST_FILE must be a disposable benchmark file.
+; Runtime-only flags and the original Kubernetes launcher may be absent.
+[write-1m-qd1-4g-file]
+bs=1M
+direct=1
+end_fsync=1
+filename=${FIO_TEST_FILE}
+iodepth=1
+ioengine=libaio
+rw=write
+size=4G
