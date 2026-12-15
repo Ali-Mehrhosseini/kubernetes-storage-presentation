@@ -869,7 +869,7 @@ function queueDepthConcept(){
  let body="";
  for(const [k,depth] of [1,4].entries()){
   const st=qdLifecycleState(depth,1800);
-  body+='<g data-qd-lifecycle-row="'+depth+'" transform="translate(0 '+(k*172)+')">'+text(177,24,"Queue depth "+depth,24,ink,"start",800)+pod(96)+disk(96)+route(qdGeometry.writeY,false)+route(qdGeometry.ackY,true)+text(177,54,"WRITE",13,muted,"start")+text(177,143,"COMPLETION",13,purple,"start")+'<text data-qd-active="" x="991" y="24" text-anchor="end" fill="'+ink+'" font-size="20" font-weight="800">'+st.active+' / '+depth+' outstanding</text>';
+  body+='<g data-qd-lifecycle-row="'+depth+'" transform="translate(0 '+(k*172)+')">'+text(177,24,"Queue depth "+depth,24,ink,"start",800)+pod(96)+disk(96)+route(qdGeometry.writeY,false)+route(qdGeometry.ackY,true)+text(177,54,"WRITE",13,muted,"start")+text(177,147,"COMPLETION",13,purple,"start")+'<text data-qd-active="" x="991" y="24" text-anchor="end" fill="'+ink+'" font-size="20" font-weight="800">'+st.active+' / '+depth+' outstanding</text>';
   for(const a of st.slots){
    const x=475+a.slot*67,free=a.phase==="free";
    body+='<g data-qd-slot-state="'+a.slot+'">'+rect(x,3,58,29,free?"var(--panel)":blue,free?"var(--line)":"none",6)+'<text x="'+(x+29)+'" y="23" text-anchor="middle" fill="'+(free?muted:"white")+'" font-size="15" font-weight="800">'+(free?"Free":"W"+a.id)+'</text></g>';
