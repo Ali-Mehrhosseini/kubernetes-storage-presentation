@@ -342,3 +342,6 @@ Preview 3c1a967, 5cc4617, 264457d. http://localhost:8082/builder.html offers dir
 
 ## 2026-12-15 Published AWS decks
 Preview 14e90d1 http://localhost:8082/index.html. Approved main releases #40 9516ebc and #41 3292c59. Pages runs 43 and 44 succeeded. Verified public syllabus AWS experiments links, both live deck openings and builder checkboxes after reload. Version shared scripts together when updating the catalog to avoid stale builder code. Preserve #41 URL versions in future releases.
+
+## 2026-12-15 Experiment step controls
+Preview 977ca98 and b55afbc move step controls to right rail with up/down arrows. Tested 1→2→1 in both http://localhost:8082/drafts/aws-experiments.html and http://localhost:8082/drafts/object-storage-experiments.html. Preview only. Full chapter matrix untested.
