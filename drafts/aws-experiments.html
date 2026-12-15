@@ -973,7 +973,7 @@ const slides=[
  unit:'99th percentile of request completion time (ms)',higher:false,dec:2,
  rows:[['Reads','70% of requests',5.341184,5.865472],['Writes','30% of requests',11.665408,7.012352]],
  take:'P99 is the time within which about 99% of requests finish. In this test, Ceph RBD has a small advantage for reads; Longhorn has a much larger advantage for writes.',
- notes:'For each operation, the bar shows the median of six trial-level completion p99 values. This is the 99th percentile of individual requests within a trial. Longhorn also completed about 11% more reads and writes per second. The new IOPS comparison and latency comparison show operation-wise medians from the same six matched runs per backend. The product catalog example is illustrative; fio did not execute SQL. The lookup assumes a cache miss, returns a snapshot of 12 headphones, and does not change stored data. The separate order writes an illustrative new inventory count of 11; the stored value changes only on arrival and application confirmation follows completion. This is a simplified conceptual path, not a transaction durability guarantee, measured timing, or a one-to-one mapping of SQL to block I/O. The ten colored tiles describe the configured fio read/write target, not actual application transaction counts. Use Settings → Replay step to replay the animation. No healthy pure-read sweep is available. The optional details retain all 24 operation-level IOPS rates and 24 P99 values; the read/write observations come from the same 12 fio jobs.',refs:[rec(11),aggregate]},
+ notes:'For each operation, the bar shows the median of six trial-level completion p99 values. This is the 99th percentile of individual requests within a trial. Longhorn also completed about 11% more reads and writes per second. The new IOPS comparison and latency comparison show operation-wise medians from the same six matched runs per backend. The product catalog example is illustrative; fio did not execute SQL. The lookup assumes a cache miss, returns a snapshot of 12 headphones, and does not change stored data. The separate order writes an illustrative new inventory count of 11; the stored value changes only on arrival and application confirmation follows completion. This is a simplified conceptual path, not a transaction durability guarantee, measured timing, or a one-to-one mapping of SQL to block I/O. The two-color strip describes the configured fio read/write target, not actual application transaction counts. The shop includes the database; its internal layers are omitted from this simplified view. Use Settings → Replay step to replay the animation. No healthy pure-read sweep is available. The optional details retain all 24 operation-level IOPS rates and 24 P99 values; the read/write observations come from the same 12 fio jobs.',refs:[rec(11),aggregate]},
  {tag:'Pod placement',title:'Does pod placement change which system leads?',
  sub:'4 independent volumes · 70% reads / 30% writes · 4 KiB · QD8 per pod · 60 s per run · First run of each layout',
  unit:'Total operations per second across four pods',higher:true,dec:0,
@@ -1490,64 +1490,55 @@ const mixedIopsTrials=[[[2100.093327,2237.613532,2284.931005,2126.458236,2188.40
 const mixedP99Trials=[[[5.537792,5.210112,4.947968,5.341184,5.341184,5.40672],[6.455296,5.996544,5.799936,5.865472,5.865472,5.603328]],[[11.599872,11.730944,11.206656,11.4688,12.12416,12.386304],[7.962624,7.307264,6.979584,6.979584,7.04512,6.848512]]];
 const mixedMedian=xs=>{const sorted=[...xs].sort((a,b)=>a-b);return (sorted[2]+sorted[3])/2};
 // An illustrative app lifecycle, not measured SQL or block-I/O timing.
-const mixAppDuration=11000;
+const mixAppDuration=9000;
 function mixedAppState(elapsed){
  const t=Math.max(0,Math.min(mixAppDuration,elapsed));
- const read=t>=700&&t<3600,write=t>=4200&&t<8200;
  let x=0,y=0,kind="",visible=false;
- // A cache-miss example: request to the database, request to volume, data back, then page result.
  const segment=(a,b,x1,x2,yy,k)=>{if(t>=a&&t<b){x=x1+(x2-x1)*(t-a)/(b-a);y=yy;kind=k;visible=true}};
- segment(700,1400,262,435,95,"lookup");
- segment(1400,2050,715,875,95,"lookup");
- segment(2050,2750,875,715,137,"read");
- segment(2750,3600,435,262,137,"read");
- // Inventory update: application order reaches DB; new value moves to volume; completion returns.
- segment(4200,5050,262,435,221,"order");
- segment(5050,6100,715,875,221,"write");
- segment(6100,7000,875,715,263,"done");
- segment(7000,8200,435,262,263,"done");
- return {read,write,x,y,kind,visible,stock:t>=6100?11:12,dbStock:t>=7000?11:12,view:t>=3600,confirmed:t>=8200,complete:t>=9500};
+ segment(450,1500,370,798,104,"Read");
+ segment(1500,2750,798,370,104,"12");
+ segment(3900,5300,370,798,198,"11");
+ segment(5300,6500,798,370,198,"Done");
+ return {x,y,kind,visible,stock:t>=5300?11:12,view:t>=2750,confirmed:t>=6500,phase:t<3900?"read":"write",done:t>=6500};
 }
 function mixedApplication(){
- const tx=(x,y,v,size=18,color="var(--ink)",anchor="start",weight=650,attr="")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'" font-weight="'+weight+'" '+attr+'>'+v+'</text>';
- const rect=(x,y,w,h,fill,stroke="var(--line)",r=12,attr="")=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" '+attr+'/>';
- const route=(x1,x2,y,color,key)=>'<g data-mix-route="'+key+'" data-active="false"><path d="M'+x1+' '+y+'H'+x2+'" fill="none" stroke="'+color+'" stroke-width="2.5"/><path d="M'+x2+' '+y+'l'+(x2>x1?-9:9)+' -5v10Z" fill="'+color+'"/></g>';
- const icon='<g transform="translate(40 43)" fill="none" stroke="var(--read)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 16h40v28H0zM-2 16l7-12h30l7 12M6 4v12m9-12v12m10-12v12m9-12v12M14 44V27h12v17"/></g>';
- let art=rect(12,16,250,276,"var(--panel)")+icon+tx(94,59,"Online shop",22)+tx(94,82,"Application",15,"var(--muted)");
- art+=rect(30,104,214,78,"var(--bg,#fff)")+tx(44,125,"Browse products",17)+tx(44,150,"Headphones",17)+tx(230,150,"12 in stock",17,"var(--read)","end",800,'data-mix-view=""')+tx(44,170,"Read product details",13,"var(--muted)");
- art+=rect(30,194,214,80,"var(--bg,#fff)")+tx(44,217,"Place an order",17)+tx(44,239,"Buy 1 headphone",15,"var(--muted)")+tx(44,260,"Order confirmed",15,"var(--write)","start",750,'data-mix-confirm=""');
- art+=rect(435,16,280,276,"var(--panel)")+tx(575,49,"Product database",24,"var(--ink)","middle",800)+tx(575,73,"MySQL · illustrative",15,"var(--muted)","middle");
- art+=rect(453,106,244,56,"var(--bg,#fff)")+tx(469,129,"SELECT product",16,"var(--read)")+tx(469,150,"Return existing data",14,"var(--muted)");
- art+=rect(453,185,244,82,"var(--bg,#fff)")+tx(469,207,"UPDATE inventory",16,"var(--write)")+tx(469,230,"Headphones",15)+tx(680,230,"12",23,"var(--ink)","end",800,'data-mix-db=""')+tx(469,251,"Keyboard",15,"var(--muted)")+tx(680,251,"8",17,"var(--muted)","end");
- art+=rect(875,16,281,276,"var(--panel)")+tx(1015,49,"Persistent volume",23,"var(--ink)","middle",800)+tx(1015,73,"Shared by reads and writes",15,"var(--muted)","middle");
- art+='<g transform="translate(1015 111)" fill="var(--read)" stroke="var(--bg,#fff)" stroke-width="1.5"><path d="M-34 -12v25a34 9 0 0 0 68 0v-25Z"/><ellipse cy="-12" rx="34" ry="9"/><path d="M-34 0a34 9 0 0 0 68 0" fill="none"/></g>';
- art+='<g data-mix-record="" data-active="false">'+rect(893,160,245,56,"var(--bg,#fff)")+tx(907,181,"Headphones",17)+tx(1124,196,"12",30,"var(--ink)","end",850,'data-mix-stock=""')+tx(907,202,"Stored inventory",14,"var(--muted)")+'</g>';
- art+=rect(893,226,245,48,"var(--bg,#fff)")+tx(907,255,"Keyboard",17)+tx(1124,255,"8",22,"var(--muted)","end",750);
- for(const [a,b] of [[262,435],[715,875]]){
-  art+=route(a,b,95,"var(--read)","read")+route(b,a,137,"var(--read)","read")+route(a,b,221,"var(--write)","write")+route(b,a,263,"var(--write)","write");
-  art+=tx((a+b)/2,82,"Request",14,"var(--read)","middle")+tx((a+b)/2,158,"Data returns",14,"var(--read)","middle")+tx((a+b)/2,208,"Update",14,"var(--write)","middle")+tx((a+b)/2,284,"Completion",14,"var(--write)","middle");
- }
- art+='<g data-mix-packet="" visibility="hidden"><rect x="-32" y="-13" width="64" height="26" rx="6" fill="var(--read)" data-mix-fill=""/><text x="0" y="5" font-size="12" font-weight="850" fill="white" text-anchor="middle" data-mix-packet-text="">READ</text></g>';
- // The ratio is explicitly the benchmark target; tiles are not the two demo transactions.
- art+=tx(12,326,"fio target mix",17,"var(--muted)");
- for(let i=0;i<10;i++)art+=rect(184+i*43,304,37,29,i<7?"var(--read)":"var(--write)","none",5)+tx(202.5+i*43,325,i<7?"R":"W",15,"white","middle",800);
- art+=tx(638,325,"70% reads",20,"var(--read)")+tx(812,325,"30% writes",20,"var(--write)")+tx(1155,325,"Illustrative app",14,"var(--muted)","end");
- return '<div class="mixed-app-scene"><svg viewBox="0 0 1168 344" role="img" aria-label="An illustrative online shop and MySQL database use one persistent volume. Product lookup returns data without changing stock. An inventory update changes stored headphones from 12 to 11 before completion. The separate fio target is 70 percent reads, 30 percent writes.">'+art+'</svg></div>';
+ const tx=(x,y,v,size=18,color="var(--ink)",anchor="middle",weight=650,attr="")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'" font-weight="'+weight+'" '+attr+'>'+v+'</text>';
+ const rect=(x,y,w,h,fill,stroke="var(--line)",r=12)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+ const route=(y,color,key)=>'<g data-mix-route="'+key+'" data-active="false"><path d="M370 '+y+'H798" fill="none" stroke="'+color+'" stroke-width="2.5"/><path data-mix-forward="" d="M798 '+y+'l-10 -6v12Z" fill="'+color+'"/><path data-mix-back="" d="M370 '+y+'l10 -6v12Z" fill="'+color+'" visibility="hidden"/></g>';
+ let art=rect(30,18,340,248,"var(--panel)")+rect(798,18,340,248,"var(--panel)");
+ art+=tx(200,54,"Online shop",27)+tx(968,54,"Persistent volume",27);
+ art+='<g transform="translate(200 101)" fill="none" stroke="var(--read)" stroke-width="4" stroke-linecap="round"><path d="M-26 5v-8a26 26 0 0 1 52 0v8M-26 5h10v22h-10zM16 5h10v22H16z"/></g>';
+ art+='<g transform="translate(968 100)" fill="var(--read)" stroke="var(--bg,#fff)" stroke-width="2"><path d="M-33 -12v25a33 9 0 0 0 66 0v-25Z"/><ellipse cy="-12" rx="33" ry="9"/><path d="M-33 0a33 9 0 0 0 66 0" fill="none"/></g>';
+ art+=tx(200,157,"Headphones",24)+tx(968,157,"Headphones",24);
+ art+=tx(200,195,"Check stock",25,"var(--read)","middle",800,'data-mix-view=""');
+ art+=tx(200,232,"",20,"var(--write)","middle",750,'data-mix-confirm=""');
+ art+='<g data-mix-record="" data-active="false">'+rect(857,170,222,72,"var(--bg,#fff)") + tx(968,210,"12",39,"var(--ink)","middle",850,'data-mix-stock=""')+tx(968,232,"in stock",16,"var(--muted)")+'</g>';
+ art+=route(104,"var(--read)","read")+route(198,"var(--write)","write");
+ art+=tx(584,76,"Read · check stock",25,"var(--read)")+tx(584,171,"Write · buy one",25,"var(--write)");
+ art+='<g data-mix-packet="" visibility="hidden">'+rect(-36,-17,72,34,"var(--read)","none",7).replace("<rect ","<rect data-mix-fill=\"\" ")+ '<text x="0" y="6" font-size="16" font-weight="800" fill="white" text-anchor="middle" data-mix-packet-text="">Read</text></g>';
+ art+=tx(30,320,"Our fio test",19,"var(--muted)","start");
+ art+=rect(190,290,644,40,"#2563eb","none",6)+rect(834,290,276,40,"#8054cc","none",6);
+ art+=tx(512,316,"70% reads",21,"white","middle",800)+tx(972,316,"30% writes",21,"white","middle",800);
+ return '<div class="mixed-app-scene"><svg viewBox="0 0 1168 344" role="img" aria-label="Simplified online shop including its database, connected to a persistent volume. Reading returns stock of 12 without changing it. Buying one updates stored inventory to 11. The separate fio benchmark uses a target mix of 70 percent reads and 30 percent writes.">'+art+'</svg></div>';
 }
 let mixedAppClock=null,mixedAppFrame=null;
 function paintMixedApp(root,elapsed){
  const state=mixedAppState(elapsed),p=root.querySelector("[data-mix-packet]");
- root.querySelectorAll("[data-mix-route]").forEach(r=>r.dataset.active=String(state[r.dataset.mixRoute]));
+ root.querySelectorAll("[data-mix-route]").forEach(r=>{
+  r.dataset.active=String(state.phase===r.dataset.mixRoute);
+  const reverse=r.dataset.mixRoute==="read"?state.view||state.kind==="12":state.confirmed||state.kind==="Done";
+  r.querySelector("[data-mix-forward]").setAttribute("visibility",reverse?"hidden":"visible");
+  r.querySelector("[data-mix-back]").setAttribute("visibility",reverse?"visible":"hidden");
+ });
  root.querySelector("[data-mix-stock]").textContent=String(state.stock);
- root.querySelector("[data-mix-db]").textContent=String(state.dbStock);
- root.querySelector("[data-mix-record]").dataset.active=String(state.write&&state.stock===11);
- const view=root.querySelector("[data-mix-view]");view.textContent=state.view?"12 in stock":"…";view.setAttribute("opacity",state.view?"1":".45");
- const confirm=root.querySelector("[data-mix-confirm]");confirm.textContent=state.confirmed?"Order confirmed":"Order pending";confirm.setAttribute("opacity",state.confirmed?"1":".55");
+ root.querySelector("[data-mix-record]").dataset.active=String(state.stock===11);
+ const view=root.querySelector("[data-mix-view]");view.textContent=state.view?"Read: 12 in stock":"Check stock";
+ const confirm=root.querySelector("[data-mix-confirm]");confirm.textContent=state.confirmed?"Order confirmed":state.phase==="write"?"Buy 1 headphone":"";
  p.setAttribute("visibility",state.visible?"visible":"hidden");
  if(state.visible){
   p.setAttribute("transform","translate("+state.x+" "+state.y+")");
-  p.querySelector("[data-mix-fill]").setAttribute("fill",state.read?"#2563eb":"#8054cc");
-  p.querySelector("[data-mix-packet-text]").textContent=({lookup:"READ",read:"DATA",order:"ORDER",write:"11",done:"DONE"})[state.kind];
+  p.querySelector("[data-mix-fill]").setAttribute("fill",state.phase==="read"?"#2563eb":"#8054cc");
+  p.querySelector("[data-mix-packet-text]").textContent=state.kind;
  }
 }
 function syncMixedApp(page,reset){
@@ -1661,7 +1652,7 @@ phases[3][1]=['Test','Does it matter where your application pods run?','Same wor
 
 const previousMixedPhases=phases[2].slice();
 phases[2]=[
- ['Use case','Does your application both read and write?','A product catalog retrieves existing information and updates inventory.','Reads and writes can compete for the same storage volume.',mixedApplication],
+ ['Use case','Does your application both read and write?','Customers check stock and place orders.','A read retrieves data. A write changes it. Both use the same volume.',mixedApplication],
  ['Test',previousMixedPhases[1][1],'fio · 70% random reads / 30% random writes · 4 KiB · QD8 · 512 MiB · 60 s per run.','Six runs per backend. Measure read and write IOPS and P99 separately.',previousMixedPhases[1][4]],
  ['Results','Which system handles more reads and writes?','Same mixed workload · 4 KiB · QD8 · 60 s per run · Median of 6 runs per backend',mixedIopsTake,()=>mixedMetricPlot(false)],
  ['Concept',previousMixedPhases[0][1],previousMixedPhases[0][2],previousMixedPhases[0][3],previousMixedPhases[0][4]],
