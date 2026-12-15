@@ -19,3 +19,18 @@ Use official project documentation matched to the implementation version when te
 
 ### Student-facing experiment names
 Use plain descriptions of test conditions throughout presentations and explanations. Keep internal experiment codes in source references and link destinations only. Motion should connect measurements to what changed in the experiment. Avoid decorative vortex transitions.
+
+### Audience-first, evidence-backed research questions
+- Begin every experimental decision section with a direct question addressed to the audience about their own application or workload (for example, 'Does your workload use many small or a few large objects?'). Do not start with an abstract benchmark contest or imply that the audience should change its workload to fit a technology.
+- Follow the question with a simple concrete scenario, the actual experimental method (what changed, what stayed fixed, and what was measured), clear evidence from the tests we performed, and a workload-specific storage recommendation.
+- Keep the question consistent between the research overview and its corresponding section introduction. Use approachable language first; introduce technical terminology only when needed to understand the method or results.
+- Select metrics only when they help answer the question. Distinguish S3 requests/s, disk IOPS, throughput, latency, and host resource counters. Preserve measurement units, conditions, uncertainty and limitations. Do not invent tests, turn teaching illustrations into measurements, or recommend a universal winner.
+- This is an owner-approved standing rule for experiment-focused lessons (2026-12-14); it does not require forcing workload questions onto foundational architecture lessons.
+
+### Real-world use case before measured results — owner clarification (2026-12-15)
+- Introduce the real-world application and its practical engineering decision in simple, concrete language before presenting benchmark results. Explain what changes and why a developer cares. Use a separate introductory step when placing the use case and evidence on the same slide would crowd the story.
+- Then show only the measurements actually gathered for that question, with tested conditions, units, uncertainty and relevant limitations. Distinguish illustration from evidence and do not infer an optimal setting from untested intermediate values. The photo-backup concurrency introduction before the measured 1/8/32 comparison is the reference example.
+
+### Fair workload comparisons — owner clarification (2026-12-15)
+- Compare storage backends only within identical measured workload conditions: operation/target mix, object size, configured concurrency, nominal hardware and test protocol. Never rank Ceph at one concurrency against MinIO at another. A within-backend sweep may describe how that backend responds to a changing variable, not establish a cross-condition backend ranking.
+- A decision tree must match the complete workload before showing observed results; untested combinations require new tests. Distinguish higher observed mean from statistically established superiority, and descriptive near-equality from equivalence. Retain uncertainty, telemetry coverage and configuration caveats; do not infer actual costs or universal winners.

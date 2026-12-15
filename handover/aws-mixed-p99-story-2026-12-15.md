@@ -1,0 +1,7 @@
+# Mixed-workload P99 application context — 2026-12-15
+
+- Implementation `f78db805fc1cb5fa6d1fbda0eeb8ff217ea286b4`, blob `680896987aba793811cb5ed3b7fa8f53c97d09d8`, preview branch `review/longhorn-intro-18-slides`; parent `8bd1d702cd1226bebbb564725a996b586facaafa`. Only drafts/aws-experiments.html changed. Main untouched.
+- Q3 Step 5 title changed to “Which storage responds faster when requests become slow?”; x-axis operation subtitles connect to product lookup and inventory updates as illustrative examples. Focused captions show actual median P99 values and percentage difference. Same 70/30 target, 4 KiB, QD8, 60 seconds, six runs per backend; all individual measurements and controls preserved.
+- QA: full inline JS parses, generated 23 teaching steps, only internal [2,4] changed, all benchmark arrays unchanged; verified four displayed P99 values, labels and controls. Live browser rendering and local synchronization unverified.
+- Owner immediately reported the slide still was not easy to understand and asked whether IOPS was actually measured. Clarified that previous IOPS and current P99 charts derive from the same matched six runs per backend: IOPS is operations completed per second, P99 is a completion-time percentile. Further simplification should use a short plain-language question and avoid conflating request counts with latency or application transactions. No additional slide change claimed in this follow-up.
+- Preview: http://localhost:8082/drafts/aws-experiments.html?rev=f78db80#3/5 ; previous IOPS result #3/3. Owner acceptance pending.
