@@ -330,3 +330,6 @@ Preview 09ec056ca012ee35feed0aa2ebaba20024f3eda0 at http://localhost:8082/drafts
 
 ## 2026-12-15 Longhorn syllabus
 Preview d055f239ef33a000a5104514a5ecc47cc56a1929 adds the full 20-slide deck first under Longhorn at http://localhost:8082/index.html. Standalone sidebar link keeps all seven topic lessons and builder order. Syntax and browser checks passed, including opening slide 1 with step controls and returning via Back. Preview only.
+
+## 2026-12-15 Ceph syllabus
+Preview 044f731 and 86744cd. Added the standalone 14-slide deck first under Rook / Ceph at http://localhost:8082/index.html. Bare URL defaults to slide 4. Verified browser picker opens 01 for #/slide-cluster-overview and 04 for #/slide-ceph-architecture. No deck or builder changes. Preview only.
