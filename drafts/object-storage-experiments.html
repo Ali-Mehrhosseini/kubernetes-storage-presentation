@@ -691,6 +691,7 @@ body.dark .c32-scene{--c32-blue:#85aeff;--c32-violet:#b699ff;--c32-green:#63d5bf
 .latency-sizes{gap:12px}.latency-sizes .lat-matrix{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;table-layout:fixed}.latency-sizes .lat-matrix th,.latency-sizes .lat-matrix td{padding:10px 12px;text-align:center;border-bottom:1px solid var(--line)}.latency-sizes .lat-matrix th:first-child,.latency-sizes .lat-matrix td:first-child{text-align:left}.latency-sizes .lat-matrix thead th{font-size:17px;font-weight:750}.latency-sizes .lat-matrix .lat-op{font-size:22px;font-weight:800}.latency-sizes .lat-matrix tbody td{font-size:26px;font-weight:700}.latency-sizes .lat-matrix tbody td:first-child{font-size:21px;font-weight:750}.latency-sizes .lat-matrix .lat-sep{border-left:2px solid var(--line)}.latency-sizes .lat-matrix .lat-fast{font-weight:850}.latency-sizes .lat-matrix .lat-slower{color:var(--muted);font-weight:600}.latency-sizes .lat-key{font-size:15px;color:var(--muted);text-align:right;padding:0 12px}.latency-sizes .clean-trial-table{font-size:14px}.latency-sizes .clean-trial-table td,.latency-sizes .clean-trial-table th{padding:5px 7px}.latency-sizes .lat-detail-note{font-size:13px;color:var(--muted)}
 .latency-sizes .lat-matrix tbody td{padding:5px 12px;height:53px}.latency-sizes .lat-value{display:block;line-height:1.05}.latency-sizes .lat-winner{display:block;font-size:13px;font-weight:750;line-height:1.15;margin-top:3px}
 .mix-motivation{display:grid;gap:16px;width:100%}.mix-motivation svg{display:block;width:100%;height:auto;max-height:350px}.mix-motivation svg text{font-family:inherit;fill:var(--ink)}.mix-motivation .mxm-title{font-size:23px;font-weight:850;letter-spacing:-.03em}.mix-motivation .mxm-sub{font-size:15px;font-weight:600;fill:var(--muted)}.mix-motivation .mxm-head{font-size:24px;font-weight:800}.mix-motivation .mxm-read{fill:var(--read)}.mix-motivation .mxm-write{fill:var(--write)}.mix-motivation .mxm-count{font-size:26px;font-weight:850}.mix-motivation .mxm-method{font-size:15px;color:var(--muted);font-weight:600;text-align:center;line-height:1.45}
+.mixed-slots{display:grid;gap:12px;width:100%}.mixed-slots svg{display:block;width:100%;height:auto;max-height:350px}.mixed-slots svg text{font-family:inherit;fill:var(--ink)}.mixed-slots .ms-title{font-size:25px;font-weight:850}.mixed-slots .ms-sub{font-size:15px;fill:var(--muted);font-weight:650}.mixed-slots .ms-label{font-size:22px;font-weight:850}.mixed-slots .ms-slot{fill:var(--panel);stroke:var(--line);stroke-width:1.5}.mixed-slots .ms-slot[data-kind=GET]{stroke:var(--read)}.mixed-slots .ms-slot[data-kind=PUT]{stroke:var(--write)}.mixed-slots .ms-slot[data-kind=done]{stroke:var(--minio)}.mixed-slots .ms-get{fill:var(--read)}.mixed-slots .ms-put{fill:var(--write)}.mixed-slots .ms-done{fill:var(--minio)}.mixed-slots .ms-method{text-align:center;color:var(--muted);font-size:15px;font-weight:650}.mixed-slots .ms-status{font-size:15px;font-weight:700;fill:var(--muted)}
 </style></head><body><main id="shell"><div id="viewport"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav>
 <nav id="rail" aria-label="Presentation controls">
 <button id="prev" title="Previous section">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose section"></select></label><button id="next" title="Next section">Slide ›</button><button id="up" aria-label="Previous step">←</button><button id="down" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a id="builder" href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -2210,7 +2211,7 @@ function teaching(legacy,extra){
     add("Q3 · Concurrency trade-off","What did our upload experiment find?",CHART_CONTEXT["Q3 · Concurrency trade-off"].subtitle,concurrencyTradeoff(),"At 32 vs 8, upload speed barely changes, but <strong>P99 response time is nearly 4× as long.</strong>",L,"Following the illustrative photo-backup use case, the actual experiment measures 16 MiB PUT, configured concurrency 1, 8 and 32; three 30-second scheduled trials per condition/backend. C1 reuses size-16mib-put. P99 is the mean of per-run percentiles (not a pooled percentile or maximum), with sample SD across three runs. Throughput is successful object payload MiB divided by actual elapsed measurement time. The archived presentation dataset README documents sampled concurrency levels 1, 8 and 32, but does not state why these exact levels were chosen. One request is a baseline; 8 and 32 are higher sampled loads, not a documented optimum or a complete sweep. Concurrency 4 and 16 were not measured in this workload; intermediate performance and the minimum concurrency needed for the observed throughput are unknown. All three measured levels are visible. Bars use separate zero-based scales (300 MiB/s and 4 s); whiskers are sample SD across three runs. Displayed P99 and its SD are converted to seconds; full trial values remain in milliseconds in details. The staged reveal compares independent conditions, not actual elapsed benchmark time. Ceph P99 rises from 756.14 ms to 3022.03 ms (4.00 times); MinIO from 669.60 ms to 2491.66 ms (3.72 times). Mean throughput changes by -0.1284% and +0.0854% respectively. These observations apply to the tested deployment and workload; no causal bottleneck or statistical significance is established. All original P99 trial values and SD, plus corresponding throughput trial values and SD, are retained in Show 3 runs. The previous all-size P99 slide separately covers small objects.")
   ]);
   groups.push([
-    add("Q4 · Mixed requests","What if the application mostly reads?","1 MiB · C8 · 4,096 prefilled objects · target 90% GET",lifeRequest("GET","1 MiB",8,90),"Read-heavy: Warp targets nine GET requests for every one PUT.",M,"Target weights, not a fixed sequence. Measured counts over three runs: Ceph GET 43,655 / PUT 4,838; MinIO GET 49,992 / PUT 5,557."),
+    add("Q4 · Mixed requests","How does Warp run a read-heavy workload?","1 MiB objects · 8 concurrent requests · 90% GET / 10% PUT target",mixedReadSlots(),"Most requests download data, but <strong>uploads share the same storage at the same time.</strong>",M,"Eight configured slots, illustrative independently staggered completion/refill cycles; GET/PUT tokens indicate operation and object-data direction, not HTTP request direction. The 90/10 target is a workload-level proportion, not a fixed ratio among the eight active requests, deterministic schedule or measured latency. No claim about per-operation completion times. 4,096 prefilled objects; 30 seconds scheduled, three runs per backend. Measured counts over three runs: Ceph GET 43,655 / PUT 4,838; MinIO GET 49,992 / PUT 5,557. Architecture remains the matched nominal S3 lab introduced earlier. No throughput outcome implied by animation."),
     add("Q4 · Mixed requests","What if the application mostly writes?","Same size, concurrency and prefill · target 90% PUT",lifeRequest("PUT","1 MiB",8,10),"Write-heavy: change the operation mix, not object size or concurrency.",M,"Measured counts: Ceph GET 2,294 / PUT 20,770; MinIO GET 1,464 / PUT 13,287."),
     result("Q4 · Measured mixed","Does the preferred backend change?","1 MiB mixed requests · C8 · aggregate successful bytes",DATA.mixed,"MiB/s · higher is better",800,"Read-heavy: MinIO +15%. Write-heavy: Ceph RGW +56%.",P,"Observed ranges do not overlap; descriptive, not a significance test.")
   ]);
@@ -2245,6 +2246,16 @@ function sizeMotivation(){
  </svg>
  <div class="sz-method"><div class="sz-sizes"><b>Object sizes tested</b><div class="sz-size-list"><span>64 KiB</span><span>1 MiB</span><span>16 MiB</span><span>128 MiB</span></div></div><div><b>Same test conditions</b><span>One request at a time<br>Separate PUT and GET tests</span></div><div><b>What we measure</b><span>Data per second (MiB/s)<br>Requests per second</span></div></div>
  </div>`;
+}
+function mixedReadSlots(){
+ const slots=Array.from({length:8},(_,j)=>{const x=279+j%4*155,y=86+Math.floor(j/4)*112,put=j===4;return `<g transform="translate(${x} ${y})" data-ms-slot="${j}"><rect width="143" height="100" rx="12" class="ms-slot" data-ms-border="" data-kind="${put?"PUT":"GET"}"/><text x="12" y="21" class="ms-sub">Slot ${j+1}</text><text x="71.5" y="51" text-anchor="middle" class="ms-label ${put?"ms-put":"ms-get"}" data-ms-op="">${put?"PUT →":"← GET"}</text><rect x="12" y="68" width="119" height="8" rx="4" fill="var(--line)"/><rect x="12" y="68" width="0" height="8" rx="4" class="${put?"ms-put":"ms-get"}" data-ms-progress=""/><text x="71.5" y="91" text-anchor="middle" class="ms-status" data-ms-status="">In progress</text></g>`}).join("");
+ return `<div class="mixed-slots ms-live"><svg viewBox="0 0 1168 344" role="img" aria-label="Warp uses eight concurrent request slots to read and write the same S3 backend. Each illustrative completion frees a slot for another request. Mostly GET, occasional PUT. Request weights are targets, not a fixed simultaneous mix or recorded timing."><text x="584" y="30" text-anchor="middle" class="ms-title">8 request slots</text><text x="584" y="54" text-anchor="middle" class="ms-sub">A finished request makes room for the next one</text>
+ <g transform="translate(30 123)"><rect width="191" height="105" rx="13" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/><path d="M0 24H191" stroke="var(--line)"/><circle cx="13" cy="12" r="3" fill="var(--muted)"/><text x="95" y="55" text-anchor="middle" class="ms-title">Warp</text><text x="95" y="78" text-anchor="middle" class="ms-sub">Benchmark client</text></g>
+ <path d="M232 175H263" stroke="var(--line-strong)" stroke-width="2" stroke-linecap="round"/><path d="M911 175H941" stroke="var(--line-strong)" stroke-width="2" stroke-linecap="round"/>
+ ${slots}
+ <g transform="translate(960 122)" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.7"><path d="M0 16V90C0 112 158 112 158 90V16Z"/><ellipse cx="79" cy="16" rx="79" ry="16"/><path d="M0 40C0 62 158 62 158 40M0 65C0 87 158 87 158 65" fill="none"/></g><text x="1039" y="254" text-anchor="middle" class="ms-title">S3 storage</text>
+ <text x="584" y="322" text-anchor="middle" class="ms-sub"><tspan class="ms-get">← GET · download</tspan><tspan dx="32" class="ms-put">PUT · upload →</tspan><tspan dx="32" class="ms-done">✓ finished</tspan></text>
+ </svg><div class="ms-method">Illustrative slot activity · 90% GET / 10% PUT target, not a fixed order or measured timing</div></div>`;
 }
 function mixMotivation(){
  return `<div class="mix-motivation mxm-live"><svg viewBox="0 0 1168 320" role="img" aria-label="Same application and S3 backend, two independent tests: 90 percent GET and 10 percent PUT, then 10 percent GET and 90 percent PUT. The thickness of each data arrow represents target request share, not speed. Both operations use shared storage resources.">
@@ -2942,6 +2953,31 @@ function syncMxm(){
  function tick(now){if(mxmRun!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintMxm(root,mxmFrame(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
 }
 
+// Q4 read-heavy request slots: illustrative refill, not a Warp trace.
+let msRun=null;const msResume=new WeakMap();
+function msFrame(elapsed){
+ const t=Math.max(0,elapsed);
+ return Array.from({length:8},(_,j)=>{const life=2350+j%4*310,local=t+j*287,cycle=Math.floor(local/life),phase=local%life,done=phase>=life-330;
+ const request=cycle*8+j,put=request%10===4;
+ return {op:put?'PUT':'GET',done,progress:done?1:phase/(life-330)};});
+}
+function paintMs(root,states){
+ root.querySelectorAll('[data-ms-slot]').forEach((el,j)=>{
+ const s=states[j],kind=s.done?'done':s.op,style=s.done?'ms-done':s.op==='GET'?'ms-get':'ms-put';
+ el.querySelector('[data-ms-border]').setAttribute('data-kind',kind);
+ const op=el.querySelector('[data-ms-op]');op.setAttribute('class','ms-label '+style);op.textContent=s.done?s.op+' ✓':s.op==='GET'?'← GET':'PUT →';
+ const bar=el.querySelector('[data-ms-progress]');bar.setAttribute('class',style);bar.setAttribute('width',String(119*s.progress));
+ el.querySelector('[data-ms-status]').textContent=s.done?'Complete · refill':'In progress';
+ });
+}
+function syncMs(){
+ const root=stage.querySelector('.lesson-active .ms-live'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,allowed=root&&!paused&&!document.hidden&&!reduced;
+ if(msRun&&(!allowed||msRun.root!==root)){cancelAnimationFrame(msRun.raf);if(msRun.root===root&&!reduced)msResume.set(root,msRun.elapsed);else{msResume.delete(msRun.root);paintMs(msRun.root,msFrame(0));}msRun=null;}
+ if(!allowed){if(root&&!msResume.has(root))paintMs(root,msFrame(0));return;}if(msRun)return;
+ const run={root,raf:0,start:null,elapsed:msResume.get(root)||0};msRun=run;paintMs(root,msFrame(run.elapsed));
+ function tick(now){if(msRun!==run)return;if(run.start===null)run.start=now-run.elapsed;run.elapsed=now-run.start;paintMs(root,msFrame(run.elapsed));run.raf=requestAnimationFrame(tick);}run.raf=requestAnimationFrame(tick);
+}
+
 function applyMotion(){
   document.body.classList.toggle('motion-on',!paused&&!document.hidden);
   syncLabOverview();
@@ -2956,6 +2992,7 @@ function applyMotion(){
   syncP32();
   syncPercentileLesson();
   syncMxm();
+  syncMs();
 }
 function render(){if(mode==='scroll'){stage.innerHTML=all.map((s,i)=>`<div class="scroll-wrap" data-i="${i}">${page(s,i)}</div>`).join('')}else stage.innerHTML=page(groups[h][v],flatIndex());resize();sync()}
 function go(a,b){h=Math.max(0,Math.min(groups.length-1,a));v=Math.max(0,Math.min(groups[h].length-1,b));try{history.replaceState(null,'',`#/${h}/${v}`)}catch(e){};if(native&&mode==='deck'){deck.slide(h,v);sync()}else if(mode==='scroll'){sync();stage.querySelector(`[data-i="${flatIndex()}"]`)?.scrollIntoView({block:'start',behavior:'instant'})}else render()}
