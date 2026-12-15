@@ -697,6 +697,29 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .aws-lab-sequence .lab-matched-summary{position:absolute;left:0;top:340px;width:872px;border-top:2px solid var(--lh);display:flex;align-items:center;justify-content:center;gap:16px;padding-top:10px;font-size:17px;line-height:1.2;color:var(--lh)}
 .aws-lab-sequence .lab-matched-summary span{font-size:16px;color:var(--muted)}
 
+
+/* QD presenter focus, scoped to the small-write results. */
+.proof .aws-qd-plot.inspect{display:grid;grid-template-columns:1fr;gap:6px;align-items:center;width:100%}
+.aws-qd-plot .qd-key{display:flex;align-items:center;gap:20px;font-size:17px;font-weight:750}
+.aws-qd-plot .qd-help{margin-left:auto;color:var(--muted);font-size:14px;font-weight:650}
+.aws-qd-plot .qd-detail-toggle{font:inherit;font-size:14px;color:var(--blue);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.aws-qd-plot svg{display:block;width:100%;height:315px;max-height:315px}
+.aws-qd-plot svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.aws-qd-plot .qd-hit{fill:transparent;stroke:transparent;stroke-width:1.5;pointer-events:all}
+.aws-qd-plot [data-qd-pair]{cursor:pointer;outline:none}
+.aws-qd-plot [data-qd-pair].qd-focused .qd-hit{fill:var(--blue);fill-opacity:.055;stroke:var(--blue);stroke-opacity:.55}
+.aws-qd-plot [data-qd-pair]:focus-visible .qd-hit{stroke:var(--blue);stroke-width:2}
+.aws-qd-plot .inspect-buttons button{padding:7px 12px;font-size:14px}
+.aws-qd-plot .qd-note{text-align:center;font-size:13px;font-weight:650;color:var(--muted);margin:3px 0 0}
+.aws-qd-plot [hidden]{display:none!important}
+.aws-qd-plot .qd-detail table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:center}
+.aws-qd-plot .qd-detail th,.aws-qd-plot .qd-detail td{border-bottom:1px solid var(--line);padding:7px 6px;font-size:14px;line-height:1.18}
+.aws-qd-plot .qd-detail th:first-child{width:13%;text-align:left}
+.aws-qd-plot .qd-detail td strong{font-size:19px;display:block;margin-bottom:2px}
+.aws-qd-plot .qd-detail td small{display:block;color:var(--muted);font-size:12px;white-space:nowrap}
+.aws-qd-plot .qd-detail p{margin:8px 0;font-size:14px;color:var(--muted)}
+.page:has(.aws-qd-plot) .take{font-size:25px;line-height:1.2}
+
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -714,7 +737,7 @@ const slides=[
  unit:'Writes per second',higher:true,dec:0,
  rows:[['Up to 8 writes','Queue depth 8',1444.276028,2688.727043],['Up to 16 writes','Queue depth 16',2197.633265,3022.339722]],
  take:'Longhorn completed more small writes at both depths. With eight in flight, it handled 86% more writes per second.',
- notes:'AWS Ireland (eu-west-1c): one Kubernetes v1.35.9 control plane and four t3.large workers (2 vCPU each). Matched storage placement used workers 1–3, each with a 50 GiB gp3 disk; Worker 4 remained a cluster member, with Ceph OSD weight 0 and no Longhorn test replica. The fio client ran on Worker 1. Copy numbers and the sequence reveal are illustrative placement labels, not measured traffic or an actual provisioning timeline. QD1 was tested in two separate runs. See the individual trial records. One client, three copies. A database with similar disk requests is a candidate for testing, but these runs did not measure transactions.',refs:[7,8,12,13,9,10,14].map(rec).concat(aggregate)},
+ notes:'AWS Ireland (eu-west-1c): one Kubernetes v1.35.9 control plane and four t3.large workers (2 vCPU each). Matched storage placement used workers 1–3, each with a 50 GiB gp3 disk; Worker 4 remained a cluster member, with Ceph OSD weight 0 and no Longhorn test replica. The fio client ran on Worker 1. Copy numbers and the sequence reveal are illustrative placement labels, not measured traffic or an actual provisioning timeline. QD1 was tested in two separate rounds of three successful 60-second trials per backend. QD2–32 each have six successful trials per backend. The plot displays original round medians at one QD1 tick; small marker offsets distinguish rounds, not different depths. Dotted lines guide the eye from QD1 to QD2. No interpolation or optimal queue depth is established. Show trials retains all 72 trial-level IOPS values. QD16 to QD32 gains are about 0.45% for Longhorn and 15.46% for Ceph in this tested range. Hover previews, click pins, Compare restores the overview. One client, three copies. A database with similar disk requests is a candidate for testing, but these runs did not measure transactions.',refs:[7,8,12,13,9,10,14].map(rec).concat(aggregate)},
  {tag:'Larger writes',title:'If your workload performs larger writes',
  sub:'Random writes · QD16 · One volume · 60 s configured per run · Median of 6 runs per size and backend',
  unit:'Data written per second (MiB/s)',higher:true,dec:1,
@@ -867,6 +890,54 @@ function pageMarkup(h,v=0){
 }
 
 const qd=[['QD1 · R1',235.892137,463.834539,8.093696,5.537792,'07'],['QD1 · R2',262.370215,505.924901,6.782976,4.42368,'08'],['QD2',515.811821,993.500272,7.438336,4.521984,'12'],['QD4',853.875198,1807.69126,9.764864,5.701632,'13'],['QD8',1444.276028,2688.727043,11.927552,7.831552,'09'],['QD16',2197.633265,3022.339722,16.646144,13.303808,'10'],['QD32',2537.361806,3035.906344,27.394048,24.24832,'14']];
+const qdTrials=[[[235.892137,230.905121,245.079249],[452.568248,463.834539,490.483651]],[[260.607273,262.370215,263.041232],[502.691622,517.324711,505.924901]],[[508.882741,519.074046,513.299557,518.915406,518.324084,508.449718],[990.40016,993.333667,993.666878,1017.416376,992.066799,998.38336]],[[897.888439,854.757262,810.042831,852.993134,877.510207,837.299603],[1855.642957,1797.390087,1795.420076,1791.606946,1817.992434,1825.589147]],[[1469.735351,1385.757616,1468.260978,1426.764436,1447.720152,1440.831903],[2657.60616,2665.577814,2717.659411,2656.250521,2720.321328,2711.876271]],[[2216.245042,2213.595307,2138.302836,2174.806298,2240.038662,2181.671222],[3048.064263,2885.681909,2970.267658,3034.76377,3009.915675,3036.061858]],[[2527.331511,2556.527681,2476.669777,2547.392101,2514.080987,2569.643036],[2992.001866,2965.10349,3048.514241,3048.612616,3049.108482,3023.298447]]];
+const qdFmt=v=>Math.round(v).toLocaleString('en-US');
+function qdCaption(key){
+ if(key==="both")return "QD1 · two separate rounds: Ceph "+qdFmt(qd[0][1])+" / "+qdFmt(qd[1][1])+" IOPS; Longhorn "+qdFmt(qd[0][2])+" / "+qdFmt(qd[1][2])+" IOPS. Longhorn led in both rounds.";
+ const k=Number(key);
+ if(k===qd.length)return "QD16 → QD32: Longhorn gains only "+(100*(qd[6][2]/qd[5][2]-1)).toFixed(1)+"%; Ceph gains "+Math.round(100*(qd[6][1]/qd[5][1]-1))+"%. Longhorn levels off in the tested range.";
+ const row=qd[k],gain=Math.round((row[2]/row[1]-1)*100),name=k<2?"QD1 · Round "+(k+1):row[0];
+ const values=name+": Ceph "+qdFmt(row[1])+" · Longhorn "+qdFmt(row[2])+" IOPS.";
+ if(k===5)return values+" Longhorn reaches about 3,000 IOPS.";
+ if(k===6)return values+" Longhorn barely gains from QD16; Ceph still improves.";
+ return values+" Longhorn completes "+gain+"% more writes per second.";
+}
+function queueDepthPlot(k){
+ const l=100,r=1110,t=25,b=248,limit=3500,w=(r-l)/6,x=j=>l+w*(j+.5),y=v=>b-(b-t)*v/limit;
+ const tx=(x,y,s,opts='')=>'<text x="'+x+'" y="'+y+'" '+opts+'>'+s+'</text>';
+ const colors=['var(--ceph)','var(--lh)'],mark=(m,cx,cy)=>m?'<rect x="'+(cx-4.5)+'" y="'+(cy-4.5)+'" width="9" height="9" transform="rotate(45 '+cx+' '+cy+')" fill="'+colors[m]+'"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="5.5" fill="'+colors[m]+'"/>';
+ let art='';
+ [0,1000,2000,3000,3500].forEach(v=>{art+='<path d="M'+l+' '+y(v)+'H'+r+'" fill="none" stroke="var(--line)"/>'+tx(l-12,y(v)+5,qdFmt(v),'text-anchor="end" fill="var(--muted)" font-size="16"')});
+ art+='<path d="M'+l+' '+t+'V'+b+'H'+r+'" fill="none" stroke="var(--muted)" stroke-width="1"/>';
+ art+='<text x="23" y="'+((t+b)/2)+'" transform="rotate(-90 23 '+((t+b)/2)+')" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="650">Median writes per second (IOPS)</text>';
+ art+='<rect x="'+(x(4)-22)+'" y="'+(y(3036)-20)+'" width="'+(x(5)-x(4)+44)+'" height="39" rx="8" fill="var(--lh)" opacity=".07"/>';
+ art+=tx((x(4)+x(5))/2,y(3036)-29,'Longhorn: +0.4% from QD16 to QD32','text-anchor="middle" fill="var(--lh)" font-size="14" font-weight="750"');
+ for(let m=0;m<2;m++){
+  const pts=qd.slice(2).map((row,i)=>x(i+1)+','+y(row[m+1])).join(' ');
+  art+='<polyline points="'+pts+'" fill="none" stroke="'+colors[m]+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+  for(let n=0;n<2;n++)art+='<path d="M'+(x(0)+(n?7:-7))+' '+y(qd[n][m+1])+'L'+x(1)+' '+y(qd[2][m+1])+'" fill="none" stroke="'+colors[m]+'" stroke-width="1.5" stroke-dasharray="4 5" opacity=".45"/>';
+ }
+ ["both","2","3","4","5","6"].forEach((key,j)=>{
+  const center=x(j),focus=(k<2&&j===0)||String(k)===key;
+  art+='<g data-qd-pair="'+key+'" class="'+(focus?'qd-focused':'')+'" role="button" tabindex="0" aria-pressed="'+(focus?'true':'false')+'" aria-label="'+qdCaption(key).replace(/"/g,'&quot;')+'"><rect class="qd-hit" x="'+(center-w/2+4)+'" y="'+(t-4)+'" width="'+(w-8)+'" height="'+(b-t+37)+'" rx="6"/>';
+  for(let m=0;m<2;m++){
+   const c=colors[m];
+   if(j===0){
+    for(let n=0;n<2;n++)art+=mark(m,center+(n?7:-7),y(qd[n][m+1]));
+    const label=qdFmt(qd[0][m+1])+' / '+qdFmt(qd[1][m+1]),labelY=m?Math.min(y(qd[0][2]),y(qd[1][2]))-10:Math.max(y(qd[0][1]),y(qd[1][1]))+18;
+    art+=tx(center,labelY,label,'text-anchor="middle" fill="'+c+'" font-size="16" font-weight="800"');
+   }else{
+    const v=qd[Number(key)][m+1],cy=y(v);
+    art+=mark(m,center,cy)+tx(center,m?cy-11:cy+19,qdFmt(v),'text-anchor="middle" fill="'+c+'" font-size="19" font-weight="800"');
+   }
+  }
+  art+=tx(center,b+23,'QD'+[1,2,4,8,16,32][j],'text-anchor="middle" fill="var(--ink)" font-size="19" font-weight="750"')+'</g>';
+ });
+ art+=tx((l+r)/2,305,'Queue depth (doubling scale)','text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="650"');
+ const detail=qd.map((row,i)=>'<tr><th scope="row">'+(i<2?'QD1 · Round '+(i+1):row[0])+'</th>'+[0,1].map(m=>'<td class="'+(m?'lh':'ceph')+'"><strong>'+qdFmt(row[m+1])+'</strong><small>'+qdTrials[i][m].map(qdFmt).join(' · ')+'</small></td>').join('')+'</tr>').join('');
+ const buttons=[...qd.map((row,i)=>i<2?'QD1 R'+(i+1):row[0]),'Compare'].map((name,i)=>'<button type="button" data-pick="'+i+'" aria-pressed="'+(k===i)+'">'+name+'</button>').join('');
+ return {take:qdCaption(String(k)),body:'<div class="inspect aws-qd-plot" data-point="'+k+'" data-last="'+qd.length+'" data-qd-pinned="'+k+'"><div class="qd-key"><b class="ceph">● Ceph RBD</b><b class="lh">◆ Longhorn</b><span class="qd-help">Higher is better · Hover or click a depth</span><button type="button" class="qd-detail-toggle" data-qd-detail aria-pressed="false">Show trials</button></div><div class="qd-main"><svg viewBox="0 0 1168 316" role="group" aria-label="Median 4 KiB random write IOPS for queue depths 1, 2, 4, 8, 16 and 32. QD1 shows two round medians separately; six trials per depth and backend in total.">'+art+'</svg><div class="inspect-buttons">'+buttons+'</div><p class="qd-note">QD1: two rounds of 3 trials each · QD2–32: median of 6 trials · dotted lines guide the eye from QD1</p></div><div class="qd-detail" hidden><table><thead><tr><th>Condition</th><th class="ceph">Ceph RBD · median / trials (IOPS)</th><th class="lh">Longhorn · median / trials (IOPS)</th></tr></thead><tbody>'+detail+'</tbody></table><p>Each trial configured for 60 s. Medians use unrounded measurements; displayed IOPS are rounded to whole numbers. QD1 rounds are kept separate.</p></div></div>'};
+}
 function recoveryPlot(k){
  const d=slides[4],rows=d.rows,all=k===rows.length;
  const l=115,r=1090,t=35,b=248,limit=300,groupW=(r-l)/rows.length,bw=112,y=v=>b-(b-t)*v/limit;
@@ -912,6 +983,7 @@ function largerWritePlot(k){
  return {take:d.take,body:'<div class="inspect aws-large-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="large-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="large-direction">Higher is better</span><button type="button" class="large-detail-toggle" data-large-detail aria-pressed="false">Show 6 runs</button></div><div class="large-main"><svg viewBox="0 0 1168 334" role="img" aria-label="Median write throughput in MiB/s at queue depth 16. 16 KiB: Ceph 31.3, Longhorn 33.2. 128 KiB: Ceph 123.1, Longhorn 97.2. Six 60-second configured runs per size and backend.">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j)+'">'+name+'</button>').join('')+'</div></div>'+details+'</div>'};
 }
 function plotView(h,k=0){
+ if(h===0)return queueDepthPlot(k);
  if(h===1)return largerWritePlot(k);
  if(h===4)return recoveryPlot(k);
  const d=slides[h],rows=h?d.rows:qd.map(([name,c,l],j)=>[name.replace(' · ',' '),j<2?'One write at a time · Run '+(j+1):'Up to '+name.slice(2)+' unfinished writes',c,l]);
@@ -937,18 +1009,36 @@ function plotView(h,k=0){
  const take=all?(h?d.take:'From QD16 to QD32, Longhorn gained only 14 writes per second. Ceph gained about 340 and still finished behind.'):h?row[0]+' · '+((row[2]>row[3])===d.higher?'Ceph RBD':'Longhorn')+' recorded the '+(d.higher?'higher ':'lower ')+['','throughput','p99 latency','total IOPS','time to a healthy check'][h]+'.':(k<2?'With one write at a time':'At '+row[0])+', Longhorn finished '+fmt(row[3])+' writes per second and Ceph finished '+fmt(row[2])+'.';
  return {take,body:`<div class="inspect" data-point="${k}" data-last="${rows.length}"><div><div class="inspect-key"><b class="ceph">● Ceph RBD</b><b class="lh">◆ Longhorn</b><span>${['Writes per second','MiB/s','p99 latency (ms)','Total IOPS','Seconds to healthy'][h]} · ${d.higher?'higher':'lower'} is better</span></div><svg viewBox="0 0 760 315" text-anchor="middle" font-size="15" role="img" aria-label="${d.unit}">${art}</svg><div class="inspect-buttons">${[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j)+'">'+name+'</button>').join('')}</div></div><aside aria-live="polite"><small>WHAT WE DID</small><p>${['We ran fio on each system separately. Each write went to a random location and carried 4 KiB.','We changed the size of each write and kept queue depth at 16.','We timed reads and writes separately in the same workload.','We changed where the four pods ran. Each kept its own volume.','We timed the first healthy check after the system reported a fault.'][h]}</p><strong>${heading}</strong>${readout}<p class="muted">${tip}</p></aside></div>`};
 }
+function paintQd(root,key){
+ const footer=root.closest('.page')?.querySelector('.take>div');if(!footer)return;
+ const focus=key==="both"||Number(key)<2?"both":String(key);
+ root.querySelectorAll('[data-qd-pair]').forEach(p=>{const pin=root.dataset.qdPinned,selected=pin==="both"||Number(pin)<2?"both":pin;p.classList.toggle('qd-focused',p.dataset.qdPair===focus);p.setAttribute('aria-pressed',String(p.dataset.qdPair===selected))});
+ footer.textContent=qdCaption(key);
+}
+function selectQd(root,key){
+ root.dataset.qdPinned=String(key);root.dataset.point=key==="both"?"0":String(key);
+ root.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===String(key))));
+ paintQd(root,String(key));return true;
+}
+stage.addEventListener('pointerover',e=>{const p=e.target.closest?.('[data-qd-pair]');if(!p||p.contains(e.relatedTarget))return;paintQd(p.closest('.aws-qd-plot'),p.dataset.qdPair)});
+stage.addEventListener('pointerout',e=>{const p=e.target.closest?.('[data-qd-pair]');if(!p||p.contains(e.relatedTarget))return;const root=p.closest('.aws-qd-plot');paintQd(root,root.dataset.qdPinned)});
+stage.addEventListener('focusin',e=>{const p=e.target.closest?.('[data-qd-pair]');if(p)paintQd(p.closest('.aws-qd-plot'),p.dataset.qdPair)});
+stage.addEventListener('focusout',e=>{const p=e.target.closest?.('[data-qd-pair]');if(!p||p.contains(e.relatedTarget))return;const root=p.closest('.aws-qd-plot');paintQd(root,root.dataset.qdPinned)});
+function toggleQdPair(p){const root=p.closest('.aws-qd-plot'),key=p.dataset.qdPair;selectQd(root,root.dataset.qdPinned===key?String(qd.length):key)}
+stage.addEventListener('keydown',e=>{const p=e.target.closest?.('[data-qd-pair]');if(!p)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggleQdPair(p)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();selectQd(p.closest('.aws-qd-plot'),String(qd.length))}});
 function focusPoint(k){
  const page=activePage(),el=page?.querySelector('.inspect');
  if(!el||k<0||k>+el.dataset.last)return false;
+ if(el.classList.contains('aws-qd-plot'))return selectQd(el,String(k));
  const v=plotView(i,k);el.outerHTML=v.body;page.querySelector('.take>div').textContent=v.take;
  $('nextStep').disabled=i===4&&k===+el.dataset.last;
  if(!motionPreference.matches)page.querySelector('.inspect aside')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250);
  return true
 }
-stage.addEventListener('click',e=>{const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';return}const b=e.target.closest('[data-pick]');if(b){focusPoint(+b.dataset.pick);activePage().querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}});
+stage.addEventListener('click',e=>{const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';return}const b=e.target.closest('[data-pick]');if(b){focusPoint(+b.dataset.pick);activePage().querySelector(i===0?'[data-pick][aria-pressed=true]':'[aria-pressed=true]')?.focus({preventScroll:true})}});
 function resultMarkup(h){
  const d=slides[h],v=plotView(h);
- return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${d.tag}</span><span class="num">Question ${h+1} / 5 · Results</span></header><div><h2>${h?d.title:'When does throughput level off?'}</h2><p class="sub">${h?d.sub:'We changed how many writes the app could leave unfinished at once. That limit is the queue depth (QD).'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${v.take}</div></footer></article>`
+ return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${d.tag}</span><span class="num">Question ${h+1} / 5 · Results</span></header><div><h2>${h?d.title:'When do more parallel writes stop helping?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 s configured per trial · 6 trials per depth and backend (QD1: two rounds)'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${v.take}</div></footer></article>`
 }
 function updateClocks(reset=false){
  const page=activePage();if(!page)return;
