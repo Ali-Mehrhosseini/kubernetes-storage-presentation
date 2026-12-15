@@ -14,10 +14,10 @@ const F=(id,from,to,path,layer,label,lx,ly)=>({id,from,to,path,layer,kind:layer=
 const boundary=(id,type,x,y,w,h,label)=>N(id,type,x,y,w,h,label,null,{boundary:true});
 const worker=(i,x,y,w,h)=>boundary("worker"+i,"k8s.node",x,y,w,h,"Worker "+(i+1));
 const im=(i,x,y,w,h)=>boundary("im"+i,"longhorn.instance-manager",x,y,w,h,"Instance Manager");
-const replica=(i,x,y,w,h)=>N("r"+i,"longhorn.replica",x,y,w,h,"Replica "+(i+1),"Volume A");
-const disk=(i,x,y,w,h)=>N("disk"+i,"longhorn.disk",x,y,w,h,"Physical disk");
+const replica=(i,x,y,w,h)=>N("r"+i,"longhorn.replica",x,y,w,h,"Replica "+(i+1),"Volume A",{iconSize:w<190?30:32});
+const disk=(i,x,y,w,h)=>N("disk"+i,"longhorn.disk",x,y,w,h,"Physical disk",null,{iconSize:30});
 const app=(x,y,w,h)=>N("app","k8s.pod",x,y,w,h,"Database","Order #1042");
-const device=(x,y,w,h)=>N("device","longhorn.volume",x,y,w,h,"Block device","Volume A");
+const device=(x,y,w,h)=>N("device","longhorn.volume",x,y,w,h,"Block device","Volume A",{iconSize:w<190?30:32});
 const engine=(x,y,w,h)=>N("engine","longhorn.engine",x,y,w,h,"Engine","Volume A");
 const api=(x,y,w,h)=>N("api","k8s.api",x,y,w,h,"Kubernetes API","desired state");
 const pvc=(x,y,w,h)=>N("pvc","k8s.pvc",x,y,w,h,"PVC","10 GiB · RWO");
@@ -68,7 +68,7 @@ function workerInventory(base){
   const x=14+i*394;
   nodes.push(worker(i,x,base,384,370),im(i,x+19,base+133,330,170));
   if(i===0){
-   nodes.push(app(35,base+45,157,54),device(220,base+45,145,54),engine(45,base+215,145,65),replica(0,225,base+215,135,65),disk(0,205,base+315,185,44));
+   nodes.push(app(30,base+45,157,60),device(212,base+45,168,60),engine(45,base+215,145,65),replica(0,225,base+215,135,65),disk(0,205,base+315,185,44));
   }else{
    nodes.push(replica(i,x+31,base+215,300,65),disk(i,x+88,base+315,186,44));
   }
@@ -80,8 +80,8 @@ function dataRoutes(b){
  // top ports and corridors. Disk writes leave bottom ports, never the
  // same segment as a network input. No implied common bus.
  return [
-  F("app-device","app","device","M192 "+(b+72)+"H219","data"),
-  F("device-engine","device","engine","M292 "+(b+99)+"V"+(b+115)+"H25V"+(b+247)+"H44","data"),
+  F("app-device","app","device","M187 "+(b+75)+"H211","data"),
+  F("device-engine","device","engine","M296 "+(b+105)+"V"+(b+115)+"H25V"+(b+247)+"H44","data"),
   F("engine-r0","engine","r0","M190 "+(b+247)+"H224","data"),
   F("engine-r1","engine","r1","M150 "+(b+215)+"V"+(b+200)+"H589V"+(b+214),"data"),
   F("engine-r2","engine","r2","M90 "+(b+215)+"V"+(b+184)+"H983V"+(b+214),"data"),
@@ -104,7 +104,7 @@ function overview(){
   F("request","pvc","api","M260 78H314","management"),
   F("api-reconcile","mgr","api","M650 78H546","management"),
   ...[0,1,2].map(i=>{const x=14+i*394;return F("schedule"+i,"mgr","im"+i,"M"+source[i]+" 108V"+lane[i]+"H"+(x+375)+"V"+(b+182)+"H"+(x+350),"management")}),
-  F("attach","csi","device","M1070 108V160H389V"+(b+72)+"H366","attachment"),
+  F("attach","csi","device","M1070 108V160H389V"+(b+75)+"H381","attachment"),
   ...dataRoutes(b)
  ];
  return scene("overview",nodes,flows,[0,0,1200,580]);
