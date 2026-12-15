@@ -898,7 +898,7 @@ const slides=[
  unit:'Total operations per second across four pods',higher:true,dec:0,
  rows:[['One worker','All four pods together',4381.249472,2874.344204],['Three workers','Pods per worker · 2 + 1 + 1',4471.852256,5725.632495]],
  take:'Ceph leads with co-located pods; Longhorn leads when the pods are distributed.',
- notes:'The opening animation is illustrative: the one-pod state explains independent volumes, then the four identified clients and PVCs show two alternative test layouts (4+0+0 and 2+1+1). The motion is not a measured live migration, storage replica movement, or a one-versus-four benchmark. The bars sum reads and writes across four independent PVCs. The same-worker lead held in reverse test order. The distributed lead held in a second round. These runs do not isolate the bottleneck.',refs:[rec(31),rec(32),rec(33),aggregate]},
+ notes:'The first step holds four identified clients and PVCs on Worker 1 (4+0+0). The next scroll or step animates the alternative layout (2+1+1). The motion is not a measured live migration, storage replica movement, or a one-versus-four benchmark. The four clients use separate volumes and the same configured workload in both tests. We sum completed reads and writes per second across all four clients; sharing worker resources does not establish a specific bottleneck. The bars sum reads and writes across four independent PVCs. The same-worker lead held in reverse test order. The distributed lead held in a second round. These runs do not isolate the bottleneck.',refs:[rec(31),rec(32),rec(33),aggregate]},
  {tag:'Worker restart',title:'Which system reported healthy sooner?',
  sub:'Worker 3 restarted · fio on Worker 1 · 4 KiB · queue depth 8 · 1 run per workload and backend.',
  unit:'Seconds from restart to the first healthy check after a fault',higher:false,dec:0,
@@ -1467,45 +1467,48 @@ function mixedMetricPlot(lat=false){
 const previousSizePhases=phases[1].slice(); // Original sequence retained in source; expanded measured results below.
 phases[1]=[['Tool','How did we test storage with fio?','fio (Flexible I/O Tester) generates controlled read and write requests and records storage performance.','Run the same workload on both systems, then compare the measured results.',fioIntroduction],...infrastructure,['Concept','Random writes or sequential writes?','Same amount of data. Different logical locations on the volume.','Random writes jump between locations. Sequential writes continue through neighboring blocks.',writePatternScene],['Use case','How large are your random writes?','Now focus on random writes: an application can update small or large regions of its volume.','Block size is the amount of data in one I/O request.',sizeUseCase],['Concept','What changes when a random write carries more data?','The request goes to a logical location; its size determines how many bytes it carries.','Access pattern tells us where. Block size tells us how much.',previousSizePhases[0][4]],...sizeGroups.slice(0,2).map((g,k)=>['Results',g.title,g.sub,g.take,()=>sizeResults(k)]),['Results',sizeGroups[2].title,sizeGroups[2].sub,sizeGroups[2].take,()=>sizeResults(2)]];
 // Conceptual alternative scheduling layouts, not a measured live migration.
-const placementDuration=8400;
-function placementStoryState(elapsed){
- const t=Math.max(0,Math.min(placementDuration,elapsed)),smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+// Two presenter-controlled layouts. The second step animates a conceptual scheduling change.
+const placementDuration=2400;
+function placementStoryState(elapsed,spread=false){
+ const t=spread?Math.max(0,Math.min(placementDuration,elapsed)):0,smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
  const positions=[[30,100],[200,100],[30,194],[200,194]];
  const move=(j,start,end,target)=>{const u=smooth((t-start)/(end-start));positions[j][0]+=(target-positions[j][0])*u};
- move(3,4600,5800,909);move(2,6000,7200,514);
- const opacity=[1,...[1000,1300,1600].map(start=>smooth((t-start)/450))];
- const stage=t<1000?0:t<2200?1:t<4600?2:t<7200?3:4;
- const counts=stage===0?[1,0,0]:stage===1?[null,0,0]:stage===2?[4,0,0]:stage===3?[null,null,null]:[2,1,1];
- return {positions,opacity,stage,counts};
+ move(3,0,1000,909);move(2,1050,2050,514);
+ // Align all four cards once the two moving clients reach their destination.
+ const align=smooth((t-2050)/350);
+ positions.forEach(p=>{p[1]+=(151-p[1])*align});
+ const counts=!spread||t===0?[4,0,0]:t>=2050?[2,1,1]:t>=1000&&t<=1050?[3,0,1]:[null,null,null];
+ return {positions,counts,stage:!spread?0:t>=2050?2:1};
 }
-function placementStory(){
+function placementStory(spread=false){
+ const state=placementStoryState(placementDuration,spread);
  const tx=(x,y,v,size=18,color="var(--ink)",anchor="start",weight=650,attr="")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'" font-weight="'+weight+'" '+attr+'>'+v+'</text>';
  let art='';
  [10,405,800].forEach((x,j)=>{
-  art+='<rect data-place-worker="'+j+'" data-used="'+(j===0)+'" x="'+x+'" y="48" width="358" height="236" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>';
-  art+='<image href="../icons/official/kubernetes/node.svg" x="'+(x+17)+'" y="61" width="29" height="29"/>'+tx(x+57,82,"Worker "+(j+1),22)+tx(x+340,82,j===0?"1 pod":"0 pods",16,"var(--muted)","end",650,'data-place-count="'+j+'"');
+  art+='<rect data-place-worker="'+j+'" data-used="'+(state.counts[j]>0)+'" x="'+x+'" y="48" width="358" height="236" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>';
+  art+='<image href="../icons/official/kubernetes/node.svg" x="'+(x+17)+'" y="61" width="29" height="29"/>'+tx(x+57,82,"Worker "+(j+1),22)+tx(x+340,82,state.counts[j]===1?"1 pod":state.counts[j]+" pods",16,"var(--muted)","end",650,'data-place-count="'+j+'"');
  });
  "ABCD".split("").forEach((id,j)=>{
-  const [x,y]=[[30,100],[200,100],[30,194],[200,194]][j];
-  art+='<g data-place-pod="'+j+'" transform="translate('+x+' '+y+')" opacity="'+(j===0?1:0)+'"><rect class="placement-card" width="140" height="76" rx="10"/><image href="../icons/official/kubernetes/pod.svg" x="11" y="8" width="31" height="31"/>'+tx(52,29,"Pod "+id,18)+'<rect class="placement-claim" x="10" y="46" width="120" height="21" rx="5"/>'+tx(70,61,"PVC "+id,13,"var(--blue)","middle",750)+'</g>';
+  const [x,y]=state.positions[j];
+  art+='<g data-place-pod="'+j+'" transform="translate('+x+' '+y+')"><rect class="placement-card" width="140" height="76" rx="10"/><image href="../icons/official/kubernetes/pod.svg" x="11" y="8" width="31" height="31"/>'+tx(52,29,"Pod "+id,18)+'<rect class="placement-claim" x="10" y="46" width="120" height="21" rx="5"/>'+tx(70,61,"PVC "+id,13,"var(--blue)","middle",750)+'</g>';
  });
- art+=tx(584,28,"Start with one pod",23,"var(--ink)","middle",800,'data-place-stage=""');
- art+=tx(584,307,"Each pod has its own persistent volume claim.",17,"var(--muted)","middle",650,'data-place-detail=""');
- art+=tx(584,331,"Illustration of separate test layouts · not live migration",14,"var(--muted)","middle");
- return '<div class="placement-story"><svg viewBox="0 0 1168 344" role="img" aria-label="One example pod grows to four independent pods with distinct claims A through D. Test A places all four clients on worker one. Test B places two clients on worker one, one on worker two, and one on worker three. This illustrates alternative scheduling, not live migration or physical replica movement.">'+art+'</svg></div>';
+ art+=tx(584,28,spread?"Test B · Distributed clients":"Test A · All clients on Worker 1",23,"var(--ink)","middle",800,'data-place-stage=""');
+ art+=tx(584,321,"4 pods · 4 independent volumes",18,"var(--muted)","middle",650);
+ return '<div class="placement-story" data-placement-layout="'+(spread?'spread':'together')+'"><svg viewBox="0 0 1168 344" role="img" aria-label="'+(spread?'Test B: two client pods on worker one and one each on workers two and three.':'Test A: all four client pods on worker one.')+' Each client uses a separate volume. Alternative scheduling, not measured live migration or physical replica movement.">'+art+'</svg></div>';
 }
 let placementClock=null,placementFrame=null;
 function paintPlacementStory(root,elapsed){
- const s=placementStoryState(elapsed);
- root.querySelectorAll("[data-place-pod]").forEach((p,j)=>{p.setAttribute("transform","translate("+s.positions[j].join(" ")+")");p.setAttribute("opacity",String(s.opacity[j]))});
+ const spread=root.dataset.placementLayout==="spread",s=placementStoryState(elapsed,spread);
+ root.querySelectorAll("[data-place-pod]").forEach((p,j)=>p.setAttribute("transform","translate("+s.positions[j].join(" ")+")"));
  root.querySelectorAll("[data-place-count]").forEach((p,j)=>{const n=s.counts[j];p.textContent=n===null?"":n===1?"1 pod":n+" pods"});
  root.querySelectorAll("[data-place-worker]").forEach((p,j)=>p.dataset.used=String(s.counts[j]>0));
- root.querySelector("[data-place-stage]").textContent=["Start with one pod","Scale to four pods","Test A · All four on Worker 1","Compare an alternative layout","Test B · Spread across three workers"][s.stage];
- root.querySelector("[data-place-detail]").textContent=["Each pod has its own persistent volume claim.","Four pods, each with a separate volume.","4 pods · 4 independent volumes","Same four clients and claims · alternative placement","4 pods · 4 independent volumes · placement changes"][s.stage];
+ root.querySelector("[data-place-stage]").textContent=["Test A · All clients on Worker 1","Test B · Distributing clients","Test B · Distributed clients"][s.stage];
 }
 function syncPlacementStory(page,reset){
  if(placementFrame!==null){cancelAnimationFrame(placementFrame);placementFrame=null}
  const root=page?.querySelector(".placement-story");if(!root){placementClock=null;return}
+ // The first step is static and can never advance on its own.
+ if(root.dataset.placementLayout!=="spread"){placementClock=null;paintPlacementStory(root,0);return}
  if(reset||placementClock?.root!==root)placementClock={root,elapsed:0,last:null};
  const clock=placementClock;clock.last=null;
  if(motionPreference.matches){paintPlacementStory(root,placementDuration);return}
@@ -1521,7 +1524,10 @@ function syncPlacementStory(page,reset){
  placementFrame=requestAnimationFrame(tick);
 }
 
-phases[3][0]=['Concept','Does it matter where your application pods run?','Each application pod has its own persistent volume. Compare two ways of placing the same four clients.','Four pods. Four independent volumes. Only client placement changes in the comparison.',placementStory];
+const previousPlacementPhases=phases[3].slice();
+phases[3][0]=['Concept','Does it matter where your application pods run?','Four pods on Worker 1, each with its own persistent volume.','All four clients issue I/O from one worker, sharing its CPU and network.',()=>placementStory(false)];
+phases[3][1]=['Test','Does it matter where your application pods run?','Same workload per pod · 70% random reads / 30% random writes · 4 KiB · QD8 · 60 s per run','The same workload now originates from three workers. Does total IOPS improve?',()=>placementStory(true)];
+
 const previousMixedPhases=phases[2].slice();
 phases[2]=[
  ['Use case','Does your application both read and write?','A product catalog retrieves existing information and updates inventory.','Reads and writes can compete for the same storage volume.',mixedApplication],
