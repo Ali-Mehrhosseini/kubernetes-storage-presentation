@@ -26,3 +26,7 @@ Use plain descriptions of test conditions throughout presentations and explanati
 - Keep the question consistent between the research overview and its corresponding section introduction. Use approachable language first; introduce technical terminology only when needed to understand the method or results.
 - Select metrics only when they help answer the question. Distinguish S3 requests/s, disk IOPS, throughput, latency, and host resource counters. Preserve measurement units, conditions, uncertainty and limitations. Do not invent tests, turn teaching illustrations into measurements, or recommend a universal winner.
 - This is an owner-approved standing rule for experiment-focused lessons (2026-12-14); it does not require forcing workload questions onto foundational architecture lessons.
+
+### Real-world use case before measured results — owner clarification (2026-12-15)
+- Introduce the real-world application and its practical engineering decision in simple, concrete language before presenting benchmark results. Explain what changes and why a developer cares. Use a separate introductory step when placing the use case and evidence on the same slide would crowd the story.
+- Then show only the measurements actually gathered for that question, with tested conditions, units, uncertainty and relevant limitations. Distinguish illustration from evidence and do not infer an optimal setting from untested intermediate values. The photo-backup concurrency introduction before the measured 1/8/32 comparison is the reference example.
