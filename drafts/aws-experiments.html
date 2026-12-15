@@ -1385,7 +1385,7 @@ function syncMixedApp(page,reset){
 const mixedIopsTake="Longhorn recorded about 11% higher read and write IOPS in this mixed workload.";
 function mixedMetricCaption(lat,j){
  const op=j?"Writes":"Reads",pair=(lat?mixedP99Trials:mixedIopsTrials)[j].map(mixedMedian),a=pair[0],b=pair[1];
- if(lat){const win=a<b?"Ceph RBD":"Longhorn";return op+": "+win+" had "+Math.round((1-Math.min(a,b)/Math.max(a,b))*100)+"% lower median P99."}
+ if(lat){const win=a<b?"Ceph RBD":"Longhorn";return op+": "+win+" had "+Math.round((1-Math.min(a,b)/Math.max(a,b))*100)+"% lower median P99 ("+a.toFixed(2)+" vs "+b.toFixed(2)+" ms, Ceph vs Longhorn)."}
  return op+": "+(b>a?"Longhorn":"Ceph RBD")+" completed "+Math.round((Math.max(a,b)/Math.min(a,b)-1)*100)+"% more operations per second.";
 }
 function mixedMetricPlot(lat=false){
@@ -1404,7 +1404,7 @@ function mixedMetricPlot(lat=false){
    art+='<rect class="large-bar" x="'+x+'" y="'+y(v)+'" width="'+bw+'" height="'+(b-y(v))+'" rx="5" fill="'+c+'"><title>'+(m?'Longhorn':'Ceph RBD')+' · '+v.toFixed(6)+' '+(lat?"ms":"IOPS")+'</title></rect>'+tx(x+bw/2,y(v)-11,fmt(v),'text-anchor="middle" fill="'+c+'" font-size="23" font-weight="800"');
   });
   const a=med[0],z=med[1],win=lat?z<a:z>a,gain=Math.round((lat?1-Math.min(a,z)/Math.max(a,z):Math.max(a,z)/Math.min(a,z)-1)*100);
-  art+=tx(center,274,j?"Writes":"Reads",'text-anchor="middle" font-size="21" font-weight="750" fill="var(--ink)"')+tx(center,294,j?"30% target":"70% target",'text-anchor="middle" font-size="14" font-weight="600" fill="var(--muted)"')+tx(center,316,(win?'Longhorn':'Ceph RBD')+(lat?' −':' +')+gain+'%','text-anchor="middle" font-size="17" font-weight="800" fill="'+(win?'var(--lh)':'var(--ceph)')+'"')+'</g>';
+  art+=tx(center,274,j?"Writes":"Reads",'text-anchor="middle" font-size="21" font-weight="750" fill="var(--ink)"')+tx(center,294,lat?(j?"30% target · e.g. update inventory":"70% target · e.g. view product data"):(j?"30% target":"70% target"),'text-anchor="middle" font-size="14" font-weight="600" fill="var(--muted)"')+tx(center,316,(win?'Longhorn':'Ceph RBD')+(lat?' −':' +')+gain+'%','text-anchor="middle" font-size="17" font-weight="800" fill="'+(win?'var(--lh)':'var(--ceph)')+'"')+'</g>';
  });
  const detail=trials.map((p,j)=>p.map((xs,m)=>'<tr><th scope="row">'+(j?"Writes":"Reads")+'</th><td class="'+(m?'lh':'ceph')+'">'+(m?'Longhorn':'Ceph RBD')+'</td><td><strong>'+fmt(mixedMedian(xs))+'</strong></td>'+xs.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')).join('');
  return '<div class="aws-large-plot size-result" data-pair-overview="'+overview+'" data-point="-1" data-last="2"><div class="large-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="large-direction">'+(lat?"Lower":"Higher")+' is better</span><button type="button" class="large-detail-toggle" data-large-detail aria-pressed="false">Show 6 runs</button></div><div class="large-main"><svg viewBox="0 0 1168 334" role="group" aria-label="'+(lat?"Median P99 latency in milliseconds":"Median IOPS by operation")+' · same mixed workload">'+art+'</svg><div class="inspect-buttons">'+["Reads","Writes","Compare"].map((name,j)=>'<button type="button" data-pick="'+j+'" aria-pressed="'+(j===2)+'">'+name+'</button>').join('')+'</div></div><div class="large-details" hidden><table><thead><tr><th>Operation</th><th>Backend</th><th>Median</th>'+Array.from({length:6},(_,i)=>'<th>Run '+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+detail+'</tbody></table><p>'+(lat?"Milliseconds · median of run-level completion P99 values, not a pooled P99.":"IOPS · median of six individual run rates, rounded to whole IOPS.")+' Same 70/30 target mix · 4 KiB · QD8 · 60 s per run.</p></div></div>';
@@ -1418,7 +1418,7 @@ phases[2]=[
  ['Test',previousMixedPhases[1][1],'fio · 70% random reads / 30% random writes · 4 KiB · QD8 · 512 MiB · 60 s per run.','Six runs per backend. Measure read and write IOPS and P99 separately.',previousMixedPhases[1][4]],
  ['Results','Which system handles more reads and writes?','Same mixed workload · 4 KiB · QD8 · 60 s per run · Median of 6 runs per backend',mixedIopsTake,()=>mixedMetricPlot(false)],
  ['Concept',previousMixedPhases[0][1],previousMixedPhases[0][2],previousMixedPhases[0][3],previousMixedPhases[0][4]],
- ['Results',slides[2].title,slides[2].sub,slides[2].take,()=>mixedMetricPlot(true)]
+ ['Results','Which storage responds faster when requests become slow?',slides[2].sub,slides[2].take,()=>mixedMetricPlot(true)]
 ];
 function pageMarkup(h,v=0){
  const [phase,title,sub,take,visual]=phases[h][v],d=slides[h];
