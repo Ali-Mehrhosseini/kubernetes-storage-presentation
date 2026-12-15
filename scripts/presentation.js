@@ -46,7 +46,8 @@ function diagram(s){
 }
 
 let current=0,deck=null;
-const page=document.body.dataset.topic;
+const sourcePage=document.body.dataset.topic,requestedAlias=new URLSearchParams(location.search).get('topicAlias'),alias=window.StorageProfiles?.aliases?.[requestedAlias];
+const page=alias?.sourceTopic===sourcePage&&new URLSearchParams(location.search).has('profile')?requestedAlias:sourcePage;
 const P=window.StorageProfiles,profile=P?.active()||null,requestedProfile=new URLSearchParams(location.search).get("profile");
 const writeTitles=steps.map(v=>v[1]);
 function stageSequence(id){const titles=id==="write"?writeTitles:topics.find(t=>t.id===id).steps;return P?P.sequence(profile,id,titles):titles.map((_,i)=>i)}
@@ -185,11 +186,11 @@ function topicControls(id,a){
 }
 
 
-const icon=window.StorageIcons,chapters=window.StorageChapters,base=document.body.dataset.root||"./",embedded=new URLSearchParams(location.search).get("embed")==="1";
+const icon=window.StorageIcons,chapters=window.StorageChapters.map(ch=>({...ch,slides:ch.slides.filter(p=>!p.profileOnly||profile?.topics.some(t=>t.enabled&&t.id===p.id))})),base=document.body.dataset.root||"./",embedded=new URLSearchParams(location.search).get("embed")==="1";
 const allPages=chapters.flatMap(ch=>ch.slides.map(s=>({...s,chapter:ch})));const pages=P?P.selectPages(profile,allPages):allPages;
 if(requestedProfile&&(!profile||!pages.length)){location.replace(base+"builder.html");return}
-if(profile&&!pages.some(p=>p.id===page)){location.replace(base+pages[0].path+P.params(profile,embedded));return}
-function pageURL(p){return base+p.path+(P?P.params(profile,embedded):(embedded?"?embed=1":""))}
+if(profile&&!pages.some(p=>p.id===page)){location.replace(pageURL(pages[0]));return}
+function pageURL(p){return base+p.path+(P?P.params(profile,embedded,p.id):(embedded?"?embed=1":""))}
 function presenterURL(id){return P?P.presenterURL(base,id,profile):base+"present.html?topic="+encodeURIComponent(id)}
 function topicSelect(selected){return '<label class="topic-select"><span class="sr-only">Choose topic</span><select aria-label="Choose presentation topic" data-topic-select>'+pages.map((p,i)=>'<option value="'+pageURL(p)+'" '+(i===selected?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>'}
 function infra(name,x,y,size,color){if(window.StorageArchitecture&&name==="box")return window.StorageArchitecture.image("k8s.pod",x,y,size,base);if(window.StorageArchitecture&&name==="server")return window.StorageArchitecture.image("k8s.node",x,y,size,base);return icon(name,'x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" style="color:'+color+';width:'+size+'px;height:'+size+'px"')}
@@ -253,6 +254,7 @@ function renderTopic(id,keepControls=false){
 
 
 const custom=window.StorageLessons||{};
+if(page!==sourcePage&&custom[sourcePage])custom[page]={...custom[sourcePage],id:page};
 for(const l of Object.values(custom)){topics.push(l);state[l.id]=l.initial();drawers[l.id]=a=>l.render(a,base)}
 const root=document.getElementById("slides"),section=document.createElement("section");
 section.className="active";
@@ -273,7 +275,15 @@ const themeButton=header.querySelector(".theme-toggle");
 function applyTheme(){document.documentElement.dataset.theme=theme;themeButton.innerHTML=icon(theme==="dark"?"sun":"moon")+"<span>"+(theme==="dark"?"Light mode":"Dark mode")+"</span>";themeButton.title=theme==="dark"?"Switch to light mode (D)":"Switch to dark mode (D)";themeButton.setAttribute("aria-label",themeButton.title);themeButton.setAttribute("aria-pressed",String(theme==="dark"));}
 function toggleTheme(){theme=theme==="dark"?"light":"dark";window.StorageTheme?.set(theme);applyTheme()}
 themeButton.addEventListener("click",toggleTheme);applyTheme();addEventListener("storage",e=>{if(e.key===themeKey){theme=readTheme();applyTheme()}});
-sidebar.innerHTML='<div class="sidebar-title">SYLLABUS <span>'+allPages.length+' topics</span></div>'+chapters.map(ch=>'<details '+(ch.slides.length?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+(p.id==="storage-types"?base+"slides/storage/types-scroll.html"+P.params(profile,embedded):base+p.path)+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
+// Full presentations have their own navigation and are separate from builder topics.
+const syllabusChapters=chapters.map(ch=>ch.id==="longhorn"?{...ch,slides:[
+ {id:"longhorn-architecture-intro",label:"Longhorn architecture · 20 slides",path:"drafts/longhorn-architecture-intro.html"},
+ ...ch.slides
+]}:ch.id==="ceph"?{...ch,slides:[
+ {id:"ceph-full-deck",label:"Ceph architecture · 13 slides",path:"drafts/ceph-beginner-deck.html#/slide-cluster-overview"},
+ ...ch.slides.map(p=>p.id==="ceph-client-test"&&!profile?{...p,path:p.path+"#/slide-ceph-architecture"}:p)
+]}:ch.id==="aws"?{...ch,label:"AWS experiments",slides:window.StorageChapters.find(c=>c.id==="aws").slides.map(p=>p.experiment?{...p,profileOnly:false}:p)}:ch);
+sidebar.innerHTML='<div class="sidebar-title">SYLLABUS <span>'+syllabusChapters.reduce((n,ch)=>n+ch.slides.length,0)+' topics</span></div>'+syllabusChapters.map(ch=>'<details '+(ch.slides.length?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+(p.id==="storage-types"?base+"slides/storage/types-scroll.html"+P.params(profile,embedded):p.profileOnly?pageURL(p):base+p.path)+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
 const sidebarButton=header.querySelector(".sidebar-toggle");
 let collapsed=matchMedia("(max-width: 850px)").matches;try{const saved=localStorage.getItem("storage-sidebar");if(saved!==null)collapsed=saved==="closed"}catch(e){}
 const narrowWorkspace=matchMedia("(max-width: 850px)");
