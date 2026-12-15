@@ -1,5 +1,7 @@
 # AWS fio evidence
 
+**Presentation-aligned evidence:** [Browse write size, queue depth, mixed I/O, pod placement, recovery and decision folders](../../evidence/aws-block-storage/README.md). These include sanitized individual measurements and exact source references, while the original index below remains intact.
+
 [Raw-file index](raw-files.csv) maps all 371 distinct, recovered fio JSON files to the AWS tests that used them, with SHA-256 checksums and links to the derived job files. The links open the original, byte-preserved JSON in the [private research repository](https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge). GitHub access to that repository is required. [Chart data](../aws-experiments-results.csv) contains the figures shown in the presentation.
 
 ## Job files

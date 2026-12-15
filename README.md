@@ -36,3 +36,8 @@ The new lesson uses the Longhorn V1 ordinary replicated RWO model and logical co
 
 ## Global navigation contract
 Every topic uses the catalog-driven shared runtime. Keep Reveal's native slide counter disabled (`slideNumber: false`) and use `.topic-slide-number` for the custom counter. Counters are passive, and explicit Previous slide / Next slide links do not depend on animation state. Left/right and Page Up/Down navigate topics; up/down and Space advance animation steps. Reuse the shared footer and current asset cache versions on every new slide. Run the Chromium visual/navigation regression suite before publishing.
+
+## Experiment evidence
+
+- [Block storage: Ceph RBD versus Longhorn (fio)](evidence/aws-block-storage/README.md) — workload folders, measured trial CSVs, reconstructed job files and private original-report links.
+- [Object storage: Ceph RGW versus MinIO (Warp)](evidence/aws-object-storage/README.md) — workload folders and measured evidence.
