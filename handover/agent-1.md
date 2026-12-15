@@ -336,3 +336,6 @@ Preview 044f731 and 86744cd. Added the standalone 14-slide deck first under Rook
 
 ## 2026-12-15 Ceph duplicate PG removal
 Preview d9e0f4a and 769f7f8. Both screenshots showed one four-step slide. Removed ceph-pg-chapter from the full deck, retained explicit builder access. Browser verified picker has 13 slides, PG selection at 5 and CRUSH at 13. http://localhost:8082/drafts/ceph-beginner-deck.html#/slide-cluster-overview
+
+## 2026-12-15 Experiment decks in builder
+Preview 3c1a967, 5cc4617, 264457d. http://localhost:8082/builder.html offers direct previews and two profile-only full decks under AWS architecture. Preserve internal navigation, use presenter topic buttons between decks. Verified both preview pages and builder rows in browser and reversed order round trip in isolated storage. No live profile changed. Full embedded transitions not browser tested.
