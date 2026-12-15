@@ -833,46 +833,112 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 @keyframes rec-copy-fill{from{opacity:.15}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.recovery-story .rec-restoring{animation:none!important;opacity:.65}}
 
-/* Scoped cinematic evidence tree. */
-.block-decision{width:1168px;min-height:352px;text-align:left}
-.block-decision .bd-panel[hidden]{display:none!important}
-.block-decision .bd-panel{display:grid;gap:12px;align-content:center;min-height:352px}
-.bd-nav{display:grid;grid-template-columns:104px 1fr 104px;align-items:center;gap:14px;color:var(--muted);font-size:14px;text-align:center}
-.bd-nav button,.bd-next{font-size:15px;font-weight:750;padding:7px 12px}
-.bd-question{font-size:29px;letter-spacing:-.025em;line-height:1.13;text-align:center}
-.bd-question:focus{outline:none}
-.bd-context{font-size:15px;color:var(--muted);text-align:center;line-height:1.25}
-.bd-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.bd-option{display:grid;grid-template-columns:45px 1fr;gap:12px;align-items:center;text-align:left;padding:13px 15px;min-height:70px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
-.bd-option:hover,.bd-option:focus-visible{border-color:var(--blue);background:var(--bg)}
-.bd-symbol{width:42px;height:42px;display:grid;place-items:center;font-size:23px;font-weight:850;color:var(--blue)}
-.bd-symbol svg,.bd-workers svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.bd-option b,.bd-option small{display:block;line-height:1.18}
-.bd-option b{font-size:19px;font-weight:800}.bd-option small{font-size:13px;margin-top:4px;color:var(--muted)}
-.bd-lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.bd-lab-card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;text-align:center}
-.bd-lab-card>b{font-size:24px}.bd-lab-card>small{font-size:14px;color:var(--muted)}
-.bd-workers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0}
-.bd-workers>div{display:grid;justify-items:center;gap:5px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:9px 4px;color:var(--blue)}
-.bd-workers strong{font-size:15px;color:var(--ink)}.bd-workers span{font-size:12px;color:var(--muted)}
-.bd-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;font-size:14px;color:var(--muted);line-height:1.25}
-.bd-next{background:var(--blue);color:#fff;border-color:var(--blue);white-space:nowrap;flex:none}
-body.dark .bd-next{color:#102033}
-.bd-result-grid{display:grid;grid-template-columns: .8fr 1.2fr;gap:22px;align-items:center;min-height:174px}
-.bd-hero{display:grid;gap:9px;padding:12px 20px;align-content:center}
-.bd-hero strong{font-size:42px;letter-spacing:-.045em;line-height:1.03}
-.bd-hero>b{font-size:58px;line-height:1;letter-spacing:-.045em}.bd-hero span{font-size:19px;line-height:1.25;color:var(--muted)}
-.bd-evidence{display:grid;gap:10px}
-.bd-metric{display:grid;gap:5px}.bd-metric h4{font-size:17px;margin:0;font-weight:750}
-.bd-bar-row,.bd-axis{display:grid;grid-template-columns:100px 1fr 80px;gap:10px;align-items:center}
-.bd-bar-row b{font-size:15px}.bd-bar-row strong{font-size:21px;text-align:right;font-variant-numeric:tabular-nums}
-.bd-track{height:24px;background:var(--panel);border-radius:4px;overflow:hidden}.bd-track i{height:100%;display:block;border-radius:4px}
-.bd-axis{font-size:11px;color:var(--muted)}.bd-axis div{display:flex;justify-content:space-between}
-.bd-axis>span:last-child{text-align:right}
-.bd-summary{display:grid;gap:4px}.bd-summary>div{display:grid;grid-template-columns:1.1fr 1fr;gap:2px 8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
-.bd-summary span,.bd-summary b{font-size:16px}.bd-summary b{text-align:right}.bd-summary small{grid-column:1/-1;color:var(--muted);font-size:13px}
-.bd-unknown{max-width:760px;margin:auto;text-align:center;padding:20px;display:grid;gap:16px;justify-items:center}.bd-unknown strong{font-size:36px}.bd-unknown p{font-size:19px;color:var(--muted)}
-@media(prefers-reduced-motion:no-preference){.bd-panel:not([hidden]) .bd-track i{animation:bd-grow .65s ease-out both;transform-origin:left center}@keyframes bd-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}}
+/* Cinematic final decision: one measured workload at a time. */
+.dc{width:100%;font-variant-numeric:tabular-nums;--dc-accent:var(--blue)}
+.dc .dc-panel[hidden]{display:none!important}.dc .dc-panel{display:grid;gap:14px;min-height:320px;align-content:center;position:relative;transform-origin:var(--dc-x,50%) var(--dc-y,50%)}
+.dc .dc-nav{display:flex;align-items:center;gap:10px;min-height:32px;color:var(--muted);font-size:15px;font-weight:650}
+.dc .dc-nav button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}.dc .dc-nav button:last-child{margin-left:auto}
+.dc .dc-question{text-align:center;font-size:32px;font-weight:850;letter-spacing:-.04em;line-height:1.12;margin:0;color:var(--ink)}
+.dc .dc-question:focus{outline:none}.dc .dc-root-question{justify-self:center;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 36px;position:relative}
+.dc .dc-options{display:grid;grid-template-columns:repeat(var(--dc-cols,3),minmax(0,1fr));gap:18px;position:relative}
+.dc .dc-root-options{padding-top:27px}.dc .dc-root-options:before{content:"";position:absolute;top:10px;left:16.67%;right:16.67%;border-top:2px solid var(--line)}.dc .dc-root-question:after{content:"";position:absolute;left:50%;bottom:-25px;height:25px;border-left:2px solid var(--line)}
+.dc .dc-option{appearance:none;display:grid;align-content:center;justify-items:center;gap:12px;min-height:175px;padding:22px 18px;box-sizing:border-box;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-align:center;cursor:pointer;position:relative;font-family:inherit;transition:border-color .18s,background .18s}
+.dc .dc-root-options .dc-option:before{content:"";position:absolute;left:50%;top:-18px;height:18px;border-left:2px solid var(--line)}
+.dc .dc-option:hover,.dc .dc-option:focus-visible{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--panel));outline:2px solid var(--blue);outline-offset:3px}
+.dc .dc-symbol{display:grid;place-items:center;width:68px;height:68px;border-radius:17px;background:color-mix(in srgb,var(--blue) 10%,var(--bg));color:var(--blue);font-size:40px;font-weight:750;line-height:1}
+.dc .dc-symbol svg{width:46px;height:46px;display:block}.dc .dc-option b{font-size:30px;font-weight:850;letter-spacing:-.045em;line-height:1.08}.dc .dc-option small{font-size:17px;font-weight:650;color:var(--muted);line-height:1.2}
+.dc .dc-hint{text-align:center;color:var(--muted);font-size:15px;font-weight:650;line-height:1.2}
+.dc .dc-result-grid{display:grid;grid-template-columns: .82fr 1.18fr;gap:20px;align-items:stretch}
+.dc .dc-hero,.dc .dc-evidence{border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:24px 28px;display:grid;align-content:center;gap:12px;min-height:225px;box-sizing:border-box}
+.dc .dc-hero.dc-ceph{background:color-mix(in srgb,var(--ceph) 9%,var(--bg))}.dc .dc-hero.dc-minio{background:color-mix(in srgb,var(--lh) 9%,var(--bg))}
+.dc .dc-hero .dc-leader{font-size:42px;font-weight:900;letter-spacing:-.055em;line-height:1.08}
+.dc .dc-hero .dc-gain{font-size:68px;font-weight:900;letter-spacing:-.07em;line-height:1}
+.dc .dc-hero .dc-label{font-size:20px;line-height:1.24;font-weight:700;color:var(--ink)}
+.dc .dc-evidence h3{font-size:23px;margin:0;font-weight:850;letter-spacing:-.03em}.dc .dc-row{display:grid;grid-template-columns:102px 1fr 95px;align-items:center;gap:12px;font-size:17px;font-weight:750}
+.dc .dc-track{height:20px;border-radius:8px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.dc .dc-fill{display:block;height:100%;border-radius:8px;transform-origin:left center}
+.dc .dc-row strong{font-size:23px;text-align:right;white-space:nowrap}.dc .dc-axis{display:grid;grid-template-columns:102px 1fr 95px;gap:12px;font-size:13px;font-weight:650;color:var(--muted)}.dc .dc-axis div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px}
+.dc .dc-context{color:var(--muted);font-size:15px;font-weight:650;line-height:1.3}
+@keyframes dc-camera{from{transform:scale(.76);opacity:.2}to{transform:scale(1);opacity:1}}@keyframes dc-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){
+
+/* Final decision: establish the matched test bed before selecting a workload. */
+.dc .dc-lab{gap:10px;align-content:center;min-height:320px}
+.dc .dc-lab .dc-question{font-size:30px}
+.dc .dc-lab-shared{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px;line-height:1.2;color:var(--muted);font-weight:650}
+.dc .dc-lab-shared b{color:var(--ink);font-weight:800}
+.dc .dc-lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dc .dc-lab-card{--dc-backend:var(--ceph);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px;display:grid;gap:8px;min-width:0}
+.dc .dc-lab-card.dc-lab-minio{--dc-backend:var(--lh)}
+.dc .dc-lab-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dc .dc-lab-title b{font-size:27px;font-weight:850;letter-spacing:-.04em;color:var(--dc-backend)}
+.dc .dc-lab-title span{font-size:14px;font-weight:700;color:var(--muted)}
+.dc .dc-lab-workers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.dc .dc-lab-worker{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 4px;display:grid;justify-items:center;align-content:center;gap:4px;text-align:center;line-height:1.1}
+.dc .dc-lab-worker b{font-size:14px;font-weight:800}.dc .dc-lab-worker span{font-size:12px;color:var(--muted);font-weight:650}
+.dc .dc-lab-worker svg{height:31px;width:40px;color:var(--dc-backend)}
+.dc .dc-lab-component{font-size:13px;font-weight:750;color:var(--dc-backend)}
+.dc .dc-lab-total{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:750;color:var(--ink)}
+.dc .dc-lab-foot{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.dc .dc-lab-foot span{font-size:15px;color:var(--muted);font-weight:650;line-height:1.2}
+.dc .dc-lab-start{background:var(--blue);color:var(--bg);border:1px solid var(--blue);border-radius:10px;font-size:19px;font-weight:800;padding:12px 20px;white-space:nowrap;cursor:pointer}
+.dc .dc-lab-summary{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;font-weight:700;line-height:1.2;color:var(--muted)}
+.dc .dc-lab-summary button{font-size:13px;font-weight:750;color:var(--blue);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 9px}
+.dc .dc-result-grid .dc-lab-summary{display:block;font-size:13px;line-height:1.25;color:var(--muted)}
+/* Finale: three manually advanced measured-result stages. */
+.dc .dc-result-step{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:14px;font-weight:700;line-height:1.2}
+.dc .dc-result-step span:first-child{color:var(--blue);font-size:16px;font-weight:800}
+.dc .dc-stage-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:34px}
+.dc .dc-stage-progress{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
+.dc .dc-stage-progress i{width:24px;height:5px;border-radius:4px;background:var(--line)}
+.dc .dc-stage-progress i.on{background:var(--blue)}
+.dc .dc-stage-progress span{margin-left:4px}
+.dc .dc-stage-caption{flex:1;text-align:center;color:var(--muted);font-size:14px;font-weight:650;line-height:1.15}
+.dc .dc-stage-next{padding:9px 16px;border:1px solid var(--blue);border-radius:9px;background:var(--blue);color:var(--bg);font-size:17px;font-weight:800;white-space:nowrap;cursor:pointer}
+.dc .dc-compact-evidence{gap:9px;padding:14px 20px;align-content:center}
+.dc .dc-mini-metric{display:grid;gap:5px;min-width:0}
+.dc .dc-mini-metric h3{font-size:18px;line-height:1.2;font-weight:850}
+.dc .dc-mini-row{display:grid;grid-template-columns:92px minmax(0,1fr) 116px;gap:8px;align-items:center;font-size:14px;font-weight:750}
+.dc .dc-mini-row strong{text-align:right;font-size:18px;white-space:nowrap}
+.dc .dc-mini-row .dc-track{height:13px;border-radius:5px}
+.dc .dc-mini-axis{margin:0 124px 0 100px;display:flex;justify-content:space-between;color:var(--muted);font-size:10px;font-weight:700;border-top:1px solid var(--line);line-height:1.1}
+.dc .dc-decision-summary{gap:10px;padding:16px 22px}
+.dc .dc-decision-line{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:7px}
+.dc .dc-decision-line:last-child{border-bottom:0;padding-bottom:0}
+.dc .dc-decision-line span{font-size:15px;font-weight:700;color:var(--muted)}
+.dc .dc-decision-line b{font-size:21px;font-weight:850;text-align:right}
+.dc .dc-decision-line small{grid-column:1/-1;font-size:14px;font-weight:650;color:var(--muted);text-align:right}
+.dc .dc-choice-grid .dc-hero,.dc .dc-latency-grid .dc-hero{gap:10px}
+
+@media(prefers-reduced-motion:reduce){
+
+/* Adapt reference to four actual workloads and AWS page geometry. */
+.block-decision.dc{width:1168px;text-align:left;line-height:1.2}
+.block-decision .dc-panel{min-height:320px;gap:12px}
+.block-decision .dc-lab-workers{grid-template-columns:repeat(3,minmax(0,1fr))}
+.block-decision .dc-root-options{gap:18px}
+.block-decision .dc-root-options:before{left:calc((100% - 54px)/8);right:calc((100% - 54px)/8)}
+.block-decision .dc-root-question:after{bottom:-23px;height:23px}
+.block-decision .dc-root-options .dc-option{min-height:162px;padding:14px 12px;gap:9px}
+.block-decision .dc-option b{font-size:23px}
+.block-decision .dc-option small{font-size:15px}
+.block-decision .dc-symbol{width:60px;height:60px}
+.block-decision .dc-unknown-link{display:flex;align-items:center;justify-content:center;gap:14px}
+.block-decision .dc-unknown-link button{font-size:14px;color:var(--blue);padding:4px 9px}
+.block-decision .dc-result-grid{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+.block-decision .dc-hero,.block-decision .dc-evidence{min-width:0;min-height:218px;padding:16px 22px}
+.block-decision .dc-hero .dc-leader{font-size:40px}
+.block-decision .dc-hero .dc-gain{font-size:64px}
+.block-decision .dc-hero .dc-label{font-size:19px}
+.block-decision .dc-decision-summary{gap:6px;padding:10px 20px}
+.block-decision .dc-decision-line{padding-bottom:4px}
+.block-decision .dc-decision-line b{font-size:18px}
+.block-decision .dc-decision-line small{font-size:13px}
+.block-decision .dc-result-step{font-size:13px}
+.block-decision .dc-result-step span:last-child{text-align:right}
+.block-decision .dc-stage-next,.block-decision .dc-lab-start{color:white;background:#2563eb;border-color:#2563eb}
+.block-decision .dc-stage-caption{font-size:13px}
+.page.proof:has(.block-decision) .take{font-size:24px}
+
 
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
@@ -1680,56 +1746,75 @@ function blockDecisionSummaryModel(){
  return {nodes,leaves};
 }
 
+/* Cinematic decision presentation: reuse the object-storage finale's visual grammar. */
 function blockDecisionScene(){
- const {nodes,leaves}=blockDecisionSummaryModel(),markup=[];
+ const {nodes,leaves}=blockDecisionSummaryModel(),panels=[];
  const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const names=["Ceph RBD","Longhorn"],colors=["var(--ceph)","var(--lh)"];
  const icon=k=>{
-  const paths={random:'<rect x="4" y="6" width="15" height="15" rx="3"/><rect x="29" y="6" width="15" height="15" rx="3"/><rect x="4" y="31" width="15" height="12" rx="3"/><rect x="29" y="31" width="15" height="12" rx="3"/>',seq:'<rect x="4" y="15" width="40" height="18" rx="4"/><path d="M17 15v18M30 15v18"/>',mix:'<path d="M5 15h35m-8-8 8 8-8 8M43 33H8m8-8-8 8 8 8"/>',pods:'<rect x="5" y="5" width="16" height="16" rx="3"/><rect x="27" y="5" width="16" height="16" rx="3"/><rect x="5" y="27" width="16" height="16" rx="3"/><rect x="27" y="27" width="16" height="16" rx="3"/>',restart:'<path d="M39 17A16 16 0 1 0 40 30M39 17V5m0 12H27"/>'};
-  const p=paths[k]||paths[{small:"random",large:"seq",read:"mix"}[k]];
-  return p?'<svg viewBox="0 0 48 48">'+p+'</svg>':esc(k);
+  const paths={random:'<rect x="5" y="6" width="15" height="15" rx="3"/><rect x="28" y="6" width="15" height="15" rx="3"/><rect x="5" y="28" width="15" height="15" rx="3"/><rect x="28" y="28" width="15" height="15" rx="3"/>',large:'<path d="M10 5h19l10 10v28H10z"/><path d="M29 5v10h10M16 24h17M16 31h17"/>',seq:'<rect x="4" y="15" width="40" height="18" rx="4"/><path d="M17 15v18M30 15v18"/>',mix:'<path d="M5 15h35m-8-8 8 8-8 8M43 33H8m8-8-8 8 8 8"/>'};
+  return paths[k]?'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>':esc(k);
  };
  const button=(to,label,cl="")=>'<button type="button" class="'+cl+'" data-bd-go="'+esc(to)+'">'+esc(label)+'</button>';
- const nav=(back,crumb)=>'<div class="bd-nav">'+button(back,"← Back")+'<span>'+esc(crumb)+'</span>'+button("root","Overview")+'</div>';
- const title=t=>'<h3 class="bd-question" tabindex="-1">'+esc(t)+'</h3>';
- const panel=(id,body,foot)=>markup.push('<div class="bd-panel" data-bd-panel="'+esc(id)+'" data-bd-foot="'+esc(foot)+'"'+(id==="setup"?"":" hidden")+'>'+body+'</div>');
- const context=t=>'<p class="bd-context">'+esc(t)+'</p>';
- const bottom=(text,to,label)=>'<div class="bd-bottom"><span>'+esc(text)+'</span>'+button(to,label,"bd-next")+'</div>';
- const cards=options=>'<div class="bd-options">'+options.map(o=>'<button type="button" class="bd-option" data-bd-go="'+esc(o.to)+'"><span class="bd-symbol" aria-hidden="true">'+icon(o.icon)+'</span><span><b>'+esc(o.title)+'</b><small>'+esc(o.sub)+'</small></span></button>').join("")+'</div>';
- const setupCard=j=>'<div class="bd-lab-card"><b style="color:'+colors[j]+'">'+names[j]+'</b><div class="bd-workers">'+[1,2,3].map(n=>'<div><strong>Worker '+n+'</strong><svg viewBox="0 0 48 38" aria-hidden="true"><rect x="5" y="3" width="38" height="32" rx="5"/><circle cx="23" cy="19" r="10"/><path d="M23 19l10 10"/></svg><span>50 GiB gp3</span></div>').join("")+'</div><small>Three participating storage workers</small></div>';
- panel("setup",title("Same nominal hardware. Different storage systems.")+context("AWS Ireland · eu-west-1c · four t3.large workers (2 vCPU each) · separate tests")+'<div class="bd-lab-grid">'+setupCard(0)+setupCard(1)+'</div>'+bottom("Worker 4 outside matched placement · fio client on Worker 1 in single-client tests","root","Choose your workload →"),"Compare the same workload, not just the storage product.");
- for(const [id,p] of Object.entries(nodes))panel(id,nav(p.back,id==="root"?"Workload selection":"Match the tested condition")+title(p.question)+context(p.context)+cards(p.options),"Match the request pattern, size, concurrency and placement before choosing.");
- panel("unknown",nav("root","No matching evidence")+title("Benchmark your workload first.")+'<div class="bd-unknown"><strong>No supported storage choice</strong><p>Pod placement results compare throughput only. Recovery checks use different health criteria. Matched CPU/RAM and other workload evidence are insufficient for a general choice.</p>'+button("root","Choose another workload","bd-next")+'</div>',"A measured result is not automatically a storage recommendation.");
- const fmt=(n,unit)=>unit==="IOPS"?n.toLocaleString("en-US",{maximumFractionDigits:0}):unit==="s"?String(n):n.toFixed(2);
- const bars=m=>{
-  const high=Math.max(...m.values),step=high>=1000?1000:high>=100?100:high>=10?10:1,max=Math.ceil(high/step)*step;
-  return '<div class="bd-metric"><h4>'+esc(m.title)+' ('+esc(m.unit)+')</h4>'+m.values.map((n,j)=>'<div class="bd-bar-row"><b style="color:'+colors[j]+'">'+names[j]+'</b><div class="bd-track"><i style="width:'+(100*n/max)+'%;background:'+colors[j]+'"></i></div><strong style="color:'+colors[j]+'">'+fmt(n,m.unit)+'</strong></div>').join("")+'<div class="bd-axis"><span></span><div><span>0</span><span>'+max+'</span></div><span>'+ (m.lower?"Lower is better":"Higher is better")+'</span></div></div>';
+ const nav=(back,crumb)=>'<div class="dc-nav">'+button(back,"← Back")+'<span>'+esc(crumb)+'</span>'+button("root","Overview")+'</div>';
+ const title=(t,root=false)=>'<h3 class="dc-question'+(root?' dc-root-question':'')+'" tabindex="-1">'+esc(t)+'</h3>';
+ const panel=(id,body,foot)=>panels.push('<div class="dc-panel'+(id==="setup"?' dc-lab':'')+'" data-bd-panel="'+esc(id)+'" data-bd-foot="'+esc(foot)+'"'+(id==="setup"?"":" hidden")+'>'+body+'</div>');
+ const option=o=>'<button type="button" class="dc-option" data-bd-go="'+esc(o.to)+'"><span class="dc-symbol" aria-hidden="true">'+icon(o.icon)+'</span><b>'+esc(o.title)+'</b><small>'+esc(o.sub)+'</small></button>';
+ const disk='<svg viewBox="0 0 40 31" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="2" width="34" height="27" rx="5"/><circle cx="18" cy="15.5" r="8"/><circle cx="18" cy="15.5" r="2"/><path d="M25 21l6-6"/></svg>';
+ const lab=j=>'<div class="dc-lab-card'+(j?' dc-lab-minio':'')+'"><div class="dc-lab-title"><b>'+names[j]+'</b><span>Three storage copies</span></div><div class="dc-lab-workers">'+[1,2,3].map(n=>'<div class="dc-lab-worker"><b>Worker '+n+'</b>'+disk+'<span>50 GiB gp3</span></div>').join("")+'</div><div class="dc-lab-total"><span>3 participating workers</span><span>t3.large · 2 vCPU each</span></div></div>';
+ panel("setup",title("Same nominal hardware. Different storage systems.")+'<div class="dc-lab-shared"><b>AWS Ireland · eu-west-1c</b><span>·</span><span>Separate tests</span><span>·</span><span>Four Kubernetes workers</span></div><div class="dc-lab-grid">'+lab(0)+lab(1)+'</div><div class="dc-lab-foot"><span>Worker 4 outside matched placement · fio client on Worker 1</span>'+button("root","Choose your workload →","dc-lab-start")+'</div>',"Compare the same workload, not just the storage product.");
+ const opts=nodes.root.options;
+ panel("root",'<div class="dc-lab-summary">'+button("setup","← Test setup")+'<span>3 participating storage workers · 50 GiB gp3 each</span></div>'+title("What does your application do?",true)+'<div class="dc-options dc-root-options" style="--dc-cols:4">'+opts.filter(x=>x.to!=="unknown").map(option).join("")+'</div><div class="dc-hint dc-unknown-link">Only these four representative workloads support this guide. '+button("unknown","Different workload or priority?")+'</div>',"Choose a workload that matches the actual test conditions.");
+ panel("unknown",nav("root","Insufficient evidence")+title("Benchmark your workload first.")+'<div class="dc-result-grid"><div class="dc-hero"><div class="dc-leader">No supported choice</div><div class="dc-label">Do not turn an untested condition into a recommendation.</div></div><div class="dc-evidence"><h3>What is still missing?</h3><div class="dc-context">Other workload combinations · matched CPU/RAM evidence · comparable application downtime and data integrity.</div><div class="dc-context">Pod placement measures throughput; recovery uses backend-specific health criteria.</div></div></div><div class="dc-stage-foot"><span class="dc-stage-caption">A measured result is not automatically a storage recommendation.</span>'+button("root","Choose another workload →","dc-stage-next")+'</div>',"Benchmark first when the evidence does not match your application.");
+ const fmt=(n,unit)=>unit==="IOPS"?n.toLocaleString("en-US",{maximumFractionDigits:0}):n.toFixed(2);
+ const near=m=>Math.abs(m.values[0]-m.values[1])/Math.min(...m.values)*100;
+ const outcome=m=>{const v=blockDecisionVerdict(m);return {...v,title:v.similar?"Similar speed":names[v.win]}};
+ const bar=m=>{
+  const maxv=Math.max(...m.values),step=maxv>=1000?1000:maxv>=100?100:maxv>=10?10:1,max=Math.ceil(maxv/step)*step;
+  return '<div class="dc-mini-metric"><h3>'+esc(m.title)+' ('+esc(m.unit)+')</h3>'+m.values.map((n,j)=>'<div class="dc-mini-row"><span style="color:'+colors[j]+'">'+names[j]+'</span><div class="dc-track"><i class="dc-fill" style="width:'+(100*n/max)+'%;background:'+colors[j]+'"></i></div><strong style="color:'+colors[j]+'">'+fmt(n,m.unit)+'</strong></div>').join("")+'<div class="dc-mini-axis"><span>0</span><span>'+esc(m.unit)+'</span><span>'+max+'</span></div></div>';
  };
- for(const leaf of Object.values(leaves)){
-  const stages=leaf.metrics.length===4?[leaf.metrics.slice(0,2),leaf.metrics.slice(2)]:[leaf.metrics];
-  const stepId=k=>leaf.id+"-stage-"+k;
-  const verdicts=leaf.metrics.map(blockDecisionVerdict),wins=verdicts.filter(v=>!v.similar).map(v=>v.win),agree=wins.length&&wins.every(w=>w===wins[0]),recovery=leaf.id.startsWith("recover"),allSimilar=verdicts.every(v=>v.similar);
-  stages.forEach((ms,k)=>{
-   const vs=ms.map(blockDecisionVerdict),consistent=vs.every(v=>v.title===vs[0].title);
-   const v=vs[0],singleWorkload=leaf.id!=="mixed-case",leader=singleWorkload?leaf.decisionTitle:consistent?v.title:"Depends on operation",gain="";
-   const descriptor=singleWorkload?leaf.decisionBody:(consistent?"Higher observed IOPS for both operations.":"Read and write P99 favor different systems.");
-   panel(stepId(k),nav(k?stepId(k-1):leaf.back,"Evidence "+(k+1)+" / "+(stages.length+1))+title(leaf.condition)+context(leaf.context)+'<div class="bd-result-grid"><div class="bd-hero"><strong style="color:'+(singleWorkload?leaf.decisionColor:consistent?v.color:"var(--ink)")+'">'+esc(leader)+'</strong>'+(gain?'<b style="color:'+v.color+'">'+esc(gain)+'</b>':'')+'<span>'+esc(descriptor)+'</span></div><div class="bd-evidence">'+ms.map(bars).join("")+'</div></div>'+bottom("Compare only within this measured condition.",k+1<stages.length?stepId(k+1):leaf.id+"-choice",k+1<stages.length?"Compare latency →":"Make the choice →"),singleWorkload?leaf.decisionFoot:k===0?"Longhorn recorded higher read and write IOPS in this mixed workload.":"Ceph has lower read P99; Longhorn has lower write P99.");
-  });
-  const choice=leaf.decisionTitle;
-  const explanation=leaf.decisionBody;
-  panel(leaf.id+"-choice",nav(stepId(stages.length-1),"Evidence "+(stages.length+1)+" / "+(stages.length+1))+title("What does the evidence suggest?")+context(leaf.condition)+'<div class="bd-result-grid"><div class="bd-hero"><strong style="color:'+leaf.decisionColor+'">'+esc(choice)+'</strong><span>'+esc(explanation)+'</span></div><div class="bd-summary">'+leaf.metrics.map((m,k)=>'<div><span>'+esc(m.title)+'</span><b style="color:'+verdicts[k].color+'">'+esc(verdicts[k].title)+'</b><small>Ceph '+fmt(m.values[0],m.unit)+' · Longhorn '+fmt(m.values[1],m.unit)+' '+esc(m.unit)+'</small></div>').join("")+'</div></div>'+bottom(leaf.limit||"Only the tested workload supports this comparison.","root","Choose another workload →"),leaf.decisionFoot);
+ const foot=(n,next,label,caption)=>'<div class="dc-stage-foot"><span class="dc-stage-progress" aria-label="Result stage '+n+' of 3">'+[1,2,3].map(i=>'<i'+(i<=n?' class="on"':'')+'></i>').join("")+'<span>'+n+' / 3</span></span><span class="dc-stage-caption">'+esc(caption)+'</span>'+button(next,label+" →","dc-stage-next")+'</div>';
+ const hero=(leader,color,gain,label,extra="")=>'<div class="dc-hero '+(color===colors[0]?'dc-ceph':color===colors[1]?'dc-minio':'')+'">'+(extra?'<div class="dc-context">'+esc(extra)+'</div>':'')+'<div class="dc-leader" style="color:'+color+'">'+esc(leader)+'</div>'+(gain?'<div class="dc-gain" style="color:'+color+'">'+esc(gain)+'</div>':'')+'<div class="dc-label">'+esc(label)+'</div></div>';
+ for(const l of Object.values(leaves)){
+  const id=l.id+"-stage-0",lat=l.id+"-stage-1",choice=l.id+"-choice",seq=l.id==="seq-case",mixed=l.id==="mixed-case";
+  const speed=l.metrics.filter(m=>!m.lower),latency=l.metrics.filter(m=>m.lower);
+  const prefix=(back,label)=>nav(back,"Matched workload")+title(l.condition)+'<div class="dc-result-step"><span>'+esc(label)+'</span><span>'+esc(l.context)+'</span></div>';
+  const evidence=(ms,lower)=>'<div class="dc-evidence dc-compact-evidence">'+ms.map(bar).join("")+'<div class="dc-context">'+(lower?"Lower is better · median of per-run P99 values":"Higher is better · median of six runs")+'</div></div>';
+  const v=outcome(speed[0]),same=speed.every(m=>outcome(m).win===v.win);
+  const speedTitle=seq?"Similar speed":same?v.title:"Depends on operation",speedColor=seq||!same?"var(--ink)":v.color;
+  const speedGain=seq?"<1%":speed.length===1?"+"+Math.round(v.delta)+"%":"";
+  const speedText=seq?"Difference in measured throughput":mixed?"Higher read and write IOPS in this test":"Higher observed write throughput";
+  panel(id,prefix("root","01 · Compare speed")+'<div class="dc-result-grid">'+hero(speedTitle,speedColor,speedGain,speedText)+evidence(speed,false)+'</div>'+foot(1,lat,"Compare response time","Now check how long slow requests take."),seq?"The measured throughput differs by less than 1%.":speedTitle+" recorded higher throughput in this tested workload.");
+  const w=outcome(latency[0]),agree=latency.every(m=>outcome(m).win===w.win);
+  const lt=seq?"Close P99 values":agree?w.title:"Depends on operation",lc=seq||!agree?"var(--ink)":w.color;
+  const lg=seq?"":latency.length===1?"−"+Math.round(w.delta)+"%":"";
+  const ld=seq?"The observed P99 values are close.":agree?"Lower observed P99 completion latency.":"Read P99 favors Ceph; write P99 favors Longhorn.";
+  panel(lat,prefix(id,"02 · Compare response time")+'<div class="dc-result-grid dc-latency-grid">'+hero(lt,lc,lg,ld,"P99: about 99% of I/O requests finish within this time.")+evidence(latency,true)+'</div>'+foot(2,choice,"Make the choice","Consider both measurements."),seq?"The observed sequential-write P99 values are close.":agree?lt+" recorded lower P99 in this test.":"Read P99 favors Ceph; write P99 favors Longhorn.");
+  const summary='<div class="dc-evidence dc-decision-summary">'+l.metrics.map(m=>{const z=outcome(m),title=seq?"Close measured values":z.title;return '<div class="dc-decision-line"><span>'+esc(m.title)+'</span><b style="color:'+(seq?"var(--ink)":z.color)+'">'+esc(title)+'</b><small>Ceph '+fmt(m.values[0],m.unit)+' · Longhorn '+fmt(m.values[1],m.unit)+' '+esc(m.unit)+'</small></div>'}).join("")+'</div>';
+  panel(choice,prefix(lat,"03 · Make the choice")+'<div class="dc-result-grid dc-choice-grid">'+hero(l.decisionTitle,l.decisionColor,"",l.decisionBody,seq||mixed?"What matters to your application?":"Candidate for this workload only")+summary+'</div>'+foot(3,"root","Choose another workload",l.limit),l.decisionFoot);
  }
- const html=markup.join("").replace(/data-bd-go="([^"]+)"/g,(all,id)=>leaves[id]?'data-bd-go="'+id+'-stage-0"':all);
- return '<div class="decision-lab block-decision" data-bd data-bd-current="setup">'+html+'</div>';
+ return '<div class="dc decision-lab block-decision" data-bd data-bd-current="setup">'+panels.join("").replace(/data-bd-go="([^"]+)"/g,(all,id)=>leaves[id]?'data-bd-go="'+id+'-stage-0"':all)+'</div>';
 }
-function showBlockDecision(root,id,focus=true){
- const panels=[...root.querySelectorAll("[data-bd-panel]")],target=panels.find(p=>p.dataset.bdPanel===id);
+function showBlockDecision(root,id,focus=true,trigger=null){
+ const panels=[...root.querySelectorAll("[data-bd-panel]")],target=panels.find(p=>p.dataset.bdPanel===id),current=panels.find(p=>!p.hidden);
  if(!target)return false;
+ let x=50,y=50;
+ if(current&&trigger){const r=current.getBoundingClientRect(),b=trigger.getBoundingClientRect();x=r.width?(b.left+b.width/2-r.left)/r.width*100:50;y=r.height?(b.top+b.height/2-r.top)/r.height*100:50;}
+ root.getAnimations({subtree:true}).forEach(a=>a.cancel());
  panels.forEach(p=>{p.hidden=p!==target});
  root.dataset.bdCurrent=id;
+ target.style.transformOrigin=Math.max(0,Math.min(100,x))+"% "+Math.max(0,Math.min(100,y))+"%";
  const footer=root.closest(".page")?.querySelector(".take > div");
  if(footer)footer.textContent=target.dataset.bdFoot;
- if(focus)target.querySelector(".bd-question")?.focus({preventScroll:true});
+ if(!motionPreference.matches&&!document.hidden&&!notes.classList.contains("open")){
+  const easing="cubic-bezier(.16,.76,.25,1)";
+  if(id==="setup")target.querySelectorAll(".dc-lab-card").forEach((el,k)=>el.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:550,delay:k*200,easing,fill:"both"}));
+  else{
+   target.animate([{transform:"scale(.76)",opacity:.2},{transform:"scale(1)",opacity:1}],{duration:650,easing,fill:"both"});
+   target.querySelectorAll(".dc-fill").forEach(el=>el.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:800,delay:350,easing,fill:"both"}));
+  }
+ }
+ if(focus)target.querySelector(".dc-question")?.focus({preventScroll:true});
  return true;
 }
 phases[4].push(["Decision","Which block storage fits your workload?","An evidence-based guide to Ceph RBD versus Longhorn.","Compare the same workload, not just the storage product.",blockDecisionScene]);
@@ -1930,13 +2015,13 @@ function focusPoint(k){
  if(!motionPreference.matches)page.querySelector('.inspect aside')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250);
  return true
 }
-stage.addEventListener('click',e=>{const rc=e.target.closest?.('[data-recovery-go]');if(rc){showRecoveryState(rc.closest('.recovery-story'),Number(rc.dataset.recoveryGo));return}const bd=e.target.closest?.('[data-bd-go]');if(bd){showBlockDecision(bd.closest('[data-bd]'),bd.dataset.bdGo);return}const wp=e.target.closest?.('[data-wp-replay]');if(wp){syncWritePattern(activePage(),true);return}const ap=e.target.closest?.('[data-aws-pair]');if(ap){toggleAwsPair(ap);return}const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';if(root.querySelector('[data-aws-pair]'))selectAwsPair(root,awsPairReset(root));return}const b=e.target.closest('[data-pick]');if(b){const size=b.closest('.size-result');if(size){const key=Number(b.dataset.pick);selectAwsPair(size,key===Number(size.dataset.last)?-1:key);return}focusPoint(+b.dataset.pick);activePage().querySelector('[data-pick][aria-pressed=true]')?.focus({preventScroll:true})}});
+stage.addEventListener('click',e=>{const rc=e.target.closest?.('[data-recovery-go]');if(rc){showRecoveryState(rc.closest('.recovery-story'),Number(rc.dataset.recoveryGo));return}const bd=e.target.closest?.('[data-bd-go]');if(bd){showBlockDecision(bd.closest('[data-bd]'),bd.dataset.bdGo,true,bd);return}const wp=e.target.closest?.('[data-wp-replay]');if(wp){syncWritePattern(activePage(),true);return}const ap=e.target.closest?.('[data-aws-pair]');if(ap){toggleAwsPair(ap);return}const qp=e.target.closest?.('[data-qd-pair]');if(qp){toggleQdPair(qp);return}const qt=e.target.closest('[data-qd-detail]');if(qt){const root=qt.closest('.aws-qd-plot'),show=qt.getAttribute('aria-pressed')!=='true';root.querySelector('.qd-main').hidden=show;root.querySelector('.qd-detail').hidden=!show;qt.setAttribute('aria-pressed',String(show));qt.textContent=show?'Back to chart':'Show trials';selectQd(root,String(qd.length));return}const t=e.target.closest('[data-large-detail]');if(t){const root=t.closest('.aws-large-plot'),show=t.getAttribute('aria-pressed')!=='true';root.querySelector('.large-main').hidden=show;root.querySelector('.large-details').hidden=!show;t.setAttribute('aria-pressed',String(show));t.textContent=show?'Back to chart':'Show 6 runs';if(root.querySelector('[data-aws-pair]'))selectAwsPair(root,awsPairReset(root));return}const b=e.target.closest('[data-pick]');if(b){const size=b.closest('.size-result');if(size){const key=Number(b.dataset.pick);selectAwsPair(size,key===Number(size.dataset.last)?-1:key);return}focusPoint(+b.dataset.pick);activePage().querySelector('[data-pick][aria-pressed=true]')?.focus({preventScroll:true})}});
 function resultMarkup(h){
  const d=slides[h],v=plotView(h);
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${awsTakeHighlight(v.take)}</div></footer></article>`
 }
 function updateClocks(reset=false){
- const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);syncFioIntro(page,reset);syncMixedApp(page,reset);syncShopLoad(page,reset);syncPlacementStory(page,reset);if(!page)return;
+ const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);syncFioIntro(page,reset);syncMixedApp(page,reset);syncShopLoad(page,reset);syncPlacementStory(page,reset);stage.querySelectorAll('.block-decision').forEach(el=>{if(!page?.contains(el)||motionPreference.matches)el.getAnimations({subtree:true}).forEach(a=>a.cancel())});if(!page)return;
  stage.querySelectorAll('.aws-lab-sequence').forEach(el=>{if(!page.contains(el)||motionPreference.matches)el.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName&&!a.transitionProperty)a.cancel()})});
  if(reset)page.getAnimations({subtree:true}).filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel());
  const move=(el,frames,duration,delay=0,iterations=1)=>el.animate(frames,{duration,delay,iterations,easing:'ease-in-out',fill:'both'});
