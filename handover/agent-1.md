@@ -333,3 +333,6 @@ Preview d055f239ef33a000a5104514a5ecc47cc56a1929 adds the full 20-slide deck fir
 
 ## 2026-12-15 Ceph syllabus
 Preview 044f731 and 86744cd. Added the standalone 14-slide deck first under Rook / Ceph at http://localhost:8082/index.html. Bare URL defaults to slide 4. Verified browser picker opens 01 for #/slide-cluster-overview and 04 for #/slide-ceph-architecture. No deck or builder changes. Preview only.
+
+## 2026-12-15 Ceph duplicate PG removal
+Preview d9e0f4a and 769f7f8. Both screenshots showed one four-step slide. Removed ceph-pg-chapter from the full deck, retained explicit builder access. Browser verified picker has 13 slides, PG selection at 5 and CRUSH at 13. http://localhost:8082/drafts/ceph-beginner-deck.html#/slide-cluster-overview
