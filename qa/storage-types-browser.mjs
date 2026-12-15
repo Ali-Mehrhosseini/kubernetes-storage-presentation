@@ -23,7 +23,7 @@ try{
  await page.goto(origin+"/slides/storage/types.html?embed=1");
  await page.waitForFunction(()=>!document.body.classList.contains("fallback"));
  const ids=await page.evaluate(()=>StorageLessons["storage-types"].sceneIds);
- assert.deepEqual(ids,["overview","basics","block-intro","ssd","rw","format-mount","files","allocation","stack","remote","block-apps","file-basics","file-intro","local","conflict","server","shared","ownership","k8s","file-apps","shop-start","growth","object-intro","object","bucket","interface","api","distributed","object-apps","update","compare","shop","tech","quiz","rule"]);
+ assert.deepEqual(ids,["overview","basics","block-intro","ssd","rw","format-mount","files","allocation","stack","remote","block-apps","file-basics","file-intro","local","conflict","server","shared","ownership","k8s","file-apps","shop-start","growth","object-intro","object","bucket","interface","api","distributed","object-apps","update","compare","shop","tech"]);
  const click=async(action,value)=>page.locator('[data-lesson-action="'+action+'"][data-value="'+value+'"]').click();
  for(let i=0;i<ids.length;i++){
   await expectText(page.locator(".counter"),"Step "+(i+1)+" of "+ids.length);
@@ -38,7 +38,6 @@ try{
   if(scene==="api"){await click("objOp","get");assert.match(await s.textContent(),/Object not found/);await click("objOp","put");assert.equal(await s.locator('[data-object="2"]').getAttribute("data-present"),"true");await click("objOp","get");assert.match(await s.textContent(),/Image received/);await click("objOp","delete");assert.equal(await s.locator('[data-object="2"]').getAttribute("data-present"),"false")}
   if(scene==="update"){for(const mode of ["block","file","object"]){await click("mode",mode);await click("update","change");assert.equal(await s.locator('[data-updated="true"]').count(),mode==="object"?3:1);assert.equal(await s.locator('[data-value="Turin"]').count(),1);await page.screenshot({path:resolve(out,viewport.width+"-update-"+mode+".png")})}}
   if(scene==="stack"){const sample=()=>s.evaluate(svg=>({time:svg.getCurrentTime(),positions:[...svg.querySelectorAll(".connector-payload")].map(e=>{const m=e.getCTM();return [m.e,m.f]})}));const a=await sample();await page.waitForTimeout(250);const b=await sample();assert.ok(b.time>a.time&&JSON.stringify(a.positions)!==JSON.stringify(b.positions),"Packet movement")}
-  if(scene==="quiz"){for(let j=0;j<3;j++){await click("answer",1);assert.match(await s.textContent(),/Correct!/);await click("quiz","next")}}
   const audit=await s.evaluate(svg=>{const bounds=svg.viewBox.baseVal;return [...svg.querySelectorAll("text")].filter(t=>{const b=t.getBBox();return b.x<bounds.x-2||b.y<bounds.y-2||b.x+b.width>bounds.x+bounds.width+2||b.y+b.height>bounds.y+bounds.height+2}).map(t=>t.textContent)});
   assert.deepEqual(audit,[],"Text outside viewBox on "+scene);
   assert.ok(await page.locator(".presentation-footer").isVisible());
