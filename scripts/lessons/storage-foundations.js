@@ -35,8 +35,6 @@ const scenes=[
 ["compare","Compare the three interfaces",old.teaching[9].summary],
 ["shop","Online shop: order #1042",["The database handles orders and payments (block storage, AWS EBS); employees share invoices (file storage, AWS EFS); customers retrieve independent product media (object storage, Amazon S3). One application can use all three interfaces."]],
 ["tech","Kubernetes storage technologies",["AWS EBS: Block; AWS EFS: File; Amazon S3: Object; Longhorn: primarily block, RWX through NFS; Ceph RBD: block; CephFS: file; Ceph RGW: object; MinIO: object; NFS: file-access protocol. Ceph can provide all three interfaces."]],
-["quiz","Test your understanding",["Three understanding checks from the new lesson: an empty EBS volume; filesystem ownership on NFS; and selecting storage for database orders, shared invoices and product photographs."]],
-["rule","Remember the simple rule",["Ask how the application needs to access data: a disk with numbered locations, a shared directory of files, or independent objects requested by name through an API. Choose for workload, latency, sharing and update pattern, not a universal speed ranking."]]
 ];
 const steps=scenes.map(s=>s[1]),ids=scenes.map(s=>s[0]);
 const T=(x,y,s,size=24,color=ink,weight=600,anchor="middle")=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${A.escape(String(s))}</text>`;
