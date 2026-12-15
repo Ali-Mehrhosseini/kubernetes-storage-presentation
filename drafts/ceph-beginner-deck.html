@@ -2529,6 +2529,11 @@ if(!window.Reveal)throw new Error('Local Reveal.js failed to load');
 if(!acting?.slide)throw new Error('Acting-set controller failed to initialize');
 let deckReady=false;
 const rawHash=decodeURIComponent(location.hash.replace(/^#\/?/,"")).split("/")[0];
+// Omit the duplicate PG chapter from the full deck. Preserve explicit builder lessons.
+if(!selected){
+ document.getElementById('ceph-pg-chapter')?.remove();
+ if(/^ceph-pg(?:-chapter|-step-\d+)?$/.test(rawHash))history.replaceState(null,"",location.pathname+location.search+"#/slide-placement-group");
+}
 const topSections=[...document.querySelectorAll('.slides>section')];
 const canonical=id=>({"slide-crush-map-lesson":"slide-three-copies-six-osds","slide-complete-write-trip":"slide-ceph-write-trip","slide-pg-basics":"slide-placement-group","ceph-overview-chapter":"slide-cluster-overview","ceph-placement-bridge":"slide-select-three-osds","ceph-client-chapter":"slide-ceph-architecture","slide-acting-set":"slide-acting-set-246","ceph-object-chapter":"slide-acting-set-246"}[id]||id);
 const controllers=new Map();
@@ -2547,7 +2552,7 @@ for(const [stack,ctrl] of controllers){if(!stack.isConnected||ctrl===acting)cont
 if(rawHash&&canonical(rawHash)!==rawHash)history.replaceState(null,"",location.pathname+location.search+"#/"+canonical(rawHash));
 if(/^ceph-objects(?:[-/]|$)/.test(rawHash))history.replaceState(null,"",location.pathname+location.search+"#/slide-acting-set-246");
 const stacks=topSections.filter(s=>s.isConnected),groups=stacks.map(s=>[s]),scenes=stacks;
-const explicitChapter=/^ceph-objects(?:[-/]|$)/.test(rawHash)?"slide-acting-set-246":canonical(rawHash);
+const explicitChapter=!selected&&/^ceph-pg(?:-chapter|-step-\d+)?$/.test(rawHash)?"slide-placement-group":/^ceph-objects(?:[-/]|$)/.test(rawHash)?"slide-acting-set-246":canonical(rawHash);
 const initialTarget=requested?.stack||stacks.find(s=>s.id===explicitChapter);
 if(initialTarget&&!requested&&initialTarget!==acting.slide)requested={stack:initialTarget,step:controllers.get(initialTarget).sequence()[0]+1};
 let lastEntered=null;
