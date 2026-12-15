@@ -324,3 +324,6 @@ Preview 4bb2f948bc5fdb2b81c4d361e87206fedc389ee4 links the storage-types sidebar
 
 ## 2026-12-15 Approved release
 PR #38 merged to main as a3a865f5a63a95f61c1469797b727c79d5b07081. Verified all four files on main against the scoped release. Preserved main growth camera. Local preview http://localhost:8082/slides/storage/types-scroll.html. GitHub Pages deployment not yet verified at handover.
+
+## 2026-12-15 Longhorn navigation
+Preview 09ec056ca012ee35feed0aa2ebaba20024f3eda0 at http://localhost:8082/drafts/longhorn-architecture-intro.html. Match AWS keyboard and wheel conventions. Left/right jump pages, up/down and rail arrows step via existing Reveal snap points. Verified page 1 step 2, right to page 2 step 1, up to 1/5th step, wheel to page 2, left to start and step button. Both controls fit viewport. Full deck and touch matrix untested. Preview only.
