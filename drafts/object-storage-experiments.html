@@ -1650,7 +1650,7 @@ function backupConcurrencyUseCase(){
  g+=photo(67,124,94,69)+photo(81,137,94,69);
  g+=text(992,104,"S3 storage","middle","var(--ink)",21)+text(992,245,"Ceph or MinIO","middle","var(--muted)",15);
  g+=`<g transform="translate(960 122)" fill="none" stroke="var(--line)" stroke-width="2"><ellipse cx="32" cy="8" rx="31" ry="8"/><path d="M1 8v55c0 11 62 11 62 0V8M1 34c0 11 62 11 62 0"/></g><path d="M242 154H878m-11 -7 11 7 -11 7" fill="none" stroke="var(--blue)" stroke-width="2.5"/><path d="M878 226H242m11 -7 -11 7 11 7" fill="none" stroke="var(--read)" stroke-width="2.2"/>`;
- g+=text(560,215,"Success response","middle","var(--read)",15);
+ g+=text(560,254,"Success response","middle","var(--read)",15);
  [1,8,32].forEach((n,i)=>{
   const cols=Math.min(n,8),rows=Math.ceil(n/cols),w=n===1?52:26,h=n===1?39:19,dx=w+4,dy=h+4,width=cols*dx-4,height=rows*dy-4,sy=154-height/2;
   g+=`<g class="bk-phase" data-backup-choice="${n}" style="--bk-delay:${i*8}s;--bk-travel:${862-258-width}px">`;
