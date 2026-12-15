@@ -282,7 +282,7 @@ const syllabusChapters=chapters.map(ch=>ch.id==="longhorn"?{...ch,slides:[
 ]}:ch.id==="ceph"?{...ch,slides:[
  {id:"ceph-full-deck",label:"Ceph architecture · 13 slides",path:"drafts/ceph-beginner-deck.html#/slide-cluster-overview"},
  ...ch.slides.map(p=>p.id==="ceph-client-test"&&!profile?{...p,path:p.path+"#/slide-ceph-architecture"}:p)
-]}:ch);
+]}:ch.id==="aws"?{...ch,label:"AWS experiments",slides:window.StorageChapters.find(c=>c.id==="aws").slides.map(p=>p.experiment?{...p,profileOnly:false}:p)}:ch);
 sidebar.innerHTML='<div class="sidebar-title">SYLLABUS <span>'+syllabusChapters.reduce((n,ch)=>n+ch.slides.length,0)+' topics</span></div>'+syllabusChapters.map(ch=>'<details '+(ch.slides.length?'open':'')+'><summary>'+icon(ch.icon)+'<span>'+ch.label+'</span>'+icon("chevron-down")+'</summary><div class="chapter-items">'+(ch.slides.length?ch.slides.map(p=>'<a href="'+(p.id==="storage-types"?base+"slides/storage/types-scroll.html"+P.params(profile,embedded):p.profileOnly?pageURL(p):base+p.path)+'" '+(p.id===page?'class="active" aria-current="page"':'')+'>'+p.label+'</a>').join(""):'<span class="chapter-empty">No slides yet</span>')+'</div></details>').join("")+'<div class="sidebar-foot">'+icon("book-open")+'<span>Storage architecture<br><small>Interactive learning deck</small></span></div>';
 const sidebarButton=header.querySelector(".sidebar-toggle");
 let collapsed=matchMedia("(max-width: 850px)").matches;try{const saved=localStorage.getItem("storage-sidebar");if(saved!==null)collapsed=saved==="closed"}catch(e){}
