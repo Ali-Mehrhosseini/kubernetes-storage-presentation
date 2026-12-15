@@ -805,6 +805,18 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 
 
 .shop-load-scene{--shop-ack:#7255bc}.dark .shop-load-scene{--shop-ack:#c4b5fd}.shop-load-scene [data-shop-simple]{pointer-events:none}
+
+/* Placement lesson: stable workers, distinct logical claims and a single changing layout. */
+.placement-story{width:100%;text-align:center}
+.placement-story svg{display:block;width:100%;height:344px}
+.placement-story svg text{font-family:inherit}
+.placement-story .placement-claim{fill:var(--blue);fill-opacity:.09;stroke:var(--blue);stroke-opacity:.35}
+.placement-story .placement-card{fill:var(--bg,#fff);stroke:var(--line-strong);stroke-width:1}
+.placement-story [data-place-worker][data-used="true"]{stroke:var(--blue);stroke-opacity:.65}
+.placement-story [data-place-worker]{transition:stroke .25s,stroke-opacity .25s}
+.dark .placement-story .placement-card{fill:#172335}
+@media(prefers-reduced-motion:reduce){.placement-story *{transition:none!important}}
+
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -844,7 +856,7 @@ const slides=[
  unit:'Total operations per second across four pods',higher:true,dec:0,
  rows:[['One worker','All four pods together',4381.249472,2874.344204],['Three workers','Pods per worker · 2 + 1 + 1',4471.852256,5725.632495]],
  take:'Ceph leads with co-located pods; Longhorn leads when the pods are distributed.',
- notes:'The bars sum reads and writes across four independent PVCs. The same-worker lead held in reverse test order. The distributed lead held in a second round. These runs do not isolate the bottleneck.',refs:[rec(31),rec(32),rec(33),aggregate]},
+ notes:'The opening animation is illustrative: the one-pod state explains independent volumes, then the four identified clients and PVCs show two alternative test layouts (4+0+0 and 2+1+1). The motion is not a measured live migration, storage replica movement, or a one-versus-four benchmark. The bars sum reads and writes across four independent PVCs. The same-worker lead held in reverse test order. The distributed lead held in a second round. These runs do not isolate the bottleneck.',refs:[rec(31),rec(32),rec(33),aggregate]},
  {tag:'Worker restart',title:'Which system reported healthy sooner?',
  sub:'Worker 3 restarted · fio on Worker 1 · 4 KiB · queue depth 8 · 1 run per workload and backend.',
  unit:'Seconds from restart to the first healthy check after a fault',higher:false,dec:0,
@@ -1412,6 +1424,62 @@ function mixedMetricPlot(lat=false){
 
 const previousSizePhases=phases[1].slice(); // Original sequence retained in source; expanded measured results below.
 phases[1]=[['Tool','How did we test storage with fio?','fio (Flexible I/O Tester) generates controlled read and write requests and records storage performance.','Run the same workload on both systems, then compare the measured results.',fioIntroduction],...infrastructure,['Concept','Random writes or sequential writes?','Same amount of data. Different logical locations on the volume.','Random writes jump between locations. Sequential writes continue through neighboring blocks.',writePatternScene],['Use case','How large are your random writes?','Now focus on random writes: an application can update small or large regions of its volume.','Block size is the amount of data in one I/O request.',sizeUseCase],['Concept','What changes when a random write carries more data?','The request goes to a logical location; its size determines how many bytes it carries.','Access pattern tells us where. Block size tells us how much.',previousSizePhases[0][4]],...sizeGroups.slice(0,2).map((g,k)=>['Results',g.title,g.sub,g.take,()=>sizeResults(k)]),['Results',sizeGroups[2].title,sizeGroups[2].sub,sizeGroups[2].take,()=>sizeResults(2)]];
+// Conceptual alternative scheduling layouts, not a measured live migration.
+const placementDuration=8400;
+function placementStoryState(elapsed){
+ const t=Math.max(0,Math.min(placementDuration,elapsed)),smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+ const positions=[[30,100],[200,100],[30,194],[200,194]];
+ const move=(j,start,end,target)=>{const u=smooth((t-start)/(end-start));positions[j][0]+=(target-positions[j][0])*u};
+ move(3,4600,5800,909);move(2,6000,7200,514);
+ const opacity=[1,...[1000,1300,1600].map(start=>smooth((t-start)/450))];
+ const stage=t<1000?0:t<2200?1:t<4600?2:t<7200?3:4;
+ const counts=stage===0?[1,0,0]:stage===1?[null,0,0]:stage===2?[4,0,0]:stage===3?[null,null,null]:[2,1,1];
+ return {positions,opacity,stage,counts};
+}
+function placementStory(){
+ const tx=(x,y,v,size=18,color="var(--ink)",anchor="start",weight=650,attr="")=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'" font-weight="'+weight+'" '+attr+'>'+v+'</text>';
+ let art='';
+ [10,405,800].forEach((x,j)=>{
+  art+='<rect data-place-worker="'+j+'" data-used="'+(j===0)+'" x="'+x+'" y="48" width="358" height="236" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>';
+  art+='<image href="../icons/official/kubernetes/node.svg" x="'+(x+17)+'" y="61" width="29" height="29"/>'+tx(x+57,82,"Worker "+(j+1),22)+tx(x+340,82,j===0?"1 pod":"0 pods",16,"var(--muted)","end",650,'data-place-count="'+j+'"');
+ });
+ "ABCD".split("").forEach((id,j)=>{
+  const [x,y]=[[30,100],[200,100],[30,194],[200,194]][j];
+  art+='<g data-place-pod="'+j+'" transform="translate('+x+' '+y+')" opacity="'+(j===0?1:0)+'"><rect class="placement-card" width="140" height="76" rx="10"/><image href="../icons/official/kubernetes/pod.svg" x="11" y="8" width="31" height="31"/>'+tx(52,29,"Pod "+id,18)+'<rect class="placement-claim" x="10" y="46" width="120" height="21" rx="5"/>'+tx(70,61,"PVC "+id,13,"var(--blue)","middle",750)+'</g>';
+ });
+ art+=tx(584,28,"Start with one pod",23,"var(--ink)","middle",800,'data-place-stage=""');
+ art+=tx(584,307,"Each pod has its own persistent volume claim.",17,"var(--muted)","middle",650,'data-place-detail=""');
+ art+=tx(584,331,"Illustration of separate test layouts · not live migration",14,"var(--muted)","middle");
+ return '<div class="placement-story"><svg viewBox="0 0 1168 344" role="img" aria-label="One example pod grows to four independent pods with distinct claims A through D. Test A places all four clients on worker one. Test B places two clients on worker one, one on worker two, and one on worker three. This illustrates alternative scheduling, not live migration or physical replica movement.">'+art+'</svg></div>';
+}
+let placementClock=null,placementFrame=null;
+function paintPlacementStory(root,elapsed){
+ const s=placementStoryState(elapsed);
+ root.querySelectorAll("[data-place-pod]").forEach((p,j)=>{p.setAttribute("transform","translate("+s.positions[j].join(" ")+")");p.setAttribute("opacity",String(s.opacity[j]))});
+ root.querySelectorAll("[data-place-count]").forEach((p,j)=>{const n=s.counts[j];p.textContent=n===null?"":n===1?"1 pod":n+" pods"});
+ root.querySelectorAll("[data-place-worker]").forEach((p,j)=>p.dataset.used=String(s.counts[j]>0));
+ root.querySelector("[data-place-stage]").textContent=["Start with one pod","Scale to four pods","Test A · All four on Worker 1","Compare an alternative layout","Test B · Spread across three workers"][s.stage];
+ root.querySelector("[data-place-detail]").textContent=["Each pod has its own persistent volume claim.","Four pods, each with a separate volume.","4 pods · 4 independent volumes","Same four clients and claims · alternative placement","4 pods · 4 independent volumes · placement changes"][s.stage];
+}
+function syncPlacementStory(page,reset){
+ if(placementFrame!==null){cancelAnimationFrame(placementFrame);placementFrame=null}
+ const root=page?.querySelector(".placement-story");if(!root){placementClock=null;return}
+ if(reset||placementClock?.root!==root)placementClock={root,elapsed:0,last:null};
+ const clock=placementClock;clock.last=null;
+ if(motionPreference.matches){paintPlacementStory(root,placementDuration);return}
+ paintPlacementStory(root,clock.elapsed);
+ if(document.hidden||notes.classList.contains("open")||clock.elapsed>=placementDuration)return;
+ const tick=now=>{
+  placementFrame=null;
+  if(!root.isConnected||!activePage()?.contains(root)||document.hidden||notes.classList.contains("open")||motionPreference.matches)return;
+  if(clock.last!==null)clock.elapsed=Math.min(placementDuration,clock.elapsed+Math.min(now-clock.last,100));
+  clock.last=now;paintPlacementStory(root,clock.elapsed);
+  if(clock.elapsed<placementDuration)placementFrame=requestAnimationFrame(tick);
+ };
+ placementFrame=requestAnimationFrame(tick);
+}
+
+phases[3][0]=['Concept','Does it matter where your application pods run?','Each application pod has its own persistent volume. Compare two ways of placing the same four clients.','Four pods. Four independent volumes. Only client placement changes in the comparison.',placementStory];
 const previousMixedPhases=phases[2].slice();
 phases[2]=[
  ['Use case','Does your application both read and write?','A product catalog retrieves existing information and updates inventory.','Reads and writes can compete for the same storage volume.',mixedApplication],
@@ -1622,7 +1690,7 @@ function resultMarkup(h){
  return `<article class="page proof" data-slide="${h}"><header class="eyebrow"><span>AWS · ${chapterTag(h)}</span><span class="num">Question ${chapterNumber(h)} / 5 · Results</span></header><div><h2>${h?d.title:'Do more parallel writes make storage faster?'}</h2><p class="sub">${h?d.sub:'4 KiB random writes · One volume · 60 seconds per trial · Median IOPS'}</p></div><div class="proof-body">${v.body}</div><footer class="take"><div>${awsTakeHighlight(v.take)}</div></footer></article>`
 }
 function updateClocks(reset=false){
- const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);syncFioIntro(page,reset);syncMixedApp(page,reset);syncShopLoad(page,reset);if(!page)return;
+ const page=activePage();syncQdLifecycle(page,reset);syncWritePattern(page,reset);syncFioIntro(page,reset);syncMixedApp(page,reset);syncShopLoad(page,reset);syncPlacementStory(page,reset);if(!page)return;
  stage.querySelectorAll('.aws-lab-sequence').forEach(el=>{if(!page.contains(el)||motionPreference.matches)el.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName&&!a.transitionProperty)a.cancel()})});
  if(reset)page.getAnimations({subtree:true}).filter(a=>!a.animationName&&!a.transitionProperty).forEach(a=>a.cancel());
  const move=(el,frames,duration,delay=0,iterations=1)=>el.animate(frames,{duration,delay,iterations,easing:'ease-in-out',fill:'both'});
@@ -1674,7 +1742,7 @@ document.addEventListener('wheel',e=>{
  const dir=Math.sign(Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX);if(!dir)return;
  e.preventDefault();const now=performance.now(),fresh=now-lastEvent>120||dir!==wheelDir;wheelDir=dir;lastEvent=now;
  if(now-lastWheelStep<450||(!fresh&&e.deltaMode===0))return;lastWheelStep=now;scroll(dir);
-},{passive:false});let touchStart=null;viewport.addEventListener('touchstart',e=>touchStart=e.target.closest('.decision-lab')?null:e.touches[0].clientY,{passive:true});viewport.addEventListener('touchend',e=>{if(touchStart!==null){let d=touchStart-e.changedTouches[0].clientY;if(Math.abs(d)>45)scroll(Math.sign(d));touchStart=null}},{passive:true});window.addEventListener('resize',scale);document.addEventListener('visibilitychange',()=>updateClocks());motionPreference.addEventListener('change',()=>{if(nativeReady)nativeDeck.configure({autoAnimate:!motionPreference.matches,transition:motionPreference.matches?'none':'fade'});updateClocks(!!activePage()?.querySelector('.checkout-lab,.io-pattern,.write-pattern-demo,.mixed-app-scene'))});
+},{passive:false});let touchStart=null;viewport.addEventListener('touchstart',e=>touchStart=e.target.closest('.decision-lab')?null:e.touches[0].clientY,{passive:true});viewport.addEventListener('touchend',e=>{if(touchStart!==null){let d=touchStart-e.changedTouches[0].clientY;if(Math.abs(d)>45)scroll(Math.sign(d));touchStart=null}},{passive:true});window.addEventListener('resize',scale);document.addEventListener('visibilitychange',()=>updateClocks());motionPreference.addEventListener('change',()=>{if(nativeReady)nativeDeck.configure({autoAnimate:!motionPreference.matches,transition:motionPreference.matches?'none':'fade'});updateClocks(!!activePage()?.querySelector('.checkout-lab,.io-pattern,.write-pattern-demo,.mixed-app-scene,.placement-story'))});
 function fromHash(){const hash=location.hash.match(/^#(\d+)\/(\d+)$/);if(hash)go(chapterOrder[Math.max(0,Math.min(4,+hash[1]-1))],+hash[2]-1)}window.addEventListener('hashchange',fromHash);const hash=location.hash.match(/^#(\d+)\/(\d+)$/);go(hash?chapterOrder[Math.max(0,Math.min(4,+hash[1]-1))]:chapterOrder[0],hash?+hash[2]-1:0);
 function loadAsset(tag,url){return new Promise((resolve,reject)=>{const el=document.createElement(tag);let timer;const done=(ok)=>{clearTimeout(timer);el.onload=el.onerror=null;if(ok)resolve(el);else{el.remove();reject(new Error('Unavailable: '+url))}};el.onload=()=>done(true);el.onerror=()=>done(false);if(tag==='link'){el.rel='stylesheet';el.href=url}else el.src=url;timer=setTimeout(()=>done(false),6000);document.head.append(el)})}
 async function bootReveal(){if(new URLSearchParams(location.search).get('engine')==='offline'){engineLabel.textContent='Offline preview · selected';return}engineLabel.textContent='Offline preview · loading Reveal.js';const sources=['../vendor/reveal-5.2.1/','./vendor/reveal-5.2.1/','https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/'];for(const path of sources){let css;try{css=await loadAsset('link',path+'reveal.css');await loadAsset('script',path+'reveal.js');if(await startReveal(css))return}catch{css?.remove()}}engineLabel.textContent='Offline preview · native Reveal.js unavailable';}
