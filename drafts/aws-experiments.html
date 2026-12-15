@@ -758,6 +758,20 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page.proof .take .aws-take-lh{color:var(--lh);font-weight:850}
 .page.proof .take .aws-take-neutral{color:var(--blue);font-weight:850}
 
+
+/* Presenter focus: invisible hit targets include labels; visual focus stays inside the plot. */
+.aws-qd-plot [data-qd-pair] .qd-hit,
+.aws-qd-plot [data-qd-pair].qd-focused .qd-hit,
+.aws-qd-plot [data-qd-pair]:focus-visible .qd-hit,
+[data-aws-pair] .aws-pair-hit,
+[data-aws-pair].aws-pair-focused .aws-pair-hit,
+[data-aws-pair]:focus-visible .aws-pair-hit{fill:transparent;stroke:none;pointer-events:all}
+.qd-focus-band,.aws-pair-focus-band{fill:var(--blue);opacity:0;stroke:none;pointer-events:none}
+[data-qd-pair].qd-focused .qd-focus-band,[data-aws-pair].aws-pair-focused .aws-pair-focus-band{opacity:.075}
+[data-qd-pair]:focus-visible .qd-focus-band,[data-aws-pair]:focus-visible .aws-pair-focus-band{opacity:.13}
+.page.proof:has(.aws-qd-plot,.aws-pair-plot,.aws-recovery-plot,.aws-large-plot) .take{font-size:24px;line-height:1.2}
+.page.proof:has(.aws-qd-plot,.aws-pair-plot,.aws-recovery-plot,.aws-large-plot) .take>div{max-width:1100px}
+
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -790,19 +804,19 @@ const slides=[
  sub:'70% reads · 30% writes · 4 KiB · QD8 · 60 s per run · Median of 6 runs per backend',
  unit:'99th percentile of request completion time (ms)',higher:false,dec:2,
  rows:[['Reads','70% of requests',5.341184,5.865472],['Writes','30% of requests',11.665408,7.012352]],
- take:'Ceph had a slightly lower read p99. For slow writes, Longhorn led by about 4.7 milliseconds.',
+ take:'Ceph has lower read P99; Longhorn has lower write P99.',
  notes:'For each operation, the bar shows the median of six trial-level completion p99 values. This is the 99th percentile of individual requests within a trial. Longhorn also completed about 11% more reads and writes per second.',refs:[rec(11),aggregate]},
  {tag:'Pod placement',title:'Does pod placement change which system leads?',
  sub:'4 independent volumes · 70% reads / 30% writes · 4 KiB · QD8 per pod · 60 s per run · First run of each layout',
  unit:'Total operations per second across four pods',higher:true,dec:0,
  rows:[['One worker','All four pods together',4381.249472,2874.344204],['Three workers','Pods per worker · 2 + 1 + 1',4471.852256,5725.632495]],
- take:'Ceph led by 52% when the pods shared one worker. Longhorn led by 28% when we spread them across three.',
+ take:'Ceph leads with co-located pods; Longhorn leads when the pods are distributed.',
  notes:'The bars sum reads and writes across four independent PVCs. The same-worker lead held in reverse test order. The distributed lead held in a second round. These runs do not isolate the bottleneck.',refs:[rec(31),rec(32),rec(33),aggregate]},
  {tag:'Worker restart',title:'Which system reported healthy sooner?',
  sub:'Worker 3 restarted · fio on Worker 1 · 4 KiB · queue depth 8 · 1 run per workload and backend.',
  unit:'Seconds from restart to the first healthy check after a fault',higher:false,dec:0,
  rows:[['Random reads','100% reads',147,240],['Mixed requests','70% reads, 30% writes',216,261]],
- take:'Ceph reported healthy 93 seconds sooner for reads and 45 seconds sooner for mixed I/O. Application downtime remains unknown.',
+ take:'Ceph reported healthy sooner in both tests. Application downtime remains unknown.',
  notes:'Ceph required all four OSDs up and all 33 placement groups active and clean. Longhorn required a healthy volume. Read runs in UTC 10:13:43–10:16:10 and 10:30:03–10:34:03. Mixed runs 13:42:11–13:45:47 and 14:05:48–14:10:09. The write-only tests lack comparable timestamps. A gap in sampling cannot establish downtime. Data integrity was not verified.',refs:[...seq(25,28),...['P0216--ceph-timeline.log','P0683--longhorn-timeline.log','P0141--ceph-timeline.log','P0209--longhorn-timeline.log'].map(p=>'evidence/telemetry/'+p)]}
 ];
 const diskIcon=`<svg viewBox="0 0 50 50" aria-hidden="true"><rect x="5" y="4" width="40" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="23" r="3" fill="currentColor"/><path d="M25 23 38 38" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`;
@@ -1048,7 +1062,7 @@ function awsTakeHighlight(text){
 }
 function qdCaption(key){
  const k=Number(key);
- if(k===qd.length)return "QD16 → QD32: Longhorn gains only "+(100*(qd[6][2]/qd[5][2]-1)).toFixed(1)+"%; Ceph gains "+Math.round(100*(qd[6][1]/qd[5][1]-1))+"%. Longhorn levels off in the tested range.";
+ if(k<0||k===qd.length)return "Longhorn leads at every tested queue depth, but its throughput levels off beyond QD16.";
  const row=qd[k],gain=Math.round((row[2]/row[1]-1)*100),name=k<2?"QD1 · Round "+(k+1):row[0];
  const values=name+": "+qdFmt(row[1])+" vs "+qdFmt(row[2])+" IOPS.";
  if(k===5)return values+" Longhorn reaches about 3,000 writes/s.";
@@ -1068,8 +1082,8 @@ function queueDepthPlot(k){
   return '<rect class="qd-bar" data-qd-row="'+n+'" data-qd-backend="'+m+'" x="'+left+'" y="'+cy+'" width="'+bw+'" height="'+(b-cy)+'" rx="4" fill="'+c+'"><title>'+(m?'Longhorn':'Ceph RBD')+' · '+v.toFixed(6)+' median IOPS</title></rect>'+tx(left+bw/2,cy-9,qdFmt(v),'text-anchor="middle" fill="'+c+'" font-size="19" font-weight="800"');
  }).join('');
  ["both","2","3","4","5","6"].forEach((key,j)=>{
-  const center=x(j),focus=(k<2&&j===0)||String(k)===key;
-  art+='<g data-qd-pair="'+key+'" class="'+(focus?'qd-focused':'')+'" role="button" tabindex="0" aria-pressed="'+(focus?'true':'false')+'" aria-label="'+qdCaption(key==="both"?String(round):key).replace(/"/g,'&quot;')+'"><rect class="qd-hit" x="'+(center-w/2+5)+'" y="'+(t-8)+'" width="'+(w-10)+'" height="'+(b-t+40)+'" rx="6"/>';
+  const center=x(j),focus=(k>=0&&k<2&&j===0)||String(k)===key;
+  art+='<g data-qd-pair="'+key+'" class="'+(focus?'qd-focused':'')+'" role="button" tabindex="0" aria-pressed="'+(focus?'true':'false')+'" aria-label="'+qdCaption(key==="both"?String(round):key).replace(/"/g,'&quot;')+'"><rect class="qd-hit" x="'+(center-w/2+5)+'" y="'+(t-8)+'" width="'+(w-10)+'" height="'+(b-t+53)+'" rx="6"/><rect class="qd-focus-band" x="'+(center-w/2+5)+'" y="'+t+'" width="'+(w-10)+'" height="'+(b-t)+'" rx="4"/>';
   if(j===0){
    [0,1].forEach(n=>{art+='<g data-qd-round="'+n+'"'+(n===round?'':' style="display:none"')+'>'+bars(center,n)+tx(center,b+23,'QD1','text-anchor="middle" fill="var(--ink)" font-size="19" font-weight="800"')+tx(center,b+40,'Round '+(n+1),'text-anchor="middle" fill="var(--muted)" font-size="13" font-weight="650"')+'</g>'});
   }else art+=bars(center,Number(key))+tx(center,b+23,'QD'+[1,2,4,8,16,32][j],'text-anchor="middle" fill="var(--ink)" font-size="19" font-weight="800"');
@@ -1077,11 +1091,11 @@ function queueDepthPlot(k){
  });
  art+=tx((l+r)/2,316,'Queue depth · maximum unfinished writes','text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="650"');
  const detail=qd.map((row,i)=>'<tr><th scope="row">'+(i<2?'QD1 · Round '+(i+1):row[0])+'</th>'+[0,1].map(m=>'<td class="'+(m?'lh':'ceph')+'"><strong>'+qdFmt(row[m+1])+'</strong><small>'+qdTrials[i][m].map(qdFmt).join(' · ')+'</small></td>').join('')+'</tr>').join('');
- const buttons=[...qd.map((row,i)=>i<2?'QD1 R'+(i+1):row[0]),'Compare'].map((name,i)=>'<button type="button" data-pick="'+i+'" aria-pressed="'+(k===i)+'">'+name+'</button>').join('');
+ const buttons=[...qd.map((row,i)=>i<2?'QD1 R'+(i+1):row[0]),'Compare'].map((name,i)=>'<button type="button" data-pick="'+i+'" aria-pressed="'+(k===i||(k<0&&i===qd.length))+'">'+name+'</button>').join('');
  return {take:qdCaption(String(k)),body:'<div class="inspect aws-qd-plot" data-point="'+k+'" data-last="'+qd.length+'" data-qd-pinned="'+k+'" data-qd-round-shown="'+round+'"><div class="qd-key"><b class="ceph"><i class="qd-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="qd-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="qd-help">Higher is better</span><button type="button" class="qd-detail-toggle" data-qd-detail aria-pressed="false">Show trials</button></div><div class="qd-main"><svg viewBox="0 0 1168 325" role="group" aria-label="Median 4 KiB random write IOPS, paired bars at queue depths 1, 2, 4, 8, 16 and 32. QD1 shows one round at a time.">'+art+'</svg><div class="inspect-buttons">'+buttons+'</div><p class="qd-note">QD1: select either round (3 trials each) · QD2–32: median of 6 trials</p></div><div class="qd-detail" hidden><table><thead><tr><th>Condition</th><th class="ceph">Ceph RBD · median / trials (IOPS)</th><th class="lh">Longhorn · median / trials (IOPS)</th></tr></thead><tbody>'+detail+'</tbody></table><p>Each trial configured for 60 s. Medians use unrounded measurements; displayed IOPS are rounded to whole numbers. QD1 rounds are kept separate.</p></div></div>'};
 }
 function awsPairCaption(h,k){
- const d=slides[h];if(k===d.rows.length)return d.take;
+ const d=slides[h];if(k<0||k===d.rows.length)return d.take;
  const r=d.rows[k],a=r[2],b=r[3],lo=Math.min(a,b),hi=Math.max(a,b),winner=(d.higher?b>a:b<a)?"Longhorn":"Ceph RBD";
  if(h===1)return r[0]+": "+winner+" recorded "+Math.round((hi/lo-1)*100)+"% higher median write throughput.";
  if(h===2)return r[0]+": "+winner+" had "+Math.round((1-lo/hi)*100)+"% lower median P99 ("+lo.toFixed(2)+" vs "+hi.toFixed(2)+" ms).";
@@ -1091,7 +1105,7 @@ function awsPairCaption(h,k){
 }
 function awsPairOpen(j,k,caption,center,w,t,b){
  const label=caption.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
- return '<g data-aws-pair="'+j+'" data-pair-caption="'+label+'" class="'+(k===j?'aws-pair-focused':'')+'" role="button" tabindex="0" aria-pressed="'+(k===j)+'" aria-label="'+label+'"><rect class="aws-pair-hit" x="'+(center-w/2+6)+'" y="'+(t-8)+'" width="'+(w-12)+'" height="'+(b-t+64)+'" rx="8"/>';
+ return '<g data-aws-pair="'+j+'" data-pair-caption="'+label+'" class="'+(k===j?'aws-pair-focused':'')+'" role="button" tabindex="0" aria-pressed="'+(k===j)+'" aria-label="'+label+'"><rect class="aws-pair-hit" x="'+(center-w/2+6)+'" y="'+(t-8)+'" width="'+(w-12)+'" height="'+(b-t+78)+'" rx="8"/><rect class="aws-pair-focus-band" x="'+(center-w/2+6)+'" y="'+t+'" width="'+(w-12)+'" height="'+(b-t)+'" rx="4"/>';
 }
 function sizePairCaption(row){
  const [a,b]=row.backends.map(d=>d.median),delta=Math.max(a,b)/Math.min(a,b)-1;
@@ -1116,10 +1130,10 @@ function mixedPlacementPlot(h,k){
   const a=row[2],z=row[3],win=(lat?z<a:z>a),lo=Math.min(a,z),hi=Math.max(a,z),gain=Math.round((lat?1-lo/hi:hi/lo-1)*100);
   art+=tx(center,274,row[0],'text-anchor="middle" font-size="21" font-weight="750" fill="var(--ink)"')+tx(center,294,row[1],'text-anchor="middle" font-size="14" font-weight="600" fill="var(--muted)"')+tx(center,316,(win?'Longhorn':'Ceph RBD')+(lat?' −':' +')+gain+'%','text-anchor="middle" font-size="17" font-weight="800" fill="'+(win?'var(--lh)':'var(--ceph)')+'"')+'</g>';
  });
- return {take:awsPairCaption(h,k),body:'<div class="inspect aws-pair-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="pair-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="pair-direction">'+(lat?'Lower':'Higher')+' is better</span></div><svg viewBox="0 0 1168 334" role="group" aria-label="'+(lat?"Median P99 latency in milliseconds by operation":"Total IOPS for four pods by placement")+'">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j)+'">'+name+'</button>').join('')+'</div></div>'};
+ return {take:awsPairCaption(h,k),body:'<div class="inspect aws-pair-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="pair-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="pair-direction">'+(lat?'Lower':'Higher')+' is better</span></div><svg viewBox="0 0 1168 334" role="group" aria-label="'+(lat?"Median P99 latency in milliseconds by operation":"Total IOPS for four pods by placement")+'">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j||(k<0&&j===rows.length))+'">'+name+'</button>').join('')+'</div></div>'};
 }
 function recoveryPlot(k){
- const d=slides[4],rows=d.rows,all=k===rows.length;
+ const d=slides[4],rows=d.rows,all=k<0||k===rows.length;
  const l=115,r=1090,t=35,b=248,limit=300,groupW=(r-l)/rows.length,bw=112,y=v=>b-(b-t)*v/limit;
  const text=(x,y,v,opts='')=>'<text x="'+x+'" y="'+y+'" '+opts+'>'+v+'</text>';
  let art='';
@@ -1137,7 +1151,7 @@ function recoveryPlot(k){
  });
  art+=text((l+r)/2,323,'Tested workload','text-anchor="middle" font-size="17" font-weight="650" fill="var(--ink)"');
  const take=all?d.take:(rows[k][0]+': Ceph reported healthy '+(rows[k][3]-rows[k][2])+' seconds sooner. Application downtime remains unknown.');
- return {take,body:'<div class="inspect aws-recovery-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="aws-recovery-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="aws-recovery-direction">Lower is better</span></div><svg viewBox="0 0 1168 334" role="group" aria-label="Time in seconds from Worker 3 restart to first healthy check after a fault. Random reads: Ceph 147 seconds, Longhorn 240 seconds. Mixed requests: Ceph 216 seconds, Longhorn 261 seconds. One run per backend and workload.">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j)+'">'+name+'</button>').join('')+'</div></div>'};
+ return {take,body:'<div class="inspect aws-recovery-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="aws-recovery-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="aws-recovery-direction">Lower is better</span></div><svg viewBox="0 0 1168 334" role="group" aria-label="Time in seconds from Worker 3 restart to first healthy check after a fault. Random reads: Ceph 147 seconds, Longhorn 240 seconds. Mixed requests: Ceph 216 seconds, Longhorn 261 seconds. One run per backend and workload.">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j||(k<0&&j===rows.length))+'">'+name+'</button>').join('')+'</div></div>'};
 }
 const largerWriteTrials=[[[31.37993621826172,31.56455707550049,30.60761547088623,31.28124713897705,30.604491233825684,31.383580207824707],[33.5573205947876,33.40454292297363,33.036309242248535,33.16396617889404,33.255788803100586,32.85163593292236]],[[123.2690954208374,123.5481824874878,122.81271839141846,123.66476058959961,122.85904693603516,121.80448532104492],[98.5009412765503,96.9912338256836,95.51975154876709,97.47146511077881,96.80678176879883,97.65384101867676]]];
 function largerWritePlot(k){
@@ -1161,9 +1175,9 @@ function largerWritePlot(k){
  art+=text((l+r)/2,323,'Block size per write','text-anchor="middle" font-size="17" font-weight="650" fill="var(--ink)"');
  const detailRows=rows.map((row,j)=>row.slice(2,4).map((v,m)=>'<tr><th scope="row">'+row[0]+'</th><td class="'+(m?'lh':'ceph')+'">'+(m?'Longhorn':'Ceph RBD')+'</td><td><strong>'+v.toFixed(2)+'</strong></td>'+largerWriteTrials[j][m].map(x=>'<td>'+x.toFixed(2)+'</td>').join('')+'</tr>').join('')).join('');
  const details='<div class="large-details" hidden><table><thead><tr><th>Block size</th><th>Backend</th><th>Median</th>'+Array.from({length:6},(_,i)=>'<th>Run '+(i+1)+'</th>').join('')+'</tr></thead><tbody>'+detailRows+'</tbody></table><p>All values in MiB/s. Six 60-second configured fio runs per size and backend, at queue depth 16. Runs are ordered by round and trial number; medians are computed from unrounded values.</p><p>The 16 KiB and 128 KiB tests came from separate campaigns. No continuous crossover or statistical significance is established.</p></div>';
- return {take:awsPairCaption(1,k),body:'<div class="inspect aws-large-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="large-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="large-direction">Higher is better</span><button type="button" class="large-detail-toggle" data-large-detail aria-pressed="false">Show 6 runs</button></div><div class="large-main"><svg viewBox="0 0 1168 334" role="group" aria-label="Median write throughput in MiB/s at queue depth 16. 16 KiB: Ceph 31.3, Longhorn 33.2. 128 KiB: Ceph 123.1, Longhorn 97.2. Six 60-second configured runs per size and backend.">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j)+'">'+name+'</button>').join('')+'</div></div>'+details+'</div>'};
+ return {take:awsPairCaption(1,k),body:'<div class="inspect aws-large-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="large-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="large-direction">Higher is better</span><button type="button" class="large-detail-toggle" data-large-detail aria-pressed="false">Show 6 runs</button></div><div class="large-main"><svg viewBox="0 0 1168 334" role="group" aria-label="Median write throughput in MiB/s at queue depth 16. 16 KiB: Ceph 31.3, Longhorn 33.2. 128 KiB: Ceph 123.1, Longhorn 97.2. Six 60-second configured runs per size and backend.">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j||(k<0&&j===rows.length))+'">'+name+'</button>').join('')+'</div></div>'+details+'</div>'};
 }
-function plotView(h,k=0){
+function plotView(h,k=-1){
  if(h===0)return queueDepthPlot(k);
  if(h===1)return largerWritePlot(k);
  if(h===4)return recoveryPlot(k);
@@ -1171,14 +1185,14 @@ function plotView(h,k=0){
 }
 function paintQd(root,key){
  const footer=root.closest('.page')?.querySelector('.take>div');if(!footer)return;
- const focus=Number(key)<2?"both":String(key);
- root.querySelectorAll('[data-qd-pair]').forEach(p=>{const pin=root.dataset.qdPinned,selected=Number(pin)<2?"both":pin;p.classList.toggle('qd-focused',p.dataset.qdPair===focus);p.setAttribute('aria-pressed',String(p.dataset.qdPair===selected))});
+ const focus=Number(key)>=0&&Number(key)<2?"both":String(key);
+ root.querySelectorAll('[data-qd-pair]').forEach(p=>{const pin=root.dataset.qdPinned,selected=Number(pin)>=0&&Number(pin)<2?"both":pin;p.classList.toggle('qd-focused',p.dataset.qdPair===focus);p.setAttribute('aria-pressed',String(p.dataset.qdPair===selected))});
  footer.innerHTML=awsTakeHighlight(qdCaption(key));
 }
 function selectQd(root,key){
- if(Number(key)<2){root.dataset.qdRoundShown=String(key);root.querySelectorAll("[data-qd-round]").forEach(g=>g.style.display=g.dataset.qdRound===String(key)?"":"none");root.querySelector('[data-qd-pair="both"]')?.setAttribute("aria-label",qdCaption(String(key)))}
+ if(Number(key)>=0&&Number(key)<2){root.dataset.qdRoundShown=String(key);root.querySelectorAll("[data-qd-round]").forEach(g=>g.style.display=g.dataset.qdRound===String(key)?"":"none");root.querySelector('[data-qd-pair="both"]')?.setAttribute("aria-label",qdCaption(String(key)))}
  root.dataset.qdPinned=String(key);root.dataset.point=String(key);
- root.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===String(key))));
+ root.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pick===String(Number(key)<0?qd.length:key))));
  paintQd(root,String(key));return true;
 }
 function qdPairKey(p){return p.dataset.qdPair==='both'?p.closest('.aws-qd-plot').dataset.qdRoundShown:p.dataset.qdPair}
@@ -1196,7 +1210,7 @@ function paintAwsPair(root,key){
 }
 function selectAwsPair(root,key){
  root.dataset.point=String(key);
- root.querySelectorAll('[data-pick]').forEach(p=>p.setAttribute('aria-pressed',String(p.dataset.pick===String(key))));
+ root.querySelectorAll('[data-pick]').forEach(p=>p.setAttribute('aria-pressed',String(p.dataset.pick===String(key<0?Number(root.dataset.last):key))));
  paintAwsPair(root,key);return true;
 }
 function awsPairRoot(p){return p.closest('.inspect,.size-result')}
@@ -1209,7 +1223,7 @@ function toggleAwsPair(p){const root=awsPairRoot(p),key=Number(p.dataset.awsPair
 stage.addEventListener('keydown',e=>{const p=e.target.closest?.('[data-aws-pair]');if(!p)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggleAwsPair(p)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const root=awsPairRoot(p),key=awsPairReset(root);if(root.classList.contains('size-result'))selectAwsPair(root,key);else focusPoint(key)}});
 function focusPoint(k){
  const page=activePage(),el=page?.querySelector('.inspect');
- if(!el||k<0||k>+el.dataset.last)return false;
+ if(!el||k< -1||k>+el.dataset.last)return false;
  if(el.classList.contains('aws-qd-plot'))return selectQd(el,String(k));
  if(el.querySelector('[data-aws-pair]')){selectAwsPair(el,k);$('nextStep').disabled=i===4&&k===+el.dataset.last;return true}
  const v=plotView(i,k);el.outerHTML=v.body;page.querySelector('.take>div').innerHTML=awsTakeHighlight(v.take);
@@ -1240,7 +1254,7 @@ function updateClocks(reset=false){
  });
  }
  page.getAnimations({subtree:true}).forEach(a=>{if(document.hidden||notes.classList.contains('open'))a.pause();else if(a.playState==='paused')a.play()});
- if(reset&&page.querySelector('.inspect'))focusPoint(0);
+ if(reset){const plot=page.querySelector('.inspect');if(plot?.classList.contains('aws-qd-plot'))selectQd(plot,'0');if(plot)focusPoint(-1);const size=page.querySelector('.size-result');if(size)selectAwsPair(size,-1);}
 }
 function syncUi(){
  const d=slides[i===1&&s<2?0:i];jump.value=String(i);$('chapterLabel').textContent=chapterNumber(i)+' / '+slides.length;
