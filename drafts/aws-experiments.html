@@ -637,6 +637,19 @@ html,body,#shell,#viewport,#stage,.native-engine .reveal,.native-engine .reveal 
 .page.proof h2{font-size:45px}
 
 .lesson-art{align-self:center;width:1168px;text-align:center}.lesson-art .show-test{display:block;width:100%;height:344px}.lesson-art .matched-note{font-size:17px;margin-top:8px}.lesson-art .aws-lab{margin:auto}.lesson-art .matched-diagram{height:254px}.lesson-art .matched-packet{pointer-events:none}
+
+/* Worker-restart results — full-width grouped bars, matching object-storage chart grammar. */
+.proof .aws-recovery-plot.inspect{display:grid;grid-template-columns:1fr;gap:8px;align-items:center;width:100%}
+.aws-recovery-plot .aws-recovery-key{display:flex;justify-content:center;align-items:center;gap:24px;font-size:18px;font-weight:750}
+.aws-recovery-key .key-swatch{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:8px}
+.aws-recovery-key .aws-recovery-direction{color:var(--muted);font-size:16px;margin-left:auto}
+.aws-recovery-plot svg{display:block;width:100%;height:315px}
+.aws-recovery-plot svg text{font-family:inherit;font-variant-numeric:tabular-nums}
+.aws-recovery-plot .inspect-buttons{gap:8px}
+.aws-recovery-plot .inspect-buttons button{padding:7px 12px;font-size:14px}
+.aws-recovery-plot .recovery-bar{transform-box:fill-box;transform-origin:center bottom}
+@media(prefers-reduced-motion:no-preference){#stage>.page .recovery-bar,.native-engine .reveal .slides section.present>section.present .recovery-bar{animation:aws-bar-enter .65s cubic-bezier(.2,.8,.2,1) both}}
+
 </style></head><body><main id="shell"><div id="viewport" aria-label="Presentation"><div id="stage"></div></div><nav class="slide-step-rail" aria-label="Teaching steps"><div id="pills" class="step-pills"></div><span id="counter" aria-live="polite"></span></nav><nav id="rail" aria-label="Presentation controls"><button id="prev" title="Previous slide">‹ Slide</button><label><span id="chapterLabel"></span> ⌄<select id="jump" aria-label="Choose slide"></select></label><button id="next" title="Next slide">Slide ›</button><button id="backStep" aria-label="Previous step">←</button><button id="nextStep" aria-label="Next step">→</button><button id="hide" title="Hide controls (C or H)">Hide</button><a href="../builder.html">Builder</a><button id="settingsBtn" aria-label="Settings">⚙</button><div id="progress"><b></b></div></nav></main><aside id="settings" aria-label="Settings"><b>Presentation settings</b><button id="theme">Toggle dark theme · D</button><button id="focus">Show or hide controls · C / H / F</button><button id="explain">Explanation & evidence · E</button><button id="replay">Replay step</button><p class="mini">Scroll or ↑ ↓ for steps. Use ← → to change questions.</p></aside><aside id="notes" role="dialog" aria-modal="true" aria-label="Study explanation"><button id="closeNotes">Close ×</button><h2>Explanation & evidence</h2><div id="noteBody"></div></aside><script>
 'use strict';
 const base='https://github.com/Ali-Mehrhosseini/kubernetes-storage-knowledge/blob/main/';
@@ -674,7 +687,7 @@ const slides=[
  take:'Ceph led by 52% when the pods shared one worker. Longhorn led by 28% when we spread them across three.',
  notes:'The bars sum reads and writes across four independent PVCs. The same-worker lead held in reverse test order. The distributed lead held in a second round. These runs do not isolate the bottleneck.',refs:[rec(31),rec(32),rec(33),aggregate]},
  {tag:'Worker restart',title:'Which system reported healthy sooner?',
- sub:'We restarted Worker 3 while Worker 1 ran the test. Each system ran once per workload.',
+ sub:'Worker 3 restarted · fio on Worker 1 · 4 KiB · queue depth 8 · 1 run per workload and backend.',
  unit:'Seconds from restart to the first healthy check after a fault',higher:false,dec:0,
  rows:[['Random reads','100% reads',147,240],['Mixed requests','70% reads, 30% writes',216,261]],
  take:'Ceph reported healthy 93 seconds sooner for reads and 45 seconds sooner for mixed I/O. Application downtime remains unknown.',
@@ -799,7 +812,29 @@ function pageMarkup(h,v=0){
 }
 
 const qd=[['QD1 · R1',235.892137,463.834539,8.093696,5.537792,'07'],['QD1 · R2',262.370215,505.924901,6.782976,4.42368,'08'],['QD2',515.811821,993.500272,7.438336,4.521984,'12'],['QD4',853.875198,1807.69126,9.764864,5.701632,'13'],['QD8',1444.276028,2688.727043,11.927552,7.831552,'09'],['QD16',2197.633265,3022.339722,16.646144,13.303808,'10'],['QD32',2537.361806,3035.906344,27.394048,24.24832,'14']];
+function recoveryPlot(k){
+ const d=slides[4],rows=d.rows,all=k===rows.length;
+ const l=115,r=1090,t=35,b=248,limit=300,groupW=(r-l)/rows.length,bw=112,y=v=>b-(b-t)*v/limit;
+ const text=(x,y,v,opts='')=>'<text x="'+x+'" y="'+y+'" '+opts+'>'+v+'</text>';
+ let art='';
+ [0,100,200,300].forEach(v=>{art+='<path d="M'+l+' '+y(v)+'H'+r+'" fill="none" stroke="var(--line)"/>'+text(l-12,y(v)+5,v,'text-anchor="end" fill="var(--muted)" font-size="16"')});
+ art+='<path d="M'+l+' '+t+'V'+b+'H'+r+'" stroke="var(--muted)" fill="none" stroke-width="1"/>';
+ art+='<text x="24" y="'+((t+b)/2)+'" transform="rotate(-90 24 '+((t+b)/2)+')" text-anchor="middle" fill="var(--ink)" font-size="17" font-weight="650">Time to first healthy check (s)</text>';
+ rows.forEach((row,j)=>{
+  const center=l+groupW*(j+.5);
+  if(!all&&k===j)art+='<rect x="'+(center-groupW/2+12)+'" y="'+t+'" width="'+(groupW-24)+'" height="'+(b-t)+'" fill="var(--blue)" opacity=".035" rx="8"/>';
+  row.slice(2,4).forEach((v,m)=>{
+   const x=center+(m?10:-bw-10),c=m?'var(--lh)':'var(--ceph)';
+   art+='<rect class="recovery-bar" x="'+x+'" y="'+y(v)+'" width="'+bw+'" height="'+(b-y(v))+'" rx="5" fill="'+c+'"><title>'+(m?'Longhorn':'Ceph RBD')+' · '+v+' s</title></rect>'+text(x+bw/2,y(v)-11,v+' s','text-anchor="middle" fill="'+c+'" font-size="23" font-weight="800"');
+  });
+  art+=text(center,274,row[0],'text-anchor="middle" font-size="19" font-weight="750" fill="var(--ink)"')+text(center,294,row[1],'text-anchor="middle" font-size="14" font-weight="600" fill="var(--muted)"');
+ });
+ art+=text((l+r)/2,323,'Tested workload','text-anchor="middle" font-size="17" font-weight="650" fill="var(--ink)"');
+ const take=all?d.take:(rows[k][0]+': Ceph reported healthy '+(rows[k][3]-rows[k][2])+' seconds sooner. Application downtime remains unknown.');
+ return {take,body:'<div class="inspect aws-recovery-plot" data-point="'+k+'" data-last="'+rows.length+'"><div class="aws-recovery-key"><b class="ceph"><i class="key-swatch" style="background:var(--ceph)"></i>Ceph RBD</b><b class="lh"><i class="key-swatch" style="background:var(--lh)"></i>Longhorn</b><span class="aws-recovery-direction">Lower is better</span></div><svg viewBox="0 0 1168 334" role="img" aria-label="Time in seconds from Worker 3 restart to first healthy check after a fault. Random reads: Ceph 147 seconds, Longhorn 240 seconds. Mixed requests: Ceph 216 seconds, Longhorn 261 seconds. One run per backend and workload.">'+art+'</svg><div class="inspect-buttons">'+[...rows.map(r=>r[0]),'Compare'].map((name,j)=>'<button data-pick="'+j+'" aria-pressed="'+(k===j)+'">'+name+'</button>').join('')+'</div></div>'};
+}
 function plotView(h,k=0){
+ if(h===4)return recoveryPlot(k);
  const d=slides[h],rows=h?d.rows:qd.map(([name,c,l],j)=>[name.replace(' · ',' '),j<2?'One write at a time · Run '+(j+1):'Up to '+name.slice(2)+' unfinished writes',c,l]);
  const all=k===rows.length,limit=[3500,160,16,6000,300][h],unit=['IOPS','MiB/s','ms','IOPS','s'][h];
  const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:d.dec,maximumFractionDigits:d.dec});
@@ -828,7 +863,7 @@ function focusPoint(k){
  if(!el||k<0||k>+el.dataset.last)return false;
  const v=plotView(i,k);el.outerHTML=v.body;page.querySelector('.take>div').textContent=v.take;
  $('nextStep').disabled=i===4&&k===+el.dataset.last;
- if(!motionPreference.matches)page.querySelector('.inspect aside').animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250);
+ if(!motionPreference.matches)page.querySelector('.inspect aside')?.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],250);
  return true
 }
 stage.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){focusPoint(+b.dataset.pick);activePage().querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}});
