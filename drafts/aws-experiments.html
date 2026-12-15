@@ -837,7 +837,7 @@ const slides=[
  sub:'70% reads · 30% writes · 4 KiB · QD8 · 60 s per run · Median of 6 runs per backend',
  unit:'99th percentile of request completion time (ms)',higher:false,dec:2,
  rows:[['Reads','70% of requests',5.341184,5.865472],['Writes','30% of requests',11.665408,7.012352]],
- take:'Ceph has lower read P99; Longhorn has lower write P99.',
+ take:'P99 is the time within which about 99% of requests finish. In this test, Ceph RBD has a small advantage for reads; Longhorn has a much larger advantage for writes.',
  notes:'For each operation, the bar shows the median of six trial-level completion p99 values. This is the 99th percentile of individual requests within a trial. Longhorn also completed about 11% more reads and writes per second. The new IOPS comparison and latency comparison show operation-wise medians from the same six matched runs per backend. The product catalog example is illustrative; fio did not execute SQL. The lookup assumes a cache miss, returns a snapshot of 12 headphones, and does not change stored data. The separate order writes an illustrative new inventory count of 11; the stored value changes only on arrival and application confirmation follows completion. This is a simplified conceptual path, not a transaction durability guarantee, measured timing, or a one-to-one mapping of SQL to block I/O. The ten colored tiles describe the configured fio read/write target, not actual application transaction counts. Use Settings → Replay step to replay the animation. No healthy pure-read sweep is available. The optional details retain all 24 operation-level IOPS rates and 24 P99 values; the read/write observations come from the same 12 fio jobs.',refs:[rec(11),aggregate]},
  {tag:'Pod placement',title:'Does pod placement change which system leads?',
  sub:'4 independent volumes · 70% reads / 30% writes · 4 KiB · QD8 per pod · 60 s per run · First run of each layout',
@@ -1385,7 +1385,7 @@ function syncMixedApp(page,reset){
 const mixedIopsTake="Longhorn recorded about 11% higher read and write IOPS in this mixed workload.";
 function mixedMetricCaption(lat,j){
  const op=j?"Writes":"Reads",pair=(lat?mixedP99Trials:mixedIopsTrials)[j].map(mixedMedian),a=pair[0],b=pair[1];
- if(lat){const win=a<b?"Ceph RBD":"Longhorn";return op+": "+win+" had "+Math.round((1-Math.min(a,b)/Math.max(a,b))*100)+"% lower median P99 ("+a.toFixed(2)+" vs "+b.toFixed(2)+" ms, Ceph vs Longhorn)."}
+ if(lat){const win=a<b?"Ceph RBD":"Longhorn",gain=Math.round((1-Math.min(a,b)/Math.max(a,b))*100);return "For "+op.toLowerCase()+", about 99% finish within the P99 time. "+win+" had "+gain+"% lower median P99 ("+a.toFixed(2)+" vs "+b.toFixed(2)+" ms, Ceph vs Longhorn)."}
  return op+": "+(b>a?"Longhorn":"Ceph RBD")+" completed "+Math.round((Math.max(a,b)/Math.min(a,b)-1)*100)+"% more operations per second.";
 }
 function mixedMetricPlot(lat=false){
